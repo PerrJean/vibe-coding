@@ -2,7 +2,10 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `modele` | `en cours` | 150 | | `claude-opus-5-5` |
+| `defaut` | `modele` | `clos 2026-11-09` | 150 | | `claude-opus-5-5` |
+
+Clos par la fusion dans main (19b8561), CI verte sous macOS avec `/bin/bash`. Coût réel non
+relevé : chantier mené en session principale, sans compteur.
 
 ## Constat
 
