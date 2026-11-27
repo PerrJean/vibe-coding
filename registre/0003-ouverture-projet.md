@@ -23,11 +23,23 @@ gabarit `modele/SUJETS.md` tient la carte des sujets.
 - Le CLAUDE.md du projet reçoit deux renvois : la ligne « Prochain sujet dû » de PASSATION.md en
   début de session, la charte de design avant tout écran.
 
+## Tranché
+
+- 2026-11-27, l'auteur du dépôt : la pile technique fait quatre sujets distincts : langage
+  (destination connue → premier fichier de code), interface web, PWA ou native (parcours écrit →
+  premier écran codé), stockage (modèle de données esquissé → première donnée réelle),
+  hébergement (SPEC validée → mise en ligne). Chaque choix technique tranché devient une fiche
+  `arbitrage` avec « Réversibilité : facile ou coûteuse » et ce qui la rend facile ; un choix
+  coûteux à défaire demande son accord explicite.
+
 ## Fait
 
 - `global/skills/ouverture-projet/SKILL.md`, version 1.0.
-- `modele/SUJETS.md` : 21 sujets, une section « Événements atteints » datée, pour savoir quel
-  déclencheur est atteint sans le supposer.
+- `modele/SUJETS.md` : la carte des sujets, une section « Événements atteints » datée, pour
+  savoir quel déclencheur est atteint sans le supposer.
+- Pile technique en quatre sujets (langage, interface, stockage, hébergement), chacun avec son
+  déclencheur et son butoir ; un choix technique tranché devient une fiche `arbitrage` avec sa
+  réversibilité.
 - Essais dans un dossier jetable : un dossier vide, un faux projet déjà cadré.
 
 ## Reste

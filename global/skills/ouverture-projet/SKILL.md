@@ -57,6 +57,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
 3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`.
 4. Déclencheur et butoir restent des événements de la liste du fichier. Jamais « plus tard », « avec l'UI » ni une date seule.
 5. Une réponse donnée pendant l'ouverture va dans la section « Tranché » d'une fiche du registre, au format de `registre/0000-convention.md` ; le sujet passe à `tranché`, la colonne « où » nomme la fiche.
+6. Un choix technique (langage, interface, stockage, hébergement) : fiche de nature `arbitrage`, avec la ligne `Réversibilité : facile | coûteuse` et ce qui la rend facile (format exportable, tests de comportement, logique isolée). Un choix coûteux à défaire attend l'accord explicite de l'utilisateur, même déjà écrit dans un fichier existant.
 
 ## 5. CLAUDE.md du projet
 Ajouter à la section « Avant d'agir », si elles manquent :
