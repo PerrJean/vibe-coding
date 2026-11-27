@@ -4,7 +4,7 @@ description: Fin de session dans n'importe quel projet : committer les seuls fic
 ---
 # Passation de session
 
-Version 4.4
+Version 4.5
 
 ## 0. Lire les règles du projet courant
 - Son `CLAUDE.md` : le registre des points s'il en nomme un, la section des fichiers à ne jamais committer, sa règle de commit et de push. Une règle absente se dit à l'utilisateur, elle ne s'invente pas.
@@ -30,6 +30,7 @@ Relire le fichier juste avant d'écrire (d'autres sessions l'éditent). Une sect
 
 Chaque chiffre porte entre parenthèses la commande qui l'a produit, jouée pendant cette passation : `(git log -1)`, `(git status --porcelain)`. Sans commande, pas de chiffre.
 Supprimer une section dont tout est committé et dont « Reste » est vide : git garde l'histoire.
+Le projet a un `SUJETS.md` : une seule ligne `Prochain sujet dû : <sujet>, butoir <événement>` en tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding » s'il y en a une, remplacée à chaque passation, calculée sur SUJETS.md relu à ce moment. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur figure dans « Événements atteints » ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte. Aucun : `Prochain sujet dû : aucun, prochain déclencheur <événement>`.
 La prochaine commande ne se recopie pas d'une passation précédente : jouer `git fetch` puis `git log '@{u}..HEAD' --oneline` (en PowerShell, `@{u}` entre guillemets) juste avant d'écrire. Des commits non poussés : la commande est le push, à valider par l'utilisateur. Aucun : la suivante vient du « Reste ». Une seconde fois après le commit de l'étape 3 : si la ligne écrite ne vaut plus, la corriger.
 
 ## 3. Commit
