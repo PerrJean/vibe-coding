@@ -8,12 +8,14 @@
 | Branche | Une ligne de travail parallèle dans git, fusionnée ensuite dans la branche principale |
 | Branche principale (main) | La version de référence du projet |
 | Builder | Un outil qui construit et héberge une application à partir de demandes en langage courant. Il va vite, mais laisse peu de contrôle sur le code |
+| Butoir | Pour un sujet du projet, l'événement après lequel il est trop tard pour le trancher : le code a déjà décidé à ta place |
 | CI, intégration continue | Une machine qui relance les contrôles à chaque envoi de code, indépendamment de ton poste |
 | Commit | Un instantané enregistré du projet, auquel on peut revenir |
 | Complexité | Le nombre de chemins possibles dans une fonction. Au-delà de quelques dizaines, elle devient difficile à comprendre et à tester |
 | Contexte | Tout ce que l'agent a en mémoire pendant une session. Il coûte à chaque échange et se dégrade quand il est plein |
 | Contrat | Ce qui entre dans l'outil, ce qui en sort, et ce qui est hors périmètre |
 | Décision irréversible | Un choix qu'on ne change plus tard qu'en réécrivant : où vivent les données, l'authentification, la séparation des données par client |
+| Déclencheur | Pour un sujet du projet, l'événement avant lequel il est trop tôt pour en parler, par exemple la spec validée ou le premier écran codé |
 | Dépôt | Le dossier du projet suivi par git, avec tout son historique |
 | Diff | La différence entre deux versions d'un fichier, ligne par ligne |
 | Duplication | Du code copié à plusieurs endroits. Une correction faite à un endroit ne passe pas aux autres |
@@ -21,6 +23,7 @@
 | Hook | Un contrôle déclenché automatiquement, par exemple avant chaque commit ou après chaque modification de l'agent |
 | Index | La zone où git prépare le prochain commit. Elle est commune à toutes les sessions qui travaillent dans le même dossier |
 | KISS, YAGNI | « Fais simple » et « tu n'en auras pas besoin » : ne rien construire pour un besoin hypothétique |
+| Moment clé | Un pic ou un creux de l'expérience (première ouverture, premier échec, retour après une absence, fin), où l'utilisateur décide de garder l'application ou de l'abandonner |
 | Mutation | Une erreur introduite volontairement dans le code pour vérifier que les tests la détectent |
 | Passation | La note qui permet à la session suivante de reprendre sans tout relire |
 | Push | L'envoi des commits locaux vers le dépôt distant |
