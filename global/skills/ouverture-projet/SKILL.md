@@ -6,7 +6,7 @@ description: Ouvrir un projet selon le modèle vibe-coding : type de projet, cop
 
 Version 1.0
 
-Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec une option recommandée et sa raison.
+Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec une option recommandée et sa raison ; une question ouverte (chemin, nom, besoin) n'en a pas.
 
 ## 0. Le modèle, le nom et le type
 1. Dépôt du modèle : le dossier de cette skill est une jonction (Windows, `(Get-Item <dossier de la skill>).Target`) ou un lien (`readlink`) vers `<dépôt>/global/skills/ouverture-projet` ; le dépôt est trois niveaux au-dessus, le dossier qui contient `global/` et `modele/`. Pas de lien : demander le chemin du dépôt. Lire les fichiers par `git -C <dépôt> ls-files modele` et `git -C <dépôt> show HEAD:modele/<chemin>`.
@@ -34,7 +34,7 @@ Montrer la liste des sujets « sans objet » : l'utilisateur la corrige avant l'
 Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
 1. Vérifier l'environnement : git, bash et python (les hooks du modèle les appellent), connexion au dépôt distant s'il est connu. Dire ce qui manque, ne rien installer.
 2. `git init` si besoin, puis copier chaque fichier de `git -C <dépôt> ls-files modele`, à son chemin relatif.
-3. Liste des termes interdits : `LISTE_INTERDITS`, en tête de `./verifier`, désigne une liste hors du dépôt. Absente, le premier commit est refusé. Demander : la créer (un terme par ligne : employeur, clients, projets internes), ou vider la variable pour désactiver le contrôle.
+3. Liste des termes interdits : `LISTE_INTERDITS`, en tête de `./verifier`, désigne une liste hors du dépôt. Absente, le premier commit est refusé. Demander : la créer (un terme par ligne : employeur, clients, projets internes), ou vider la variable pour désactiver le contrôle. Désactivé : l'écrire dans la section « Réglages touchés » de PASSATION.md.
 4. `git config core.hooksPath .githooks`. Un `core.hooksPath` déjà réglé ailleurs se signale et ne se change pas.
 5. Étape 4.
 
@@ -66,9 +66,9 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
 1. Ajouter à la section « Avant d'agir » du CLAUDE.md, si elles manquent :
    - `En début de session, lis la ligne « Prochain sujet dû » de PASSATION.md.`
    - `Avant tout écran, lis CHARTE_DESIGN.md s'il existe.`
-2. Sous le titre de PASSATION.md, la ligne `Prochain sujet dû : <sujet>, butoir <événement>`. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur est atteint ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte.
+2. En tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding », la ligne `Prochain sujet dû : <sujet>, butoir <événement>`. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur est atteint ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte.
 
 ## 6. Fin
-1. Deux commits. D'abord les scripts seuls : vérifier que l'index est vide, `git add --chmod=+x .githooks/pre-commit .githooks/pre-merge-commit .githooks/pre-push verifier`, `git commit` sans chemin, puis `git ls-files -s` doit afficher 100755 pour chacun. Ensuite les autres fichiers de l'ouverture, nommés un par un. Un hook qui refuse se corrige ou se signale, jamais `--no-verify`.
+1. Deux commits. D'abord les scripts seuls : vérifier que l'index est vide, `git add --chmod=+x .githooks/pre-commit .githooks/pre-merge-commit .githooks/pre-push verifier`, `git commit` sans chemin, puis `git ls-files -s` doit afficher 100755 pour chacun. Ensuite les autres fichiers de l'ouverture : `git add` de chacun, nommé, puis `git commit` sans chemin. Un hook qui refuse se corrige ou se signale, jamais `--no-verify`.
 2. Rendre la liste de ce qui a été créé, modifié et relié, et le contenu de SUJETS.md.
 3. Proposer, en fin de réponse, le sujet dû de l'étape 5.2. Un seul.
