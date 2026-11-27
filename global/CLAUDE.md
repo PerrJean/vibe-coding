@@ -23,6 +23,11 @@ Ce fichier vaut pour toutes les sessions. Les règles propres à un projet viven
 - Une décision déjà prise est dans un fichier du projet (registre/, SPEC.md, CONTRAT.md). Cherche-la avant de me poser la question.
 - Ce que la donnée ne tranche pas est une question pour moi, jamais une hypothèse.
 
+## Cadrage
+- Avant le premier fichier de code d'un dossier sans ./verifier, propose la skill ouverture-projet.
+- Un sujet de SUJETS.md se propose quand son déclencheur est atteint, en fin de réponse, un seul à la fois. Avant une tâche qui franchit le butoir d'un sujet ouvert, arrête-toi et propose son questionnaire. Un report se fait jusqu'à un événement nommé.
+- Classe chaque choix de design : convention, tranché par la charte, ou goût. Seul le deuxième se justifie, en citant sa source (P2, M3). Ne parle d'un choix que s'il contredit un principe ou si rien ne le tranche. Ce qui se mesure (contraste, taille des cibles, couleurs hors jetons) se vérifie par une commande.
+
 ## Preuve
 - Avant de déclarer une tâche finie, lance la commande de vérification du projet et colle sa sortie.
 - Tout chiffre cité sort d'une commande. Jamais de compte de mémoire.
