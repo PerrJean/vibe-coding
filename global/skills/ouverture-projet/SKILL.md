@@ -46,7 +46,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
    - `SPEC.md` absent et besoin déjà décrit ailleurs : créé, chaque section renvoie au fichier et à la section existants (`Voir NOTES.md, « Le besoin »`), sans recopier ;
    - `SPEC.md`, `CONTRAT.md`, `PASSATION.md`, `registre/` existants : gardés tels quels ;
    - `.gitignore`, `.gitattributes` existants : les lignes du modèle qui y manquent s'ajoutent à la fin ;
-   - hooks, `verifier`, liste des termes interdits : comme à l'étape 2, sans remplacer un fichier existant.
+   - environnement, hooks, `verifier`, liste des termes interdits : comme à l'étape 2, sans remplacer un fichier existant.
 3. Un choix technique déjà écrit (langage, interface, stockage, hébergement) : une fiche d'arbitrage (étape 4.6), avec sa réversibilité.
 4. Montrer la liste de tout ce qui sera écrit, fiches et lignes de CLAUDE.md comprises, une ligne par fichier, en trois groupes : « créé » (fichier nouveau), « modifié » (fichier existant changé), « relié » (fichier nouveau qui renvoie à des fichiers existants). Y nommer chaque choix technique coûteux à défaire : l'accord sur la liste le couvre seulement s'il y est nommé. Attendre l'accord. Rien ne s'écrit avant.
 5. Écrire ce qui est accordé, puis étape 4.
@@ -59,7 +59,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
    - `ouvert` : tous les autres. Un sujet traité en partie reste `ouvert`, colonne « où » : le fichier qui en traite une partie.
 3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`. Quand l'un d'eux est dû, la proposition est cette skill.
 4. Déclencheur et butoir restent des événements de la liste du fichier. Jamais « plus tard », « avec l'UI » ni une date seule.
-5. Une réponse donnée pendant l'ouverture va dans la section « Tranché » d'une fiche du registre, au format de `registre/0000-convention.md` : étape `cadrage`, déclarée dans `0000-convention.md` si elle manque ; statut `clos <date>` ; coûts vides. Le sujet passe à `tranché`, la colonne « où » nomme la fiche.
+5. Une réponse donnée pendant l'ouverture va dans la section « Tranché » d'une fiche du registre, au format de `registre/0000-convention.md` : étape `cadrage`, déclarée dans `0000-convention.md` à la place des lignes `<etape-…>` du gabarit (« ouverture du projet et choix tranchés avant le premier fichier de code ») ; statut `clos <date>` ; coûts vides. Le sujet passe à `tranché`, la colonne « où » nomme la fiche.
 6. Un choix technique : fiche de nature `arbitrage`, avec la ligne `Réversibilité : facile | coûteuse` et ce qui la rend facile (format exportable, tests de comportement, logique isolée). La colonne « où » nomme la fiche, qui renvoie au fichier existant. Un choix coûteux à défaire attend l'accord explicite de l'utilisateur, même déjà écrit ailleurs.
 
 ## 5. CLAUDE.md et PASSATION.md
