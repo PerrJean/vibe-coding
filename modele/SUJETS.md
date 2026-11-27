@@ -2,6 +2,8 @@
 
 Modèle vibe-coding 4.3
 
+Type de projet : <outil personnel | outil utilisé par d'autres | app avec identité visuelle>
+
 Une ligne par sujet. Déclencheur : pas avant cet événement. Butoir : pas après.
 États : `ouvert`, `reporté jusqu'à <événement>`, `tranché`, `sans objet`.
 Ce fichier ne garde que l'état et le lien. Les réponses vont dans la section « Tranché » de la fiche du registre que nomme la colonne « où ».
@@ -13,7 +15,7 @@ Un événement par ligne, daté, ajouté le jour où il se produit.
 
 - ouverture : <AAAA-MM-JJ>
 
-Événements reconnus : ouverture, destination connue, SPEC validée, modèle de données esquissé, parcours écrit, première donnée réelle lue, premier fichier de code, premier écran codé, mise en usage, premier utilisateur autre que l'auteur, mise en ligne.
+Événements reconnus, dans leur ordre habituel : ouverture, destination connue, SPEC validée, modèle de données esquissé, parcours écrit, première donnée réelle lue, premier fichier de code, premier écran codé, mise en usage, premier utilisateur autre que l'auteur, mise en ligne.
 
 ## Carte
 

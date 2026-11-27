@@ -8,13 +8,14 @@ Version 1.0
 
 Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec une option recommandée et sa raison.
 
-## 0. Le modèle et le type de projet
+## 0. Le modèle, le nom et le type
 1. Dépôt du modèle : le dossier de cette skill est une jonction (Windows, `(Get-Item <dossier de la skill>).Target`) ou un lien (`readlink`) vers `<dépôt>/global/skills/ouverture-projet` ; le dépôt est trois niveaux au-dessus, le dossier qui contient `global/` et `modele/`. Pas de lien : demander le chemin du dépôt. Lire les fichiers par `git -C <dépôt> ls-files modele` et `git -C <dépôt> show HEAD:modele/<chemin>`.
-2. Demander le type de projet :
+2. Nom du projet : celui d'un fichier existant (titre du CLAUDE.md, du README), sinon le demander. Il remplace `<projet>` dans les fichiers copiés.
+3. Type de projet :
    - outil personnel : seul l'auteur s'en sert ;
    - outil utilisé par d'autres : d'autres personnes s'en servent, sans identité visuelle à construire ;
    - app avec identité visuelle : marque, ton et émotion à construire.
-3. Le type décide :
+4. Le type décide :
 
 | type | sujets proposés « sans objet » | skill cadrage-design |
 |---|---|---|
@@ -22,7 +23,7 @@ Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec
 | outil utilisé par d'autres | aucun | proposée, version courte |
 | app avec identité visuelle | aucun | proposée, toutes les étapes |
 
-Montrer la liste des sujets « sans objet » : l'utilisateur la corrige avant l'écriture.
+Montrer la liste des sujets « sans objet » : l'utilisateur la corrige avant l'écriture. Le type et cette liste s'écrivent dans SUJETS.md (étape 4), sans fiche du registre.
 
 ## 1. L'état du dossier
 `git status`, la liste des fichiers, et la présence de `./verifier`.
@@ -31,40 +32,43 @@ Montrer la liste des sujets « sans objet » : l'utilisateur la corrige avant l'
 
 ## 2. Dossier vide : le jour 0
 Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
-1. Vérifier l'environnement : git, connexion au dépôt distant, langage, shell. Dire ce qui manque.
+1. Vérifier l'environnement : git, bash et python (les hooks du modèle les appellent), connexion au dépôt distant s'il est connu. Dire ce qui manque, ne rien installer.
 2. `git init` si besoin, puis copier chaque fichier de `git -C <dépôt> ls-files modele`, à son chemin relatif.
-3. `git config core.hooksPath .githooks`, puis `git add --chmod=+x .githooks/pre-commit .githooks/pre-merge-commit .githooks/pre-push verifier`. Un `core.hooksPath` déjà réglé ailleurs se signale et ne se change pas.
-4. Étape 4.
+3. Liste des termes interdits : `LISTE_INTERDITS`, en tête de `./verifier`, désigne une liste hors du dépôt. Absente, le premier commit est refusé. Demander : la créer (un terme par ligne : employeur, clients, projets internes), ou vider la variable pour désactiver le contrôle.
+4. `git config core.hooksPath .githooks`. Un `core.hooksPath` déjà réglé ailleurs se signale et ne se change pas.
+5. Étape 4.
 
 ## 3. Projet déjà cadré : adopter sans dupliquer
-1. Lire chaque .md existant. Noter, pour chaque sujet de la carte, le fichier et la section qui le traitent déjà.
+1. Lire chaque .md existant. Noter, pour chaque sujet de la carte, le fichier et la section qui le traitent déjà, en tout ou en partie.
 2. Préparer, pour chaque fichier du modèle, une action :
    - absent du projet : créé ;
    - `CLAUDE.md` existant : fusionné, jamais écrasé. Ses règles restent en tête, telles quelles ; les règles du modèle qui y manquent s'ajoutent après ; une règle du modèle qui contredit une règle existante ne s'ajoute pas et se signale ;
    - `SPEC.md` absent et besoin déjà décrit ailleurs : créé, chaque section renvoie au fichier et à la section existants (`Voir NOTES.md, « Le besoin »`), sans recopier ;
    - `SPEC.md`, `CONTRAT.md`, `PASSATION.md`, `registre/` existants : gardés tels quels ;
    - `.gitignore`, `.gitattributes` existants : les lignes du modèle qui y manquent s'ajoutent à la fin ;
-   - hooks et `verifier` : comme à l'étape 2, sans remplacer un fichier existant.
-3. Montrer la liste en trois groupes, « créé », « modifié », « relié » (un fichier qui renvoie à un autre), avec une ligne par fichier. Attendre l'accord de l'utilisateur. Rien ne s'écrit avant.
-4. Écrire ce qui est accordé, puis étape 4.
+   - hooks, `verifier`, liste des termes interdits : comme à l'étape 2, sans remplacer un fichier existant.
+3. Un choix technique déjà écrit (langage, interface, stockage, hébergement) : une fiche d'arbitrage (étape 4.6), avec sa réversibilité.
+4. Montrer la liste de tout ce qui sera écrit, fiches et lignes de CLAUDE.md comprises, une ligne par fichier, en trois groupes : « créé » (fichier nouveau), « modifié » (fichier existant changé), « relié » (fichier nouveau qui renvoie à des fichiers existants). Y nommer chaque choix technique coûteux à défaire : l'accord sur la liste le couvre seulement s'il y est nommé. Attendre l'accord. Rien ne s'écrit avant.
+5. Écrire ce qui est accordé, puis étape 4.
 
-## 4. SUJETS.md
-1. Copier `modele/SUJETS.md`. Date du jour sur la ligne « ouverture ». Ajouter les événements déjà atteints, datés par `git log` ou par l'utilisateur, jamais supposés.
+## 4. SUJETS.md et registre
+1. Copier `modele/SUJETS.md`. Remplir la ligne « Type de projet ». Date du jour sur la ligne « ouverture ». Ajouter les événements déjà atteints, datés par `git log` ou par l'utilisateur, jamais supposés.
 2. État de chaque sujet :
    - `sans objet` : ceux accordés à l'étape 0 ;
-   - `tranché` : un sujet déjà traité (étape 3.1). Colonne « où » : le fichier et sa section, sans recopier la réponse ;
-   - `ouvert` : tous les autres.
-3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`.
+   - `tranché` : un sujet entièrement traité ailleurs. Colonne « où » : le fichier et sa section, sans recopier la réponse ;
+   - `ouvert` : tous les autres. Un sujet traité en partie reste `ouvert`, colonne « où » : le fichier qui en traite une partie.
+3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`. Quand l'un d'eux est dû, la proposition est cette skill.
 4. Déclencheur et butoir restent des événements de la liste du fichier. Jamais « plus tard », « avec l'UI » ni une date seule.
-5. Une réponse donnée pendant l'ouverture va dans la section « Tranché » d'une fiche du registre, au format de `registre/0000-convention.md` ; le sujet passe à `tranché`, la colonne « où » nomme la fiche.
-6. Un choix technique (langage, interface, stockage, hébergement) : fiche de nature `arbitrage`, avec la ligne `Réversibilité : facile | coûteuse` et ce qui la rend facile (format exportable, tests de comportement, logique isolée). Un choix coûteux à défaire attend l'accord explicite de l'utilisateur, même déjà écrit dans un fichier existant.
+5. Une réponse donnée pendant l'ouverture va dans la section « Tranché » d'une fiche du registre, au format de `registre/0000-convention.md` : étape `cadrage`, déclarée dans `0000-convention.md` si elle manque ; statut `clos <date>` ; coûts vides. Le sujet passe à `tranché`, la colonne « où » nomme la fiche.
+6. Un choix technique : fiche de nature `arbitrage`, avec la ligne `Réversibilité : facile | coûteuse` et ce qui la rend facile (format exportable, tests de comportement, logique isolée). La colonne « où » nomme la fiche, qui renvoie au fichier existant. Un choix coûteux à défaire attend l'accord explicite de l'utilisateur, même déjà écrit ailleurs.
 
-## 5. CLAUDE.md du projet
-Ajouter à la section « Avant d'agir », si elles manquent :
-- `En début de session, lis la ligne « Prochain sujet dû » de PASSATION.md.`
-- `Avant tout écran, lis CHARTE_DESIGN.md s'il existe.`
+## 5. CLAUDE.md et PASSATION.md
+1. Ajouter à la section « Avant d'agir » du CLAUDE.md, si elles manquent :
+   - `En début de session, lis la ligne « Prochain sujet dû » de PASSATION.md.`
+   - `Avant tout écran, lis CHARTE_DESIGN.md s'il existe.`
+2. Sous le titre de PASSATION.md, la ligne `Prochain sujet dû : <sujet>, butoir <événement>`. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur est atteint ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte.
 
 ## 6. Fin
-1. Commit des seuls fichiers de l'ouverture, selon les règles Git du projet.
+1. Deux commits. D'abord les scripts seuls : vérifier que l'index est vide, `git add --chmod=+x .githooks/pre-commit .githooks/pre-merge-commit .githooks/pre-push verifier`, `git commit` sans chemin, puis `git ls-files -s` doit afficher 100755 pour chacun. Ensuite les autres fichiers de l'ouverture, nommés un par un. Un hook qui refuse se corrige ou se signale, jamais `--no-verify`.
 2. Rendre la liste de ce qui a été créé, modifié et relié, et le contenu de SUJETS.md.
-3. Proposer, en fin de réponse, le premier sujet dû : `ouvert`, déclencheur atteint, butoir le plus proche. Un seul.
+3. Proposer, en fin de réponse, le sujet dû de l'étape 5.2. Un seul.
