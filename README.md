@@ -79,6 +79,8 @@ Les pratiques qui n'ont pas encore marché dans deux projets sont rangées à pa
 
 ## Le jour 0, en une heure
 
+La skill [ouverture-projet](global/skills/ouverture-projet/SKILL.md) déroule les étapes 1 et 2, demande le type de projet et pose la carte des sujets, `SUJETS.md`, qui dit quand traiter chacun des autres. Sur un projet déjà commencé, elle adopte le modèle sans recopier ce qui existe. À tester : [ouvrir un projet par la carte des sujets](POUR-ALLER-PLUS-LOIN.md#ouvrir-un-projet-par-la-carte-des-sujets).
+
 1. **Vérifier l'environnement** : git, connexion au dépôt distant, langage, shell. Ce qui manque se règle maintenant, pas au premier envoi.
 2. **Copier le dossier [modele/](modele/)**, puis activer ses hooks avec `git config core.hooksPath .githooks` et les déclarer exécutables avec `git add --chmod=+x .githooks/pre-commit .githooks/pre-merge-commit .githooks/pre-push`. Sans cette dernière commande, le premier commit est refusé sous Windows. Git, le fichier de règles, les contrôles avant commit et l'exclusion des fichiers produits sont alors en place.
 3. **Décider : personnel ou à reprendre**, et choisir le langage en conséquence (règle 3). À tester : trancher aussi les décisions irréversibles ([la liste](POUR-ALLER-PLUS-LOIN.md#décisions-irréversibles-et-seuils-dexposition)).

@@ -134,6 +134,38 @@ Quel que soit l'outil, vérifie avant de commencer que tu peux exporter ton code
 - Mesure : pour chaque projet, l'outil choisi et la date de l'export vérifié.
 - Essai : le prochain projet démarré dans un builder.
 
+### Ouvrir un projet par la carte des sujets
+
+*À l'essai dans la skill [ouverture-projet](global/skills/ouverture-projet/SKILL.md).*
+
+Un projet numérique a une vingtaine de sujets : le besoin et les données, mais aussi l'accessibilité, la sauvegarde, le juridique, l'adoption. Les traiter tous au jour 0 alourdit l'ouverture et fait décider trop tôt. Les découvrir au fil de l'eau fait décider trop tard, quand le code a déjà choisi à ta place. La carte des sujets, `SUJETS.md`, donne à chacun deux bornes : un déclencheur, avant lequel on n'en parle pas, et un butoir, après lequel il est trop tard. Les deux sont des événements qu'on peut constater (la spec validée, le premier écran codé, le premier utilisateur autre que l'auteur), jamais « plus tard », qui n'arrive à aucune date qu'on voit.
+
+- L'agent propose un sujet quand son déclencheur est atteint, un seul à la fois, en fin de réponse. Avant une tâche qui franchirait le butoir d'un sujet ouvert, il s'arrête. Un report se fait jusqu'à un événement nommé.
+- Le type de projet, décidé d'abord, retire les sujets sans objet : un outil personnel n'a ni adoption ni diffusion.
+- La pile technique fait quatre sujets distincts, langage, interface, stockage et hébergement, parce qu'ils ne se décident pas au même moment. Chaque choix tranché devient un arbitrage du registre qui dit s'il est facile ou coûteux à défaire, et ce qui le rend facile : un format exportable, des tests de comportement, une logique isolée. Un choix coûteux demande l'accord explicite de l'humain.
+- Sur un projet déjà cadré, la skill adopte le modèle sans rien recopier : la spec renvoie aux fichiers existants, le CLAUDE.md existant garde ses règles en tête, et rien ne s'écrit avant l'accord sur la liste de ce qui change.
+- La passation écrit le prochain sujet dû, que la session suivante lit en premier.
+
+- Attendu : aucun sujet découvert après son butoir, et une ouverture qui ne pose que les questions dues.
+- Mesure : les sujets tranchés après leur butoir, et les défauts du registre qu'un sujet de la carte aurait évités.
+- Essai : le prochain projet d'application.
+
+### Cadrer le design par les moments et les principes
+
+*À l'essai dans la skill [cadrage-design](global/skills/cadrage-design/SKILL.md).*
+
+Un agent dessine des écrans corrects et sans intention : il suit la convention partout, ou son propre goût. Le cadrage donne au design des sources qu'on peut citer : une mission, des personas, des moments, des principes. Il vient d'un projet d'application où il a marché une fois, ce qui n'est pas encore une preuve.
+
+- Les moments sont distincts des parcours : un parcours décrit ce qu'on fait, un moment ce qu'on ressent. Les pics et les creux, la première ouverture, le premier échec, le retour après une absence, la fin, décident si l'application est gardée ou abandonnée. L'effort de design délibéré s'y concentre. Ailleurs, la convention suffit et coûte moins.
+- Les principes dérivent des étapes précédentes. Ceux qui ont la même source fusionnent, puis ils se classent par priorité : deux principes finissent toujours par se contredire, et le rang tranche sans débat.
+- Chaque choix tombe dans un tiroir : convention, tranché par la charte, ou goût. Seul le deuxième se justifie, en citant sa source. L'agent ne parle d'un choix que s'il contredit un principe ou si rien ne le tranche, ce qui garde ses réponses courtes.
+- Ce qui se mesure, contraste, taille des cibles, couleurs hors des jetons, se vérifie par un script du projet et non par un calcul recopié dans la réponse : un calcul recopié se trompe comme un chiffre tapé (règle 13).
+- Le dosage suit le type de projet. Un outil utilisé par d'autres reçoit une mission, un persona, ses moments clés et trois principes. Seule une application avec une identité visuelle passe par les mots, les références réelles et les maquettes.
+
+- Attendu : moins d'écrans refaits après leur premier codage, et des choix de design qui citent leur source.
+- Mesure : les écrans refaits et leur cause, d'après le registre, et la part des choix justifiés par la charte.
+- Essai : le prochain projet d'application.
+
 ### Séparer le plan de l'exécution
 
 *À l'essai dans la skill [chantier](global/skills/chantier/SKILL.md).*
