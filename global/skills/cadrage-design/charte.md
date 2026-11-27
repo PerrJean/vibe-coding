@@ -57,11 +57,19 @@ Classés par priorité : en conflit, le rang le plus haut l'emporte.
 
 ## 8. Mesures
 
+Remplie au premier écran codé, quel que soit le dosage. Avant : « rien à mesurer avant le premier écran codé ».
+
 - Jetons : <fichier des jetons de couleur, d'espacement et de typographie>
 - Commande : <commande du projet qui vérifie contrastes, cibles et couleurs hors jetons>
 - Dernière sortie : <date, résultat collé>
 
-## 9. Grille des décisions
+## 9. Maquettes
+
+| écran | options comparées | fichier |
+|---|---|---|
+| <...> | <...> | <chemin de la maquette> |
+
+## 10. Grille des décisions
 
 Seulement les choix tranchés par la charte.
 
@@ -69,7 +77,9 @@ Seulement les choix tranchés par la charte.
 |---|---|---|
 | <...> | <P1, M2> | <...> |
 
-## 10. Hypothèses à tester avec un vrai utilisateur
+### Hypothèses à tester avec un vrai utilisateur
+
+Remplie quel que soit le dosage.
 
 | hypothèse | ce qui la confirmerait | testée le | résultat |
 |---|---|---|---|
