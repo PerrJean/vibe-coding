@@ -20,9 +20,17 @@ design :
 La skill passation écrit dans PASSATION.md la ligne « Prochain sujet dû : <sujet>, butoir
 <événement> » quand le projet a un SUJETS.md.
 
+## Tranché
+
+- 2026-11-27, l'auteur du dépôt : le CLAUDE.md global, chargé dans toutes les sessions, ne garde
+  que la proposition d'ouverture-projet ; les règles des sujets et des choix de design vont dans le
+  CLAUDE.md du modèle, où elles ne sont chargées que dans un projet cadré.
+
 ## Fait
 
-- `global/CLAUDE.md` : section « Cadrage », après « Avant d'agir ».
+- `global/CLAUDE.md` : section « Cadrage », après « Avant d'agir », réduite à la proposition de la skill
+  ouverture-projet. Les règles des sujets et des choix de design sont dans `modele/CLAUDE.md`, section
+  « Cadrage » : un projet ouvert avec le modèle les reçoit par copie ou par fusion.
 - Skill passation, version 4.5 : une seule ligne « Prochain sujet dû », sous le titre de
   PASSATION.md, remplacée à chaque passation. Entre plusieurs sujets dus, le butoir qui vient le
   premier dans la liste des événements reconnus de SUJETS.md.
@@ -30,4 +38,5 @@ La skill passation écrit dans PASSATION.md la ligne « Prochain sujet dû : <su
 ## Reste
 
 - Faire marcher la skill passation modifiée dans deux projets avant de la dire terminée.
-- Fusionner à la main la section « Cadrage » dans le CLAUDE.md global du poste, qui est une copie.
+- Fusionner à la main la ligne de la section « Cadrage » dans le CLAUDE.md global du poste, qui est
+  une copie.
