@@ -26,6 +26,7 @@ Un événement par ligne, daté, ajouté le jour où il se produit.
 | vocabulaire | ouverture | premier fichier de code | ouvert | |
 | tests | ouverture | premier fichier de code | ouvert | |
 | langage | destination connue | premier fichier de code | ouvert | |
+| structure du code et contrats (blocs de l'app, chemin d'une donnée, échanges entre écrans et serveur, contrat d'entrée essayé sur une vraie source) | SPEC validée | premier fichier de code | ouvert | |
 | interface : web, PWA ou native | parcours écrit | premier écran codé | ouvert | |
 | stockage | modèle de données esquissé | première donnée réelle lue | ouvert | |
 | règles métier | première donnée réelle lue | mise en usage | ouvert | |

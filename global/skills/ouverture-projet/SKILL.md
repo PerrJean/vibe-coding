@@ -4,7 +4,7 @@ description: Ouvrir un projet selon le modèle vibe-coding : type de projet, cop
 ---
 # Ouverture de projet
 
-Version 1.0
+Version 1.1
 
 Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec une option recommandée et sa raison ; une question ouverte (chemin, nom, besoin) n'en a pas.
 
@@ -45,6 +45,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
    - `CLAUDE.md` existant : fusionné, jamais écrasé. Ses règles restent en tête, telles quelles ; les règles du modèle qui y manquent s'ajoutent après ; une règle du modèle qui contredit une règle existante ne s'ajoute pas et se signale ;
    - `SPEC.md` absent et besoin déjà décrit ailleurs : créé, chaque section renvoie au fichier et à la section existants (`Voir NOTES.md, « Le besoin »`), sans recopier ;
    - `SPEC.md`, `CONTRAT.md`, `PASSATION.md`, `registre/` existants : gardés tels quels ;
+   - `SUJETS.md` existant : gardé avec ses états ; chaque sujet de la carte du modèle qui y manque s'ajoute à sa place dans la carte, `ouvert` ;
    - `.gitignore`, `.gitattributes` existants : les lignes du modèle qui y manquent s'ajoutent à la fin ;
    - environnement, hooks, `verifier`, liste des termes interdits : comme à l'étape 2, sans remplacer un fichier existant.
 3. Un choix technique déjà écrit (langage, interface, stockage, hébergement) : une fiche d'arbitrage (étape 4.6), avec sa réversibilité.
@@ -52,11 +53,12 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
 5. Écrire ce qui est accordé, puis étape 4.
 
 ## 4. SUJETS.md et registre
-1. Copier `modele/SUJETS.md`. Remplir la ligne « Type de projet ». Date du jour sur la ligne « ouverture ». Ajouter les événements déjà atteints, datés par `git log` ou par l'utilisateur, jamais supposés.
+1. Copier `modele/SUJETS.md`, avec chaque sujet de sa carte (existant : étape 3.2). Remplir la ligne « Type de projet ». Date du jour sur la ligne « ouverture ». Ajouter les événements déjà atteints, datés par `git log` ou par l'utilisateur, jamais supposés.
 2. État de chaque sujet :
    - `sans objet` : ceux accordés à l'étape 0 ;
    - `tranché` : un sujet entièrement traité ailleurs. Colonne « où » : le fichier et sa section, sans recopier la réponse ;
-   - `ouvert` : tous les autres. Un sujet traité en partie reste `ouvert`, colonne « où » : le fichier qui en traite une partie.
+   - `ouvert` : tous les autres. Un sujet traité en partie reste `ouvert`, colonne « où » : le fichier qui en traite une partie ;
+   - « structure du code et contrats » : jamais `sans objet`. `tranché` seulement si la structure est écrite, si CONTRAT.md décrit le code à venir et si l'utilisateur a essayé le contrat d'entrée sur une vraie source, date et source notées. Un CONTRAT.md de premier jet ou marqué « à revoir » le laisse `ouvert`, colonne « où » : CONTRAT.md.
 3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`. Quand l'un d'eux est dû, la proposition est cette skill.
 4. Déclencheur et butoir restent des événements de la liste du fichier. Jamais « plus tard », « avec l'UI » ni une date seule.
 5. Une réponse donnée pendant l'ouverture va dans la section « Tranché » d'une fiche du registre, au format de `registre/0000-convention.md` : étape `cadrage`, déclarée dans `0000-convention.md` à la place des lignes `<etape-…>` du gabarit (« ouverture du projet et choix tranchés avant le premier fichier de code ») ; statut `clos <date>` ; coûts vides. Le sujet passe à `tranché`, la colonne « où » nomme la fiche.
