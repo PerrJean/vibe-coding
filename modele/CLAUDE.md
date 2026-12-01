@@ -6,9 +6,11 @@ Modèle vibe-coding 4.3
 - Lis PASSATION.md et le dernier commit. Rien d'autre sans raison.
 - Avant de me poser une question, cherche la réponse dans registre/ (sections « Tranché »).
 - Une tâche par demande. Si la tâche touche plus de deux fichiers, dis-le.
+- Avant le premier fichier de code, vérifie toi-même trois points et propose ce qui manque, sans attendre que je te le rappelle : la structure est écrite (blocs de l'app, chemin d'une donnée, échanges entre écrans et serveur) ; CONTRAT.md décrit le code à venir, pas un premier jet ; j'ai essayé le contrat d'entrée sur une vraie source, et CONTRAT.md note la date et la source.
 
 ## Cadrage
 - Un sujet de SUJETS.md se propose quand son déclencheur est atteint, en fin de réponse, un seul à la fois. Avant une tâche qui franchit le butoir d'un sujet ouvert, arrête-toi et propose son questionnaire. Un report se fait jusqu'à un événement nommé.
+- Quand un choix se tranche, cherche « à revoir » dans les .md du projet. Dans le même commit, mets à jour tout document qui attendait ce choix et retire sa mention « à revoir ».
 - Classe chaque choix de design : convention, tranché par la charte, ou goût. Seul le deuxième se justifie, en citant sa source (P2, M3). Ne parle d'un choix que s'il contredit un principe ou si rien ne le tranche. Ce qui se mesure (contraste, taille des cibles, couleurs hors jetons) se vérifie par une commande.
 
 ## Code
