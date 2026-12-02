@@ -2,9 +2,9 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `modele` | `ouvert` | 60 | | `claude-opus-5-5` |
+| `defaut` | `guide` | `en cours` | 60 | | `claude-opus-5-5` |
 
-Proposition à trancher : rien n'est appliqué au modèle.
+Rien n'est appliqué au modèle : les trois règles sont à tester (voir « Tranché »).
 
 ## Constat
 
@@ -86,16 +86,27 @@ passer un vrai dépassement ; citer la fiche de la décision permet de relire l'
 
 ## Hors de la fiche
 
-- Le CHANGELOG ne reçoit une ligne qu'à l'application d'une règle acceptée.
+- Le texte proposé pour chaque règle reste ici, prêt pour le jour où elle passera dans le modèle.
 - Les projets déjà ouverts ont des copies de `CLAUDE.md` et `SUJETS.md` : le modèle ne les met
   pas à jour.
 - Une skill modifiée n'est terminée qu'après avoir marché dans deux projets.
 
-## À trancher
+## Tranché
 
-1. Chaque règle : appliquer au modèle, ranger d'abord dans « À tester » (partie G du guide), ou
-   écarter. Elles viennent d'un seul projet ; la partie G demande deux projets avant d'entrer dans
-   les règles.
-2. Règle 1 : un sujet et un événement de plus dans `SUJETS.md`, ou seulement la ligne de
-   `CLAUDE.md` et celle de la skill.
-3. Règle 2 : le mot « moment du parcours » (vocabulaire de cadrage-design) ou « écran ».
+- 2026-12-02, l'auteur du dépôt : les trois règles vont dans « À tester » (partie G du guide),
+  pas encore dans le modèle. Elles viennent d'un seul projet.
+- 2026-12-02, l'auteur du dépôt : règle 1, un sujet et un événement de plus dans `SUJETS.md`, en
+  plus des lignes de `CLAUDE.md` et de la skill chantier, quand elle passera dans les règles.
+- 2026-12-02, l'auteur du dépôt : règle 2, « moment du parcours », pas « écran ».
+
+## Fait
+
+- `POUR-ALLER-PLUS-LOIN.md`, partie G : deux pratiques à tester, « Lancer des chantiers d'écrans
+  en parallèle » (règles 1 et 2) et « Un contrôle mesure ce que sa décision nomme » (règle 3).
+- CHANGELOG, « À paraître » : une ligne.
+
+## Reste
+
+- Essayer les trois pratiques dans le projet d'origine, puis dans un deuxième projet.
+- Après deux projets où elles ont marché : appliquer au modèle les textes ci-dessus, dans une
+  nouvelle fiche qui renvoie à celle-ci.

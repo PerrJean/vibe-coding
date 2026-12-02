@@ -176,6 +176,30 @@ Un modèle de plan écrit la spec et fait la revue. Un modèle d'exécution écr
 - Mesure : le coût réel, les défauts ouverts après la clôture et le nombre de remontées, notés dans chaque fiche du registre.
 - Essai : les prochains chantiers menés avec la skill chantier.
 
+### Lancer des chantiers d'écrans en parallèle
+
+*À tester.*
+
+Le contrat d'un seul écran ne suffit pas pour travailler en parallèle. Sur un projet d'application, le sujet « structure du code et contrats » a été traité pour le premier écran. Les chantiers suivants ont inventé chacun leur contrat d'échanges, donc chacun attendait la fusion du précédent : quatre chantiers à la file. L'architecture en couches (moteur, stockage, serveur, écrans) aggravait les choses : chaque chantier de bout en bout traversait toutes les couches et retouchait les mêmes fichiers communs, la table des échanges et les types. C'est une observation dans un seul projet.
+
+- Avant de lancer deux chantiers d'écrans en même temps, CONTRAT.md décrit pour chaque écran ses échanges avec le serveur (requête, réponse, erreurs) et les fichiers qu'il écrit. Un chantier code contre ce contrat, sur des données fictives, sans attendre la fusion d'un autre. La carte des sujets reçoit un sujet de plus, les contrats de chaque écran, du premier écran codé jusqu'aux chantiers d'écrans en parallèle.
+- Au deuxième écran, chaque fichier commun aux couches se scinde en un fichier par moment du parcours. C'est le deuxième cas réel, pas une abstraction anticipée. Un chantier ajoute ses fichiers et ne modifie pas ceux d'un autre moment.
+- La fiche de chaque chantier nomme les fichiers qu'il crée ou modifie. Deux chantiers ouverts en même temps n'ont aucun fichier en commun ; sinon, le second attend la fusion du premier.
+
+- Attendu : des chantiers d'écrans menés en même temps, sans attente de fusion ni conflit.
+- Mesure : pour chaque chantier, la date d'ouverture, la date de fusion et les conflits rencontrés, notés dans sa fiche du registre.
+- Essai : le projet qui a fait le constat, puis le prochain projet d'application à plusieurs écrans.
+
+### Un contrôle mesure ce que sa décision nomme
+
+*À tester.*
+
+Un contrôle de `./verifier` vérifie une décision, et doit mesurer ce qu'elle nomme : même objet, même unité, même condition. Sur un projet d'application, la décision disait « moins de 100 ko téléchargés à la première ouverture ». Le contrôle additionnait tous les fichiers de tous les écrans, non compressés. Le premier écran pesait déjà 94 ko : le contrôle aurait refusé le deuxième écran sans que la décision soit enfreinte. Mesuré écran par écran, sur ce qui est envoyé, il aurait laissé passer. Le risque inverse existe : un contrôle trop étroit laisse passer un vrai dépassement. Le contrôle cite donc la fiche de sa décision, pour qu'on puisse relire l'un contre l'autre.
+
+- Attendu : aucun refus de `./verifier` sans que la décision contrôlée soit enfreinte, et aucun dépassement accepté.
+- Mesure : les refus de `./verifier` levés en corrigeant le contrôle plutôt que le code, d'après le registre.
+- Essai : le projet qui a fait le constat, puis le prochain projet qui a un budget de performance.
+
 ### L'effort par étape
 
 *Prévu, pas encore à l'essai.*
