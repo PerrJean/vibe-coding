@@ -2,11 +2,11 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `modele` | `ouvert` | 80 | | `claude-opus-5-5` |
+| `defaut` | `modele` | `en cours` | 80 | | `claude-opus-5-5` |
 
-Proposition. Cette fiche rassemble la matière ; elle ne modifie ni `modele/` ni `global/`. Chaque
-correctif se décide avec l'auteur du dépôt, puis s'applique dans une fiche à lui, qui renvoie à
-celle-ci. Le coût estimé ne couvre que la fiche.
+Cette fiche rassemble la matière ; elle ne modifie ni `modele/` ni `global/`. Les correctifs
+s'appliquent dans quatre fiches, une par famille, qui renvoient à celle-ci (voir « Tranché »). Le
+coût estimé ne couvre que cette fiche.
 
 Sources, toutes anonymisées :
 
@@ -441,4 +441,34 @@ Une question par choix ouvert ; l'option recommandée vient en premier.
 
 ## Tranché
 
-Aucune réponse encore.
+- 2026-12-04, l'auteur du dépôt : « 1a ». Une fiche d'application par famille : vérification
+  (section 1), CI et poste (2), skill `chantier` (3), coordination des sessions (4).
+- 2026-12-04, l'auteur du dépôt : question 2, « je dirais C, c'est à l'étape d'ajout dans le
+  modèle qu'il faut challenger si la règle est particulière ou générale ». Pas de passage par
+  « À tester » : chaque fiche d'application juge, leçon par leçon, si la règle vaut pour tout
+  projet ou pour un seul, et n'applique au modèle que les règles générales.
+- 2026-12-04, l'auteur du dépôt : « 3a ». Skill `chantier` : état de référence à l'étape 1 bis,
+  sauté si l'arbre est vert dans la liste partagée ; une suite complète à l'étape 8 ; le crochet
+  de fusion tient lieu d'étape 9, jouée seulement si le projet n'en a pas.
+- 2026-12-04, l'auteur du dépôt : « 4a ». Le gabarit de CI installe ce que le projet déclare et
+  échoue sinon ; en CI, un outil manquant est un échec. L'installation a lieu sur la machine de
+  la CI, jamais sur le poste.
+- 2026-12-04, l'auteur du dépôt : « 5a ». Un contrôle visuel mesuré en pixels avertit en CI et
+  fait foi sur le poste.
+- 2026-12-04, l'auteur du dépôt : « 6a ». La session maître fixe le nombre de sessions qui codent
+  sur la mémoire libre au lancement de la vague ; la règle chiffrée vient d'une mesure faite sur
+  la prochaine vague.
+- 2026-12-04, l'auteur du dépôt : « 7a ». Règles des sessions parallèles dans le guide, plus deux
+  lignes de la skill `chantier` (A1, B2). Avec la réponse 2, le guide les porte comme règles,
+  pas comme pratiques à tester.
+- 2026-12-04, l'auteur du dépôt : « 8a ». La veille des outils fera l'objet d'une fiche à part,
+  plus tard.
+
+## Reste
+
+- Ouvrir les quatre fiches d'application, une par famille, chacune avec son tri « général ou
+  particulier » leçon par leçon. La section 1 attend que le verrou, l'état vert partagé et le
+  mode `.md` aient tourné au projet A.
+- Une skill modifiée n'est terminée qu'après avoir marché dans deux projets (`CLAUDE.md` du
+  dépôt) : les fiches qui touchent `global/skills/` restent `en cours` jusque-là.
+- Clore cette fiche quand les quatre fiches d'application sont ouvertes.
