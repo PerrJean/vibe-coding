@@ -1,0 +1,44 @@
+# Contrôles du dépôt sur une machine neuve, appelés par verifier-depot.yml (Linux) et
+# verifier-macos.yml (macOS) : la garde de publication, le test de l'installateur de global/
+# dans un HOME jetable, puis ./verifier du modèle dans un projet jetable, avec le bash du système
+# (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
+name: controles
+
+on:
+  workflow_call:
+    inputs:
+      os:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  controles:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      # La garde refuse sans liste privée, et les vraies listes ne quittent pas le poste.
+      # La CI déclare une liste d'un seul terme introuvable : toutes les autres règles
+      # s'appliquent (secrets, chemins, adresses, nom de l'auteur, mode des hooks).
+      # Les termes privés ne sont contrôlés que par le hook, sur le poste.
+      - name: Garde de publication
+        run: |
+          liste="$RUNNER_TEMP/liste-ci.txt"
+          echo "terme-absent-$GITHUB_RUN_ID" > "$liste"
+          git config --add vibe.listes "$liste"
+          PYTHONIOENCODING=utf-8 python3 .githooks/garde_publication.py --disque
+          echo "garde de publication : OK"
+
+      # Simulation, installation, liens, python3, hooks, deuxième passage, contrôle de dérive :
+      # tout se joue dans un HOME jetable créé par le test lui-même.
+      - name: Installateur, HOME temporaire
+        run: ./outils/tester_installateur.sh
+
+      - name: ./verifier du modèle, bash du système
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
+          "$b" ./outils/tester_verifier.sh "$b"

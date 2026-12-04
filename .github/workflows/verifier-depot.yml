@@ -1,6 +1,9 @@
-# Contrôles du dépôt sur une machine neuve, Linux, et macOS si des scripts changent : la garde
-# de publication, puis le test de l'installateur de global/ (outils/tester_installateur.sh), dans
-# un HOME jetable, puis ./verifier du modèle dans un projet jetable (outils/tester_verifier.sh).
+# La CI qui décide de la fusion (CLAUDE.md, « Envoi ») : Linux seulement, où une machine est
+# toujours libre.
+# - linux : les contrôles de controles.yml sous Ubuntu.
+# - bash32 : ./verifier du modèle sous bash 3.2, le bash de macOS, dans un conteneur Linux. Les
+#   outils (grep, sed, awk) y restent ceux de GNU ; ceux de macOS sont couverts par
+#   verifier-macos.yml, indicatif.
 name: verifier-depot
 
 on:
@@ -12,56 +15,18 @@ permissions:
   contents: read
 
 jobs:
-  # macOS seulement quand l'envoi touche un dossier de scripts (outils/choisir_plateformes.sh) :
-  # un texte seul ne peut pas casser le bash 3.2, et une machine macOS peut attendre longtemps.
-  plateformes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      os: ${{ steps.choix.outputs.os }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - id: choix
-        name: Systèmes à jouer
-        env:
-          EVENEMENT: ${{ github.event_name }}
-          AVANT: ${{ github.event.before }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: ./outils/choisir_plateformes.sh
+  linux:
+    uses: ./.github/workflows/controles.yml
+    with:
+      os: ubuntu-latest
 
-  verifier:
-    needs: plateformes
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON(needs.plateformes.outputs.os) }}
-    runs-on: ${{ matrix.os }}
+  bash32:
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-
-      # La garde refuse sans liste privée, et les vraies listes ne quittent pas le poste.
-      # La CI déclare une liste d'un seul terme introuvable : toutes les autres règles
-      # s'appliquent (secrets, chemins, adresses, nom de l'auteur, mode des hooks).
-      # Les termes privés ne sont contrôlés que par le hook, sur le poste.
-      - name: Garde de publication
+      - name: ./verifier du modèle sous bash 3.2
         run: |
-          liste="$RUNNER_TEMP/liste-ci.txt"
-          echo "terme-absent-$GITHUB_RUN_ID" > "$liste"
-          git config --add vibe.listes "$liste"
-          PYTHONIOENCODING=utf-8 python3 .githooks/garde_publication.py --disque
-          echo "garde de publication : OK"
-
-      # Simulation, installation, liens, python3, hooks, deuxième passage, contrôle de dérive :
-      # tout se joue dans un HOME jetable créé par le test lui-même.
-      - name: Installateur, HOME temporaire
-        run: ./outils/tester_installateur.sh
-
-      # ./verifier du modèle dans un projet jetable (outils/tester_verifier.sh), avec le bash
-      # du système : sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle.
-      - name: ./verifier du modèle, bash du système
-        run: |
-          if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
-          "$b" ./outils/tester_verifier.sh "$b"
+          docker run --rm -v "$PWD:/depot" -w /depot bash:3.2 sh -c '
+            apk add --no-cache -q git python3 grep sed gawk coreutils findutils diffutils &&
+            bash ./outils/tester_verifier.sh bash'

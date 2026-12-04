@@ -15,7 +15,7 @@
 - Partie G du guide : deux pratiques à l'essai, ouvrir un projet par la carte des sujets, et cadrer le design par les moments et les principes. Le jour 0 du README renvoie à la skill ouverture-projet. Lexique : butoir, déclencheur, moment clé.
 - Partie G du guide, deux pratiques à tester tirées d'un projet d'application. Lancer des chantiers d'écrans en parallèle : le contrat de chaque écran écrit avant, un fichier par moment du parcours dans chaque couche commune dès le deuxième écran, et des fichiers nommés dans chaque fiche de chantier, sans fichier commun à deux chantiers ouverts. Un contrôle de `./verifier` mesure ce que nomme sa décision, et la cite.
 
-- CI du dépôt : macOS ne joue plus que si l'envoi touche un dossier de scripts (`modele/`, `global/`, `outils/`, `.github/`, `.githooks/`), ou si le workflow est lancé à la main ; Ubuntu joue toujours. `outils/choisir_plateformes.sh` fait le choix. Un texte seul ne peut pas casser le bash 3.2 de macOS, et la fusion d'une fiche du registre a attendu plus d'une demi-heure une machine macOS chez GitHub.
+- CI du dépôt : la fusion ne dépend plus que de machines Linux, toujours libres. `verifier-depot` joue les contrôles sous Ubuntu, puis `./verifier` du modèle sous bash 3.2, le bash de macOS, dans un conteneur Linux. `verifier-macos` les rejoue sous macOS quand un envoi touche un dossier de scripts, chaque lundi sur main et à la main ; il est indicatif et ne bloque pas la fusion. Les deux partagent `controles.yml`. Constat : en un après-midi, GitHub a annulé trois fois le job macOS faute de machine libre, sans qu'aucun test ait joué, et chaque fusion attendait sa relance.
 
 ## 4.3, 9 novembre 2026
 
