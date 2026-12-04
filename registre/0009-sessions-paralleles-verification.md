@@ -30,7 +30,7 @@ le poste, une CI laissée rouge par une passation. Les leçons se rangent en qua
    vérification complète aux étapes 1 bis, 8 et 9 ; le crochet de fusion la rejoue (ou presque,
    `--fusion`), le crochet d'envoi encore : jusqu'à cinq passages pour un chantier. Avec trois
    sessions, ces passages se chevauchent et chacun ralentit les autres. Leçons Aa, Ad, B1 à B3,
-   A15, A17, A4, A5.
+   A15, A17, A4, A5 ; piste Ak, laisser la suite complète à la seule CI.
 2. **Outils manquants.** Un verrou qui n'admet qu'une vérification complète à la fois ; un état
    vert partagé entre worktrees ; un mode « seulement des `.md` » ; une garde de diff qui sait
    juger une fusion. Leçons Aa, Ab, Ad, A7, B5.
@@ -38,8 +38,8 @@ le poste, une CI laissée rouge par une passation. Les leçons se rangent en qua
    diffèrent entre poste et CI ; un worktree neuf n'a pas ses dépendances ; la mémoire du poste
    borne le nombre de sessions ; la vérification visuelle n'a pas de serveur. Leçons Ae, Af, Ah,
    Ai, Aj, B7, A8.
-4. **Erreurs d'exécution.** Un garde-fou diffusé sans essai ; une passation écrite avant le
-   résultat de la CI ; un refus de crochet caché par un tube ; un accord demandé à chaque fusion.
+4. **Erreurs d'exécution.** Un garde-fou diffusé sans essai ; une CI rouge que la passation ne
+   signalait pas ; un refus de crochet caché par un tube ; un accord demandé à chaque fusion.
    Leçons Ac, Ag, A6, A20. Elles ne demandent pas d'outil, mais une règle courte et un contrôle.
 
 Le gain attendu le plus gros est dans les deux premières familles. Au projet B, plus d'une heure
@@ -141,6 +141,21 @@ lieu d'environ 390 s sous la charge des autres vérifications.
   arbre. Aa généralise ce correctif à tous les worktrees.
 - **Où.** Comme Aa.
 - **Mesure.** Comme Aa.
+
+### Ak — La CI seule juge de la suite complète (piste)
+
+- **Constat.** Projet A, 2026-12-04 : la CI joue la suite complète en 3 à 4 minutes, le poste en
+  5 à 6, et chaque suite sur le poste prend la mémoire et les cœurs des autres sessions (Ab).
+  Relevé de la session maître du projet A.
+- **Correctif.** Une branche n'est fusionnée dans main que si sa CI est verte. Les crochets locaux
+  restent légers : contrôles statiques et tests ciblés. La suite complète ne joue plus sur le
+  poste, sauf les tests que la CI saute (données locales, `tests/locaux.txt`), à jouer à part.
+  Retenue, cette piste rend en partie sans objet Aa, Ab et l'étape 8 de B3.
+- **Où.** `modele/verifier` et `modele/.githooks/` (modes des crochets de fusion et d'envoi) ;
+  `modele/CLAUDE.md`, « Envoi » ; `global/skills/chantier/SKILL.md`, étapes 8 et 9. À essayer
+  d'abord au projet A.
+- **Mesure.** Au projet A, sur une vague : aucune suite complète sur le poste, et pas plus de
+  rouges en CI après fusion qu'avant l'essai.
 
 ## 2. Infrastructure : CI, poste, worktrees
 
@@ -382,15 +397,19 @@ se touche qu'avec son accord ; elle réserve les numéros du registre.
 - **Où.** `global/skills/passation/SKILL.md` ; règles des sessions parallèles.
 - **Mesure.** Toutes les questions d'une vague tranchées en une séance.
 
-### Ag — Une session maître n'a fini que CI verte
+### Ag — La passation de la session maître relève la CI en cours
 
 - **Constat.** Projet A, 2026-12-04 : une session maître a écrit sa passation avant le résultat de
-  la CI, qui était rouge ; la vague suivante a commencé par la réparer.
-- **Correctif.** Une session maître n'a fini que CI verte sur la branche principale ; sa passation
-  écrit « main rendue » (verte, à jour avec le distant) pour la suivante.
-- **Où.** `global/skills/passation/SKILL.md` (condition d'archivage : la CI du dernier envoi est
-  verte, `gh run list --limit 1`) ; règles des sessions parallèles.
-- **Mesure.** Aucune vague ne commence sur une CI rouge.
+  la CI, qui était rouge, sans le signaler ; la vague suivante l'a découvert en route, puis a
+  commencé par la réparer.
+- **Correctif (amendé le 2026-12-04, voir « Tranché »).** La session maître n'attend pas la CI pour
+  finir. Sa passation écrit « main rendue » : main poussée, et le numéro de la CI en cours. La
+  session maître suivante lit d'abord ce résultat et répare un rouge avant toute fusion. La CI
+  prend 3 à 4 minutes que la relève n'a pas à attendre, et son résultat reste visible de tous.
+- **Où.** `global/skills/passation/SKILL.md` (« main rendue » et numéro de la CI) ; règles des
+  sessions parallèles (lire le résultat avant toute fusion). Fiche d'application
+  « coordination ».
+- **Mesure.** Aucune fusion d'une vague sur une main dont la CI est rouge.
 
 ### Ah, suite — Le brief d'une session à part prévoit les pièces communes
 
@@ -463,12 +482,17 @@ Une question par choix ouvert ; l'option recommandée vient en premier.
   pas comme pratiques à tester.
 - 2026-12-04, l'auteur du dépôt : « 8a ». La veille des outils fera l'objet d'une fiche à part,
   plus tard.
+- 2026-12-04, l'auteur du dépôt, transmis par la session maître du projet A : « Faisons déjà la
+  passation sans interdit d'un CI comme règle ». Ag est amendé : la session maître n'attend pas
+  la CI ; sa passation note main poussée et le numéro de la CI en cours, et la suivante répare un
+  rouge avant toute fusion. Ak entre comme piste de la famille « vérification », à essayer au
+  projet A.
 
 ## Reste
 
 - Ouvrir les quatre fiches d'application, une par famille, chacune avec son tri « général ou
   particulier » leçon par leçon. La section 1 attend que le verrou, l'état vert partagé et le
-  mode `.md` aient tourné au projet A.
+  mode `.md` aient tourné au projet A, et l'essai de la piste Ak.
 - Une skill modifiée n'est terminée qu'après avoir marché dans deux projets (`CLAUDE.md` du
   dépôt) : les fiches qui touchent `global/skills/` restent `en cours` jusque-là.
 - Clore cette fiche quand les quatre fiches d'application sont ouvertes.
