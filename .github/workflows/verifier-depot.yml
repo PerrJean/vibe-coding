@@ -1,6 +1,6 @@
-# Contrôles du dépôt sur une machine neuve, Linux et macOS : la garde de publication,
-# puis le test de l'installateur de global/ (outils/tester_installateur.sh), dans un HOME jetable,
-# puis ./verifier du modèle dans un projet jetable (outils/tester_verifier.sh).
+# Contrôles du dépôt sur une machine neuve, Linux, et macOS si des scripts changent : la garde
+# de publication, puis le test de l'installateur de global/ (outils/tester_installateur.sh), dans
+# un HOME jetable, puis ./verifier du modèle dans un projet jetable (outils/tester_verifier.sh).
 name: verifier-depot
 
 on:
@@ -12,11 +12,31 @@ permissions:
   contents: read
 
 jobs:
+  # macOS seulement quand l'envoi touche un dossier de scripts (outils/choisir_plateformes.sh) :
+  # un texte seul ne peut pas casser le bash 3.2, et une machine macOS peut attendre longtemps.
+  plateformes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      os: ${{ steps.choix.outputs.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: choix
+        name: Systèmes à jouer
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          AVANT: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: ./outils/choisir_plateformes.sh
+
   verifier:
+    needs: plateformes
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(needs.plateformes.outputs.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
