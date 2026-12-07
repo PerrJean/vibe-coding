@@ -45,6 +45,7 @@ Ag et A18 touchent aussi `global/skills/passation/SKILL.md` ; Aj touche
   personnel et pour un outil utilisé par d'autres, et la colonne « où » à `skill cadrage-design`.
 - Mesures à relever à la passation de la prochaine vague (fiche 0014).
 - Retouche de deux skills globales : accord de l'auteur du dépôt avant d'écrire.
+- 2026-12-07, fait : A4, convention du modèle (fusion c9c553c) ; A9, skill ouverture-projet 1.2 et Aj sauf le verrou, skill verification-prealable 1.1 (fusion 09cc66e) ; Ag amendé et A18, skill passation 4.7 (fusion 088fcea).
 
 ## Tranché
 
@@ -55,3 +56,5 @@ Ag et A18 touchent aussi `global/skills/passation/SKILL.md` ; Aj touche
 - 2026-12-07, l'auteur du dépôt : « oui, ajoute-les partout ». Fusion dans la branche principale dès
   qu'une branche est prête, sans branche de vague : `CLAUDE.md` du dépôt et du modèle, section
   « Git », et guide, partie D. Les skills (`chantier`, étape 9) suivront avec 0012.
+- 2026-12-07, l'auteur du dépôt, questionnaire des retouches de skills : passation « Les quatre », verification-prealable « Dépendances et mémoire », ouverture-projet et convention « Les deux ».
+- 2026-12-07, l'auteur du dépôt, sur la fiche 0047 du projet A : « Oui, s'il existe » : la passation de vague ajoute un paragraphe au journal de méthode du projet.

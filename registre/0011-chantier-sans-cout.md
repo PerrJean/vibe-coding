@@ -42,3 +42,8 @@ fait respecter. Le contrôle lit l'en-tête de la convention, pas un format prop
 - 2026-12-07, fait au modèle, point 1 : `./verifier` refuse une fiche `chantier` au statut
   `clos …` dont `cout_reel` est vide. L'en-tête se lit par le nom des colonnes, hors blocs de
   code ; une fiche sans l'en-tête de la convention est ignorée.
+- 2026-12-07, fait, point 2 : skill chantier 1.1, description et étape 0 (fusion c9c553c).
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt, questionnaire des retouches de skills : « Tout sauf l'attente » pour la skill chantier.

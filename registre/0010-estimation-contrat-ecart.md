@@ -45,3 +45,8 @@ demande seulement quand le projet a des écrans.
 ## Reste
 
 - Retouche d'une skill globale : accord de l'auteur du dépôt avant d'écrire.
+- 2026-12-07, fait : skill chantier 1.1 (entrée, étapes 1 et 10) et convention du modèle, « Mesure » (fusion c9c553c). Reste la mesure de « À tester ».
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt, questionnaire des retouches de skills : « Tout sauf l'attente » pour la skill chantier.

@@ -37,3 +37,4 @@ et le test, qui mesurait les glyphes, changeait de résultat.
   Af (`tests/pixels.txt` : non bloquants en CI, bloquants sur le poste), A8 et B7
   (`.claude/launch.json` : maquettes et app sur données fictives). `estampiller_modele.py` laisse
   les `.json` sans tampon. Restent la partie G du guide et la ligne de revue de la leçon 4.
+- 2026-12-07, fait : ligne de revue de la leçon 4, skill chantier 1.1, étape 7 (fusion c9c553c). `.claude/launch.json` retiré du modèle par l'audit (fusion bbbef0a).
