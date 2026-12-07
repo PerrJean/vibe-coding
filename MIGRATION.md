@@ -2,7 +2,7 @@
 
 Le modèle se copie dans un projet à son ouverture, puis rien ne le met à jour : le projet adapte ses fichiers, et une copie brute de la nouvelle version effacerait ces adaptations. Cette page dit, version par version, ce qui change dans les fichiers copiés et comment l'adopter.
 
-Les skills et les hooks de [global/](global/) n'ont rien à migrer. Ils vivent dans le dépôt, reliés à `~/.claude` : un `git pull` du dépôt les met à jour dans tous les projets à la fois.
+Les skills et les hooks de [global/](global/) n'ont rien à migrer. Ils vivent dans le dépôt, reliés à `~/.claude` : un `git pull` du dépôt les met à jour dans tous les projets à la fois. Seul `global/CLAUDE.md` est copié à l'installation, pas relié : ses lignes nouvelles, que nomme le CHANGELOG, se reportent à la main dans `~/.claude/CLAUDE.md`.
 
 ## La marche à suivre
 
