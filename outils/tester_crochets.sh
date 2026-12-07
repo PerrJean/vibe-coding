@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Teste les crochets de modele/.githooks/ (critères C1 à C6 de registre/0018) dans un projet
-# jetable tiré de modele/, crochets actifs, avec un dépôt distant nu local (origin).
+# Teste les crochets de modele/.githooks/ (critères C1 à C6 et C8 à C15 de registre/0018) dans un
+# projet jetable tiré de modele/, crochets actifs, avec un dépôt distant nu local (origin).
 #   outils/tester_crochets.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
-# Un faux node, en tête du PATH, note les tests reçus ; un faux gh rend la conclusion de CI posée
-# dans FAUX_GH_ETAT (« failure 123 », comme la requête -q de pre-merge-commit). Un PATH sans gh
-# couvre le cas gh absent. HOME pointe sur un dossier jetable dont la liste des termes interdits
-# tient un terme introuvable : le contrôle tourne. CI n'est pas posée.
-# Commits et envois passent par git, qui appelle les crochets. Seuls s'en passent l'historique de
-# départ (un défaut ancien, src/vieux.mjs, au-delà de la limite dure) et le secret de C3, venu
-# d'un poste sans crochets.
+# Un faux node, en tête du PATH, note les tests reçus, un journal par opération, et échoue sur le
+# test nommé dans FAUX_NODE_ECHEC ; un faux gh rend la conclusion de CI posée dans FAUX_GH_ETAT
+# (« failure 123 », comme la requête -q de ci_principale). Un PATH sans gh couvre le cas gh
+# absent. HOME pointe sur un dossier jetable dont la liste des termes interdits tient un terme
+# introuvable et un mot inventé ($TERME) : le contrôle tourne. CI n'est pas posée.
+# Commits et envois passent par git, qui appelle les crochets. S'en passent seulement
+# l'historique de départ (un défaut ancien, src/vieux.mjs, au-delà de la limite dure) et ce qui
+# vient « d'un poste sans crochets » (sans_crochets) : secrets, terme, contrat trop long.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
 bash_teste=${1:-bash}
@@ -18,12 +19,17 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 projet=$tmp/projet
 cp -R "$depot/modele" "$projet"
-unset CI GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE XDG_CONFIG_HOME
+unset CI GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE XDG_CONFIG_HOME FAUX_NODE_ECHEC FAUX_GH_ETAT
 export GIT_EDITOR=true
 
 # Faux outils. bin : node, et bash qui mène au bash testé (les crochets appellent « bash »).
 mkdir -p "$tmp/bin" "$tmp/gh" "$tmp/aucun" "$tmp/maison/.config"
-printf '#!/bin/sh\necho "$*" >> "%s/node.log"\n' "$tmp" > "$tmp/bin/node"
+cat > "$tmp/bin/node" <<FIN
+#!/bin/sh
+echo "\$*" >> "\${FAUX_NODE_JOURNAL:-$tmp/node.log}"
+if [ -n "\${FAUX_NODE_ECHEC:-}" ]; then case "\$*" in *"\$FAUX_NODE_ECHEC"*) exit 1 ;; esac; fi
+exit 0
+FIN
 printf '#!/bin/sh\necho "$*" >> "%s/bash.log"\nexec "%s" "$@"\n' "$tmp" "$bash_chemin" > "$tmp/bin/bash"
 printf '#!/bin/sh\necho "$*" >> "%s/gh.log"\necho "${FAUX_GH_ETAT:-}"\n' "$tmp" > "$tmp/gh/gh"
 chmod +x "$tmp/bin/node" "$tmp/bin/bash" "$tmp/gh/gh"
@@ -48,7 +54,9 @@ chemin_sans_gh() {
 PATH_SANS_GH="$tmp/bin:$(chemin_sans_gh)"
 export PATH="$tmp/bin:$tmp/gh:$PATH"
 export HOME=$tmp/maison
-echo "terme-introuvable-0018" > "$HOME/.config/termes-interdits.txt"
+TERME=zorglubique
+printf 'terme-introuvable-0018\n%s\n' "$TERME" > "$HOME/.config/termes-interdits.txt"
+SECRET_LIGNE=$(printf 'const %s%s = "%s";' tok en abcdefgh12345678)
 "$bash_teste" -c 'echo "bash testé : $BASH_VERSION"'
 
 echecs=0
@@ -58,13 +66,13 @@ verifie() { # message, puis la commande
   local msg=$1; shift
   if "$@"; then ok "$msg"; else ko "$msg"; fi
 }
-# Opération sous crochets : sortie dans <nom>.txt, code dans <nom>.code, tests reçus dans <nom>.node.
+# Opération sous crochets, entrée vide : sortie dans <nom>.txt, code dans <nom>.code, tests reçus
+# par node pendant cette seule opération dans <nom>.node.
 operation() {
   local nom=$1; shift
-  : > "$tmp/node.log"
-  "$@" > "$tmp/$nom.txt" 2>&1
+  : > "$tmp/$nom.node"
+  FAUX_NODE_JOURNAL="$tmp/$nom.node" "$@" < /dev/null > "$tmp/$nom.txt" 2>&1
   echo $? > "$tmp/$nom.code"
-  cp "$tmp/node.log" "$tmp/$nom.node"
 }
 montrer() { tail -n 20 "$tmp/$1.txt" | sed 's/^/         /'; }
 accepte() { # message, opération
@@ -80,19 +88,24 @@ journal() { # message, opération, puis la commande : en cas d'échec, montre le
 recu() { grep -qF -- "$2" "$tmp/$1.node"; }      # opération, fichier de test
 non_recu() { ! recu "$1" "$2"; }
 appels() { grep -c . "$tmp/$1.node"; }
-ensemble() { grep -F -- "$2" "$tmp/$1.node" | grep -qF -- "$3"; }  # deux tests dans un même appel
+tous_recus() { recu "$1" alpha.test.mjs && recu "$1" beta.test.mjs && recu "$1" gamma.test.mjs; }
 dit() { grep -qF -- "$2" "$tmp/$1.txt"; }
 tait() { ! dit "$1" "$2"; }
+# Le refus vient du seul défaut ancien : il est cité, et c'est le seul ÉCHEC de la sortie.
+cause_vieux() { dit "$1" "src/vieux.mjs : 900 lignes" && [ "$(grep -c 'ÉCHEC' "$tmp/$1.txt")" = 1 ]; }
 distant() { git --git-dir="$tmp/distant.git" rev-parse -q --verify "refs/heads/$1"; }
 sur_distant() { [ "$(distant "$1")" = "$(git rev-parse "$1")" ]; }
 absent_distant() { ! distant "$1" >/dev/null; }
 en_fusion() { git rev-parse -q --verify MERGE_HEAD >/dev/null; }
 est_fusion() { git rev-parse -q --verify HEAD^2 >/dev/null; }
-# Ajoute une ligne à un fichier et committe, crochets actifs. Un refus ici est un préalable manqué.
-modifier() {
-  echo "$2" >> "$1"; git add "$1"
-  git commit -qm "$2" > "$tmp/commit.txt" 2>&1 || { ko "préalable : commit de $1 refusé"; montrer commit; }
+gros() { local i=0; while [ $i -lt 900 ]; do echo "export const v$i = $i;"; i=$((i + 1)); done; }
+# Commit crochets actifs. Un refus ici est un préalable manqué.
+committer() {
+  git commit -qm "$1" > "$tmp/commit.txt" 2>&1 || { ko "préalable : commit « $1 » refusé"; montrer commit; }
 }
+modifier() { echo "$2" >> "$1"; git add "$1"; committer "$2"; }  # ajoute une ligne et committe
+# Commit ou envoi venu d'un poste sans crochets.
+sans_crochets() { git -c core.hooksPath="$tmp/aucun" "$@" > /dev/null 2>&1; }
 
 echo "== Mise en place, crochets inactifs"
 cd "$projet" || exit 2
@@ -108,8 +121,11 @@ git config commit.gpgsign false; git config core.autocrlf false
 git add -A
 for h in .githooks/*; do case ${h##*/} in *.*) ;; *) git add --chmod=+x "$h" ;; esac; done
 git add --chmod=+x verifier
+# Lien symbolique, posé dans l'index : ne dépend pas de core.symlinks (C10).
+git update-index --add --cacheinfo "120000,$(printf 'src/alpha.mjs' | git hash-object -w --stdin),lien"
 git commit -qm départ
-i=0; while [ $i -lt 900 ]; do echo "export const v$i = $i;"; i=$((i + 1)); done > src/vieux.mjs
+git checkout -q -- lien 2>/dev/null
+gros > src/vieux.mjs
 git add src/vieux.mjs
 git commit -qm "défaut ancien : src/vieux.mjs au-delà de la limite dure"
 git branch travail/c1
@@ -135,13 +151,15 @@ journal "C1 : gamma.test.mjs non lancé (hors plage)" c1 non_recu c1 gamma.test.
 verifie "préalable : les crochets tournent sous le bash testé" test -s "$tmp/bash.log"
 
 echo "== C1 : deux branches dans un envoi, une vérification par réf."
+# travail/m2 est sortie : ses tests tournent ; ceux de travail/m1, non sortie, non (spec 11).
 git checkout -q -b travail/m1 origin/main; modifier src/alpha.mjs "// m1"
 git checkout -q -b travail/m2 origin/main; modifier src/beta.mjs "// m2"
 operation c1-deux git push origin travail/m1 travail/m2
 accepte "C1 : envoi de deux branches accepté" c1-deux
 verifie "C1 : travail/m1 et travail/m2 sur le distant" eval 'sur_distant travail/m1 && sur_distant travail/m2'
-journal "C1 : alpha.test.mjs et beta.test.mjs lancés" c1-deux eval 'recu c1-deux alpha.test.mjs && recu c1-deux beta.test.mjs'
-journal "C1 : jamais dans le même appel (une plage par réf.)" c1-deux eval '! ensemble c1-deux alpha.test.mjs beta.test.mjs'
+journal "C1 : beta.test.mjs lancé (travail/m2, sortie)" c1-deux recu c1-deux beta.test.mjs
+journal "C1 : alpha.test.mjs non lancé (travail/m1, non sortie)" c1-deux non_recu c1-deux alpha.test.mjs
+verifie "C1 : travail/m1 annonce « tests non joués »" dit c1-deux "tests non joués"
 journal "C1 : gamma.test.mjs non lancé" c1-deux non_recu c1-deux gamma.test.mjs
 
 echo "== C1 : suppression d'une branche distante, rien à vérifier"
@@ -166,32 +184,138 @@ journal "C2 : gamma.test.mjs non lancé (hors plage)" c2 non_recu c2 gamma.test.
 
 echo "== C3 : secret ajouté dans la plage"
 git checkout -q -b travail/c3 origin/main
-cle=$(printf '%s%s' tok en)
-printf 'const %s = "%s";\n' "$cle" "abcdefgh12345678" >> src/gamma.mjs
-git add src/gamma.mjs
-git -c core.hooksPath="$tmp/aucun" commit -qm "secret venu d'un poste sans crochets"
+echo "$SECRET_LIGNE" >> src/gamma.mjs; git add src/gamma.mjs
+sans_crochets commit -qm "secret venu d'un poste sans crochets"
 operation c3 git push -u origin travail/c3
 refuse "C3 : poussée refusée" c3
 verifie "C3 : travail/c3 absente du distant" absent_distant travail/c3
-verifie "C3 : le refus nomme un secret" dit c3 secret
+verifie "C3 : le refus nomme un secret" dit c3 "secret probable"
 verifie "C3 : le refus ne vient pas du défaut ancien (src/vieux.mjs non cité)" tait c3 vieux.mjs
+
+echo "== C9 : branche dont le nom contient « chantier », test de la plage en échec"
+git checkout -q -b claude/chantier-x origin/main; modifier src/beta.mjs "// c9 x"
+operation c9-chantier env FAUX_NODE_ECHEC=beta.test.mjs git push origin claude/chantier-x
+accepte "C9 : claude/chantier-x, poussée acceptée" c9-chantier
+verifie "C9 : claude/chantier-x, échec annoncé NON bloquant" dit c9-chantier "NON bloquant"
+journal "C9 : beta.test.mjs lancé" c9-chantier recu c9-chantier beta.test.mjs
+# HEAD détachée sur le même commit : c'est le nom de la branche poussée qui décide.
+git checkout -q -b claude/chantier-y origin/main; modifier src/beta.mjs "// c9 y"
+git checkout -q --detach
+operation c9-detache env FAUX_NODE_ECHEC=beta.test.mjs git push origin claude/chantier-y
+accepte "C9 : HEAD détachée, claude/chantier-y poussée : acceptée" c9-detache
+verifie "C9 : HEAD détachée, échec annoncé NON bloquant" dit c9-detache "NON bloquant"
+git checkout -q -b claude/autre-c9 origin/main; modifier src/beta.mjs "// c9 autre"
+operation c9-autre env FAUX_NODE_ECHEC=beta.test.mjs git push origin claude/autre-c9
+refuse "C9 : claude/autre-c9, poussée refusée" c9-autre
+verifie "C9 : claude/autre-c9, refus dû aux tests" dit c9-autre "tests en échec"
+verifie "C9 : claude/autre-c9 absente du distant" absent_distant claude/autre-c9
+
+echo "== Spec 7 : commit sur claude/chantier-rapide, test en échec"
+git checkout -q -b claude/chantier-rapide origin/main
+echo "// rapide" >> src/beta.mjs; git add src/beta.mjs
+operation s7-rapide env FAUX_NODE_ECHEC=beta.test.mjs git commit -qm rapide
+accepte "Spec 7 : commit accepté" s7-rapide
+verifie "Spec 7 : échec annoncé NON bloquant" dit s7-rapide "NON bloquant"
+git reset -q --hard
+
+echo "== C10 : lien symbolique devenu fichier, avec un secret"
+git checkout -q -b travail/c10 origin/main
+git update-index --cacheinfo "100644,$(echo "$SECRET_LIGNE" | git hash-object -w --stdin),lien"
+sans_crochets commit -qm "lien devenu fichier, poste sans crochets"
+git checkout -q -- lien 2>/dev/null
+verifie "préalable : lien changé de type (T) dans la plage" \
+  test "$(git diff --name-only --diff-filter=T origin/main HEAD)" = lien
+operation c10 git push origin travail/c10
+refuse "C10 : poussée refusée" c10
+verifie "C10 : travail/c10 absente du distant" absent_distant travail/c10
+verifie "C10 : le refus nomme un secret" dit c10 "secret probable"
+
+echo "== C11 : secret ajouté puis retiré dans la plage"
+git checkout -q -b travail/c11 origin/main
+echo "$SECRET_LIGNE" >> src/alpha.mjs; git add src/alpha.mjs
+sans_crochets commit -qm "secret ajouté, poste sans crochets"
+git show HEAD~1:src/alpha.mjs > src/alpha.mjs; git add src/alpha.mjs
+committer "secret retiré"
+operation c11 git push origin travail/c11
+refuse "C11 : poussée refusée" c11
+verifie "C11 : travail/c11 absente du distant" absent_distant travail/c11
+verifie "C11 : le refus nomme un secret" dit c11 "secret probable"
+
+echo "== C12 : terme interdit dans TIP, puis sur le disque seulement"
+git checkout -q -b travail/c12 origin/main
+echo "// $TERME" >> src/gamma.mjs; git add src/gamma.mjs
+sans_crochets commit -qm "terme, poste sans crochets"
+git show HEAD~1:src/gamma.mjs > src/gamma.mjs   # disque propre, TIP fautif
+operation c12 git push origin travail/c12
+refuse "C12 : terme dans TIP, disque propre : poussée refusée" c12
+verifie "C12 : le refus nomme un terme interdit" dit c12 "terme interdit"
+git checkout -q -- src/gamma.mjs
+git checkout -q -b travail/c12-disque origin/main
+modifier src/gamma.mjs "// c12 propre"
+echo "// $TERME" >> src/gamma.mjs               # disque fautif, TIP propre
+operation c12-disque git push origin travail/c12-disque
+accepte "C12 : terme sur le disque seulement : poussée acceptée" c12-disque
+git checkout -q -- src/gamma.mjs
+
+echo "== Spec 2 : fichiers de la plage lus dans TIP, pas sur le disque"
+git checkout -q -b travail/tip-gros origin/main
+gros >> src/alpha.mjs; git add src/alpha.mjs
+sans_crochets commit -qm "alpha au-delà de la limite dure, poste sans crochets"
+git show HEAD~1:src/alpha.mjs > src/alpha.mjs   # disque court, TIP trop long
+operation s2-tip git push origin travail/tip-gros
+refuse "Spec 2 : src/alpha.mjs trop long dans TIP, court sur le disque : refusée" s2-tip
+verifie "Spec 2 : le refus nomme src/alpha.mjs (901 lignes)" dit s2-tip "src/alpha.mjs : 901 lignes"
+git checkout -q -- src/alpha.mjs
+git checkout -q -b travail/disque-gros origin/main
+modifier src/alpha.mjs "// court dans TIP"
+gros >> src/alpha.mjs                           # disque trop long, TIP court
+operation s2-disque git push origin travail/disque-gros
+accepte "Spec 2 : src/alpha.mjs trop long sur le disque seulement : acceptée" s2-disque
+git checkout -q -- src/alpha.mjs
+
+echo "== C13 : CONTRAT.md trop long dans BASE, plage qui ne le touche pas"
+git checkout -q -b travail/c13 origin/main
+i=0; while [ $i -lt 120 ]; do echo "- clause $i"; i=$((i + 1)); done >> CONTRAT.md
+git add CONTRAT.md
+sans_crochets commit -qm "contrat trop long, poste sans crochets"
+sans_crochets push -q origin travail/c13
+verifie "préalable : travail/c13 sur le distant" sur_distant travail/c13
+echo "// c13" >> src/alpha.mjs; git add src/alpha.mjs
+sans_crochets commit -qm "c13"   # pre-commit lit CONTRAT.md dans l'index : il refuserait
+operation c13 git push origin travail/c13
+accepte "C13 : poussée acceptée" c13
+
+echo "== C14 : poussée d'une branche non sortie, test rouge dans la plage"
+git checkout -q -b travail/c14 origin/main; modifier src/beta.mjs "// c14"
+git checkout -q main
+operation c14 env FAUX_NODE_ECHEC=beta.test.mjs git push origin travail/c14
+accepte "C14 : poussée acceptée" c14
+verifie "C14 : avertissement « tests non joués »" dit c14 "tests non joués"
+journal "C14 : beta.test.mjs non lancé sur le poste" c14 non_recu c14 beta.test.mjs
 
 echo "== C4 : poussée de main, vérification complète"
 git checkout -q main
 operation c4 git push origin main
-refuse "C4 : poussée de main refusée : la vérification complète voit le défaut ancien" c4
-verifie "C4 : src/vieux.mjs cité" dit c4 vieux.mjs
-journal "C4 : tous les tests lancés" c4 eval 'recu c4 alpha.test.mjs && recu c4 beta.test.mjs && recu c4 gamma.test.mjs'
+refuse "C4 : poussée de main refusée" c4
+verifie "C4 : refus dû au seul défaut ancien (src/vieux.mjs, seul ÉCHEC)" cause_vieux c4
+journal "C4 : tous les tests lancés, en un appel" c4 eval '[ "$(appels c4)" = 1 ] && tous_recus c4'
 git checkout -q -b travail/c4 origin/main; modifier src/gamma.mjs "// c4"
 git checkout -q main
 operation c4-deux git push origin main travail/c4
-refuse "C4 : main et une branche dans un envoi : refusé (défaut ancien)" c4-deux
-journal "C4 : une seule vérification, complète" c4-deux eval '[ "$(appels c4-deux)" = 1 ] && recu c4-deux alpha.test.mjs && recu c4-deux beta.test.mjs && recu c4-deux gamma.test.mjs'
+refuse "C4 : main et une branche dans un envoi : refusé" c4-deux
+verifie "C4 : refus dû au seul défaut ancien (src/vieux.mjs, seul ÉCHEC)" cause_vieux c4-deux
+journal "C4 : une seule vérification, complète" c4-deux eval '[ "$(appels c4-deux)" = 1 ] && tous_recus c4-deux'
 verifie "C4 : travail/c4 absente du distant" absent_distant travail/c4
+
+echo "== C15 : pre-push lancé à la main, sans entrée de Git"
+operation c15 bash .githooks/pre-push origin "$tmp/distant.git"
+refuse "C15 : vérification complète : refus" c15
+verifie "C15 : refus dû au seul défaut ancien (src/vieux.mjs, seul ÉCHEC)" cause_vieux c15
+journal "C15 : tous les tests lancés" c15 tous_recus c15
 
 echo "== Défaut ancien retiré de main (les fusions jouent ./verifier --fusion)"
 git rm -q src/vieux.mjs
-git commit -qm "retrait du défaut ancien" > "$tmp/commit.txt" 2>&1 || { ko "préalable : retrait refusé"; montrer commit; }
+committer "retrait du défaut ancien"
 git branch travail/cible main
 
 # Fusion de $1 dans $2 arrêtée en conflit sur conflit.txt, puis résolue et indexée : le commit
@@ -205,6 +329,10 @@ conflit() {
   git merge "$source" > /dev/null 2>&1
   if en_fusion; then echo "résolu $n" > conflit.txt; git add conflit.txt
   else ko "préalable : la fusion de $source dans $cible ne s'arrête pas en conflit"; fi
+}
+# Branche $1 tirée de main avec un fichier à elle, committé ; retour sur main.
+branche_fichier() {
+  git checkout -q -b "$1" main; echo "$1" > "$2"; git add "$2"; committer "$1"; git checkout -q main
 }
 
 echo "== C5 : fusion en conflit conclue sur main, CI rouge"
@@ -242,10 +370,8 @@ verifie "C5 : gh absent, averti" dit c5-sans-gh "gh absent"
 verifie "C5 : commit de fusion créé" est_fusion
 
 echo "== C6 : fusion sans conflit sur main, CI rouge"
-git checkout -q -b travail/c6 main
-echo c6 > c6.txt; git add c6.txt
-git commit -qm c6 > "$tmp/commit.txt" 2>&1 || { ko "préalable : commit c6 refusé"; montrer commit; }
 git checkout -q main
+branche_fichier travail/c6 c6.txt
 avant=$(git rev-parse HEAD)
 operation c6-rouge env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit travail/c6
 refuse "C6 : CI rouge, fusion refusée" c6-rouge
@@ -261,13 +387,37 @@ fi
 git merge --abort 2>/dev/null
 
 echo "== C6 : depuis reparation/c6, CI rouge"
-git checkout -q -b reparation/c6 main
-echo r > c6b.txt; git add c6b.txt
-git commit -qm r6 > "$tmp/commit.txt" 2>&1 || { ko "préalable : commit r6 refusé"; montrer commit; }
-git checkout -q main
+branche_fichier reparation/c6 c6b.txt
 operation c6-reparation env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit reparation/c6
 accepte "C6 : réparation, fusion acceptée" c6-reparation
 verifie "C6 : reparation/c6 fusionnée dans main" test "$(git rev-parse -q --verify HEAD^2)" = "$(git rev-parse reparation/c6)"
+
+echo "== C8 : réparation reconnue au mot « reparation », CI rouge"
+branche_fichier claude/reparation-x c8x.txt
+operation c8-x env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit claude/reparation-x
+accepte "C8 : claude/reparation-x, fusion sans conflit acceptée" c8-x
+verifie "C8 : claude/reparation-x fusionnée" test "$(git rev-parse -q --verify HEAD^2)" = "$(git rev-parse claude/reparation-x)"
+git merge --abort 2>/dev/null
+conflit claude/reparation-y main 6
+operation c8-y env FAUX_GH_ETAT="failure 123" git commit --no-edit
+accepte "C8 : claude/reparation-y, fusion en conflit conclue : acceptée" c8-y
+git merge --abort 2>/dev/null
+git checkout -q main
+branche_fichier claude/reparation-z c8z.txt
+operation c8-sha env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit "$(git rev-parse claude/reparation-z)"
+accepte "C8 : commit de claude/reparation-z fusionné par son sha : accepté" c8-sha
+git merge --abort 2>/dev/null
+git checkout -q main
+branche_fichier claude/autre-c8 c8a.txt
+avant=$(git rev-parse HEAD)
+operation c8-autre env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit claude/autre-c8
+refuse "C8 : claude/autre-c8, fusion sans conflit refusée" c8-autre
+verifie "C8 : main inchangée" test "$(git rev-parse HEAD)" = "$avant"
+git merge --abort 2>/dev/null
+conflit claude/autre-c8b main 7
+operation c8-autre-conflit env FAUX_GH_ETAT="failure 123" git commit --no-edit
+refuse "C8 : claude/autre-c8b, fusion en conflit conclue : refusée" c8-autre-conflit
+git merge --abort 2>/dev/null
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]
