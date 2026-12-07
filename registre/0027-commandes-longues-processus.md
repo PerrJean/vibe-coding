@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `ouvert` | 30 | | `claude-opus-5-5` |
+| `defaut` | `global` | `en cours` | 30 | | `claude-opus-5-5` |
 
 Leçon du projet A, incident du 2026-12-07, transmise le même jour. Nature `defaut` : la
 convention n'a pas de nature « leçon », un défaut du modèle en tient lieu. Numéro réservé par la
@@ -54,3 +54,14 @@ skills `passation` (section 2, point 3) et `chantier` (étape 9), versions des s
   session arrêté.
 - Mesure : à la passation de vague, les envois relancés et les arrêts de processus de la vague,
   relevés dans la ligne « Mesures » (fiche 0014).
+
+## Fait
+
+- 2026-12-07 : section « Commandes longues » dans `global/CLAUDE.md` et `modele/CLAUDE.md` ; skill
+  passation 4.8 (section 2, point 3) et skill chantier 1.2 (étape 9) ; `guide/migration.md` et
+  CHANGELOG. Reste la mesure, et le report de la section dans le `CLAUDE.md` global du poste.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt : « Partout » : `global/CLAUDE.md`, `modele/CLAUDE.md` et une ligne
+  dans chacune des skills passation et chantier ; les textes proposés, « Validés ».
