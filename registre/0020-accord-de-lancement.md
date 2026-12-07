@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `guide` | `ouvert` | 15 | | `claude-opus-5-5` |
+| `defaut` | `guide` | `en cours` | 15 | | `claude-opus-5-5` |
 
 Groupe : consigne de session maître. Source : note de transmission du projet A (2026-12-07),
 leçon 7.
@@ -38,6 +38,12 @@ Consigne type de session maître (guide, partie G, ou fiche 0021) ; pour (b), r�
 
 Général pour toute session maître de cet outil. Le comportement du filtre peut changer avec
 l'outil : la consigne le décrit sans le citer.
+
+## Reste
+
+- Fait le 2026-12-07 : la consigne de session maître du guide (partie D, « Sessions parallèles »)
+  demande l'accord sur la liste nommée des sessions.
+- Mesure à relever à la passation de la prochaine vague : lancements prévus refusés.
 
 ## Tranché
 

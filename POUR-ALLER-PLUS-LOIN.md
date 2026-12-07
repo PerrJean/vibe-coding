@@ -62,6 +62,7 @@ Une vague, c'est une session maître et des sessions à part qui travaillent en 
 
 La consigne de la session maître, avant et pendant la vague :
 
+- **Elle demande à l'humain l'accord de lancer la liste nommée des sessions.** L'outil peut refuser de lancer une session que l'humain n'a pas demandée en ses propres mots : dans ce projet, deux lancements sur trois ont été refusés. Une liste validée vaut accord pour ces sessions-là, pas pour d'autres. On n'affaiblit aucun réglage de l'outil pour éviter le refus.
 - **Elle fixe le nombre de sessions qui codent d'après la mémoire libre**, relevée au lancement. Une session qui ne fait que lire ou écrire du texte ne compte pas. Huit sessions sur un portable de 7,4 Go ont laissé 0,3 Go libres, et une fusion a pris 2 007 s au lieu d'environ 390 s. Le seuil chiffré viendra d'une mesure faite sur une vague.
 - **Elle réserve les numéros du registre** dans la consigne de chaque session. Sans cela, trois sessions allaient prendre le même numéro de fiche.
 - **Elle prépare les absences.** Avant de partir, l'humain valide une file de tâches, et la session maître lance d'avance les sessions de la file : en son absence, l'outil peut refuser d'en lancer une depuis un tour qu'aucun humain n'a écrit. Pendant l'absence, rien d'irréversible. Pour un choix visible, l'option la plus facile à défaire, notée « à confirmer ».
@@ -76,7 +77,7 @@ La consigne de chaque session à part :
 - **Son brief nomme les sessions sœurs dont elle dépend, et la question à leur poser en premier.** Elle apprend d'abord ce qui conditionne son travail, au lieu de le découvrir à la fusion.
 - **Elle ne fusionne pas.** Elle intègre la branche principale dans sa branche, rejoue la vérification et dit « prêt ». Deux sessions qui fusionnent chacune leur chantier finissent par croiser leurs fusions.
 
-Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun numéro en double, moins de cinq messages par session à part, toutes les questions d'une vague tranchées en une séance, aucune fusion sur une branche principale rouge. Une mesure qui manque sa cible remet la règle en question.
+Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun lancement prévu refusé, aucun numéro en double, moins de cinq messages par session à part, toutes les questions d'une vague tranchées en une séance, aucune fusion sur une branche principale rouge. Une mesure qui manque sa cible remet la règle en question.
 
 ## E. La mesure et les arrêts
 
