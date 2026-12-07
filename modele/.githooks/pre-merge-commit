@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Modèle vibe-coding 4.3
+# Modèle vibe-coding 4.4
 # Avant chaque fusion : tout le dépôt, et tous les tests sauf les lents (tests/lents.txt),
 # bloquants. Dix minutes au plus : au-delà, ranger des tests dans tests/lents.txt.
 # Une fusion dans la branche principale est refusée si sa dernière CI terminée est rouge, sauf

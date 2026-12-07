@@ -1,6 +1,6 @@
 # Passation
 
-Modèle vibe-coding 4.3
+Modèle vibe-coding 4.4
 
 Une section par session, la plus récente en bas. Chaque session remplace sa seule section ; la section d'une branche fusionnée se retire, son contenu vit dans la fiche et le commit. La session suivante lit ce fichier et le dernier commit, rien d'autre sans raison.
 
