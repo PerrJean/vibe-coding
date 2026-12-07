@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `modele` | `ouvert` | 40 | | `claude-opus-5-5` |
+| `defaut` | `modele` | `en cours` | 40 | | `claude-opus-5-5` |
 
 Groupe : vérification et crochets. Source : note de transmission du projet A (2026-12-07),
 leçon 3. Prolonge Ag de registre/0009.
@@ -40,4 +40,15 @@ sur une autre forge garde la règle écrite seule.
 
 ## Reste
 
-- Choisir le nom des branches de réparation.
+- Nom des branches de réparation : `reparation/` par défaut, en variable en tête du crochet, à
+  confirmer.
+- 2026-12-07, fait au modèle : `pre-merge-commit` lit la dernière CI terminée de `main`
+  (`gh run list --workflow verifier.yml --status completed`), refuse sur `failure`, `timed_out`
+  ou `startup_failure` hors branche de réparation, avertit sans `gh` ou sans réseau. Reste la
+  ligne de `modele/CLAUDE.md`, hors de cette session.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt : « reparation/ » comme préfixe par défaut des branches de
+  réparation, et « Ligne dans Git » : la règle s'écrit dans la section « Git » de
+  `modele/CLAUDE.md`. Fait le même jour.

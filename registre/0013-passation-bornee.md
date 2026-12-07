@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `ouvert` | 40 | | `claude-opus-5-5` |
+| `defaut` | `global` | `en cours` | 40 | | `claude-opus-5-5` |
 
 Groupe : skill `passation`. Source : note de transmission du projet A (2026-12-07), leçon 5.
 
@@ -48,3 +48,5 @@ ils restent des valeurs par défaut, réglables.
 - Retouche de deux skills globales : accord de l'auteur du dépôt avant d'écrire.
 - Un projet qui ne committe pas `PASSATION.md` (comme ce dépôt) ne peut jouer le contrôle de
   taille que sur le poste, pas en CI.
+- 2026-12-07, fait au modèle, point 3 : `PLAFOND_PASSATION=15000` (avertissement) et
+  `LIMITE_PASSATION=25000` (échec) en tête de `./verifier`, taille lue sur le disque.

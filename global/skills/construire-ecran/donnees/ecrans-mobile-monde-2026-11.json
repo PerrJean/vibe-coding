@@ -1,0 +1,31 @@
+{
+  "source": "https://gs.statcounter.com/screen-resolution-stats/mobile/worldwide",
+  "releve": "2026-12-07, export CSV de Statcounter, mois de novembre 2026",
+  "region": "Monde",
+  "appareil": "mobile",
+  "unite": "taille d'écran en px CSS, largeur x hauteur ; part du trafic mobile en %",
+  "autres_non_detailles": 37.05,
+  "couverture_visee": 80,
+  "parts": {
+    "414x896": 12.3,
+    "360x800": 9.21,
+    "384x832": 6.59,
+    "390x844": 4.99,
+    "393x873": 3.9,
+    "360x780": 3.03,
+    "412x915": 2.71,
+    "385x854": 2.69,
+    "375x812": 2.46,
+    "384x854": 1.85,
+    "360x806": 1.82,
+    "412x892": 1.62,
+    "360x820": 1.51,
+    "360x804": 1.33,
+    "375x667": 1.33,
+    "393x852": 1.27,
+    "360x802": 1.26,
+    "402x874": 1.1,
+    "384x857": 1.04,
+    "393x876": 0.95
+  }
+}

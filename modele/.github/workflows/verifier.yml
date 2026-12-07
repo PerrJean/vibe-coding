@@ -1,7 +1,10 @@
-# Modèle vibe-coding 4.3
+# Modèle vibe-coding 4.4
 # Lance ./verifier à chaque push, sur une machine neuve.
 # CI est posée par GitHub Actions : ./verifier saute alors les tests nommés dans tests/locaux.txt
 # (données locales, secret) et le contrôle des termes interdits, dont la liste reste sur le poste.
+# Il y traite un outil absent comme un échec, et les tests de tests/pixels.txt comme non bloquants.
+# Les dépendances s'installent depuis ce que le projet déclare : package-lock.json, uv.lock,
+# requirements.txt. Un manifeste sans verrou fait échouer la CI.
 name: verifier
 
 on:
@@ -20,9 +23,29 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      # À adapter : les dépendances du projet (pip install -r ..., uv sync, npm ci).
-      - name: Outils de test
-        run: python -m pip install pytest
+      - uses: actions/setup-node@v5
+        if: hashFiles('package.json') != ''
+        with:
+          node-version: lts/*
+      - name: Dépendances déclarées
+        run: |
+          set -eu
+          if [ -f package.json ] && [ ! -f package-lock.json ]; then
+            echo "::error::package.json sans package-lock.json : lancer npm install sur le poste et committer le verrou"
+            exit 1
+          fi
+          if [ -f pyproject.toml ] && [ ! -f uv.lock ] && [ ! -f requirements.txt ]; then
+            echo "::error::pyproject.toml sans uv.lock ni requirements.txt : lancer uv lock sur le poste et committer le verrou"
+            exit 1
+          fi
+          if [ -f package-lock.json ]; then npm ci; fi
+          if [ -f uv.lock ]; then
+            python -m pip install uv
+            uv sync --locked
+          elif [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          fi
+          python -m pip install pytest
       - name: Hooks du dépôt
         run: git config core.hooksPath .githooks
       - name: ./verifier

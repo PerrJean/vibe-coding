@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `ouvert` | 80 | | `claude-opus-5-5` |
+| `chantier` | `modele` | `en cours` | 80 | | `claude-opus-5-5` |
 
 Groupe : vérification et crochets. Fiche d'application de registre/0009, section 2 (déjà en
 attente avant la note du projet A du 2026-12-07), plus la leçon 4 de cette note. Ah passe à la
@@ -32,3 +32,8 @@ et le test, qui mesurait les glyphes, changeait de résultat.
 
 - Seule des fiches d'application de 0009 qui n'attend rien du projet A (PASSATION.md, 2026-12-04).
 - La ligne de revue de la leçon 4 retouche une skill globale : accord avant d'écrire.
+- 2026-12-07, fait au modèle : Ae (`verifier.yml` installe depuis `package-lock.json`, `uv.lock`
+  ou `requirements.txt` et échoue sur un manifeste sans verrou ; `outil_absent` dans `verifier`),
+  Af (`tests/pixels.txt` : non bloquants en CI, bloquants sur le poste), A8 et B7
+  (`.claude/launch.json` : maquettes et app sur données fictives). `estampiller_modele.py` laisse
+  les `.json` sans tampon. Restent la partie G du guide et la ligne de revue de la leçon 4.

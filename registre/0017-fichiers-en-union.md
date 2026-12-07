@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `modele` | `ouvert` | 30 | | `claude-opus-5-5` |
+| `defaut` | `modele` | `en cours` | 30 | | `claude-opus-5-5` |
 
 Groupe : vérification et crochets. Source : note de transmission du projet A (2026-12-07),
 leçon 9. Reprend A5 et A16 de registre/0009, que la fiche 0021 laisse donc de côté.
@@ -39,4 +39,15 @@ ceux qu'il fournit lui-même.
 
 ## Reste
 
-- Vérifier quels fichiers à ajouts le modèle fournit déjà.
+- Fichiers à ajouts que le modèle fournit : `PASSATION.md` seul (une section par session, skill
+  `passation`). `SUJETS.md` reçoit des événements en fin de liste, mais sa carte se modifie en
+  place : pas d'union, une ligne de la carte recopiée échapperait au contrôle des titres.
+- 2026-12-07, fait au modèle : `PASSATION.md merge=union` dans `.gitattributes`, avec un
+  exemple commenté ; `./verifier` échoue sur un titre en double sous le même parent, hors
+  blocs de code, dans tout fichier en union.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt : « Une section par session ». Le gabarit `modele/PASSATION.md`
+  suit la skill `passation` : une section datée par session, retirée à la fusion de sa branche,
+  et « À décider » en tête. L'union et le contrôle des titres en double s'y appliquent.

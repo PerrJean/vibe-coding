@@ -4,7 +4,7 @@ description: Cadrer le design d'une application avant le premier écran : missio
 ---
 # Cadrage design
 
-Version 1.1
+Version 1.2
 
 Les règles du projet priment sur cette skill.
 
@@ -42,7 +42,7 @@ Une étape hors dosage s'écrit « sans objet » dans sa section de la charte, d
 10. **Grille de décision.** N'y consigner que les choix tranchés par la charte : le choix, sa source (P, M, persona), ses conséquences. Puis les hypothèses à tester avec un vrai utilisateur, chacune avec ce qui la confirmerait.
 
 ## Mesures
-Quel que soit le dosage, contrastes, cibles et couleurs hors jetons se vérifient par un script du projet, jamais par un calcul recopié dans la réponse. Avant le premier écran codé, rien à mesurer : la section 8 de la charte l'écrit. Au premier écran codé, sans script : l'écrire comme un test du projet, qui lit le fichier de jetons (créé alors s'il manque) et que lance la commande de vérification du projet (`./verifier` du modèle, sinon la commande de tests de son langage). Coller sa sortie. Le nom de la commande va dans la section 8.
+Quel que soit le dosage, contrastes, cibles et couleurs hors jetons se vérifient par un script du projet, jamais par un calcul recopié dans la réponse. Avant le premier écran codé, rien à mesurer : la section 8 de la charte l'écrit. Au premier écran codé, sans script : l'écrire comme un test du projet, qui lit le fichier de jetons (créé alors s'il manque) et que lance la commande de vérification du projet (`./verifier` du modèle, sinon la commande de tests de son langage). Coller sa sortie. Le nom de la commande va dans la section 8. Au premier écran codé, proposer aussi la skill construire-ecran : elle crée la couche de projet `ecrans.json` et tient le budget d'écran au plancher.
 
 ## Fin
 1. `SUJETS.md`, s'il existe : les sujets traités (parcours, moments de vie et moments clés, UI et émotion) passent à `tranché`, colonne « où » : `CHARTE_DESIGN.md`, et la fiche du registre qui date la validation si le projet a un registre. L'accessibilité reste `ouvert` : l'étape 8 n'en couvre que les contrastes, les daltonismes et les cibles. Étape 3 faite : ajouter `parcours écrit : <date>` aux événements atteints.

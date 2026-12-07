@@ -1,6 +1,6 @@
 # Les commandements d'un projet vibe codé
 
-*Version 4.3, mise à jour le 9 novembre 2026.*
+*Version 4.4, mise à jour le 7 décembre 2026.*
 
 Ce guide s'adresse à toute personne qui fait écrire du code par un agent d'IA (Claude Code, Cursor, Codex ou un autre) sans être développeur. Il tient en quatorze règles, chacune avec son pourquoi. Les règles valent pour tout agent. Les dossiers `modele/` et `global/` sont écrits pour Claude Code (fichier CLAUDE.md, skills, hooks) : avec un autre agent, on en reprend le contenu dans ses propres formats.
 
@@ -14,6 +14,7 @@ Il vient de la pratique : le retour d'expérience d'un premier projet vibe codé
 | [POUR-ALLER-PLUS-LOIN.md](POUR-ALLER-PLUS-LOIN.md) | Qui a un projet qui grossit, dure ou doit être repris | Après quelques semaines |
 | [modele/](modele/) | L'agent | À copier au jour 0 : règles courtes, contrôles déjà branchés |
 | [global/](global/) | L'agent Claude Code, dans tous les projets | Règles, skills et hooks communs, à installer une fois |
+| [MIGRATION.md](MIGRATION.md) | Qui a ouvert un projet avec une version précédente du modèle | À chaque nouvelle version |
 | [LEXIQUE.md](LEXIQUE.md) | Tout le monde | Quand un mot technique bloque |
 | [ANNEXE.md](ANNEXE.md) | Qui veut savoir d'où vient une règle | Les chiffres qui justifient chaque règle |
 
@@ -103,4 +104,4 @@ Deux non sur quatre : le projet a changé de régime. Découper, ou le faire aud
 
 Les versions précédentes et ce qui a changé sont dans [CHANGELOG.md](CHANGELOG.md).
 
-Les textes (ce README, les guides, le lexique, l'annexe) sont sous licence [CC BY 4.0](LICENSE-TEXTES) : tu peux les reprendre et les adapter, y compris en entreprise, en citant l'auteur. Le code (les dossiers `modele/`, `global/` et `outils/` : hooks, scripts, skills) est sous licence [MIT](LICENSE).
+Les textes (ce README, les guides, le lexique, l'annexe, les recherches de `recherche/`) sont sous licence [CC BY 4.0](LICENSE-TEXTES) : tu peux les reprendre et les adapter, y compris en entreprise, en citant l'auteur. Le code (les dossiers `modele/`, `global/` et `outils/` : hooks, scripts, skills) est sous licence [MIT](LICENSE).
