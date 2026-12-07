@@ -41,7 +41,7 @@ for s in "$depot"/global/skills/*/; do
 done
 verifie "lien hooks" lien_vers "$claude/hooks" "$depot/global/hooks"
 verifie "CLAUDE.md copié" test -f "$claude/CLAUDE.md"
-verifie "2 hooks déclarés avec python3" test "$(grep -c '"python3 -I -S ' "$claude/settings.json")" = 2
+verifie "3 hooks déclarés avec python3" test "$(grep -c '"python3 -I -S ' "$claude/settings.json")" = 3
 verifie "aucun hook déclaré avec python" test "$(grep -c '"python -I' "$claude/settings.json")" = 0
 
 echo "== Hooks garde-diff, lancés comme l'agent les lance"
