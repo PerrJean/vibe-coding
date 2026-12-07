@@ -40,6 +40,8 @@ Modèle vibe-coding 4.3
 - Les fichiers interdits sont dans .gitignore et refusés par le hook. Ne jamais utiliser --no-verify.
 - Ne défais jamais un réglage git fait par une autre session : signale-le.
 - Fusionne avec git merge --no-ff : une avance rapide ne joue aucun hook.
+- Session maître : fusionne une branche dans la branche principale dès qu'elle est prête et son diff relu, sans attendre les autres chantiers. Exception : une autre branche ouverte touche les mêmes fichiers ; fusionne d'abord celle dont l'autre dépend, puis l'autre intègre la branche principale et redit « prêt ».
+- Pas de branche de vague : chaque branche va dans la branche principale par la voie normale (CI verte, git merge --no-ff). Une branche encore en cours intègre la branche principale avant de dire « prêt ».
 - Dernière CI de la branche principale rouge : ne fusionne qu'une branche reparation/<nom> qui la répare. Le hook pre-merge-commit le vérifie.
 
 ## Fin de session
