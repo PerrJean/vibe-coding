@@ -14,6 +14,9 @@ sous-chantier reste une section de sa fiche. Une annexe vit hors de
 `registre/`. Aucun index tenu à la main : la liste se calcule (`ls registre/`,
 `grep`).
 
+Des sessions parallèles : la session maître réserve les numéros, et la
+consigne de chaque session nomme ceux qu'elle prend.
+
 La fiche commence par :
 
 ```
@@ -60,6 +63,12 @@ siennes, et `etape` ne prend que ces valeurs.
 - `<etape-2>` : <ce qu'elle couvre>
 
 ## Mesure
+
+**Écart médian** : la médiane de `cout_reel / cout_estime` sur les cinq
+derniers chantiers clos. Il se lit à chaque estimation : `cout_estime` vaut
+l'estimation brute multipliée par lui, et la fiche l'écrit sous son tableau
+avec les cinq ratios. Un lot de n points s'estime point par point. La
+clôture relève le coût par rôle (tests, code, revue) et recalcule l'écart.
 
 **Recalibrage tous les 30 points clos**, avec cinq chiffres et un arrêt
 possible :
