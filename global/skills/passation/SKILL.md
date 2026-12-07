@@ -1,15 +1,20 @@
 ---
 name: passation
-description: Fin de session dans n'importe quel projet : committer les seuls fichiers de cette session, puis mettre à jour PASSATION.md à la racine (fait, reste, décisions, prochaine commande) pour qu'une autre session reprenne, et dire si la discussion peut être archivée. À charger quand l'utilisateur dit « passation », « on s'arrête », « prépare la reprise ».
+description: Fin de session dans n'importe quel projet : committer les seuls fichiers de cette session, puis mettre à jour PASSATION.md à la racine (fait, reste, décisions, prochaine commande) pour qu'une autre session reprenne ; en fin de vague, la passation de la session maître (questions « À décider », main rendue, mesures), et dire si la discussion peut être archivée. À charger quand l'utilisateur dit « passation », « on s'arrête », « prépare la reprise ».
 ---
 # Passation de session
 
-Version 4.6
+Version 4.7
 
 ## 0. Lire les règles du projet courant
 - Son `CLAUDE.md` : le registre des points s'il en nomme un, la section des fichiers à ne jamais committer, sa règle de commit et de push. Une règle absente se dit à l'utilisateur, elle ne s'invente pas.
 - `git log -3` : le format réel des messages de commit.
 - `PASSATION.md` s'il existe : son format fait foi. S'il est absent, le créer au format ci-dessous, et le dire.
+- Une ligne « Main rendue » d'une passation de vague précédente : lire le résultat de la CI qu'elle nomme (avec gh : `gh run view <numéro> --exit-status`). Rouge : le dire, et aucune fusion avant sa réparation.
+- Le rôle de cette session :
+  - session maître en fin de vague (elle a lancé des sessions à part et fusionne leurs branches) : passation de vague, section 2 ;
+  - session à part d'une session maître : ne pas toucher à `PASSATION.md`. Son reste va dans la section « Reste » de sa fiche du registre ; son message « prêt » à la session maître le résume : fait, reste, décisions, questions, numéro de la CI de sa branche. Sauter la section 2 ;
+  - session unique, sans session maître : passation de session, section 2.
 - Si la section Environnement du CLAUDE.md global déclare une sauvegarde de la configuration et que ce dépôt a des écarts, le signaler.
 
 ## 1. Les fichiers de CETTE session
@@ -19,17 +24,36 @@ Version 4.6
 4. Montrer la liste. En cas de doute sur un fichier, demander au lieu de l'ajouter.
 
 ## 2. PASSATION.md
-Relire le fichier juste avant d'écrire (d'autres sessions l'éditent). Une section par session : remplacer la seule section de cette session, garder les autres.
+Quand une session maître coordonne, elle seule écrit ce fichier. Relire le fichier juste avant d'écrire (d'autres sessions l'éditent). Une section par session, la plus récente en bas : remplacer la seule section de cette session, garder les autres. Une section tient en quelques lignes, une par champ : ni diff, ni liste de fichiers, ni contenu de fiche recopié ; la fiche et le commit les portent.
 
     ## AAAA-MM-JJ HH:MM — <sujet de la session>
-    - Fait : commits (hash court + id du point s'il y en a), ce qui est publié.
+    - Fait : commits (hash court + id du point s'il y en a), ce qui est publié, sortie résumée de la vérification du projet.
     - Reste : par point du registre (id + son état tel qu'écrit), puis ce qui n'est pas inscrit.
-    - Décisions de l'utilisateur : date, citation courte, où elle est inscrite.
+    - Décisions de l'humain : date, citation courte, où elle est inscrite.
+    - À savoir : piège rencontré, commande qui échoue, donnée surprenante ; ligne omise si rien.
+    - Réglages touchés : configuration git, hooks, environnement modifiés, ou « aucun ».
     - Prochaine commande : UNE ligne exacte, copiable, calculée sur l'état réel au moment d'écrire (voir ci-dessous).
-    - Ne pas committer : ce qui traîne dans l'arbre, et à qui c'est.
+    - Ne pas committer : ce qui traîne dans l'arbre, et à qui c'est ; ligne omise si rien.
 
 Chaque chiffre porte entre parenthèses la commande qui l'a produit, jouée pendant cette passation : `(git log -1)`, `(git status --porcelain)`. Sans commande, pas de chiffre.
 Supprimer une section dont tout est committé et dont « Reste » est vide : git garde l'histoire.
+
+### « À décider »
+Une section `## À décider` en tête, avant toute section de session : une ligne par question en attente, avec la fiche du registre. Quand le projet a une session maître, elle seule l'écrit ; sinon, chaque session y met ses questions. Une question tranchée sort de la liste ; sa réponse va dans la fiche (`## Tranché`, datée, avec qui a tranché).
+
+### Passation de vague (session maître)
+En fin de vague, avant d'écrire sa section, dans cet ordre :
+1. Poser toutes les questions de « À décider » à l'humain en un questionnaire (l'outil de questions à choix ; au-delà de sa limite, des appels successifs sans travail entre eux). Inscrire chaque réponse dans sa fiche, la retirer de « À décider ». Une question laissée sans réponse y reste.
+2. Retirer la section de chaque session dont la branche est fusionnée : le dernier hash de son « Fait » est dans la branche principale locale, fusions de la vague comprises (`git merge-base --is-ancestor <hash> <principale>`, code 0). Son « Reste » non vide va d'abord dans la fiche du point, ou dans le « Reste » de la section de vague s'il n'a pas de fiche.
+3. Pousser la branche principale si la section « Envoi » du projet le permet ; sinon, demander la validation. Puis relever le numéro de chaque CI lancée sur ce commit (avec gh : `gh run list --commit <hash>`), celle qui compte d'abord. Ne pas attendre leur résultat. Push refusé ou en attente : « Main rendue : non », avec la raison. Projet sans CI : « CI : aucune ».
+4. Le projet a un `JOURNAL_METHODE.md` : y ajouter un paragraphe sur la vague, tiré des messages « prêt » et des retours de l'humain. Absent : ne pas le créer.
+
+La section de la session maître ajoute deux lignes après « Fait » :
+
+    - Main rendue : <principale> à <hash court> (git log -1 --format=%h origin/<principale>), CI <numéro> en cours (<commande>). La session suivante lit ce résultat et répare un rouge avant toute fusion.
+    - Mesures : pour chaque mesure promise par une fiche `ouvert` ou `en cours` (section « À tester », ligne « Mesure »), `<id> <mesure> : <valeur> (<commande>)`, ou `<id> <mesure> : non relevée, <raison>`. Aucune fiche ouverte ne promet de mesure : « Mesures : aucune promise ».
+
+Sa prochaine commande est la lecture de la CI qui compte (avec gh : `gh run view <numéro> --exit-status`) ; sans CI, elle vient du « Reste ». Pas de session maître : ni « Main rendue », ni « Mesures ».
 Le projet a un `SUJETS.md` : une seule ligne `Prochain sujet dû : <sujet>, butoir <événement>` en tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding » s'il y en a une, remplacée à chaque passation, calculée sur SUJETS.md relu à ce moment. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur figure dans « Événements atteints » ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte. Aucun : `Prochain sujet dû : aucun, prochain déclencheur <événement>`.
 La prochaine commande ne se recopie pas d'une passation précédente : jouer `git fetch` puis `git log '@{u}..HEAD' --oneline` (en PowerShell, `@{u}` entre guillemets) juste avant d'écrire. Des commits non poussés : la commande est le push, à valider par l'utilisateur. Aucun : la suivante vient du « Reste ». Une seconde fois après le commit de l'étape 3 : si la ligne écrite ne vaut plus, la corriger.
 
