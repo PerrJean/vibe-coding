@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `guide` | `ouvert` | 60 | | `claude-opus-5-5` |
+| `chantier` | `guide` | `en cours` | 60 | | `claude-opus-5-5` |
 
 Groupe : consigne de session maître. Fiche d'application de registre/0009, section 4 (déjà en
 attente avant la note du projet A du 2026-12-07), plus la leçon 8 de cette note. Selon la réponse
@@ -36,4 +36,12 @@ Ag et A18 touchent aussi `global/skills/passation/SKILL.md` ; Aj touche
 
 ## Reste
 
+- Fait le 2026-12-07 : guide, partie D, section « Sessions parallèles » (règles, selon la
+  réponse 7a de 0009 : A4, A11 et A19, A17, A18, Ag amendé, Ah suite, Ai, A1, leçon 8) ; lexique
+  (pièce commune, session à part, session maître, vague) ; A9 : ligne « identité visuelle » de
+  `modele/SUJETS.md` et son pourquoi dans le guide (cadrage du design).
+- A4 : `modele/registre/0000-convention.md`, « Un point = un fichier », à compléter.
+- A9 : la skill `ouverture-projet` doit proposer « identité visuelle » sans objet pour un outil
+  personnel et pour un outil utilisé par d'autres, et la colonne « où » à `skill cadrage-design`.
+- Mesures à relever à la passation de la prochaine vague (fiche 0014).
 - Retouche de deux skills globales : accord de l'auteur du dépôt avant d'écrire.
