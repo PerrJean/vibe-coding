@@ -4,7 +4,7 @@ description: Ouvrir un projet selon le modèle vibe-coding : type de projet, cop
 ---
 # Ouverture de projet
 
-Version 1.1
+Version 1.2
 
 Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec une option recommandée et sa raison ; une question ouverte (chemin, nom, besoin) n'en a pas.
 
@@ -19,8 +19,8 @@ Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec
 
 | type | sujets proposés « sans objet » | skill cadrage-design |
 |---|---|---|
-| outil personnel | moments de vie et moments clés, UI et émotion, adoption, diffusion, juridique, hébergement, coûts | non proposée |
-| outil utilisé par d'autres | aucun | proposée, version courte |
+| outil personnel | moments de vie et moments clés, UI et émotion, identité visuelle, adoption, diffusion, juridique, hébergement, coûts | non proposée |
+| outil utilisé par d'autres | identité visuelle | proposée, version courte |
 | app avec identité visuelle | aucun | proposée, toutes les étapes |
 
 Montrer la liste des sujets « sans objet » : l'utilisateur la corrige avant l'écriture. Le type et cette liste s'écrivent dans SUJETS.md (étape 4), sans fiche du registre.
@@ -59,7 +59,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
    - `tranché` : un sujet entièrement traité ailleurs. Colonne « où » : le fichier et sa section, sans recopier la réponse ;
    - `ouvert` : tous les autres. Un sujet traité en partie reste `ouvert`, colonne « où » : le fichier qui en traite une partie ;
    - « structure du code et contrats » : jamais `sans objet`. `tranché` seulement si la structure est écrite, si CONTRAT.md décrit le code à venir et si l'utilisateur a essayé le contrat d'entrée sur une vraie source, date et source notées. Un CONTRAT.md de premier jet ou marqué « à revoir » le laisse `ouvert`, colonne « où » : CONTRAT.md.
-3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`. Quand l'un d'eux est dû, la proposition est cette skill.
+3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`. App avec identité visuelle : de même pour le sujet identité visuelle. Quand l'un d'eux est dû, la proposition est cette skill.
 4. Déclencheur et butoir restent des événements de la liste du fichier. Jamais « plus tard », « avec l'UI » ni une date seule.
 5. Une réponse donnée pendant l'ouverture va dans la section « Tranché » d'une fiche du registre, au format de `registre/0000-convention.md` : étape `cadrage`, déclarée dans `0000-convention.md` à la place des lignes `<etape-…>` du gabarit (« ouverture du projet et choix tranchés avant le premier fichier de code ») ; statut `clos <date>` ; coûts vides. Le sujet passe à `tranché`, la colonne « où » nomme la fiche.
 6. Un choix technique : fiche de nature `arbitrage`, avec la ligne `Réversibilité : facile | coûteuse` et ce qui la rend facile (format exportable, tests de comportement, logique isolée). La colonne « où » nomme la fiche, qui renvoie au fichier existant. Un choix coûteux à défaire attend l'accord explicite de l'utilisateur, même déjà écrit ailleurs.
