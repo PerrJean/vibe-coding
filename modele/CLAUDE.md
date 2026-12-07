@@ -48,6 +48,7 @@ Modèle vibe-coding 4.4
 ## Commandes longues
 - Une commande qui peut dépasser le délai de l'outil (envoi ou commit dont le hook vérifie, suite complète) se lance en arrière-plan, sa sortie dans un fichier. Un délai d'outil dépassé ne dit rien du résultat : avant de relancer, vérifie que la commande ne tourne plus et relis l'état visé (la branche distante pour un envoi).
 - N'arrête que les processus que tu as lancés et dont tu as noté le numéro. Jamais d'arrêt par motif de ligne de commande : d'autres sessions tournent sur le poste.
+- Une suite lourde à la fois sur le poste (vérification complète, banc de test, copies d'essai) : en lancer plusieurs en parallèle se demande avant, à l'utilisateur, avec leur nombre.
 
 ## Fin de session
 - Au-delà de 80 % de contexte : commit, mets à jour PASSATION.md, arrête.
