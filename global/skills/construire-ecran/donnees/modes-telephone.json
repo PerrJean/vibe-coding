@@ -1,0 +1,16 @@
+{
+  "releve": "2026-12-07",
+  "modes": {
+    "pwa-android": {
+      "sens": "PWA installée sur Android (display: standalone) : plus de barre d'adresse ; la barre d'état et la barre de navigation restent",
+      "barre_etat": 24,
+      "barre_navigation": 48,
+      "source": "AOSP, core/res/res/values/dimens.xml et SystemBarUtils.java : barre d'état 24 dp, navigation à trois boutons 48 dp (24 dp en gestes : on garde la plus prudente) ; web.dev, App design (PWA)"
+    },
+    "navigateur": {
+      "sens": "page ouverte dans le navigateur du téléphone : les barres du navigateur n'ont aucune valeur officielle",
+      "fenetre_mesuree": true,
+      "source": "aucune source officielle pour les barres de Safari et de Chrome : la fenêtre (innerHeight à l'ouverture, ou 100svh) se mesure sur un appareil ou un émulateur, puis s'écrit datée dans ecrans.json"
+    }
+  }
+}
