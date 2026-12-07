@@ -28,7 +28,9 @@ Ce dépôt est public. Tout ce qui y entre devient public, et reste dans l'histo
 - Demande toujours avant : push --force ou réécriture d'historique, suppression d'une branche distante non fusionnée dans main, modification de .githooks/ ou des listes de vibe.listes, LICENSE*, et tout doute sur une donnée personnelle.
 
 ## Contenu
-- Textes (README, guides, lexique, annexe, CHANGELOG) sous CC BY 4.0 ; code (modele/, global/, outils/) sous MIT. Un nouveau dossier de code s'ajoute à la phrase de licence du README.
+- Textes (README, guide/, CHANGELOG, recherche/) sous CC BY 4.0 ; code (modele/, global/, outils/) sous MIT. Un nouveau dossier de code s'ajoute à la phrase de licence du README.
+- La doc à réutiliser vit dans README.md et guide/ ; l'outillage dans modele/ et global/, décrit par guide/outillage.md. Une nouvelle page de doc va dans guide/, et s'ajoute au tableau « Par où commencer » du README.
+- Chaque page de guide/ commence par sa ligne « Pour qui, avant quoi ». La doc (README, guide/) ne renvoie jamais à registre/ ni à outils/ ; le CHANGELOG le peut.
 - LICENSE-TEXTES est le texte officiel : ne le modifie jamais.
 - Le pourquoi vit dans les textes. modele/ et global/ sont lus par l'agent : impératif, sans justification.
 - Tout changement visible s'inscrit au CHANGELOG. Nouvelle version : relance python outils/estampiller_modele.py.

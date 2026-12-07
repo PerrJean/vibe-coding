@@ -1,5 +1,7 @@
 # Lexique
 
+*Pour qui : tout le monde, débutant d'abord. Avant : rien, il se consulte quand un mot bloque.*
+
 | Terme | Définition |
 | --- | --- |
 | Agent | Le modèle qui lit, écrit et exécute du code pour toi (Claude Code, Cursor, Codex, par exemple) |
@@ -9,6 +11,7 @@
 | Branche principale (main) | La version de référence du projet |
 | Builder | Un outil qui construit et héberge une application à partir de demandes en langage courant. Il va vite, mais laisse peu de contrôle sur le code |
 | Butoir | Pour un sujet du projet, l'événement après lequel il est trop tard pour le trancher : le code a déjà décidé à ta place |
+| Chantier | Un travail inscrit au registre et mené de bout en bout : sa fiche, son coût estimé, sa branche, sa fusion, puis son coût réel relevé à la clôture |
 | CI, intégration continue | Une machine qui relance les contrôles à chaque envoi de code, indépendamment de ton poste |
 | Commit | Un instantané enregistré du projet, auquel on peut revenir |
 | Complexité | Le nombre de chemins possibles dans une fonction. Au-delà de quelques dizaines, elle devient difficile à comprendre et à tester |

@@ -1,8 +1,10 @@
-## G. À tester
+# À tester
 
-Une pratique éprouvée a marché dans au moins un projet, sa mesure relevée, et sa preuve est dans l'[annexe](ANNEXE.md). Une pratique à tester dit ce qu'on en attend, comment on le mesure et sur quel projet elle sera essayée. Elle passe dans les règles quand un essai dans un projet a donné la mesure attendue, et pas avant : une idée qui paraît juste n'a encore rien prouvé.
+*Pour qui : l'initié qui veut essayer une pratique pas encore éprouvée et en relever la mesure. Avant : les règles du [README](../README.md) et de [Pour aller plus loin](plus-loin.md), déjà appliquées.*
 
-### Partir de l'existant
+Une pratique éprouvée a marché dans au moins un projet, sa mesure relevée, et sa preuve est dans l'[annexe](annexe.md). Une pratique à tester dit ce qu'on en attend, comment on le mesure et sur quel projet elle sera essayée. Elle passe dans les règles quand un essai dans un projet a donné la mesure attendue, et pas avant : une idée qui paraît juste n'a encore rien prouvé.
+
+## Partir de l'existant
 
 *À tester.*
 
@@ -13,7 +15,7 @@ Ce qui ne te différencie pas ne se code pas : un tableau de bord, une synchroni
 - On cherche d'abord une bibliothèque là où l'erreur coûte cher : découpage (SQL, HTML), protection des caractères, validation d'un format. Une dépendance se choisit sur preuves : nom exact vérifié, maintenance, adoption, failles connues, licence, dépendances ajoutées.
 - En fin de projet, demande à l'agent ce qu'une bibliothèque aurait remplacé, pour le savoir au projet suivant.
 
-La skill [chercher-l-existant](global/skills/chercher-l-existant/SKILL.md) fait cette recherche avant de coder un composant : elle classe le besoin, banal ou propre au métier, cherche dans l'ordre (outils de l'organisation, bibliothèque standard, open source, gabarits officiels), vérifie chaque candidat avec ses sources et n'installe rien.
+La skill [chercher-l-existant](../global/skills/chercher-l-existant/SKILL.md) fait cette recherche avant de coder un composant : elle classe le besoin, banal ou propre au métier, cherche dans l'ordre (outils de l'organisation, bibliothèque standard, open source, gabarits officiels), vérifie chaque candidat avec ses sources et n'installe rien.
 
 Première observation : l'audit d'un projet a relevé trois découpages de SQL faits à la main, et trois défauts déjà payés. C'est une observation dans un seul projet, pas encore une preuve.
 
@@ -21,7 +23,7 @@ Première observation : l'audit d'un projet a relevé trois découpages de SQL f
 - Mesure : ce qu'une bibliothèque aurait remplacé, d'après la question de fin de projet, et les défauts du registre dans ces zones.
 - Essai : le prochain projet démarré.
 
-### Décisions irréversibles et seuils d'exposition
+## Décisions irréversibles et seuils d'exposition
 
 *À tester.*
 
@@ -39,7 +41,7 @@ Tout le reste avance vite, jusqu'à chaque seuil d'exposition : du poste vers de
 - Mesure : les décisions tranchées au jour 0, et les défauts du registre qui remettent l'une d'elles en cause.
 - Essai : le prochain projet destiné à d'autres personnes que son auteur.
 
-### Choisir son niveau de contrôle
+## Choisir son niveau de contrôle
 
 *À tester.*
 
@@ -55,9 +57,9 @@ Quel que soit l'outil, vérifie avant de commencer que tu peux exporter ton code
 - Mesure : pour chaque projet, l'outil choisi et la date de l'export vérifié.
 - Essai : le prochain projet démarré dans un builder.
 
-### Ouvrir un projet par la carte des sujets
+## Ouvrir un projet par la carte des sujets
 
-*À l'essai dans la skill [ouverture-projet](global/skills/ouverture-projet/SKILL.md).*
+*À l'essai dans la skill [ouverture-projet](../global/skills/ouverture-projet/SKILL.md).*
 
 Un projet numérique a une vingtaine de sujets : le besoin et les données, mais aussi l'accessibilité, la sauvegarde, le juridique, l'adoption. Les traiter tous au jour 0 alourdit l'ouverture et fait décider trop tôt. Les découvrir au fil de l'eau fait décider trop tard, quand le code a déjà choisi à ta place. La carte des sujets, `SUJETS.md`, donne à chacun deux bornes : un déclencheur, avant lequel on n'en parle pas, et un butoir, après lequel il est trop tard. Les deux sont des événements qu'on peut constater (la spec validée, le premier écran codé, le premier utilisateur autre que l'auteur), jamais « plus tard », qui n'arrive à aucune date qu'on voit.
 
@@ -71,11 +73,11 @@ Un projet numérique a une vingtaine de sujets : le besoin et les données, mais
 - Mesure : les sujets tranchés après leur butoir, et les défauts du registre qu'un sujet de la carte aurait évités.
 - Essai : le prochain projet d'application.
 
-### Cadrer le design par les moments et les principes
+## Cadrer le design par les moments et les principes
 
-*À l'essai dans la skill [cadrage-design](global/skills/cadrage-design/SKILL.md).*
+*À l'essai dans la skill [cadrage-design](../global/skills/cadrage-design/SKILL.md).*
 
-*À l'essai : la skill [construire-ecran](global/skills/construire-ecran/SKILL.md) tient le budget d'écran pendant la construction ; [revue-ecran](global/skills/revue-ecran/SKILL.md) revoit un écran avant de le montrer.*
+*À l'essai : la skill [construire-ecran](../global/skills/construire-ecran/SKILL.md) tient le budget d'écran pendant la construction ; [revue-ecran](../global/skills/revue-ecran/SKILL.md) revoit un écran avant de le montrer.*
 
 Un agent dessine des écrans corrects et sans intention : il suit la convention partout, ou son propre goût. Le cadrage donne au design des sources qu'on peut citer : une mission, des personas, des moments, des principes. Il vient d'un projet d'application où il a marché une fois, ce qui n'est pas encore une preuve.
 
@@ -90,9 +92,9 @@ Un agent dessine des écrans corrects et sans intention : il suit la convention 
 - Mesure : les écrans refaits et leur cause, d'après le registre, et la part des choix justifiés par la charte.
 - Essai : le prochain projet d'application.
 
-### Séparer le plan de l'exécution
+## Séparer le plan de l'exécution
 
-*À l'essai dans la skill [chantier](global/skills/chantier/SKILL.md).*
+*À l'essai dans la skill [chantier](../global/skills/chantier/SKILL.md).*
 
 Un modèle de plan écrit la spec et fait la revue. Un modèle d'exécution écrit les tests et le code, avec le plan pour seul contexte. Il rend la main au modèle de plan quand il échoue deux fois, s'écarte du plan ou tombe sur une question que le plan ne tranche pas. Une petite correction se fait sans relais.
 
@@ -100,7 +102,7 @@ Un modèle de plan écrit la spec et fait la revue. Un modèle d'exécution écr
 - Mesure : le coût réel, les défauts ouverts après la clôture et le nombre de remontées, notés dans chaque fiche du registre.
 - Essai : les prochains chantiers menés avec la skill chantier.
 
-### Lancer des chantiers d'écrans en parallèle
+## Lancer des chantiers d'écrans en parallèle
 
 *À tester.*
 
@@ -114,7 +116,7 @@ Le contrat d'un seul écran ne suffit pas pour travailler en parallèle. Sur un 
 - Mesure : pour chaque chantier, la date d'ouverture, la date de fusion et les conflits rencontrés, notés dans sa fiche du registre.
 - Essai : le projet qui a fait le constat, puis le prochain projet d'application à plusieurs écrans.
 
-### Un contrôle mesure ce que sa décision nomme
+## Un contrôle mesure ce que sa décision nomme
 
 *À tester.*
 
@@ -124,7 +126,7 @@ Un contrôle de `./verifier` vérifie une décision, et doit mesurer ce qu'elle 
 - Mesure : les refus de `./verifier` levés en corrigeant le contrôle plutôt que le code, d'après le registre.
 - Essai : le projet qui a fait le constat, puis le prochain projet qui a un budget de performance.
 
-### L'effort par étape
+## L'effort par étape
 
 *Prévu, pas encore à l'essai.*
 

@@ -1,6 +1,8 @@
 # Pour aller plus loin
 
-À lire quand le projet dépasse quelques semaines, quelques milliers de lignes, ou qu'il doit être repris. Les termes techniques sont définis dans le [lexique](LEXIQUE.md), les chiffres cités dans l'[annexe](ANNEXE.md).
+*Pour qui : l'initié dont le projet dépasse quelques semaines, quelques milliers de lignes, ou doit être repris. Avant : les quatorze règles et le jour 0 du [README](../README.md).*
+
+Les termes techniques sont définis dans le [lexique](lexique.md), les chiffres cités dans l'[annexe](annexe.md).
 
 ## A. La forme du code
 
@@ -12,7 +14,7 @@ Cinq principes d'architecture, issus de la pratique des développeurs :
 - **Le plus simple qui marche (KISS, YAGNI).** Rien pour un besoin hypothétique.
 - **Le vocabulaire du métier.** Les noms dans le code sont ceux du glossaire. Un mot absent du glossaire est une question à poser.
 
-Un principe ne se vérifie pas, une limite chiffrée si. Les plafonds qui suivent ne sont donc pas des objectifs en soi : ce sont des détecteurs. Un fichier ou une fonction qui dépasse signale presque toujours un principe non respecté, le plus souvent la responsabilité unique. Quand un plafond saute, on ne se contente pas de couper : on cherche quel principe a lâché, et c'est lui qu'on corrige. Trois plafonds, contrôlés automatiquement avant chaque commit par le [modèle](modele/) :
+Un principe ne se vérifie pas, une limite chiffrée si. Les plafonds qui suivent ne sont donc pas des objectifs en soi : ce sont des détecteurs. Un fichier ou une fonction qui dépasse signale presque toujours un principe non respecté, le plus souvent la responsabilité unique. Quand un plafond saute, on ne se contente pas de couper : on cherche quel principe a lâché, et c'est lui qu'on corrige. Trois plafonds, contrôlés automatiquement avant chaque commit par le [modèle](../modele/) :
 
 - **Un fichier de code plafonne à 500 lignes, 800 en limite dure, quel que soit son langage.** HTML et JavaScript compris : dans un projet audité, une page de 2 612 lignes échappait à la règle parce qu'elle ne visait que le Python. Le fichier qui dépasse se scinde dans le chantier qui l'a fait dépasser, selon ses responsabilités (données, calculs, affichage), pas en tranches de 500 lignes.
 - **Une fonction de plus de 80 lignes pose question.** Exceptions légitimes : une table de données littérale, un gabarit de rendu. Non négociable : la ligne de commande lit les arguments et appelle une fonction, elle n'orchestre pas.
@@ -23,7 +25,7 @@ Deux règles d'organisation :
 - **Un artefact, un lecteur.** Un tableau de bord ou un rapport se découpe par question posée et par personne qui la pose, pas par taille.
 - **Si le projet a une interface, il part d'un design system**, celui de l'organisation si possible. Chaque décision y porte sa raison, et un contrôle refuse une couleur ou un composant hors catalogue.
 
-Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher si une bibliothèque le fait déjà.** Générer du HTML par concaténation de chaînes, par exemple, se remplace par un moteur de gabarits. À tester : où chercher d'abord, et sur quelles preuves choisir une dépendance ([partir de l'existant](#partir-de-lexistant)).
+Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher si une bibliothèque le fait déjà.** Générer du HTML par concaténation de chaînes, par exemple, se remplace par un moteur de gabarits. À tester : où chercher d'abord, et sur quelles preuves choisir une dépendance ([partir de l'existant](a-tester.md#partir-de-lexistant)).
 
 ## B. Le contexte, qui est le vrai budget
 
@@ -41,10 +43,10 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 - **Un test qui reste vert quand on casse le code ne compte pas.** On casse volontairement le code de petites façons et on regarde si un test le détecte.
 - **Les tests vivent à côté du code, et restent plus simples que lui.** Dans un projet audité, les tests intégrés aux fichiers de code occupaient 21,8 % des lignes, et les deux fonctions les plus complexes du dépôt étaient des tests.
 - **Un contrôle se range selon sa durée** : quelques secondes au commit, une dizaine de minutes à la fusion, la liste complète à l'envoi. Un contrôle trop long à un moment fréquent finit désactivé.
-- À tester : ce qui se décide dès le jour 0, et la revue de sécurité à chaque seuil d'exposition ([décisions irréversibles et seuils d'exposition](#décisions-irréversibles-et-seuils-dexposition)).
+- À tester : ce qui se décide dès le jour 0, et la revue de sécurité à chaque seuil d'exposition ([décisions irréversibles et seuils d'exposition](a-tester.md#décisions-irréversibles-et-seuils-dexposition)).
 - **L'agent travaille avec les droits minimum.** Lecture seule par défaut, écriture seulement à l'étape qui l'exige, jamais d'abord en production.
 - **Les données personnelles, dès que le projet manipule des données réelles de personnes.** Structure réelle mais valeurs anonymisées dans les tests, rien dans git, rien dans les fichiers produits qui ne soit nécessaire. La taille du projet ne change rien : un prototype qui exporte des personnes est concerné.
-- **Un audit qualité à intervalles réguliers**, avec un prompt fixe et en lecture seule : composition du dépôt, taille, complexité, duplication, code mort, survie du code. Le premier projet audité aurait dû s'arrêter bien plus tôt : ses signaux étaient mesurables. La skill [audit-qualite](global/skills/audit-qualite/SKILL.md) le fait.
+- **Un audit qualité à intervalles réguliers**, avec un prompt fixe et en lecture seule : composition du dépôt, taille, complexité, duplication, code mort, survie du code. Le premier projet audité aurait dû s'arrêter bien plus tôt : ses signaux étaient mesurables. La skill [audit-qualite](../global/skills/audit-qualite/SKILL.md) le fait.
 
 ## D. Les sessions et le travail en parallèle
 
@@ -63,7 +65,7 @@ Une vague, c'est une session maître et des sessions à part qui travaillent en 
 La consigne de la session maître, avant et pendant la vague :
 
 - **Elle demande à l'humain l'accord de lancer la liste nommée des sessions.** Un outil peut refuser de lancer une session que l'humain n'a pas demandée en ses propres mots : c'est le cas de Claude Code dans l'application de bureau. Une liste validée vaut accord pour ces sessions-là, pas pour d'autres. On n'affaiblit aucun réglage de l'outil pour éviter le refus.
-- **Elle fixe le nombre de sessions qui codent d'après la mémoire libre**, relevée au lancement. Une session qui ne fait que lire ou écrire du texte ne compte pas. Sur un portable de moins de 8 Go, huit sessions ont saturé la mémoire et fortement ralenti les fusions (chiffres en [annexe](ANNEXE.md)). Le seuil chiffré viendra d'une mesure faite sur une vague.
+- **Elle fixe le nombre de sessions qui codent d'après la mémoire libre**, relevée au lancement. Une session qui ne fait que lire ou écrire du texte ne compte pas. Sur un portable de moins de 8 Go, huit sessions ont saturé la mémoire et fortement ralenti les fusions (chiffres en [annexe](annexe.md)). Le seuil chiffré viendra d'une mesure faite sur une vague.
 - **Elle réserve les numéros du registre** dans la consigne de chaque session. Sans cela, trois sessions allaient prendre le même numéro de fiche.
 - **Elle prépare les absences.** Avant de partir, l'humain valide une file de tâches, et la session maître lance d'avance les sessions de la file : si l'outil refuse de lancer une session depuis un tour qu'aucun humain n'a écrit, comme Claude Code dans l'application de bureau, aucune ne démarre en son absence. Pendant l'absence, rien d'irréversible. Pour un choix visible, l'option la plus facile à défaire, notée « à confirmer ».
 - **Elle tient seule la section « À décider »**, en tête de la passation. Les questions des sessions à part y entrent, et l'humain les tranche en une séance, par un questionnaire en fin de vague. Sans cette boîte unique, une session reste bloquée sur sa question pendant que l'humain est dans une autre, et les choix faits en son absence se dispersent.
@@ -92,12 +94,12 @@ Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun lan
 
 ## F. Les outils et l'environnement
 
-- **L'environnement se règle au jour 0.** Connexion au dépôt distant, shell, droits d'installation : ce qui manque arrête la dernière étape d'une session réussie, pas la première. La skill [verification-prealable](global/skills/verification-prealable/SKILL.md) le contrôle avant une passe longue.
+- **L'environnement se règle au jour 0.** Connexion au dépôt distant, shell, droits d'installation : ce qui manque arrête la dernière étape d'une session réussie, pas la première. La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) le contrôle avant une passe longue.
 - **Sous Windows**, un shell Linux (WSL2) évite la plupart des commandes qui échouent. À défaut, déclarer le shell dans le fichier de règles global pour que l'agent n'écrive pas de syntaxe incompatible. Si l'agent tourne dans une application empaquetée (installée depuis le Microsoft Store, par exemple), ses écritures dans AppData peuvent être redirigées vers le cache de l'application : des outils installés là deviennent invisibles ou disparaissent. Installe les outils durables dans le dossier personnel, hors d'AppData, et vérifie au jour 0 où ils sont réellement installés.
 - **Les outils Python de base** : uv pour les environnements, ruff pour le format et les erreurs simples, pre-commit pour les contrôles, un vérificateur de types. Aucun ne demande de droits d'administration.
 - **Un fichier .gitattributes** fixe les fins de ligne une fois pour toutes.
 - **Une intégration continue** relance la commande de vérification à chaque envoi.
-- À tester : builder, éditeur ou agent, et l'export du code vérifié avant de commencer ([choisir son niveau de contrôle](#choisir-son-niveau-de-contrôle)).
+- À tester : builder, éditeur ou agent, et l'export du code vérifié avant de commencer ([choisir son niveau de contrôle](a-tester.md#choisir-son-niveau-de-contrôle)).
 - **L'agent voit l'app qu'il construit.** Pour une app à écrans, le projet déclare comment se lancent ses serveurs locaux, par exemple les maquettes et l'app sur données fictives, pour que l'agent ouvre les écrans et les vérifie lui-même. Avec Claude Code, c'est le fichier `.claude/launch.json` : une entrée par serveur, avec sa commande et son port. Chaque projet écrit les siens : le modèle n'en fournit pas.
 - **Côté agent** : les skills pour les enchaînements répétés, les hooks pour les contrôles, les worktrees pour le parallèle, les environnements distants pour les passes longues, le bac à sable et le mode automatique pour les passes sans surveillance.
 - **Le langage se choisit d'après la destination de l'outil** : celui de l'équipe qui le reprendra, ou à défaut le plus adapté au problème.

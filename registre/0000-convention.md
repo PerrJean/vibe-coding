@@ -6,7 +6,7 @@ un point par fichier, six champs, statut toujours écrit, section `## Tranché`.
 
 ## Étapes de ce dépôt
 
-- `guide` : README, POUR-ALLER-PLUS-LOIN, LEXIQUE, ANNEXE.
+- `guide` : README et les pages de `guide/` (plus-loin, a-tester, outillage, migration, lexique, annexe).
 - `modele` : le modèle de projet, `modele/`.
 - `global` : skills, hooks et installateurs de `global/`.
 - `outils` : `outils/` et les workflows de `.github/`.
