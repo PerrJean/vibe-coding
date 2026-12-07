@@ -45,3 +45,10 @@ Ag et A18 touchent aussi `global/skills/passation/SKILL.md` ; Aj touche
   personnel et pour un outil utilisé par d'autres, et la colonne « où » à `skill cadrage-design`.
 - Mesures à relever à la passation de la prochaine vague (fiche 0014).
 - Retouche de deux skills globales : accord de l'auteur du dépôt avant d'écrire.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt, sur la fusion de la branche guide : « Oui, fusionne maintenant ;
+  il faut définir des règles ». Règle écrite au guide, partie D : la session maître fusionne une
+  branche dès qu'elle est prête, sauf si une autre branche ouverte touche les mêmes fichiers,
+  après relecture de son diff ; elle reporte elle-même les lignes du journal des changements.
