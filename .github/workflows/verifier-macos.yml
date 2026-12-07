@@ -1,11 +1,13 @@
 # Les contrôles de controles.yml sous macOS, indicatifs : ils ne décident pas de la fusion
 # (CLAUDE.md, « Envoi »), car une machine macOS peut attendre longtemps chez GitHub. Ils jouent
-# quand un envoi touche un dossier de scripts, chaque lundi sur main, et à la main. Un rouge ici
-# se corrige dans une branche à part.
+# quand un envoi sur main touche un dossier de scripts, chaque lundi sur main, et à la main. Les
+# branches n'en lancent pas : chacune empilait un job macOS, annulé quand GitHub manque de machines
+# macOS. Un rouge ici se corrige dans une branche à part, lancée à la main (workflow_dispatch).
 name: verifier-macos
 
 on:
   push:
+    branches: [main]
     paths:
       - "modele/**"
       - "global/**"
