@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `arbitrage` | `guide` | `ouvert` | 25 | | `claude-opus-5-5` |
+| `arbitrage` | `guide` | `en cours` | 25 | | `claude-opus-5-5` |
 
 Point déjà en attente, d'après la note de transmission du projet A (2026-12-07).
 
@@ -28,7 +28,10 @@ registre/0009, « Reste ».
 
 ## Reste
 
-- Retouche des règles du dépôt : rien ne s'écrit avant la réponse de l'auteur.
+- Fait le 2026-12-07 : `CLAUDE.md` du dépôt (« Code »), `README.md`, guide parties C et G,
+  registre/0009 (« Reste »), CHANGELOG.
+- Question 3 ouverte : revoir les fiches 0002 à 0007, `en cours` pour cette seule raison, et clore
+  celles dont la skill a marché dans un projet avec sa mesure.
 
 ## Tranché
 

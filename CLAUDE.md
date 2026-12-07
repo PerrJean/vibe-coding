@@ -37,7 +37,7 @@ Ce dépôt est public. Tout ce qui y entre devient public, et reste dans l'histo
 - Fichier de code : 500 lignes maximum. Fonction : au-delà de 80 lignes, scinde ou justifie.
 - Un script de modele/ ou de global/ se teste dans un dépôt ou un dossier jetable du scratchpad, jamais sur ce dépôt ni sur ~/.claude.
 - Après une modification de global/hooks/ : py_compile, puis un essai sur un fichier jetable. Une erreur y coupe la garde de diff en silence.
-- Une modification de global/skills/ n'est terminée qu'après avoir marché dans deux projets.
+- Une modification de global/skills/ n'est terminée qu'après avoir marché dans un projet, sa mesure relevée.
 
 ## Preuve
 - Avant de déclarer une tâche finie : python .githooks/garde_publication.py --disque. Colle sa sortie.
