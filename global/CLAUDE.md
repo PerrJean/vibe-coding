@@ -42,6 +42,10 @@ Ce fichier vaut pour toutes les sessions. Les règles propres à un projet viven
 - Ne défais jamais un réglage git fait par une autre session : signale-le.
 - Rien n'est envoyé sur le dépôt distant sans ma demande.
 
+## Commandes longues
+- Une commande qui peut dépasser le délai de l'outil (envoi ou commit dont le hook vérifie, suite complète) se lance en arrière-plan, sa sortie dans un fichier. Un délai d'outil dépassé ne dit rien du résultat : avant de relancer, vérifie que la commande ne tourne plus et relis l'état visé (la branche distante pour un envoi).
+- N'arrête que les processus que tu as lancés et dont tu as noté le numéro. Jamais d'arrêt par motif de ligne de commande : d'autres sessions tournent sur le poste.
+
 ## Secrets et données
 - Aucun secret dans le code ni dans git : fichier local ignoré, ou variable d'environnement.
 - Données réelles de personnes : anonymisées dans les tests, absentes de git et des sorties qui n'en ont pas besoin.
