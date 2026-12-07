@@ -6,6 +6,7 @@
 - Skills globales sans commande ni chemin propre à un système : elles lisent la section Environnement du CLAUDE.md global, qui gagne quatre lignes facultatives (dossier des rapports, dossier des outils durables, commande de mémoire libre, sauvegarde de la configuration) et la règle qui va avec. audit-qualite y prend ses dossiers ; verification-prealable y prend sa commande de mémoire libre, son contrôle Git Bash ne vaut que sous Windows et son premier contrôle vise tout dépôt distant ; passation 4.6 ne cherche le dépôt de sauvegarde que s'il est déclaré ; cadrage-design 1.2 cherche ses références aussi sur Google Play et sur le web.
 - Dépôt : `PASSATION.md` à la racine est ignoré par git sur tout clone, plus seulement sur le poste de l'auteur ; `modele/PASSATION.md` reste suivi.
 - Guide, partie D, « Sessions parallèles » : les chiffres d'un seul poste passent en annexe ; les refus de lancement et le réveil de la session maître sont attribués à Claude Code dans l'application de bureau, pas à tout outil ; le seuil de cinq messages par session à part est marqué « à mesurer ».
+- Modèle : `pre-merge-commit` dit en tête qu'il lit la CI par `gh`, donc sur GitHub seulement, et qu'ailleurs il avertit à chaque fusion.
 
 ## 4.4, 7 décembre 2026
 
