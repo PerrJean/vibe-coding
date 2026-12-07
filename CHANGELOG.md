@@ -1,6 +1,8 @@
 # Historique
 
-## À paraître
+## 4.4, 7 décembre 2026
+
+- Migration : `MIGRATION.md` dit, version par version, ce qui change dans les fichiers copiés du modèle et comment l'adopter dans un projet ouvert avant, sans écraser ses adaptations.
 
 - Skills globales `construire-ecran` et `revue-ecran` (registre/0022) : budget d'écran tenu au plancher d'un téléphone (360 × 800, Statcounter novembre 2026, PWA Android 360 × 728) dès le plan, message d'arbitrage à chaque ajout, revue de chaque état avant de montrer. Règles F1 à F14 avec leur niveau de preuve, couche de projet `ecrans.json`, outil de mesure sans dépendance qui lit les attributs `data-ecran-*`. Essayées dans un projet ; `cadrage-design` 1.1 les propose au premier écran codé.
 - CLAUDE.md du modèle et du dépôt, section « Git », et guide, partie D : la session maître fusionne une branche dans la branche principale dès qu'elle est prête et son diff relu, sans attendre les autres chantiers, sauf si une autre branche ouverte touche les mêmes fichiers. Plus de branche de vague : chaque branche passe par la voie normale. Constat : une branche de vague a fait demander à l'auteur, à chaque fusion, s'il fallait tout fusionner ou attendre.

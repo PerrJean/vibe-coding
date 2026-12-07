@@ -1,6 +1,6 @@
 # Sujets : <projet>
 
-Modèle vibe-coding 4.3
+Modèle vibe-coding 4.4
 
 Type de projet : <outil personnel | outil utilisé par d'autres | app avec identité visuelle>
 

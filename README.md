@@ -1,6 +1,6 @@
 # Les commandements d'un projet vibe codé
 
-*Version 4.2, mise à jour le 9 novembre 2026.*
+*Version 4.4, mise à jour le 7 décembre 2026.*
 
 Ce guide s'adresse à toute personne qui fait écrire du code par un agent d'IA (Claude Code, Cursor, Codex ou un autre) sans être développeur. Il tient en quatorze règles, chacune avec son pourquoi.
 
@@ -14,6 +14,7 @@ Il vient de la pratique : le retour d'expérience d'un premier projet vibe codé
 | [POUR-ALLER-PLUS-LOIN.md](POUR-ALLER-PLUS-LOIN.md) | Qui a un projet qui grossit, dure ou doit être repris | Après quelques semaines |
 | [modele/](modele/) | L'agent | À copier au jour 0 : règles courtes, contrôles déjà branchés |
 | [global/](global/) | L'agent, dans tous les projets | Skills et hooks communs, à installer une fois |
+| [MIGRATION.md](MIGRATION.md) | Qui a ouvert un projet avec une version précédente du modèle | À chaque nouvelle version |
 | [LEXIQUE.md](LEXIQUE.md) | Tout le monde | Quand un mot technique bloque |
 | [ANNEXE.md](ANNEXE.md) | Qui veut savoir d'où vient une règle | Les chiffres qui justifient chaque règle |
 
