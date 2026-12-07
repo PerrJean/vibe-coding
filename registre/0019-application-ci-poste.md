@@ -40,6 +40,7 @@ et le test, qui mesurait les glyphes, changeait de résultat.
 - 2026-12-07, fait : ligne de revue de la leçon 4, skill chantier 1.1, étape 7 (fusion c9c553c). `.claude/launch.json` retiré du modèle par l'audit (fusion bbbef0a).
 - 2026-12-07, réparé : le saut des `.json` du contrôle de dérive de `outils/tester_installateur.sh`
   cassait l'analyse sous bash 3.2 (`verifier-macos` rouge) ; motif `(*.json)`, voir 0001.
+- 2026-12-07, fait : Af écrit comme règle dans `guide/plus-loin.md`, partie C. Reste la mesure.
 
 ## Tranché
 

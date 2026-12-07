@@ -114,5 +114,5 @@ passer un vrai dépassement ; citer la fiche de la décision permet de relire l'
 - Essayer les trois pratiques dans le projet d'origine, mesure relevée.
 - Règles 1 et 2 : après un essai qui a donné sa mesure (registre/0023), appliquer au modèle les
   textes ci-dessus, dans une nouvelle fiche qui renvoie à celle-ci.
-- Règle 3 : son texte dans `modele/CLAUDE.md`, section « Preuve », et sa pratique retirée de
-  `guide/a-tester.md`.
+- 2026-12-07, fait : règle 3 dans `modele/CLAUDE.md`, section « Preuve », et dans `guide/plus-loin.md`,
+  partie C ; pratique retirée de `guide/a-tester.md`. Reste sa mesure dans un projet.

@@ -116,16 +116,6 @@ Le contrat d'un seul écran ne suffit pas pour travailler en parallèle. Sur un 
 - Mesure : pour chaque chantier, la date d'ouverture, la date de fusion et les conflits rencontrés, notés dans sa fiche du registre.
 - Essai : le projet qui a fait le constat, puis le prochain projet d'application à plusieurs écrans.
 
-## Un contrôle mesure ce que sa décision nomme
-
-*À tester.*
-
-Un contrôle de `./verifier` vérifie une décision, et doit mesurer ce qu'elle nomme : même objet, même unité, même condition. Sur un projet d'application, la décision disait « moins de 100 ko téléchargés à la première ouverture ». Le contrôle additionnait tous les fichiers de tous les écrans, non compressés. Le premier écran pesait déjà 94 ko : le contrôle aurait refusé le deuxième écran sans que la décision soit enfreinte. Mesuré écran par écran, sur ce qui est envoyé, il aurait laissé passer. Le risque inverse existe : un contrôle trop étroit laisse passer un vrai dépassement. Le contrôle cite donc la fiche de sa décision, pour qu'on puisse relire l'un contre l'autre.
-
-- Attendu : aucun refus de `./verifier` sans que la décision contrôlée soit enfreinte, et aucun dépassement accepté.
-- Mesure : les refus de `./verifier` levés en corrigeant le contrôle plutôt que le code, d'après le registre.
-- Essai : le projet qui a fait le constat, puis le prochain projet qui a un budget de performance.
-
 ## L'effort par étape
 
 *Prévu, pas encore à l'essai.*
