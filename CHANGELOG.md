@@ -23,6 +23,7 @@
 - Modèle, `CLAUDE.md`, section « Preuve » : un contrôle de `./verifier` mesure ce que nomme sa décision (même objet, même unité, même condition) et cite sa fiche. La pratique quitte `guide/a-tester.md` et devient une règle de la partie C de `guide/plus-loin.md` (registre/0008, règle 3 ; les règles 1 et 2 restent à essayer).
 - Guide, partie C : un contrôle mesuré en pixels fait foi sur le poste, pas en CI, et mesure les boîtes fixées par la CSS, pas la hauteur des lettres (registre/0019, Af).
 - Modèle, gabarit `PASSATION.md` : quand une session maître coordonne, elle seule écrit le fichier, et une session à part met son reste dans sa fiche ; les lignes « Main rendue » et « Mesures » de la passation de vague y figurent (registre/0013).
+- CI du dépôt : `verifier-macos` ne se lance plus sur les branches, seulement sur `main`, chaque lundi et à la main. Constat : chaque branche empilait un job macOS ; quand GitHub manquait de machines macOS, le job attendait puis était annulé, et un mail d'échec partait.
 
 ## 4.4, 7 décembre 2026
 
