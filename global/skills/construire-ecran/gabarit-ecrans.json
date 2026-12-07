@@ -1,0 +1,21 @@
+{
+  "version_gabarit": "1.0",
+  "profils": {
+    "telephone": {
+      "mode": "",
+      "donnees_tailles": "fr-2026-11"
+    }
+  },
+  "servir": {
+    "commande": "",
+    "adresse": ""
+  },
+  "ecrans": [],
+  "reperes": {},
+  "surcharges": [],
+  "regles_projet": [],
+  "charte": "",
+  "registre": "",
+  "inventaire": "",
+  "verification": ""
+}

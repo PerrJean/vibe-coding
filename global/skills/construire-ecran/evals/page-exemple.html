@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page d'exemple du budget d'écran</title>
+<!-- Écran fictif aux hauteurs fixées, pour evals/page-exemple.test.mjs. Fenêtre 360 × 728, barre de 64 px :
+     hauteur utile 664 px ; contenu de 556 px à l'ouverture. « ?sans-reperes » retire les attributs data-ecran-*. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 16px/20px sans-serif; }
+  h1, .verdict, .carte, fieldset, .action, details, label { overflow: hidden; }
+  h1 { height: 60px; }
+  .verdict { height: 40px; }
+  .carte { height: 200px; background: #eef; }
+  .carte.petite { height: 150px; }
+  fieldset { height: 160px; border: 1px solid #888; }
+  label { display: block; height: 39px; }
+  .action { display: block; width: 100%; height: 48px; }
+  details { min-height: 48px; }
+  summary { display: block; height: 48px; }
+  .bandeau { height: 300px; background: #ffd; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #ddd; }
+  nav button { height: 48px; }
+  .jamais { min-height: 100vh; }
+  .permis { min-height: 100dvh; }
+</style>
+<script>
+  if (location.search.includes('sans-reperes')) {
+    addEventListener('DOMContentLoaded', () => {
+      for (const el of document.querySelectorAll('*')) {
+        for (const a of [...el.attributes]) if (a.name.startsWith('data-ecran-')) el.removeAttribute(a.name);
+      }
+    });
+  }
+</script>
+</head>
+<body>
+<main data-ecran-contenu>
+  <div class="enveloppe"><form onsubmit="return false">
+    <h1>Mars</h1>
+    <p class="verdict" data-ecran-verdict>Il reste 120 € à répartir.</p>
+    <section class="carte" id="c1">Carte de départ</section>
+    <fieldset>
+      <label><input type="radio" name="choix" value="a"> Garder</label>
+      <label><input type="radio" name="choix" value="b"> Reporter</label>
+      <label><input type="radio" name="choix" value="c"> Épargner</label>
+      <label><input type="radio" name="choix" value="d"> Partager</label>
+    </fieldset>
+    <button class="action" type="submit" data-ecran-action="principale">Valider</button>
+    <details id="d1"><summary>Détail</summary>
+      <details id="d2"><summary>Sous-détail</summary>
+        <details id="d3"><summary>Troisième niveau</summary><p>Fin.</p></details>
+      </details>
+    </details>
+  </form></div>
+  <div class="bandeau" data-ecran-ignore>Bandeau ignoré par la mesure</div>
+</main>
+<nav aria-label="Navigation" data-ecran-barre>
+  <button type="button" id="ajouter" onclick="ajouter()">Ajouter une carte</button>
+  <button type="button" id="deplier" onclick="for (const d of document.querySelectorAll('details')) d.open = true">Tout déplier</button>
+</nav>
+<script>
+  let n = 1;
+  function ajouter() {
+    const c = document.createElement('section');
+    c.className = 'carte petite';
+    c.id = `c${++n}`;
+    c.textContent = `Carte ajoutée ${n}`;
+    document.querySelector('fieldset').before(c);
+  }
+</script>
+</body>
+</html>
