@@ -11,7 +11,10 @@ Version 4.7
 - `git log -3` : le format réel des messages de commit.
 - `PASSATION.md` s'il existe : son format fait foi. S'il est absent, le créer au format ci-dessous, et le dire.
 - Une ligne « Main rendue » d'une passation de vague précédente : lire le résultat de la CI qu'elle nomme (avec gh : `gh run view <numéro> --exit-status`). Rouge : le dire, et aucune fusion avant sa réparation.
-- Le rôle de cette session : session maître en fin de vague (elle a lancé des sessions à part et fusionne leurs branches) : passation de vague, section 2 ; sinon, passation de session. Session à part : ses questions vont dans son rapport à la session maître, jamais dans « À décider ».
+- Le rôle de cette session :
+  - session maître en fin de vague (elle a lancé des sessions à part et fusionne leurs branches) : passation de vague, section 2 ;
+  - session à part d'une session maître : ne pas toucher à `PASSATION.md`. Son reste va dans la section « Reste » de sa fiche du registre ; son message « prêt » à la session maître le résume : fait, reste, décisions, questions, numéro de la CI de sa branche. Sauter la section 2 ;
+  - session unique, sans session maître : passation de session, section 2.
 - Si la section Environnement du CLAUDE.md global déclare une sauvegarde de la configuration et que ce dépôt a des écarts, le signaler.
 
 ## 1. Les fichiers de CETTE session
@@ -21,7 +24,7 @@ Version 4.7
 4. Montrer la liste. En cas de doute sur un fichier, demander au lieu de l'ajouter.
 
 ## 2. PASSATION.md
-Relire le fichier juste avant d'écrire (d'autres sessions l'éditent). Une section par session, la plus récente en bas : remplacer la seule section de cette session, garder les autres. Une section tient en quelques lignes, une par champ : ni diff, ni liste de fichiers, ni contenu de fiche recopié ; la fiche et le commit les portent.
+Quand une session maître coordonne, elle seule écrit ce fichier. Relire le fichier juste avant d'écrire (d'autres sessions l'éditent). Une section par session, la plus récente en bas : remplacer la seule section de cette session, garder les autres. Une section tient en quelques lignes, une par champ : ni diff, ni liste de fichiers, ni contenu de fiche recopié ; la fiche et le commit les portent.
 
     ## AAAA-MM-JJ HH:MM — <sujet de la session>
     - Fait : commits (hash court + id du point s'il y en a), ce qui est publié, sortie résumée de la vérification du projet.
@@ -41,8 +44,9 @@ Une section `## À décider` en tête, avant toute section de session : une lign
 ### Passation de vague (session maître)
 En fin de vague, avant d'écrire sa section, dans cet ordre :
 1. Poser toutes les questions de « À décider » à l'humain en un questionnaire (l'outil de questions à choix ; au-delà de sa limite, des appels successifs sans travail entre eux). Inscrire chaque réponse dans sa fiche, la retirer de « À décider ». Une question laissée sans réponse y reste.
-2. Retirer la section de chaque session dont la branche est fusionnée : le dernier hash de son « Fait » est dans la branche principale (`git merge-base --is-ancestor <hash> origin/<principale>`, code 0). Son « Reste » non vide va d'abord dans la fiche du point, ou dans le « Reste » de la section de vague s'il n'a pas de fiche.
+2. Retirer la section de chaque session dont la branche est fusionnée : le dernier hash de son « Fait » est dans la branche principale locale, fusions de la vague comprises (`git merge-base --is-ancestor <hash> <principale>`, code 0). Son « Reste » non vide va d'abord dans la fiche du point, ou dans le « Reste » de la section de vague s'il n'a pas de fiche.
 3. Pousser la branche principale si la section « Envoi » du projet le permet ; sinon, demander la validation. Puis relever le numéro de chaque CI lancée sur ce commit (avec gh : `gh run list --commit <hash>`), celle qui compte d'abord. Ne pas attendre leur résultat. Push refusé ou en attente : « Main rendue : non », avec la raison. Projet sans CI : « CI : aucune ».
+4. Le projet a un `JOURNAL_METHODE.md` : y ajouter un paragraphe sur la vague, tiré des messages « prêt » et des retours de l'humain. Absent : ne pas le créer.
 
 La section de la session maître ajoute deux lignes après « Fait » :
 
