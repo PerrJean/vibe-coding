@@ -26,6 +26,10 @@ lancer un seul test. La CI ne le voyait pas : `./verifier` n'y tournait que sous
 - Workflow `verifier-depot` : ce test lancé avec `/bin/bash` sous macOS, avec `bash` sous Ubuntu.
   Depuis le 2026-12-04 : `verifier-depot` le joue sous Ubuntu et sous bash 3.2 en conteneur ;
   macOS passe par `verifier-macos.yml`, indicatif.
+- 2026-12-07 : dans une substitution `$( )`, un `case` écrit son motif avec la parenthèse ouvrante,
+  `case $f in (*.json) ... esac` ; sinon bash 3.2 prend la `)` du motif pour la fin de la
+  substitution. Ligne fautive dans `outils/tester_installateur.sh` (fiche 0019), seule de ce type
+  dans `outils/`, `modele/` et `global/`.
 
 ## Tranché
 
