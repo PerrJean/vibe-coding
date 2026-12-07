@@ -9,7 +9,11 @@
 #   ./verifier            envoi (pre-push) : tout le dépôt, tous les tests.
 # En CI (variable CI posée, comme sur GitHub Actions) : les tests nommés dans tests/locaux.txt
 # (données locales, secret) sont sautés, et le contrôle des termes interdits l'est si la liste
-# est absente. Ils restent lancés sur le poste.
+# est absente. Ils restent lancés sur le poste. Un outil absent est un échec en CI, où le gabarit
+# installe ce que le projet déclare, et un avertissement sur le poste (outil_absent).
+# Un contrôle mesuré en pixels (mise en page, capture) fait foi sur le poste : polices et taille
+# d'écran diffèrent en CI. Ses tests, nommés dans tests/pixels.txt, y avertissent sans bloquer ;
+# ses exceptions gelées ne se jugent que sur le poste.
 # Exemple à adapter : les seuils sont en tête, les tests dans lister_tests et lancer_tests.
 
 set -u
@@ -23,6 +27,7 @@ PLAFOND_DIFF=400          # lignes modifiées par fichier existant en un commit 
 PLAFOND_CONTRAT=100       # lignes de CONTRAT.md : au-delà, c'est le projet qui se découpe
 TESTS_LENTS=tests/lents.txt
 TESTS_LOCAUX=tests/locaux.txt   # tests qui demandent des données locales ou un secret : sautés en CI
+TESTS_PIXELS=tests/pixels.txt   # tests mesurés en pixels : non bloquants en CI, bloquants sur le poste
 # Termes refusés dans les fichiers et dans l'auteur des commits (employeur, clients, projets
 # internes). Liste hors du dépôt. Vide ("") : contrôle désactivé, décision à prendre au jour 0.
 LISTE_INTERDITS="$HOME/.config/termes-interdits.txt"
@@ -53,6 +58,12 @@ avertissements=0
 echec() { echo "  ÉCHEC  $*"; echecs=$((echecs + 1)); }
 avert() { echo "  AVERT  $*"; avertissements=$((avertissements + 1)); }
 etape() { echo "== $*"; }
+# Outil absent ($1) pour un contrôle ($2) : échec en CI, avertissement sur le poste.
+outil_absent() {
+  if [ -n "${CI:-}" ]; then echec "$1 absent en CI : $2 impossible. Déclarer la dépendance (package-lock.json, uv.lock, requirements.txt)"
+  else avert "$1 absent : $2 sauté sur ce poste"
+  fi
+}
 
 # Fichiers à contrôler : indexés (rapide) ou suivis par git (fusion, complet).
 fichiers=()
@@ -169,7 +180,9 @@ else
   etape "Longueur des fonctions Python (plafond $PLAFOND_FONCTION)"
   py_fichiers=()
   for f in ${fichiers[@]+"${fichiers[@]}"}; do [[ "$f" == *.py ]] && py_fichiers+=("$f"); done
-  if [ "${#py_fichiers[@]}" -gt 0 ]; then
+  if [ "${#py_fichiers[@]}" -gt 0 ] && ! command -v "$PY" >/dev/null; then
+    outil_absent "$PY" "contrôle des fonctions Python"
+  elif [ "${#py_fichiers[@]}" -gt 0 ]; then
     while IFS= read -r ligne; do avert "$ligne"; done \
       < <(fonctions_longues "$PLAFOND_FONCTION" "${py_fichiers[@]}")
   fi
@@ -221,13 +234,31 @@ tests_modules() {
       || echo "!$f"
   done | sort -u
 }
-tester() { # $1 : 1 si bloquant ; ensuite les fichiers de test
-  local bloquant=$1; shift
+tester() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant ; ensuite les fichiers de test
+  local bloquant=$1 raison=$2; shift 2
   if [ $# -eq 0 ]; then echo "  aucun test à lancer"; return 0; fi
   echo "  $# fichier(s) de test"
   lancer_tests "$@" && return 0
   if [ "$bloquant" = 1 ]; then echec "tests en échec"
-  else avert "tests en échec, NON bloquant sur $BRANCHE : la fusion les rejouera"
+  else avert "tests en échec, NON bloquant : $raison"
+  fi
+}
+# Lance les tests lus sur l'entrée. En CI, ceux de tests/pixels.txt passent à part, sans bloquer.
+tester_entree() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant
+  local t pixels=() liste=() motifs=
+  [ -n "${CI:-}" ] && [ -f "$TESTS_PIXELS" ] && motifs=$(grep -Ev '^[[:space:]]*(#|$)' "$TESTS_PIXELS")
+  while IFS= read -r t; do
+    case $t in
+      "!"*) avert "${t#!} : aucun test à son nom" ;;
+      "") ;;
+      *) if [ -n "$motifs" ] && printf '%s\n' "$motifs" | grep -qxF -- "$t"; then pixels+=("$t")
+         else liste+=("$t"); fi ;;
+    esac
+  done
+  tester "$1" "$2" ${liste[@]+"${liste[@]}"}
+  if [ ${#pixels[@]} -gt 0 ]; then
+    echo "  mesurés en pixels ($TESTS_PIXELS), non bloquants en CI :"
+    tester 0 "mesure en pixels, elle fait foi sur le poste" "${pixels[@]}"
   fi
 }
 
@@ -235,21 +266,13 @@ if [ "$MODE" = rapide ] && [ "$FUSION_EN_COURS" = 0 ]; then
   bloquant=1
   case "$BRANCHE" in chantier/*) bloquant=0 ;; esac
   etape "Tests des modules touchés ($BRANCHE, $([ $bloquant = 1 ] && echo bloquants || echo non bloquants))"
-  liste=()
-  while IFS= read -r t; do
-    case $t in "!"*) avert "${t#!} : aucun test à son nom" ;; ?*) liste+=("$t") ;; esac
-  done < <(tests_modules | hors_ci)
-  tester "$bloquant" ${liste[@]+"${liste[@]}"}
+  tester_entree "$bloquant" "branche $BRANCHE, la fusion les rejouera" < <(tests_modules | hors_ci)
 elif [ "$MODE" = complet ]; then
   etape "Tous les tests"
-  liste=()
-  while IFS= read -r t; do liste+=("$t"); done < <(lister_tests | hors_ci)
-  tester 1 ${liste[@]+"${liste[@]}"}
+  tester_entree 1 "" < <(lister_tests | hors_ci)
 else
   etape "Tests de la fusion : tous sauf les lents ($TESTS_LENTS)"
-  liste=()
-  while IFS= read -r t; do liste+=("$t"); done < <(tests_sans_lents | hors_ci)
-  tester 1 ${liste[@]+"${liste[@]}"}
+  tester_entree 1 "" < <(tests_sans_lents | hors_ci)
 fi
 if [ "$MODE" != rapide ] && [ -d tests ]; then
   arbitrages=$(grep -rIc 'ARBITRAGE' tests 2>/dev/null | awk -F: '{s+=$2} END {print s+0}')

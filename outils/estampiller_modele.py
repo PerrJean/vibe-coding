@@ -5,7 +5,8 @@
 La version est le premier titre « ## X.Y » de CHANGELOG.md. À relancer à chaque
 nouvelle version : une ligne déjà posée est mise à jour, jamais dupliquée.
 Place de la ligne : sous le titre d'un .md (après une ligne vide), en commentaire
-« # » ailleurs, sous le shebang s'il y en a un. Les fichiers d'un projet qui
+« # » ailleurs, sous le shebang s'il y en a un. Un .json, qui n'admet aucun commentaire,
+n'est pas estampillé. Les fichiers d'un projet qui
 portent cette ligne sont ceux que la skill verification-prealable compare au modèle.
 """
 import re
@@ -44,7 +45,7 @@ def main():
     suivis = subprocess.run(["git", "-C", str(RACINE), "ls-files", "-z", "modele/"],
                             capture_output=True, check=True).stdout.decode("utf-8")
     changes = 0
-    for chemin in (c for c in suivis.split("\0") if c):
+    for chemin in (c for c in suivis.split("\0") if c and not c.endswith(".json")):
         fichier = RACINE / chemin
         texte = fichier.read_text(encoding="utf-8")
         avant = texte.split("\n")

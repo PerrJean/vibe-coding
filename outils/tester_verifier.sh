@@ -2,7 +2,8 @@
 # Teste modele/verifier dans un projet jetable tiré de modele/, en CI simulée (CI=true).
 #   outils/tester_verifier.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
 # Contrôles, pour chaque mode (complet, fusion, rapide, rapide sans fichier indexé) : code 0 ;
-# le test ordinaire tourne ; le test nommé dans tests/locaux.txt, qui échouerait, est sauté.
+# le test ordinaire tourne ; le test nommé dans tests/locaux.txt, qui échouerait, est sauté ;
+# celui de tests/pixels.txt, qui échoue, avertit en CI et échoue hors CI.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
 bash_teste=${1:-bash}
@@ -15,13 +16,15 @@ cd "$projet" || exit 2
 # Faux node, en tête du PATH : il note les tests reçus et échoue si on lui passe le test local.
 # Ce qui est testé, c'est le tri des tests par ./verifier, pas node.
 mkdir -p "$tmp/bin"
-printf '#!/bin/sh\necho "$*" >> "%s/node.log"\ncase "$*" in *local.test.mjs*) exit 1 ;; esac\n' "$tmp" > "$tmp/bin/node"
+printf '#!/bin/sh\necho "$*" >> "%s/node.log"\ncase "$*" in *local.test.mjs*|*pixels.test.mjs*) exit 1 ;; esac\n' "$tmp" > "$tmp/bin/node"
 chmod +x "$tmp/bin/node"
 export PATH="$tmp/bin:$PATH"
 mkdir -p tests
 printf "import test from 'node:test';\ntest('ordinaire', () => {});\n" > tests/ordinaire.test.mjs
 printf "import test from 'node:test';\ntest('local', () => { throw new Error('lancé en CI'); });\n" > tests/local.test.mjs
 printf '# données locales\ntests/local.test.mjs\n' > tests/locaux.txt
+printf "import test from 'node:test';\ntest('pixels', () => { throw new Error('police'); });\n" > tests/pixels.test.mjs
+printf 'tests/pixels.test.mjs\n' > tests/pixels.txt
 git init -q -b main
 git add -A
 git -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm essai
@@ -46,6 +49,7 @@ echo "== Complet"
 lancer complet
 verifie "complet : 1 test lancé" contient complet "1 fichier(s) de test"
 verifie "complet : test local sauté" contient complet "sautés en CI (tests/locaux.txt) : 1"
+verifie "complet : pixels non bloquants en CI" contient complet "NON bloquant : mesure en pixels"
 
 echo "== Fusion"
 lancer fusion --fusion
@@ -62,9 +66,14 @@ git reset -q
 lancer rapide-vide --rapide
 verifie "rapide-vide : aucun test" contient rapide-vide "aucun test à lancer"
 
+echo "== Hors CI, les pixels bloquent"
+(unset CI; "$bash_teste" ./verifier --fusion > "$tmp/poste.txt" 2>&1)
+verifie "poste : pixels bloquants" contient poste "ÉCHEC  tests en échec"
+
 echo "== Tests reçus par node"
-verifie "ordinaire.test.mjs reçu 3 fois" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 3
-verifie "local.test.mjs jamais reçu" test "$(grep -c 'local.test.mjs' "$tmp/node.log")" = 0
+verifie "pixels.test.mjs reçu 3 fois (complet, fusion, poste)" test "$(grep -c 'pixels.test.mjs' "$tmp/node.log")" = 3
+verifie "ordinaire.test.mjs reçu 4 fois" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 4
+verifie "local.test.mjs reçu hors CI seulement" test "$(grep -c 'local.test.mjs' "$tmp/node.log")" = 1
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]
