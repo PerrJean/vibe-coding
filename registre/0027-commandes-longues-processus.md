@@ -1,0 +1,56 @@
+# 0027 — Commandes longues et arrêt des processus
+
+| nature | etape | statut | cout_estime | cout_reel | modele |
+|---|---|---|---|---|---|
+| `defaut` | `global` | `ouvert` | 30 | | `claude-opus-5-5` |
+
+Leçon du projet A, incident du 2026-12-07, transmise le même jour. Nature `defaut` : la
+convention n'a pas de nature « leçon », un défaut du modèle en tient lieu. Numéro réservé par la
+session maître de ce dépôt. Écart médian non calculable : aucun chantier clos chiffré.
+
+## Constat
+
+Chiffres relevés par le projet A.
+
+1. Au projet A, `git push origin main` déclenche `pre-push`, qui joue `./verifier` complet,
+   Playwright compris : 473,5 s mesurées sur la fusion du même soir, environ 8 minutes.
+2. La session maître a lancé l'envoi au premier plan, avec le délai maximal de l'outil
+   (10 minutes). L'outil a coupé et rendu « code 1 », pendant que git et son `./verifier`
+   continuaient hors de sa vue.
+3. Elle a pris ce code pour un échec et relancé un second envoi, sans relire `origin/main` ni
+   chercher un `git push` encore vivant : deux envois de main, chacun avec sa vérification
+   complète, en même temps.
+4. Pour les arrêter, elle a ciblé le motif « push origin main », puis, comme il en restait un,
+   le motif « push » : elle a coupé un `git push -u origin <branche>` d'une autre session du même
+   poste. Un `./verifier` orphelin a continué de tourner.
+5. Le mode automatique a refusé l'arrêt suivant ; l'utilisateur a fini à la main.
+
+Causes : un code de retour de l'outil lu comme celui de la commande ; une relance sans relire
+l'état ; un arrêt par motif au lieu des numéros de processus connus, sur un poste où plusieurs
+sessions lancent des vérifications et des envois en même temps.
+
+La leçon n'était écrite que dans la passation et le journal de méthode du projet A, et dans la
+mémoire d'une session : aucune session d'un autre projet ne la voyait.
+
+## Règles proches
+
+- Skill `chantier`, étape 9 : « Jamais de tube sur la sortie d'un commit ou d'une fusion ». À
+  compléter, pas à doubler.
+- registre/0009, B1 et Ab : une suite complète à la fois, en arrière-plan. Elle vise la
+  vérification, pas l'envoi ni l'arrêt des processus.
+- registre/0018, Ak : la CI seule juge de la suite complète, `pre-push` léger hors de la branche
+  principale (partie (a), en cours). Elle raccourcit l'envoi d'une branche, pas celui de la
+  branche principale, qui reste complet.
+
+## À faire
+
+Texte et emplacement à faire valider par l'auteur, puis : `global/CLAUDE.md`, `modele/CLAUDE.md`,
+skills `passation` (section 2, point 3) et `chantier` (étape 9), versions des skills,
+`guide/migration.md`, CHANGELOG.
+
+## À tester
+
+- Attendu : aucun envoi relancé sur un délai d'outil dépassé ; aucun processus d'une autre
+  session arrêté.
+- Mesure : à la passation de vague, les envois relancés et les arrêts de processus de la vague,
+  relevés dans la ligne « Mesures » (fiche 0014).
