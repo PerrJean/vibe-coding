@@ -1,0 +1,34 @@
+# 0019 — Application de 0009 : CI, poste et worktrees
+
+| nature | etape | statut | cout_estime | cout_reel | modele |
+|---|---|---|---|---|---|
+| `chantier` | `modele` | `ouvert` | 80 | | `claude-opus-5-5` |
+
+Groupe : vérification et crochets. Fiche d'application de registre/0009, section 2 (déjà en
+attente avant la note du projet A du 2026-12-07), plus la leçon 4 de cette note. Ah passe à la
+fiche 0012 ; Aj et A11 à la fiche 0021.
+
+## Leçons à trier, général ou particulier
+
+| leçon | correctif | où |
+|---|---|---|
+| Ae, réponse 4a | le gabarit de CI installe ce que le projet déclare et échoue sinon ; en CI, un outil manquant est un échec | `modele/.github/workflows/verifier.yml`, `modele/verifier` |
+| Af, réponse 5a | un contrôle mesuré en pixels avertit en CI et fait foi sur le poste | `modele/verifier`, guide partie G |
+| Note du 2026-12-07, leçon 4 | un test de mise en page mesure les boîtes fixées par la CSS, pas la hauteur des lettres ; la revue demande « vert sur le poste seul : quelle police, quelle taille d'écran ? » | grille de revue de la skill `chantier`, étape 7 |
+| A8, B7 | `modele/.claude/launch.json` avec le serveur des maquettes et l'app sur données fictives | `modele/.claude/launch.json` (nouveau) |
+
+Au projet A, la leçon 4 vient d'une police non embarquée : la CI prenait une police de secours
+et le test, qui mesurait les glyphes, changeait de résultat.
+
+## À tester
+
+- Attendu : la première CI d'un projet neuf installe ses dépendances sans retouche ; aucune CI
+  rouge ou verte à tort sur un contrôle de mise en page.
+- Mesure : la CI du prochain projet ouvert par le modèle ; les rouges de CI dus à la police ou à
+  la taille d'écran sur une vague.
+- Essai : le prochain projet ouvert, et le projet A.
+
+## Reste
+
+- Seule des fiches d'application de 0009 qui n'attend rien du projet A (PASSATION.md, 2026-12-04).
+- La ligne de revue de la leçon 4 retouche une skill globale : accord avant d'écrire.
