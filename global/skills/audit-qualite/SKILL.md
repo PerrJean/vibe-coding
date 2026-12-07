@@ -1,6 +1,6 @@
 ---
 name: audit-qualite
-description: Audit en lecture seule de la qualité du dépôt courant (le code est-il gonflé ou mal conçu ?), en dix mesures chiffrées, avec un rapport au format fixe et comparable d'un audit à l'autre, dans Documents\audit-qualite. À lancer par /audit-qualite.
+description: Audit en lecture seule de la qualité du dépôt courant (le code est-il gonflé ou mal conçu ?), en dix mesures chiffrées, avec un rapport au format fixe et comparable d'un audit à l'autre, dans le dossier des rapports déclaré par le CLAUDE.md global. À lancer par /audit-qualite.
 disable-model-invocation: true
 ---
 
@@ -12,8 +12,8 @@ But : dire, chiffres à l'appui, si le code est gonflé ou mal conçu. Des faits
 - Lecture seule stricte : rien n'est modifié, déplacé, supprimé ni committé dans le dépôt. Ni add, ni commit, ni stash, ni checkout, ni reset. Relever `git status --porcelain` au début et à la fin. S'ils diffèrent, montrer l'écart et prouver qu'il ne vient pas de l'audit (une autre session peut travailler dans l'arbre).
 - Figer le commit au départ (`git rev-parse HEAD`) : son SHA complet et sa date ouvrent le rapport, et toutes les mesures portent sur lui, même si HEAD avance. Ce qui n'est pas committé est hors périmètre.
 - Les mesures 2 et 3 lisent l'historique dans le dépôt, en lecture seule, sur le SHA figé (`git log <sha>`, `git blame <sha> -- <fichier>`). Les mesures 1, 4 à 9 et la lecture du registre (10) portent sur une copie extraite par `git archive <sha>`.
-- `<Documents>` est le chemin réel des Documents, `[Environment]::GetFolderPath('MyDocuments')`. Le rapport, les scripts et les sorties brutes vont dans `$D` = `<Documents>\audit-qualite\<depot>-<AAAA-MM-JJ>\`. Jamais `%TEMP%`, jamais le dépôt.
-- La copie extraite et les outils vont toujours dans `$env:USERPROFILE\.cache\audit-qualite\`, jamais sous Documents (pas `LOCALAPPDATA`, que l'app Claude redirige vers son propre cache : une session lancée depuis un terminal n'y trouverait pas les outils). La copie dans `<depot>-<AAAA-MM-JJ>\`, supprimée à la fin ; les outils dans `outils\`, gardés d'un audit à l'autre (un venv Python pour radon et vulture, jscpd par npm en version épinglée). Rien ne demande de droits d'administrateur. Appeler les outils Python par `python -m`, car leurs .exe peuvent être bloqués. Si un outil ne s'installe pas, le dire et continuer.
+- `<Documents>` est le « Dossier des rapports » de la section Environnement du CLAUDE.md global ; absent, le demander. Le rapport, les scripts et les sorties brutes vont dans `$D` = `<Documents>/audit-qualite/<depot>-<AAAA-MM-JJ>/`. Jamais le dossier temporaire, jamais le dépôt.
+- La copie extraite et les outils vont toujours dans `<outils>/audit-qualite/`, `<outils>` étant le « Dossier des outils durables » de la section Environnement (absent : le demander), jamais sous Documents. La copie dans `<depot>-<AAAA-MM-JJ>/`, supprimée à la fin ; les outils dans `outils/`, gardés d'un audit à l'autre (un venv Python pour radon et vulture, jscpd par npm en version épinglée). Rien ne demande de droits d'administrateur. Appeler les outils Python par `python -m`, car leurs lanceurs peuvent être bloqués, par un antivirus par exemple. Si un outil ne s'installe pas, le dire et continuer.
 - Chaque chiffre sort d'une commande, écrite à côté de lui. Jamais estimé, jamais de mémoire.
 - Toute correction faite en cours de route (règle changée, mesure refaite, chiffre rectifié) est écrite dans le rapport, avec l'ancienne et la nouvelle valeur.
 
@@ -32,9 +32,9 @@ But : dire, chiffres à l'appui, si le code est gonflé ou mal conçu. Des faits
 7. Code mort : vulture `--min-confidence 80` pour Python, nombre d'éléments et les 10 premiers. Donner aussi le nombre d'éléments à `--min-confidence 60`, comme piste non vérifiée.
 8. Tests : lignes de tests / lignes de code, et tests logés dans les fichiers de code.
 9. Fichiers générés ou de données versionnés : taille cumulée et copies identiques. Distinguer les générés **livrés** (versionnés volontairement, déclarés dans la convention du projet : CLAUDE.md, registre, README) des générés **jetables** ; seuls les seconds comptent comme « fichiers qui pourraient ne pas être versionnés ». Citer la ligne de la convention qui déclare chaque groupe livré.
-10. Registre de chantiers ou de décisions (decisions.json, PASSATION.md, registre/…) : part des points clos de nature « défaut ». Compter les fiches au statut ambigu (coût noté d'un tiret, statut contradictoire avec le coût), et donner la part de défauts avec et sans elles. S'il n'y a pas de registre, le dire.
+10. Registre de chantiers ou de décisions (registre/, PASSATION.md, ou tout fichier de décisions du projet) : part des points clos de nature « défaut ». Compter les fiches au statut ambigu (coût noté d'un tiret, statut contradictoire avec le coût), et donner la part de défauts avec et sans elles. S'il n'y a pas de registre, le dire.
 
-## Rapport : `<Documents>\audit-qualite\<depot>-<AAAA-MM-JJ>.md`
+## Rapport : `<Documents>/audit-qualite/<depot>-<AAAA-MM-JJ>.md`
 Reprendre le format des rapports déjà présents dans le dossier :
 1. En-tête : date, SHA complet, branche, périmètre exclu, notations des commandes (`$R`, `$D`, `$PY`…), règle de classement validée.
 2. `## Synthèse` : une ligne par mesure, avec la valeur et la commande. Si un audit précédent existe, ajouter une colonne « Évolution » (avant → maintenant) et signaler les lignes qu'un changement de règle rend non comparables.

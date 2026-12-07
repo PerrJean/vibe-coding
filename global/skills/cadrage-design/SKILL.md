@@ -4,7 +4,7 @@ description: Cadrer le design d'une application avant le premier écran : missio
 ---
 # Cadrage design
 
-Version 1.0
+Version 1.1
 
 Les règles du projet priment sur cette skill.
 
@@ -36,7 +36,7 @@ Une étape hors dosage s'écrit « sans objet » dans sa section de la charte, d
 4. **Moments.** Distincts des parcours : les pics et les creux. Au moins la première ouverture, le premier échec, le retour après une absence et la fin (tâche finie, abonnement arrêté, données exportées), puis les moments propres au métier. Pour chacun, numéroté M1, M2… : pic ou creux, l'émotion visée, ce que l'application fait. Puis les victoires à célébrer et la règle d'écriture des conséquences, avec un exemple oui et un exemple non.
 5. **Mots.** Trois ou quatre mots que l'application doit inspirer, et ceux qu'elle doit éviter (cartes de réaction, Benedek et Miner, 2002).
 6. **Principes.** Les dériver des étapes faites. Fusionner ceux qui ont la même source. Puis les classer par priorité, P1 le plus fort : en conflit, le rang tranche. Pour chacun : sa source (mission, persona, M3, mot) et comment le vérifier. Le questionnaire montre la liste fusionnée et classée ; l'utilisateur la corrige. Six à huit pour une app avec identité visuelle, trois pour un outil utilisé par d'autres.
-7. **Références réelles.** De vraies captures d'applications du même genre (fiches App Store par `itunes.apple.com/lookup` ou `/search`), avec un clic pour agrandir. Retenir celles qui montrent un écran réel ; dire quand il est posé dans un cadre marketing. Jamais une imitation à la place d'une capture.
+7. **Références réelles.** De vraies captures de produits du même genre : pour une app mobile, les fiches App Store (`itunes.apple.com/lookup` ou `/search`) ou Google Play ; pour un site, les pages des sites du même genre. Avec un clic pour agrandir. Retenir celles qui montrent un écran réel ; dire quand il est posé dans un cadre marketing. Jamais une imitation à la place d'une capture.
 8. **Choix mesurés.** Couleurs en OKLCH, déclarées dans un fichier de jetons. Contraste WCAG 2.2 (4,5 pour 1 pour le texte) et APCA (Lc 75 pour le texte, 60 pour les titres), seuils encore tenus en simulation des daltonismes (Machado, 2009), formes courbes pour ce qui doit attirer et anguleuses pour ce qui doit alerter (Bar et Neta, 2006), cibles tactiles de 48 px au moins.
 9. **Maquettes** au format de l'appareil visé, avec de vraies polices et de vrais pictogrammes. Les options côte à côte quand il y a un choix.
 10. **Grille de décision.** N'y consigner que les choix tranchés par la charte : le choix, sa source (P, M, persona), ses conséquences. Puis les hypothèses à tester avec un vrai utilisateur, chacune avec ce qui la confirmerait.

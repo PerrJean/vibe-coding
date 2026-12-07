@@ -12,6 +12,10 @@ Ce fichier vaut pour toutes les sessions. Les règles propres à un projet viven
 - Droits d'administration : <oui | non>. Sans droits, n'installe rien qui en demande.
 - Outils disponibles : <git, gh, uv, ruff, ...>
 - Langue des échanges : <français>
+- Dossier des rapports : <$env:USERPROFILE\Documents | ~/Documents>
+- Dossier des outils durables : <$env:USERPROFILE\.local | ~/.local>, hors de tout dossier que l'application de l'agent redirige
+- Mémoire libre : <commande : (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory | free -m | vm_stat>
+- Sauvegarde de cette configuration : <chemin du dépôt | aucune>
 
 ## Modèles
 À remplir pour la section « Modèles (à l'essai) » de la skill chantier. Laissée vide : tout se fait avec le modèle courant.
@@ -45,6 +49,7 @@ Ce fichier vaut pour toutes les sessions. Les règles propres à un projet viven
 ## Skills
 - Propose une skill en fin de tâche quand le même enchaînement, aux conventions stables, a été refait trois fois. Ne l'écris qu'après validation.
 - Une skill commune ne cite aucun fichier en dur : elle découvre les conventions du projet courant.
+- Une skill commune n'écrit aucune commande ni aucun chemin propre à un système : elle lit la section Environnement. Valeur absente : demande-la, puis propose de l'y ajouter.
 
 ## Fin de session
 - Au-delà de 80 % de contexte : commit, note de passation, arrêt.
