@@ -30,9 +30,9 @@ Chaque fichier porte en tête la ligne « Modèle vibe-coding X.Y » : c'est ell
 | --- | --- |
 | `CLAUDE.md` | Les règles communes à tous les projets, avec une section Environnement à remplir. Copié dans `~/.claude/` |
 | `skills/` | Les enchaînements que l'agent charge quand la tâche le demande. Reliées à `~/.claude/skills/` |
-| `hooks/` | `garde-diff-avant.py` et `garde-diff-apres.py` : alertent quand l'agent réécrit un fichier entier ou en change les fins de ligne, au lieu de le modifier. Reliés à `~/.claude/hooks/` |
+| `hooks/` | `garde-diff-avant.py` et `garde-diff-apres.py` : alertent quand l'agent réécrit un fichier entier ou en change les fins de ligne, au lieu de le modifier. `maj-main.py` : au démarrage d'une session, met à jour la branche principale locale, ou dit qu'elle est en retard (voir « Mise à jour »). Reliés à `~/.claude/hooks/` |
 | `installer.ps1`, `installer.sh` | L'installation, sous Windows et sous macOS, Linux ou WSL |
-| `declarer_hooks.py` | Déclare les deux hooks dans `~/.claude/settings.json`, appelé par l'installateur |
+| `declarer_hooks.py` | Déclare les trois hooks dans `~/.claude/settings.json`, appelé par l'installateur |
 
 Les skills :
 
@@ -89,14 +89,15 @@ Avant le premier commit : `LISTE_INTERDITS`, en tête de `./verifier`, désigne 
 
 ## Mise à jour
 
-- **Skills et hooks** : `git pull` dans le dossier du dépôt. Ils sont reliés, pas copiés : la nouvelle version vaut aussitôt dans tous les projets.
+- **Skills et hooks** : ils sont reliés au dossier du dépôt, pas copiés : sa branche principale à jour, la nouvelle version vaut aussitôt dans tous les projets. Le hook `maj-main.py` s'en charge au démarrage de chaque session (voir plus bas) ; sans lui, `git pull` dans le dossier du dépôt.
+- **Le hook `maj-main.py`**, au démarrage ou à la reprise d'une session, regarde deux dépôts : celui qui porte les skills reliées, et celui du projet de la session. Pour chacun, il relit la branche principale sur `origin`, en six secondes au plus, sans rien bloquer hors ligne. Il ne touche que le dossier principal du dépôt, jamais un worktree. Si ce dossier est en retard, sur la branche principale, sans modification ni opération en cours, et sans commit local non envoyé, il l'avance (`git merge --ff-only`) et le dit. Sinon, il dit à la session « en retard de N commits » et pourquoi il n'a rien fait. Constat qui l'a fait naître : une branche principale locale en retard de 20 commits, où une session a lu un dernier commit périmé, et toutes les sessions du poste ont tourné avec d'anciennes skills. Pour qu'un dépôt ne soit jamais avancé, par exemple parce qu'un serveur de développement tourne dans son dossier principal : `git config vibe.majauto false` dans ce dépôt ; il reçoit alors la seule alerte.
 - **`~/.claude/CLAUDE.md`** : copié, il ne suit pas. Les lignes nouvelles de `global/CLAUDE.md`, que nomme le [CHANGELOG](../CHANGELOG.md), s'y reportent à la main.
 - **Le modèle dans un projet** : la copie du projet ne suit pas non plus. La [migration](migration.md) dit, version par version, ce qui change et comment l'adopter sans écraser les adaptations du projet.
 
 ## Retrait
 
 1. Dans `~/.claude/skills/`, retirer le lien de chaque skill du dépôt, et le lien `~/.claude/hooks`. Retirer le lien seul : sous Windows, `cmd /c rmdir "<chemin>"` ; sous bash, `rm <chemin>` sans `/` final. Une suppression récursive viderait le dossier du dépôt qu'il vise.
-2. Dans `~/.claude/settings.json`, retirer les deux déclarations `garde-diff`, ou remettre `settings.json.avant-vibe-coding` si rien d'autre n'a changé depuis.
+2. Dans `~/.claude/settings.json`, retirer les deux déclarations `garde-diff` et celle de `maj-main`, ou remettre `settings.json.avant-vibe-coding` si rien d'autre n'a changé depuis.
 3. Remettre l'ancien `CLAUDE.md` depuis `~/.claude/sauvegardes/`, ou garder celui-ci.
 4. Dans un projet ouvert avec le modèle, `git config --unset core.hooksPath` coupe ses hooks. Ses fichiers lui appartiennent : il les garde ou les retire comme les siens.
 
@@ -106,5 +107,5 @@ Le contenu se reprend, pas les formats :
 
 - **Les règles** de `modele/CLAUDE.md` et `global/CLAUDE.md` vont dans le fichier de règles que lit l'agent, AGENTS.md pour plusieurs d'entre eux.
 - **Les skills** sont du texte : chacune devient une règle chargée à la demande, une commande ou un prompt enregistré, selon ce que l'agent propose.
-- **Les hooks de `global/`** dépendent des événements de Claude Code (avant et après une modification de fichier). Ailleurs, on garde l'idée, alerter quand un fichier est réécrit en entier, avec les hooks que l'agent offre.
+- **Les hooks de `global/`** dépendent des événements de Claude Code (avant et après une modification de fichier, début de session). Ailleurs, on garde l'idée, alerter quand un fichier est réécrit en entier et mettre la branche principale à jour avant de travailler, avec les hooks que l'agent offre, ou une règle : `git fetch` et comparaison avant de lire le dernier commit.
 - **Le reste du modèle** ne dépend d'aucun agent : `./verifier`, les hooks git, la CI, les gabarits et le registre marchent tels quels.
