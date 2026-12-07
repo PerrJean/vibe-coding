@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | 30 | | `claude-opus-5-5` |
+| `chantier` | `global` | `en cours` | 30 | | `claude-opus-5-5` |
 
 Groupe : skill `chantier`. Source : note de transmission du projet A (2026-12-07), leçon 1.
 Reprend les points A12, A13 et B8 de registre/0009, que la fiche 0012 laisse donc de côté.

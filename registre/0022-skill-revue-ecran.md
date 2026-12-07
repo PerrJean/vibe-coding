@@ -102,8 +102,6 @@ par configuration.
 
 ## Reste
 
-- Tessl, si l'auteur accepte l'installation du CLI et l'envoi des deux skills.
-- Fusion par la session maître.
 - Le branchement du projet A sur les skills générales, dans le projet A (prompt 3), avec sa couche `ecrans.json`.
 - La mesure de « À tester » à la prochaine recette d'un écran du projet A ; puis clore.
 - Le profil bureau, le jour où un écran l'utilise.
@@ -134,3 +132,4 @@ par configuration.
   servent tous les appareils ; l'appareil est un profil déclaré dans `ecrans.json`, avec un
   fichier de référence par profil, une colonne « Profils » dans les règles et un budget par
   profil dans le plan d'écran. Le profil bureau s'écrit le jour où un écran l'utilise.
+- 2026-12-07, l'auteur du dépôt, à l'entretien du registre : pas de Tessl.
