@@ -107,7 +107,40 @@ Critères ajoutés, dans `outils/tester_crochets.sh` ou `outils/tester_verifier.
 Hors tour : un sous-module vers un commit inconnu refusé à tort (déjà vrai en `--index`) ;
 `--source` de `git check-attr` (git 2.40, absent du git d'Apple).
 
-Hors partie (a) : Aa, Ab, Ad, A7 (attendent le résultat de Ak au projet A).
+Hors partie (a) : Aa, Ad, A7 (attendent le résultat de Ak au projet A) ; Ab passe en partie (b).
+
+## Partie (b) — verrou par poste (inscrite le 2026-12-08, à lancer après la (a))
+
+Constat : registre/0027, second incident. Le verrou de `./verifier` du projet A, dans le dossier
+commun git, ne couvre qu'un dépôt ; six suites de test d'un autre dépôt ont fait tomber sa
+vérification complète en faux échecs par délai (15 tests arrêtés vers 480 s). Ak ne rend pas Ab
+inutile : l'envoi de la branche principale reste complet.
+
+Proposition, revue contre la pratique publiée :
+
+1. **Verrou tenu par le système, pas par un fichier témoin.** Un `verrou_poste.py` sans
+   dépendance prend un verrou `fcntl` (Linux, macOS) ou `msvcrt.locking` (Windows) dans le dossier
+   utilisateur, puis lance la vérification ; le système le relâche à la mort du processus. Pas de
+   `mkdir` ni de détection par numéro de processus : un tel verrou survit à un arrêt brutal, et
+   les numéros se recyclent. `flock` en ligne de commande manque sous Git Bash et dans macOS.
+2. **N places, une par défaut**, réglables en tête de `./verifier`, comme le pot de jetons de
+   GNU make. Les modes complet et fusion et les bancs de `outils/` attendent une place, avec un
+   message qui nomme qui la tient ; le mode rapide et le mode plage n'en prennent pas. Attendre,
+   pas échouer, comme les files des serveurs de CI.
+3. **Délais** : un test arrêté par son délai est étiqueté « délai », à part des échecs ; un
+   rejeu unique, visible et compté, pour cette seule catégorie ; le compte va dans la ligne
+   « Mesures » de la passation de vague. Règle des tests : attendre une condition, pas une durée.
+
+Sources consultées le 2026-12-08 : BashFAQ 045 (Wooledge) ; `lock-and-run.sh` de GCC ;
+documentation de `filelock` et de `fasteners` ; manuel de GNU make, « POSIX Jobserver » ;
+Jenkins « Throttle Concurrent Builds » ; arXiv 2402.05223 ; étude des tests système de SAP HANA
+(TUM) ; GitLab, « Unhealthy tests » ; Google Testing Blog, mai 2016 ; VS Code, « Dealing with
+Test Flakiness ».
+
+- Attendu : aucune vérification tombée en faux échec par délai quand deux sessions vérifient.
+- Mesure : à la passation de vague, les attentes de place (nombre, durée) et les tests
+  étiquetés « délai ».
+
 
 Groupe : vérification et crochets. Fiche d'application de registre/0009, section 1 (déjà en
 attente avant la note du projet A du 2026-12-07). B1 à B3 passent à la fiche 0012.
@@ -148,3 +181,5 @@ de la vérification partagée (1 s et 4 s contre 333,5 s) ; rien sur le verrou n
 - 2026-12-07, l'auteur du dépôt : sur une telle branche, `pre-push` contrôle les fichiers de la
   plage poussée et lance les tests des modules qu'elle touche ; la CI de la branche joue la suite
   complète.
+- 2026-12-08, l'auteur du dépôt : « oui, inscris-le en partie (b) de 0018 », la proposition
+  corrigée après la revue de la pratique publiée ; à lancer après la partie (a).
