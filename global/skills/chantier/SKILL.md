@@ -52,7 +52,7 @@ Le CLAUDE.md global déclare un modèle de plan et un modèle d'exécution. S'il
 - À la clôture, le champ modele liste les modèles utilisés, et la fiche note le nombre de remontées.
 
 ## Garde-fous
-- Avant chaque sous-agent : committer un point d'étape sur la branche du chantier ; nommer dans son prompt les fichiers qu'il ne touche pas ; interdire `git stash`, `checkout`, `reset`. Ne jamais utiliser `--no-verify`.
+- Avant chaque sous-agent : committer un point d'étape sur la branche du chantier ; nommer dans son prompt les fichiers qu'il ne touche pas ; interdire `git stash`, `checkout`, `reset`. Ne jamais utiliser `--no-verify`. Le prompt dit aussi : une suite lourde à la fois sur le poste, jamais en parallèle sans l'accord de l'utilisateur.
 - Au-delà de 80 % de contexte : committer un point d'étape sur la branche, lancer `passation` en nommant l'étape où reprendre, et s'arrêter.
 - Chaque prompt nomme la base sur laquelle mesurer, la plus petite qui suffise à la décision.
 - Le coût d'un sous-agent se relève au harnais dès qu'il rend, jamais en le lui demandant ; la clôture en fait la somme.

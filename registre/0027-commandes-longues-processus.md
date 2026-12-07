@@ -32,6 +32,20 @@ sessions lancent des vérifications et des envois en même temps.
 La leçon n'était écrite que dans la passation et le journal de méthode du projet A, et dans la
 mémoire d'une session : aucune session d'un autre projet ne la voyait.
 
+### Second incident, même soir (vers 23 h 45)
+
+Un sous-agent de revue de ce dépôt (chantier 0018 (a)) a lancé six suites de test en parallèle
+dans des copies d'essai. Pendant ce temps, l'envoi de main du projet A jouait `./verifier`
+complet : 15 tests arrêtés chacun vers 480 s par leur délai, envoi refusé. Les mêmes tests
+étaient passés à 0 échec une heure plus tôt, sur un poste calme. Rien de cassé : la charge.
+
+- Le verrou de `./verifier` du projet A (dans le dossier commun git) ne couvre qu'un dépôt :
+  deux projets, ou les copies d'essai d'un même projet, ne se voient pas. Un verrou par poste
+  pour les vérifications lourdes relève de registre/0018 (Ab).
+- Les délais des tests lourds supposent un poste calme : sous charge, ils tombent en faux
+  échecs. Délais proportionnels ou relevés sous charge : à trancher avec Ab.
+- Le banc qui lance N suites en parallèle doit se limiter et prévenir avant de démarrer.
+
 ## Règles proches
 
 - Skill `chantier`, étape 9 : « Jamais de tube sur la sortie d'un commit ou d'une fusion ». À
@@ -65,3 +79,7 @@ skills `passation` (section 2, point 3) et `chantier` (étape 9), versions des s
 
 - 2026-12-07, l'auteur du dépôt : « Partout » : `global/CLAUDE.md`, `modele/CLAUDE.md` et une ligne
   dans chacune des skills passation et chantier ; les textes proposés, « Validés ».
+- 2026-12-07, l'auteur du dépôt, après le second incident : « prévenir avant de lancer une
+  batterie de suites en parallèle sur ce poste, et l'inscrire avec la règle sur les commandes
+  longues ». Troisième ligne de la section, et une phrase dans les garde-fous de la skill
+  chantier (prompt de chaque sous-agent).
