@@ -49,7 +49,7 @@ Une question par choix ; l'option recommandée vient en premier. Détail : rappo
 
 ## Reste
 
-- Les réponses aux questions, puis l'écriture des skills et l'essai (une autre session).
+- L'écriture des skills selon « Tranché » et l'essai au projet A (une autre session).
 - Puis le branchement du projet A sur les skills générales, dans le projet A.
 
 ## Tranché
@@ -59,3 +59,18 @@ Une question par choix ; l'option recommandée vient en premier. Détail : rappo
   suffit (0023).
 - 2026-12-07, l'auteur du dépôt, au lancement de la discussion : « Prompt 1 ici ». La discussion
   recherche et propose ; elle n'écrit aucune skill.
+- 2026-12-07, l'auteur du dépôt, au questionnaire ci-dessus : l'option recommandée à chacune des
+  huit questions.
+  1. Deux skills, `construire-ecran` et `revue-ecran`, le tronc commun dans `construire-ecran/`.
+  2. La couche de projet est `ecrans.json`, à la racine du projet, créé par la skill depuis son
+     gabarit au premier écran.
+  3. L'outil vit dans la skill ; son relevé tourne sans dépendance, Playwright seulement s'il est
+     dans le projet.
+  4. Plancher par la méthode du projet A : 360 × 800 en France et dans le monde, données datées
+     par pays dans la skill.
+  5. Dépassement de 1 à 20 % : repère dans le tronc, signalé à la construction.
+  6. Une seule action principale : déconseillé dans le tronc.
+  7. Un projet change un statut par une fiche de son registre, citée dans `ecrans.json` ; assouplir
+     une règle de niveau Étude ou Norme passe d'abord par l'avant / après.
+  8. Quatre extraits MIT traduits, notice gardée dans `licences-tierces.md` de la skill ;
+     Superpowers et `mobile-design` : idées citées.
