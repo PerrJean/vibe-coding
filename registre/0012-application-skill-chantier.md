@@ -37,3 +37,9 @@ la suite complète), qui rendrait l'étape 8 sans objet.
 
 - Retouche d'une skill globale : accord de l'auteur du dépôt avant d'écrire.
 - Trancher l'ordre avec 0018 et la piste Ak.
+- 2026-12-07, fait : skill chantier 1.1, A1, A6, Ah, B4, B5, A10/A14, B7 (serveurs déclarés par le projet, `launch.json` retiré du modèle) ; section « Session à part (à l'essai) » pour Ak (fusion c9c553c). Restent B1 (état de référence partagé) et l'état de référence de l'étape 1 bis, avec 0018.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt, questionnaire des retouches de skills : « Tout sauf l'attente » : B1, B2, B3 attendent l'essai Ak.
+- 2026-12-07, l'auteur du dépôt, sur la fiche 0047 du projet A : « Oui, à l'essai » : une session à part ne joue en local que la vérification rapide et les tests de son chantier ; la CI de sa branche fait la suite complète.

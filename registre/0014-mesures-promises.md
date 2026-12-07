@@ -38,3 +38,8 @@ projet mené par une session maître ; dans les autres, la ligne n'apparaît pas
 
 - Retouche d'une skill globale : accord de l'auteur du dépôt avant d'écrire.
 - Dépend de la définition de la passation de vague (fiche 0021).
+- 2026-12-07, fait : ligne « Mesures » de la passation de vague, skill passation 4.7 (fusion 088fcea). Reste la mesure à la prochaine passation de vague.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt, questionnaire des retouches de skills : « Les quatre » pour la skill passation.

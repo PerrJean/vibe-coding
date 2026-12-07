@@ -33,3 +33,8 @@ de la vérification partagée (1 s et 4 s contre 333,5 s) ; rien sur le verrou n
 
 - Demander au projet A le résultat de l'essai de Ak : s'il est retenu, Aa, Ab et une part de 0012
   deviennent en partie sans objet. Cette fiche attend ce résultat.
+- Mesure de Ak, relevée par le projet A à sa prochaine vague : durée d'une session à part entre « code fini » et « prêt », commits qui touchent `PASSATION.md` par vague, heures de CI de la branche principale rouge. Avant : 68 CI dont 11 rouges, `./verifier` complet 907 s contre 15 s en rapide ; après adoption, une seule soirée : 6 CI, 0 rouge.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt, sur la fiche 0047 du projet A : la piste Ak, retenue en partie par le projet A, est écrite à l'essai : skill chantier (fait) ; `pre-push` du modèle limité à la vérification rapide sur une branche de session à part, et `pre-commit` qui refuse une fusion conclue après conflit sur une branche principale rouge (session du modèle à lancer).

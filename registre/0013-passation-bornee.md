@@ -50,3 +50,10 @@ ils restent des valeurs par défaut, réglables.
   taille que sur le poste, pas en CI.
 - 2026-12-07, fait au modèle, point 3 : `PLAFOND_PASSATION=15000` (avertissement) et
   `LIMITE_PASSATION=25000` (échec) en tête de `./verifier`, taille lue sur le disque.
+- 2026-12-07, fait : point 1, skill passation 4.7 (fusion 088fcea) ; point 2, skill chantier 1.1, étape 10 (fusion c9c553c).
+- Le gabarit `modele/PASSATION.md` dit encore « une section par session » : à aligner sur la règle de la session maître (session du modèle à lancer).
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt, questionnaire des retouches de skills : « Les quatre » pour la skill passation.
+- 2026-12-07, l'auteur du dépôt, sur la fiche 0047 du projet A : « Oui, sa règle » : quand une session maître coordonne, elle seule écrit `PASSATION.md`.
