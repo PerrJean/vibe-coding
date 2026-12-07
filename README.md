@@ -19,7 +19,7 @@ Il vient de la pratique : le retour d'expérience d'un premier projet vibe codé
 
 Le pourquoi sert l'humain et coûte du contexte à l'agent. Il reste donc dans ces pages, pas dans les fichiers que l'agent lit.
 
-Les pratiques qui n'ont pas encore marché dans deux projets sont rangées à part, dans la section [À tester](POUR-ALLER-PLUS-LOIN.md#g-à-tester) : chacune y dit ce qu'on en attend et comment on le mesure. Les règles de ce README y renvoient quand elles en ont une.
+Les pratiques qui n'ont pas encore fait leurs preuves dans un projet, mesure relevée, sont rangées à part, dans la section [À tester](POUR-ALLER-PLUS-LOIN.md#g-à-tester) : chacune y dit ce qu'on en attend et comment on le mesure. Les règles de ce README y renvoient quand elles en ont une.
 
 ## Le socle
 
@@ -103,4 +103,4 @@ Deux non sur quatre : le projet a changé de régime. Découper, ou le faire aud
 
 Les versions précédentes et ce qui a changé sont dans [CHANGELOG.md](CHANGELOG.md).
 
-Les textes (ce README, les guides, le lexique, l'annexe) sont sous licence [CC BY 4.0](LICENSE-TEXTES) : tu peux les reprendre et les adapter, y compris en entreprise, en citant l'auteur. Le code (les dossiers `modele/`, `global/` et `outils/` : hooks, scripts, skills) est sous licence [MIT](LICENSE).
+Les textes (ce README, les guides, le lexique, l'annexe, les recherches de `recherche/`) sont sous licence [CC BY 4.0](LICENSE-TEXTES) : tu peux les reprendre et les adapter, y compris en entreprise, en citant l'auteur. Le code (les dossiers `modele/`, `global/` et `outils/` : hooks, scripts, skills) est sous licence [MIT](LICENSE).

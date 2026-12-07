@@ -29,7 +29,7 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 
 - **Le fichier de règles plafonne à 300 lignes**, et s'imbrique par dossier (format AGENTS.md ou CLAUDE.md). Test par ligne : son retrait ferait-il faire une erreur ? Sinon, elle sort.
 - **Ce qui ne sert que parfois devient une skill**, chargée à la demande. C'est le cas de la connaissance d'une base de données (tables, jointures, définitions validées), à partager entre projets plutôt qu'à reconstruire dans chacun.
-- **Une skill se crée quand un même enchaînement de plusieurs étapes, aux conventions stables, a été refait au moins trois fois.** L'agent la propose en fin de tâche et ne l'écrit qu'après validation. Une dizaine de skills au plus, revues chaque trimestre : celle qui n'a pas servi depuis un mois, ou qu'on a dû corriger deux fois sur le même point, est mise à jour ou supprimée. Une skill commune à plusieurs projets ne cite aucun fichier en dur : elle découvre les conventions du projet courant au moment où elle s'exécute, et elle n'est terminée qu'après avoir marché dans deux projets.
+- **Une skill se crée quand un même enchaînement de plusieurs étapes, aux conventions stables, a été refait au moins trois fois.** L'agent la propose en fin de tâche et ne l'écrit qu'après validation. Une dizaine de skills au plus, revues chaque trimestre : celle qui n'a pas servi depuis un mois, ou qu'on a dû corriger deux fois sur le même point, est mise à jour ou supprimée. Une skill commune à plusieurs projets ne cite aucun fichier en dur : elle découvre les conventions du projet courant au moment où elle s'exécute, et elle n'est terminée qu'après avoir marché dans un projet, sa mesure relevée.
 - **Une règle vérifiable devient un test, une règle de processus devient un hook.** Ce qui reste en prose coûte du contexte à chaque session, pour toujours, et une session lancée avant son ajout l'ignore.
 - **Une leçon vit dans son fichier, datée et mesurée.** On la lit pour changer une règle, pas pour agir.
 - **Les dépendances sont déclarées.** Le contrat liste les tables et les fichiers que le projet lit et écrit, et un test vérifie que le code n'en touche pas d'autres.
@@ -56,6 +56,31 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 - **Les hooks utilisés par les worktrees sont committés.** Un worktree ne voit que ce qui est dans git : un hook modifié mais pas committé ne s'y applique pas.
 - **À plusieurs** : une branche par chantier, et personne ne pousse directement sur la branche principale.
 
+### Sessions parallèles
+
+Une vague, c'est une session maître et des sessions à part qui travaillent en même temps. La session maître découpe le travail, lance les sessions, répond à leurs questions et fusionne. Chaque session à part fait une seule tâche dans son worktree, puis dit « prêt ». Ces règles viennent d'un projet d'application mené avec jusqu'à huit sessions à part en même temps. Chacune y corrige une perte constatée.
+
+La consigne de la session maître, avant et pendant la vague :
+
+- **Elle demande à l'humain l'accord de lancer la liste nommée des sessions.** L'outil peut refuser de lancer une session que l'humain n'a pas demandée en ses propres mots : dans ce projet, deux lancements sur trois ont été refusés. Une liste validée vaut accord pour ces sessions-là, pas pour d'autres. On n'affaiblit aucun réglage de l'outil pour éviter le refus.
+- **Elle fixe le nombre de sessions qui codent d'après la mémoire libre**, relevée au lancement. Une session qui ne fait que lire ou écrire du texte ne compte pas. Huit sessions sur un portable de 7,4 Go ont laissé 0,3 Go libres, et une fusion a pris 2 007 s au lieu d'environ 390 s. Le seuil chiffré viendra d'une mesure faite sur une vague.
+- **Elle réserve les numéros du registre** dans la consigne de chaque session. Sans cela, trois sessions allaient prendre le même numéro de fiche.
+- **Elle prépare les absences.** Avant de partir, l'humain valide une file de tâches, et la session maître lance d'avance les sessions de la file : en son absence, l'outil peut refuser d'en lancer une depuis un tour qu'aucun humain n'a écrit. Pendant l'absence, rien d'irréversible. Pour un choix visible, l'option la plus facile à défaire, notée « à confirmer ».
+- **Elle tient seule la section « À décider »**, en tête de la passation. Les questions des sessions à part y entrent, et l'humain les tranche en une séance, par un questionnaire en fin de vague. Sans cette boîte unique, une session reste bloquée sur sa question pendant que l'humain est dans une autre, et les choix faits en son absence se dispersent.
+- **Elle seule fusionne**, une branche à la fois, après avoir relu son diff : un « prêt » est un rapport, pas une preuve.
+- **Elle fusionne une branche dans la branche principale dès qu'elle est prête, sans attendre les autres chantiers, sauf si une autre branche ouverte touche les mêmes fichiers.** Pas de branche de vague qui attendrait la fin de toutes les sessions : chaque branche passe par la voie normale (CI verte, fusion sans avance rapide). Une fusion tôt se relit en petit, libère la session à part, qui peut être archivée, donne aux sessions suivantes une base à jour, et ôte à l'humain la question « tout fusionner maintenant, ou attendre ? ». Quand deux branches ouvertes touchent les mêmes fichiers, elle fusionne d'abord celle dont l'autre dépend ; l'autre intègre ensuite la branche principale et redit « prêt ». Elle compare les fichiers des branches (`git diff --stat`), pas les intitulés des tâches.
+- **Elle tient les pièces communes que toutes les sessions alimentent**, comme le journal des changements : chaque session à part met ses lignes dans son rapport, et la session maître les reporte à la fusion.
+- **Elle finit par une passation de vague « main rendue »** : la branche principale poussée, et le numéro de la CI en cours. Elle n'attend pas le résultat, qui prend quelques minutes et reste visible de tous. La session maître suivante lit d'abord ce résultat, et répare un rouge avant toute fusion. Une passation écrite avant une CI rouge, sans le dire, a fait découvrir la panne en route à la vague suivante.
+
+La consigne de chaque session à part :
+
+- **Elle ne s'adresse à la session maître que pour « prêt », une question, un blocage ou une pièce commune.** Chaque message réveille la session maître, qui relit alors tout son contexte : c'est sa plus grosse dépense, et elle ne se voit pas.
+- **Son brief nomme les pièces communes qu'elle touchera probablement, avec l'accord déjà donné.** Une pièce commune, comme le journal des changements ou le fichier de règles, ne se touche qu'avec l'accord de la session maître. Sans accord prévu, la session revient le demander pour une évidence.
+- **Son brief nomme les sessions sœurs dont elle dépend, et la question à leur poser en premier.** Elle apprend d'abord ce qui conditionne son travail, au lieu de le découvrir à la fusion.
+- **Elle ne fusionne pas.** Elle intègre la branche principale dans sa branche, rejoue la vérification et dit « prêt ». Deux sessions qui fusionnent chacune leur chantier finissent par croiser leurs fusions.
+
+Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun lancement prévu refusé, aucun numéro en double, moins de cinq messages par session à part, toutes les questions d'une vague tranchées en une séance, aucune fusion sur une branche principale rouge. Une mesure qui manque sa cible remet la règle en question.
+
 ## E. La mesure et les arrêts
 
 - **Un chantier s'inscrit avec son coût estimé et se clôt avec son coût réel.** Six champs : statut, coût estimé, coût réel, nature (chantier, défaut, arbitrage), étape, modèle. Le statut est explicite (ouvert, en cours, clos, écarté, remplacé), jamais déduit. Le coût réel se relève dans les compteurs de l'outil, jamais déclaré par l'agent.
@@ -79,7 +104,7 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 
 ## G. À tester
 
-Une pratique éprouvée a marché dans au moins deux projets, et sa preuve est dans l'[annexe](ANNEXE.md). Une pratique à tester dit ce qu'on en attend, comment on le mesure et sur quel projet elle sera essayée. Elle passe dans les règles quand elle a marché dans deux projets, et pas avant : une idée qui paraît juste n'a encore rien prouvé.
+Une pratique éprouvée a marché dans au moins un projet, sa mesure relevée, et sa preuve est dans l'[annexe](ANNEXE.md). Une pratique à tester dit ce qu'on en attend, comment on le mesure et sur quel projet elle sera essayée. Elle passe dans les règles quand un essai dans un projet a donné la mesure attendue, et pas avant : une idée qui paraît juste n'a encore rien prouvé.
 
 ### Partir de l'existant
 
@@ -160,6 +185,7 @@ Un agent dessine des écrans corrects et sans intention : il suit la convention 
 - Les principes dérivent des étapes précédentes. Ceux qui ont la même source fusionnent, puis ils se classent par priorité : deux principes finissent toujours par se contredire, et le rang tranche sans débat.
 - Chaque choix tombe dans un tiroir : convention, tranché par la charte, ou goût. Seul le deuxième se justifie, en citant sa source. L'agent ne parle d'un choix que s'il contredit un principe ou si rien ne le tranche, ce qui garde ses réponses courtes.
 - Ce qui se mesure, contraste, taille des cibles, couleurs hors des jetons, se vérifie par un script du projet et non par un calcul recopié dans la réponse : un calcul recopié se trompe comme un chiffre tapé (règle 13).
+- L'identité visuelle, logo, couleurs et typographie, se tranche avant le premier écran codé. Sur un projet d'application, un logo arrivé après coup a fait changer la couleur de deux écrans déjà codés. La carte des sujets lui donne ce butoir.
 - Le dosage suit le type de projet. Un outil utilisé par d'autres reçoit une mission, un persona, ses moments clés et trois principes. Seule une application avec une identité visuelle passe par les mots, les références réelles et les maquettes.
 
 - Attendu : moins d'écrans refaits après leur premier codage, et des choix de design qui citent leur source.

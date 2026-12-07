@@ -2,25 +2,15 @@
 
 Modèle vibe-coding 4.3
 
-Réécrite à chaque fin de session. La session suivante lit ce fichier et le dernier commit, rien d'autre sans raison.
+Une section par session, la plus récente en bas. Chaque session remplace sa seule section ; la section d'une branche fusionnée se retire, son contenu vit dans la fiche et le commit. La session suivante lit ce fichier et le dernier commit, rien d'autre sans raison.
 
-## État
-- Date : <AAAA-MM-JJ>
-- Chantier : registre/<NNNN>-<titre>.md
-- Dernier commit : <hash court> <message>
-- ./verifier : <sortie résumée collée, pas recopiée de mémoire>
+## À décider
+- <Question en attente, avec le fichier du registre. Tenue par la seule session maître quand il y en a une.>
 
-## Fait dans cette session
-- <...>
-
-## Prochaine étape
-<Une seule, assez précise pour être lancée telle quelle.>
-
-## À savoir
-- <Piège rencontré, commande qui échoue, donnée surprenante>
-
-## Questions pour l'humain
-- <Arbitrage en attente, avec le fichier du registre>
-
-## Réglages touchés
-- <Configuration git, hooks, environnement modifiés, ou « aucun »>
+## <AAAA-MM-JJ HH:MM> — <sujet de la session>
+- Fait : <commits (hash court + fiche) ; ./verifier : sortie résumée collée, pas recopiée de mémoire>
+- Reste : <par fiche du registre, avec son statut>
+- Décisions de l'humain : <date, citation courte, où elle est inscrite>
+- À savoir : <piège rencontré, commande qui échoue, donnée surprenante>
+- Réglages touchés : <configuration git, hooks, environnement modifiés, ou « aucun »>
+- Prochaine commande : <une ligne exacte, assez précise pour être lancée telle quelle>

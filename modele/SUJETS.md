@@ -33,6 +33,7 @@ Un événement par ligne, daté, ajouté le jour où il se produit.
 | parcours | SPEC validée | premier écran codé | ouvert | |
 | moments de vie et moments clés (pics et creux) | SPEC validée | premier écran codé | ouvert | |
 | UI et émotion | SPEC validée | premier écran codé | ouvert | |
+| identité visuelle (logo, couleurs, typographie) | SPEC validée | premier écran codé | ouvert | |
 | accessibilité | SPEC validée | premier écran codé | ouvert | |
 | mesure du succès | SPEC validée | mise en usage | ouvert | |
 | arrivée des données | première donnée réelle lue | mise en usage | ouvert | |

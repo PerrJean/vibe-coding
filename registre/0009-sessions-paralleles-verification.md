@@ -493,6 +493,6 @@ Une question par choix ouvert ; l'option recommandée vient en premier.
 - Ouvrir les quatre fiches d'application, une par famille, chacune avec son tri « général ou
   particulier » leçon par leçon. La section 1 attend que le verrou, l'état vert partagé et le
   mode `.md` aient tourné au projet A, et l'essai de la piste Ak.
-- Une skill modifiée n'est terminée qu'après avoir marché dans deux projets (`CLAUDE.md` du
-  dépôt) : les fiches qui touchent `global/skills/` restent `en cours` jusque-là.
+- Une skill modifiée n'est terminée qu'après avoir marché dans un projet, sa mesure relevée
+  (registre/0023) : les fiches qui touchent `global/skills/` restent `en cours` jusque-là.
 - Clore cette fiche quand les quatre fiches d'application sont ouvertes.

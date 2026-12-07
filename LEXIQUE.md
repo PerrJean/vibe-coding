@@ -26,9 +26,12 @@
 | Moment clé | Un pic ou un creux de l'expérience (première ouverture, premier échec, retour après une absence, fin), où l'utilisateur décide de garder l'application ou de l'abandonner |
 | Mutation | Une erreur introduite volontairement dans le code pour vérifier que les tests la détectent |
 | Passation | La note qui permet à la session suivante de reprendre sans tout relire |
+| Pièce commune | Un fichier que plusieurs sessions d'une vague peuvent toucher, comme le journal des changements ou le fichier de règles. Une session à part n'y touche qu'avec l'accord de la session maître |
 | Push | L'envoi des commits locaux vers le dépôt distant |
 | Registre | La liste des chantiers, défauts et arbitrages, un fichier par point, avec leur statut et leur coût |
 | Session | Une conversation avec l'agent, avec son propre contexte |
+| Session à part | Une session lancée par la session maître pour une seule tâche, dans son propre worktree. Elle dit « prêt » et ne fusionne pas |
+| Session maître | La session qui mène une vague : elle lance les sessions à part, répond à leurs questions et fusionne seule |
 | Seuil d'exposition | Le moment où un outil s'ouvre à plus de monde : du poste vers des collègues, puis vers des clients ou une URL publique |
 | Skill | Un ensemble d'instructions que l'agent charge seulement quand la tâche le demande |
 | Sous-agent | Un agent lancé par l'agent principal pour une tâche précise, dans un contexte neuf |
@@ -36,4 +39,5 @@
 | Survie du code | La part des lignes écrites qui existent encore. Une survie faible signale du code écrit puis refait |
 | Test | Un petit programme qui vérifie qu'un comportement donne le résultat attendu |
 | Token | L'unité de mesure du texte traité par le modèle, et donc de son coût |
+| Vague | Un lot de sessions à part menées en même temps par une session maître, de leur lancement à la passation qui les clôt |
 | Worktree | Une seconde copie de travail du même dépôt, avec son propre index, pour qu'une session parallèle ne touche pas les fichiers d'une autre |
