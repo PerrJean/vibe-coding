@@ -1,8 +1,10 @@
 # Mettre un projet à la version suivante du modèle
 
+*Pour qui : qui a ouvert un projet avec une version précédente du modèle et veut la suivante. Avant : [l'outillage](outillage.md), installé.*
+
 Le modèle se copie dans un projet à son ouverture, puis rien ne le met à jour : le projet adapte ses fichiers, et une copie brute de la nouvelle version effacerait ces adaptations. Cette page dit, version par version, ce qui change dans les fichiers copiés et comment l'adopter.
 
-Les skills et les hooks de [global/](global/) n'ont rien à migrer. Ils vivent dans le dépôt, reliés à `~/.claude` : un `git pull` du dépôt les met à jour dans tous les projets à la fois. Seul `global/CLAUDE.md` est copié à l'installation, pas relié : ses lignes nouvelles, que nomme le CHANGELOG, se reportent à la main dans `~/.claude/CLAUDE.md`.
+Les skills et les hooks de [global/](../global/) n'ont rien à migrer. Ils vivent dans le dépôt, reliés à `~/.claude` : un `git pull` du dépôt les met à jour dans tous les projets à la fois. Seul `global/CLAUDE.md` est copié à l'installation, pas relié : ses lignes nouvelles, que nomme le CHANGELOG, se reportent à la main dans `~/.claude/CLAUDE.md`.
 
 ## La marche à suivre
 
@@ -13,13 +15,13 @@ Les skills et les hooks de [global/](global/) n'ont rien à migrer. Ils vivent d
 5. Dans chaque fichier repris, le tampon passe à la nouvelle version.
 6. `./verifier`, puis le commit, puis la fusion par la voie normale. Si `./verifier` échoue sur un contrôle nouveau, on corrige les données du projet, pas le contrôle.
 
-La skill [verification-prealable](global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
+La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
 
 ## De 4.3 à 4.4
 
 | Fichier | Ce qui change | Comment l'adopter |
 | --- | --- | --- |
-| `SUJETS.md` | Nouveau : la carte des sujets, chacun avec son déclencheur, son butoir et son état. Elle compte le sujet « identité visuelle ». | Sur un projet déjà commencé, la skill [ouverture-projet](global/skills/ouverture-projet/SKILL.md) l'adopte sans doublon : elle marque `tranché` ce que le projet a déjà décidé. Ne pas copier le gabarit brut. |
+| `SUJETS.md` | Nouveau : la carte des sujets, chacun avec son déclencheur, son butoir et son état. Elle compte le sujet « identité visuelle ». | Sur un projet déjà commencé, la skill [ouverture-projet](../global/skills/ouverture-projet/SKILL.md) l'adopte sans doublon : elle marque `tranché` ce que le projet a déjà décidé. Ne pas copier le gabarit brut. |
 | `CLAUDE.md` | Une ligne « avant le premier fichier de code », une section « Cadrage » de trois lignes, trois lignes dans « Git » : fusionner une branche prête sans attendre les autres chantiers, pas de branche de vague, pas de fusion sur une branche principale rouge sauf depuis `reparation/<nom>`. | Ajouter les lignes, sans toucher aux règles propres au projet. La section « Cadrage » ne sert qu'avec un `SUJETS.md`. |
 | `verifier` | Nouveaux contrôles : un outil absent échoue en CI et avertit sur le poste ; les tests de `tests/pixels.txt` avertissent en CI ; un titre en double dans un fichier fusionné en union échoue ; une fiche `chantier` close sans `cout_reel` échoue ; `PASSATION.md` avertit au-delà de 15 000 octets et échoue au-delà de 25 000. Il tourne aussi sous le bash 3.2 de macOS. | Remplacer s'il n'a pas été modifié, en gardant les seuils que le projet a changés. Le premier passage peut échouer sur l'existant : fiches closes sans coût, passation trop longue. Relever le coût réel, consolider la passation. |
 | `.githooks/pre-merge-commit` | Refuse une fusion dans la branche principale quand sa dernière CI terminée est rouge, sauf depuis une branche `reparation/…`. Sans `gh` ou sans réseau, il avertit. | Remplacer, puis `git ls-files -s .githooks/pre-merge-commit` doit afficher 100755. Adapter `PRINCIPALE` si la branche principale ne s'appelle pas `main`. |
@@ -28,4 +30,4 @@ La skill [verification-prealable](global/skills/verification-prealable/SKILL.md)
 | `PASSATION.md` | Une section datée par session, retirée quand sa branche est fusionnée, et « À décider » en tête. | Réécrire la passation dans ce format : ne garder que ce qui reste à faire, le reste vit dans le registre et les commits. |
 | `.claude/launch.json` | Nouveau : les serveurs que l'agent lance pour voir l'app, dont un servi sur données fictives. | Retiré du modèle après la 4.4 : ne pas le reprendre ; déclarer ses propres serveurs si l'agent doit voir l'app. |
 
-Côté `global/`, rien à faire dans les projets : la skill passation (versions 4.4 et 4.5), ouverture-projet, cadrage-design 1.1 et les nouvelles skills [construire-ecran](global/skills/construire-ecran/SKILL.md) et [revue-ecran](global/skills/revue-ecran/SKILL.md) arrivent par le `git pull` du dépôt. La skill construire-ecran crée elle-même le fichier `ecrans.json` d'un projet, au premier écran qu'elle construit.
+Côté `global/`, rien à faire dans les projets : la skill passation (versions 4.4 et 4.5), ouverture-projet, cadrage-design 1.1 et les nouvelles skills [construire-ecran](../global/skills/construire-ecran/SKILL.md) et [revue-ecran](../global/skills/revue-ecran/SKILL.md) arrivent par le `git pull` du dépôt. La skill construire-ecran crée elle-même le fichier `ecrans.json` d'un projet, au premier écran qu'elle construit.

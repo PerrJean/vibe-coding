@@ -1,5 +1,7 @@
 # Annexe. Ce que chaque règle a coûté
 
+*Pour qui : qui veut savoir d'où vient une règle avant de l'adopter ou de la discuter. Avant : la règle elle-même, dans le [README](../README.md) ou [Pour aller plus loin](plus-loin.md).*
+
 Les chiffres viennent de trois sources : le retour d'expérience d'un premier projet vibe codé (233 points de décision, 30 millions de tokens sur 4 semaines), deux mois de rapports d'usage d'un agent de code (79 sessions), et l'audit qualité en lecture seule de trois projets. Le premier projet a été écrit avant ces règles, les deux autres en les appliquant.
 
 ## Le premier projet face aux deux suivants

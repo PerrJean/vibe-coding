@@ -9,6 +9,7 @@
 - Modèle : `pre-merge-commit` dit en tête qu'il lit la CI par `gh`, donc sur GitHub seulement, et qu'ailleurs il avertit à chaque fusion.
 - Modèle : `.claude/launch.json` est retiré. Ses deux entrées (maquettes, app sur données fictives) venaient d'un seul projet et arrivaient dans tout projet ouvert, outil personnel compris. Le guide, partie F, dit comment un projet déclare ses propres serveurs pour que l'agent voie l'app ; `MIGRATION.md` dit de ne pas reprendre le fichier.
 - `MIGRATION.md` : `global/CLAUDE.md` est copié à l'installation, pas relié ; ses lignes nouvelles se reportent à la main.
+- Doc séparée de l'outillage : les pages à lire vont dans `guide/`. `POUR-ALLER-PLUS-LOIN.md` devient `guide/plus-loin.md` (parties A à F) et `guide/a-tester.md` (partie G), `LEXIQUE.md`, `ANNEXE.md` et `MIGRATION.md` deviennent `guide/lexique.md`, `guide/annexe.md` et `guide/migration.md`. `POUR-ALLER-PLUS-LOIN.md` reste une version, en souche de trois lignes vers `guide/`, pour les liens venus d'ailleurs. Nouvelle page `guide/outillage.md` : ce que contiennent `modele/` et `global/`, prérequis, installation, section Environnement à remplir, mise à jour, retrait, adaptation à un autre agent. Le README remplace « Comment lire ce dépôt » par un tableau « Par où commencer » (débutant, initié, utilisateur de l'outillage, contributeur) ; chaque page de `guide/` commence par une ligne « Pour qui, avant quoi » ; le lexique gagne « chantier ». CLAUDE.md du dépôt, « Contenu », et registre/0000 suivent.
 
 ## 4.4, 7 décembre 2026
 
