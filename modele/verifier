@@ -6,7 +6,14 @@
 #                         modules touchés. Tests non bloquants sur chantier/*, bloquants ailleurs.
 #   ./verifier --fusion   fusion (pre-merge-commit) : tout le dépôt, tous les tests sauf
 #                         les lents (tests/lents.txt). Dix minutes au plus.
-#   ./verifier            envoi (pre-push) : tout le dépôt, tous les tests.
+#   ./verifier --plage BASE TIP
+#                         envoi d'une autre branche que la principale (pre-push) : les fichiers
+#                         ajoutés ou modifiés entre BASE et TIP, lus dans TIP, les secrets des
+#                         lignes ajoutées, puis les tests des modules touchés, comme --rapide.
+#                         Taille du diff non rejouée : pre-commit l'a jugée commit par commit.
+#                         Branche qui décide du blocage des tests : VERIFIER_BRANCHE, à défaut
+#                         la branche courante.
+#   ./verifier            envoi de la branche principale (pre-push) : tout le dépôt, tous les tests.
 # En CI (variable CI posée, comme sur GitHub Actions) : les tests nommés dans tests/locaux.txt
 # (données locales, secret) sont sautés, et le contrôle des termes interdits l'est si la liste
 # est absente. Ils restent lancés sur le poste. Un outil absent est un échec en CI, où le gabarit
@@ -49,8 +56,18 @@ export PYTHONIOENCODING=utf-8
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
 
 MODE=complet
-case "${1:-}" in --rapide) MODE=rapide ;; --fusion) MODE=fusion ;; "") ;; *) echo "usage : ./verifier [--rapide | --fusion]"; exit 2 ;; esac
+usage() { echo "usage : ./verifier [--rapide | --fusion | --plage BASE TIP]"; exit 2; }
+case "${1:-}" in
+  --rapide) MODE=rapide ;;
+  --fusion) MODE=fusion ;;
+  --plage) MODE=plage
+    BASE=$(git rev-parse -q --verify "${2:-}^{commit}") || usage
+    TIP=$(git rev-parse -q --verify "${3:-}^{commit}") || usage ;;
+  "") ;;
+  *) usage ;;
+esac
 BRANCHE=$(git symbolic-ref --short -q HEAD || echo "(détachée)")
+[ "$MODE" = plage ] && BRANCHE=${VERIFIER_BRANCHE:-$BRANCHE}
 # Le commit qui conclut une fusion en conflit passe par pre-commit, pas par pre-merge-commit :
 # il reçoit les tests de la fusion, bloquants.
 FUSION_EN_COURS=0
@@ -68,19 +85,29 @@ outil_absent() {
   fi
 }
 
-# Fichiers à contrôler : indexés (rapide) ou suivis par git (fusion, complet).
+# Diff à contrôler, options en arguments : l'index (rapide) ou la plage BASE..TIP (plage).
+diff_controle() {
+  if [ "$MODE" = plage ]; then git diff "$@" "$BASE" "$TIP"; else git diff --cached "$@"; fi
+}
+
+# Fichiers à contrôler : indexés (rapide), ajoutés ou modifiés dans la plage (plage), ou suivis
+# par git (fusion, complet).
 fichiers=()
-if [ "$MODE" = rapide ]; then
+if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
   while IFS= read -r -d '' f; do fichiers+=("$f"); done \
-    < <(git diff --cached --name-only -z --diff-filter=ACMR)
+    < <(diff_controle --name-only -z --diff-filter=ACMR)
 else
   while IFS= read -r -d '' f; do [ -f "$f" ] && fichiers+=("$f"); done \
     < <(git ls-files -z)
 fi
 
-# Contenu tel qu'il sera committé (rapide) ou tel qu'il est sur le disque.
+# Contenu tel qu'il sera committé (rapide), tel qu'il est dans TIP (plage) ou sur le disque.
 contenu() {
-  if [ "$MODE" = rapide ]; then git show ":$1" 2>/dev/null; else cat -- "$1"; fi
+  case $MODE in
+    rapide) git show ":$1" 2>/dev/null ;;
+    plage) git show "$TIP:$1" 2>/dev/null ;;
+    *) cat -- "$1" ;;
+  esac
 }
 
 est_livre() {
@@ -135,8 +162,8 @@ for f in ${fichiers[@]+"${fichiers[@]}"}; do
 done
 
 etape "Secrets en clair"
-if [ "$MODE" = rapide ]; then
-  trouve=$(git diff --cached -U0 --diff-filter=ACMR | grep -E '^\+[^+]' | grep -En "$SECRETS" | head -5)
+if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
+  trouve=$(diff_controle -U0 --diff-filter=ACMR | grep -E '^\+[^+]' | grep -En "$SECRETS" | head -5)
   [ -n "$trouve" ] && echec "secret probable dans les lignes ajoutées :" && echo "$trouve" | sed 's/^/         /'
 else
   for f in ${fichiers[@]+"${fichiers[@]}"}; do
@@ -152,12 +179,14 @@ elif [ -n "${CI:-}" ] && [ ! -f "$LISTE_INTERDITS" ]; then
   echo "  sauté en CI : la liste vit hors du dépôt, le contrôle a lieu sur le poste"
 elif [ "$MODE" = rapide ]; then
   "$PY" .githooks/termes_interdits.py "$LISTE_INTERDITS" --index --auteur || echec "terme interdit ou liste absente (voir ci-dessus)"
+elif [ "$MODE" = plage ]; then
+  "$PY" .githooks/termes_interdits.py "$LISTE_INTERDITS" --plage "$BASE" "$TIP" --auteur || echec "terme interdit ou liste absente (voir ci-dessus)"
 else
   "$PY" .githooks/termes_interdits.py "$LISTE_INTERDITS" --disque || echec "terme interdit ou liste absente (voir ci-dessus)"
 fi
 
 etape "CONTRAT.md sous son plafond ($PLAFOND_CONTRAT lignes)"
-if [ "$MODE" = rapide ]; then contrat=$(git show :CONTRAT.md 2>/dev/null); else contrat=$(cat CONTRAT.md 2>/dev/null); fi
+contrat=$(contenu CONTRAT.md 2>/dev/null)
 if [ -z "$contrat" ]; then
   echo "  CONTRAT.md absent : à écrire au jour 0"
 else
@@ -236,7 +265,7 @@ if [ "$MODE" = rapide ]; then
       fi
     fi
   done < <(git diff --cached --numstat --diff-filter=M)
-else
+elif [ "$MODE" != plage ]; then
   etape "Longueur des fonctions Python (plafond $PLAFOND_FONCTION)"
   py_fichiers=()
   for f in ${fichiers[@]+"${fichiers[@]}"}; do [[ "$f" == *.py ]] && py_fichiers+=("$f"); done
@@ -322,7 +351,7 @@ tester_entree() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant
   fi
 }
 
-if [ "$MODE" = rapide ] && [ "$FUSION_EN_COURS" = 0 ]; then
+if { [ "$MODE" = rapide ] && [ "$FUSION_EN_COURS" = 0 ]; } || [ "$MODE" = plage ]; then
   bloquant=1
   case "$BRANCHE" in chantier/*) bloquant=0 ;; esac
   etape "Tests des modules touchés ($BRANCHE, $([ $bloquant = 1 ] && echo bloquants || echo non bloquants))"
@@ -334,7 +363,7 @@ else
   etape "Tests de la fusion : tous sauf les lents ($TESTS_LENTS)"
   tester_entree 1 "" < <(tests_sans_lents | hors_ci)
 fi
-if [ "$MODE" != rapide ] && [ -d tests ]; then
+if { [ "$MODE" = complet ] || [ "$MODE" = fusion ]; } && [ -d tests ]; then
   arbitrages=$(grep -rIc 'ARBITRAGE' tests 2>/dev/null | awk -F: '{s+=$2} END {print s+0}')
   echo "  tests marqués ARBITRAGE, en attente d'une décision : $arbitrages"
 fi

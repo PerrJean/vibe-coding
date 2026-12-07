@@ -4,17 +4,14 @@
 # bloquants. Dix minutes au plus : au-delà, ranger des tests dans tests/lents.txt.
 # Une fusion dans la branche principale est refusée si sa dernière CI terminée est rouge, sauf
 # depuis une branche de réparation. Sans gh, sans réseau ou sans CI lisible : avertit, laisse passer.
-# La CI se lit par gh, donc sur GitHub seulement : ailleurs (GitLab, par exemple), avertit à chaque fusion.
+# Branche principale, préfixe de réparation et lecture de la CI : .githooks/ci_principale.sh.
 # Git ne l'appelle que pour une fusion qui crée un commit sans conflit : fusionner avec
 # git merge --no-ff (une avance rapide ne joue aucun hook). Une fusion en conflit se conclut
 # par un commit ordinaire, que pre-commit couvre.
 # Actif après : git config core.hooksPath .githooks (committé, donc vu par tous les worktrees).
 # Ne jamais contourner avec --no-verify : corriger, ou signaler à l'humain.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-
-PRINCIPALE=main                 # branche dont la CI doit être verte avant une fusion
-PREFIXE_REPARATION=reparation/  # branches qui réparent un rouge : fusion permise
-WORKFLOW_CI=verifier.yml        # la CI qui compte
+. .githooks/ci_principale.sh || exit 1
 
 # Fusion depuis une branche de réparation, locale ou distante. Git nomme les branches fusionnées
 # dans GIT_REFLOG_ACTION (« merge <branche> ») ; MERGE_HEAD n'existe pas encore ici.
@@ -29,22 +26,7 @@ depuis_reparation() {
 }
 
 if [ "$(git symbolic-ref --short -q HEAD)" = "$PRINCIPALE" ] && ! depuis_reparation; then
-  if ! command -v gh >/dev/null; then
-    echo "AVERT : gh absent, CI de $PRINCIPALE non lue. Vérifier à la main qu'elle est verte."
-  elif ! etat=$(gh run list --branch "$PRINCIPALE" --workflow "$WORKFLOW_CI" --status completed \
-      --limit 1 --json conclusion,databaseId -q '.[] | "\(.conclusion) \(.databaseId)"' 2>&1); then
-    echo "AVERT : CI de $PRINCIPALE non lue (réseau, droits ou dépôt sans CI). Vérifier à la main."
-    echo "  $etat" | head -2
-  else
-    case "$etat" in
-      failure*|timed_out*|startup_failure*)
-        echo "REFUS : la dernière CI de $PRINCIPALE est rouge ($etat, gh run view ${etat#* })."
-        echo "  Réparer d'abord, sur une branche ${PREFIXE_REPARATION}<nom>, seule fusion permise."
-        exit 1 ;;
-      "") echo "  CI de $PRINCIPALE : aucune exécution terminée" ;;
-      *) echo "  CI de $PRINCIPALE : $etat" ;;
-    esac
-  fi
+  ci_principale || exit 1
 fi
 
 exec bash ./verifier --fusion

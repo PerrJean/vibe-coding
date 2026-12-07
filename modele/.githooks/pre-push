@@ -1,7 +1,52 @@
 #!/usr/bin/env bash
 # Modèle vibe-coding 4.4
-# Avant chaque envoi : tout le dépôt, et la liste complète des tests, lents compris, bloquants.
+# Avant chaque envoi. Git passe sur l'entrée une ligne par réf. envoyée.
+# - Vers la branche principale (PRINCIPALE, .githooks/ci_principale.sh) : ./verifier complet,
+#   tout le dépôt et tous les tests, lents compris, bloquants.
+# - Vers toute autre réf. : ./verifier --plage <base> <sha envoyé>, les fichiers de la plage et
+#   les tests des modules qu'elle touche ; la CI de la branche joue la suite complète. Base : le
+#   sha distant ; à la première poussée, la base commune avec <distant>/<principale>, à défaut
+#   avec <principale>. Aucune base : vérification complète.
+# Une suppression ne vérifie rien. Plusieurs réfs : la complète une fois si l'une l'exige, sinon
+# une plage par réf. ; l'envoi est refusé si l'une échoue.
 # Actif après : git config core.hooksPath .githooks (committé, donc vu par tous les worktrees).
 # Ne jamais contourner avec --no-verify : corriger, ou signaler à l'humain.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-exec bash ./verifier </dev/null
+. .githooks/ci_principale.sh || exit 1
+distant=${1:-origin}
+
+nul() { case $1 in *[!0]*) return 1 ;; esac; }  # sha nul : réf. absente d'un côté
+commit_connu() { git rev-parse -q --verify "$1^{commit}" >/dev/null; }
+
+# Lignes de Git lues d'abord, entières : ./verifier ne les reçoit pas.
+complet=0
+plages=
+while read -r ref_locale sha_local ref_distante sha_distant; do
+  [ -n "$sha_local" ] || continue
+  nul "$sha_local" && continue
+  if [ "$ref_distante" = "refs/heads/$PRINCIPALE" ]; then complet=1; continue; fi
+  base=
+  if ! nul "$sha_distant" && commit_connu "$sha_distant"; then
+    base=$sha_distant
+  else
+    base=$(git merge-base "$sha_local" "refs/remotes/$distant/$PRINCIPALE" 2>/dev/null ||
+      git merge-base "$sha_local" "refs/heads/$PRINCIPALE" 2>/dev/null)
+  fi
+  if [ -z "$base" ]; then complet=1
+  else plages="$plages$base $sha_local ${ref_distante#refs/heads/}
+"
+  fi
+done
+
+if [ "$complet" = 1 ]; then
+  exec bash ./verifier </dev/null
+fi
+r=0
+while read -r base sha nom; do
+  [ -n "$sha" ] || continue
+  echo "== Envoi de $nom : plage ${base%"${base#???????}"}..${sha%"${sha#???????}"}"
+  VERIFIER_BRANCHE=$nom bash ./verifier --plage "$base" "$sha" </dev/null || r=1
+done <<FIN
+$plages
+FIN
+exit $r
