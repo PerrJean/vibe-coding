@@ -25,6 +25,8 @@ PLAFOND_FONCTION=80       # au-delà : avertissement (Python)
 PLAFOND_OCTETS=500000     # au-delà : échec, sauf fichier déclaré « livre » dans .gitattributes
 PLAFOND_DIFF=400          # lignes modifiées par fichier existant en un commit (GROS_DIFF_OK=1 pour passer)
 PLAFOND_CONTRAT=100       # lignes de CONTRAT.md : au-delà, c'est le projet qui se découpe
+PLAFOND_PASSATION=15000   # octets de PASSATION.md : au-delà, avertissement
+LIMITE_PASSATION=25000    # au-delà : échec. Lu sur le disque, même si PASSATION.md n'est pas suivi
 TESTS_LENTS=tests/lents.txt
 TESTS_LOCAUX=tests/locaux.txt   # tests qui demandent des données locales ou un secret : sautés en CI
 TESTS_PIXELS=tests/pixels.txt   # tests mesurés en pixels : non bloquants en CI, bloquants sur le poste
@@ -210,6 +212,15 @@ for f in ${fichiers[@]+"${fichiers[@]}"}; do
     echec "$f : chantier clos sans cout_reel. Le relever dans les compteurs de l'outil"
   fi
 done
+
+etape "PASSATION.md sous son plafond ($PLAFOND_PASSATION octets, limite $LIMITE_PASSATION)"
+if [ -f PASSATION.md ]; then
+  octets=$(wc -c < PASSATION.md | tr -d ' ')
+  consigne="une section de session tient en quelques lignes, celle d'une branche fusionnée se retire"
+  if [ "$octets" -gt "$LIMITE_PASSATION" ]; then echec "PASSATION.md : $octets octets. Consolider : $consigne"
+  elif [ "$octets" -gt "$PLAFOND_PASSATION" ]; then avert "PASSATION.md : $octets octets. Consolider : $consigne"
+  fi
+fi
 
 if [ "$MODE" = rapide ]; then
   etape "Taille du diff (plafond $PLAFOND_DIFF lignes par fichier existant)"

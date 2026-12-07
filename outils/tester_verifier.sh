@@ -77,10 +77,12 @@ printf '\n## État\n- Date : recopiée par une fusion en union\n' >> PASSATION.m
 fiche=registre/0001-essai.md
 printf '# 0001 — Essai\n\n| nature | etape | statut | cout_estime | cout_reel | modele |\n|---|---|---|---|---|---|\n| `chantier` | `x` | `clos 2026-12-07` | 10 | | `m` |\n' > "$fiche"
 git add "$fiche"
+i=0; while [ $i -lt 300 ]; do echo "- ligne de remplissage, cent octets environ, pour dépasser la limite de taille de la passation"; i=$((i + 1)); done >> PASSATION.md
 "$bash_teste" ./verifier > "$tmp/defauts.txt" 2>&1
 verifie "défauts : code 1" test $? = 1
 verifie "défauts : titre en double dans PASSATION.md" contient defauts "## État : titre en double"
 verifie "défauts : chantier clos sans coût" contient defauts "$fiche : chantier clos sans cout_reel"
+verifie "défauts : PASSATION.md au-delà de sa limite" contient defauts "ÉCHEC  PASSATION.md : "
 git rm -q --cached "$fiche"; rm "$fiche"
 cp "$tmp/passation.md" PASSATION.md
 
