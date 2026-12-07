@@ -2,7 +2,7 @@
 
 *Version 4.4, mise à jour le 7 décembre 2026.*
 
-Ce guide s'adresse à toute personne qui fait écrire du code par un agent d'IA (Claude Code, Cursor, Codex ou un autre) sans être développeur. Il tient en quatorze règles, chacune avec son pourquoi.
+Ce guide s'adresse à toute personne qui fait écrire du code par un agent d'IA (Claude Code, Cursor, Codex ou un autre) sans être développeur. Il tient en quatorze règles, chacune avec son pourquoi. Les règles valent pour tout agent. Les dossiers `modele/` et `global/` sont écrits pour Claude Code (fichier CLAUDE.md, skills, hooks) : avec un autre agent, on en reprend le contenu dans ses propres formats.
 
 Il vient de la pratique : le retour d'expérience d'un premier projet vibe codé, la relecture d'un développeur, deux mois de rapports d'usage, et l'audit qualité de trois projets. Le premier projet, écrit avant ces règles, est gonflé : une fonction de 1 768 lignes, 33 fichiers de plus de 800 lignes. Les deux suivants, écrits en les appliquant, ne le sont pas : aucun fichier de code au-delà de 500 lignes, une duplication sous 1 %. Les règles marchent quand elles sont appliquées dès le premier jour.
 
@@ -13,7 +13,7 @@ Il vient de la pratique : le retour d'expérience d'un premier projet vibe codé
 | Ce README | Tout le monde | Avant le premier projet |
 | [POUR-ALLER-PLUS-LOIN.md](POUR-ALLER-PLUS-LOIN.md) | Qui a un projet qui grossit, dure ou doit être repris | Après quelques semaines |
 | [modele/](modele/) | L'agent | À copier au jour 0 : règles courtes, contrôles déjà branchés |
-| [global/](global/) | L'agent, dans tous les projets | Skills et hooks communs, à installer une fois |
+| [global/](global/) | L'agent Claude Code, dans tous les projets | Règles, skills et hooks communs, à installer une fois |
 | [MIGRATION.md](MIGRATION.md) | Qui a ouvert un projet avec une version précédente du modèle | À chaque nouvelle version |
 | [LEXIQUE.md](LEXIQUE.md) | Tout le monde | Quand un mot technique bloque |
 | [ANNEXE.md](ANNEXE.md) | Qui veut savoir d'où vient une règle | Les chiffres qui justifient chaque règle |

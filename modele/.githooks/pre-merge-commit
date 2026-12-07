@@ -4,6 +4,7 @@
 # bloquants. Dix minutes au plus : au-delà, ranger des tests dans tests/lents.txt.
 # Une fusion dans la branche principale est refusée si sa dernière CI terminée est rouge, sauf
 # depuis une branche de réparation. Sans gh, sans réseau ou sans CI lisible : avertit, laisse passer.
+# La CI se lit par gh, donc sur GitHub seulement : ailleurs (GitLab, par exemple), avertit à chaque fusion.
 # Git ne l'appelle que pour une fusion qui crée un commit sans conflit : fusionner avec
 # git merge --no-ff (une avance rapide ne joue aucun hook). Une fusion en conflit se conclut
 # par un commit ordinaire, que pre-commit couvre.

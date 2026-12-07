@@ -29,9 +29,11 @@ Les chiffres viennent de trois sources : le retour d'expérience d'un premier pr
 | Plafond de taille | Trois fichiers entre 5 400 et 7 600 lignes, les trois plus réécrits. Deux fichiers multipliés par 7 en 57 jours |
 | Plafond tous langages | Une page HTML de 2 612 lignes que la règle limitée au Python ne voyait pas |
 | La ligne de commande n'orchestre pas | Une fonction principale de 1 285 puis 1 768 lignes, avec un défaut de commit caché dedans |
+| Fichiers tenus à la main petits | Un fichier de correspondances de 413 Ko, modifié par 48 commits, avec des lignes de plus de 5 000 caractères |
 | Fichier de règles court | Un fichier de règles de 1 306 lignes et 26 000 tokens lu par 46 prompts sur 70. Un chantier ouvrait 80 000 tokens de contexte avant de commencer |
 | Règle devenue test ou hook | Sur six formes de défaut déclarées, trois sans garde-fou, dont une revenue quatre fois. Une règle « ne jamais committer » écrite en prose, ignorée par une session lancée avant son ajout |
 | Un worktree par session | Des lignes indexées par une session emportées dans le commit d'une autre, et un hook activé sans validation, dans le même dossier partagé |
+| Sessions parallèles | Huit sessions à part sur un portable de moins de 8 Go : 0,3 Go de mémoire libre, une fusion en 2 007 s au lieu d'environ 390 s. Deux lancements de session sur trois refusés par l'outil, faute d'accord de l'humain en ses propres mots |
 | Contrôle de la taille du diff | Une réécriture de fichier en diff de 1 287 lignes, des fins de ligne converties par erreur |
 | Recalibrer l'estimation | Ratio réel sur estimé médian de 1,70, 88 % de dépassements sur 119 points |
 | Arrêts tous les 30 points | Les indicateurs viraient au rouge vers le point 150, le ralentissement n'a été ressenti que vers le point 230 |

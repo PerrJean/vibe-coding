@@ -2,7 +2,7 @@
 
 Le modèle se copie dans un projet à son ouverture, puis rien ne le met à jour : le projet adapte ses fichiers, et une copie brute de la nouvelle version effacerait ces adaptations. Cette page dit, version par version, ce qui change dans les fichiers copiés et comment l'adopter.
 
-Les skills et les hooks de [global/](global/) n'ont rien à migrer. Ils vivent dans le dépôt, reliés à `~/.claude` : un `git pull` du dépôt les met à jour dans tous les projets à la fois.
+Les skills et les hooks de [global/](global/) n'ont rien à migrer. Ils vivent dans le dépôt, reliés à `~/.claude` : un `git pull` du dépôt les met à jour dans tous les projets à la fois. Seul `global/CLAUDE.md` est copié à l'installation, pas relié : ses lignes nouvelles, que nomme le CHANGELOG, se reportent à la main dans `~/.claude/CLAUDE.md`.
 
 ## La marche à suivre
 
@@ -26,6 +26,6 @@ La skill [verification-prealable](global/skills/verification-prealable/SKILL.md)
 | `.gitattributes` | `PASSATION.md merge=union`. | Ajouter la ligne, et celles des autres fichiers où chaque session ajoute en fin de liste (journal, idées). |
 | `.github/workflows/verifier.yml` | Les dépendances s'installent depuis le verrou du projet : `package-lock.json` (`npm ci`), `uv.lock` (`uv sync --locked`) ou `requirements.txt`. Un manifeste sans verrou fait échouer la CI. | Remplacer l'étape d'installation, sauf si celle du projet fait déjà la même chose. Committer le verrou s'il manque. |
 | `PASSATION.md` | Une section datée par session, retirée quand sa branche est fusionnée, et « À décider » en tête. | Réécrire la passation dans ce format : ne garder que ce qui reste à faire, le reste vit dans le registre et les commits. |
-| `.claude/launch.json` | Nouveau : les serveurs que l'agent lance pour voir l'app, dont un servi sur données fictives. | Les deux entrées sont des exemples. Déclarer les serveurs du projet, ou ne pas reprendre le fichier. |
+| `.claude/launch.json` | Nouveau : les serveurs que l'agent lance pour voir l'app, dont un servi sur données fictives. | Retiré du modèle après la 4.4 : ne pas le reprendre ; déclarer ses propres serveurs si l'agent doit voir l'app. |
 
 Côté `global/`, rien à faire dans les projets : la skill passation (versions 4.4 et 4.5), ouverture-projet, cadrage-design 1.1 et les nouvelles skills [construire-ecran](global/skills/construire-ecran/SKILL.md) et [revue-ecran](global/skills/revue-ecran/SKILL.md) arrivent par le `git pull` du dépôt. La skill construire-ecran crée elle-même le fichier `ecrans.json` d'un projet, au premier écran qu'elle construit.

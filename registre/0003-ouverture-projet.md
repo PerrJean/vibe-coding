@@ -44,4 +44,4 @@ gabarit `modele/SUJETS.md` tient la carte des sujets.
 
 ## Reste
 
-- Faire marcher la skill dans deux projets avant de la dire terminée.
+- Faire marcher la skill dans un projet, mesure relevée (registre/0023), avant de la dire terminée.

@@ -8,7 +8,7 @@ Rien n'est appliqué au modèle : les trois règles sont à tester (voir « Tran
 
 ## Constat
 
-2026-12-02, sur un projet d'app de finances personnelles mené avec le modèle 4.3. Trois manques
+2026-12-02, sur un projet d'application mené avec le modèle 4.3. Trois manques
 sur l'architecture et le travail en parallèle :
 
 1. **Contrat du premier écran seulement.** Le sujet « structure du code et contrats » de
@@ -89,7 +89,7 @@ passer un vrai dépassement ; citer la fiche de la décision permet de relire l'
 - Le texte proposé pour chaque règle reste ici, prêt pour le jour où elle passera dans le modèle.
 - Les projets déjà ouverts ont des copies de `CLAUDE.md` et `SUJETS.md` : le modèle ne les met
   pas à jour.
-- Une skill modifiée n'est terminée qu'après avoir marché dans deux projets.
+- Une skill modifiée n'est terminée qu'après avoir marché dans un projet, mesure relevée (registre/0023).
 
 ## Tranché
 
@@ -107,6 +107,6 @@ passer un vrai dépassement ; citer la fiche de la décision permet de relire l'
 
 ## Reste
 
-- Essayer les trois pratiques dans le projet d'origine, puis dans un deuxième projet.
-- Après deux projets où elles ont marché : appliquer au modèle les textes ci-dessus, dans une
+- Essayer les trois pratiques dans le projet d'origine, mesure relevée.
+- Après un essai qui a donné sa mesure (registre/0023) : appliquer au modèle les textes ci-dessus, dans une
   nouvelle fiche qui renvoie à celle-ci.

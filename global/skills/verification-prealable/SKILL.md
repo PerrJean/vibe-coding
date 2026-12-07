@@ -13,14 +13,14 @@ Un point bloquant arrête la skill : dire à l'utilisateur quoi faire, ne pas r�
 - Une commande que ces fichiers ne nomment pas s'inscrit « non trouvée » dans le tableau, jamais devinée.
 
 ## 1. Les contrôles
-1. GitHub : `git ls-remote origin` avec `GIT_TERMINAL_PROMPT=0` et `GCM_INTERACTIVE=never`. Échec ou demande d'identifiants : bloquant.
+1. Dépôt distant : `git ls-remote origin` avec `GIT_TERMINAL_PROMPT=0` et `GCM_INTERACTIVE=never`. Échec ou demande d'identifiants : bloquant.
 2. Écart : sans branche distante suivie (`git rev-parse @{u}` échoue), l'inscrire. Sinon `git rev-list --count @{u}..HEAD` (commits non envoyés), puis `git merge-base --is-ancestor <hash distant de ls-remote> HEAD` : code 0, rien à récupérer ; code 1, les branches ont divergé ; erreur, hash inconnu en local, le distant a avancé. Les deux derniers cas sont bloquants si la passe finit par un push.
 3. Verrou : le chemin `git rev-parse --git-path index.lock` existe. Bloquant ; l'utilisateur vérifie qu'aucun git ne tourne avant de le retirer.
 4. Autre session : `git status --porcelain`, avec la date de modification des fichiers. Toute entrée vient d'une autre session ou d'un travail non committé. Bloquant seulement si ces fichiers croisent ceux que la passe va écrire.
 5. Référence : relever `git status --porcelain` ; lancer les tests et le vérificateur trouvés à l'étape 0, sortie écrite dans un fichier du scratchpad ; lire la fin et le code retour, jamais `Out-Null` ni filtre qui cache l'échec ; en arrière-plan si c'est long. Relever `git status --porcelain` à nouveau : tout écart va dans le tableau. Noter chaque échec : c'est la référence à laquelle la passe se compare. Rouge n'est pas bloquant ; une commande qui ne se lance pas l'est.
-6. Outils : `Get-Command` pour chacun ; un écart avec la liste du `CLAUDE.md` global se signale, avec la correction à y faire.
-7. Git Bash : si un hook non `.sample` existe (`git config core.hooksPath`, sinon `.git/hooks`), `bash -c "echo ok"`. « cygheap base mismatch » : bloquant, le signaler.
-8. Machine : mémoire libre (`Get-CimInstance Win32_OperatingSystem`). Si la passe tourne sans l'utilisateur : rappeler de vérifier la limite d'usage restante et de demander le maintien en éveil au lancement.
+6. Outils : chacun cherché dans le PATH par la commande du shell déclaré (`Get-Command`, `command -v`) ; un écart avec la liste du `CLAUDE.md` global se signale, avec la correction à y faire.
+7. Git Bash, sous Windows seulement : si un hook non `.sample` existe (`git config core.hooksPath`, sinon `.git/hooks`), `bash -c "echo ok"`. « cygheap base mismatch » : bloquant, le signaler.
+8. Machine : mémoire libre, par la commande « Mémoire libre » de la section Environnement du `CLAUDE.md` global ; absente, « non trouvée ». Si la passe tourne sans l'utilisateur : rappeler de vérifier la limite d'usage restante et de demander le maintien en éveil au lancement.
 9. Contexte : au-delà de 50 % pour cette session, recommander de lancer la passe dans une session neuve. Non bloquant.
 10. Dérive du modèle, jamais bloquant, rien n'est modifié ni dans le projet ni dans le dépôt du modèle :
     - Dépôt du modèle : le dossier de cette skill est une jonction (Windows, `(Get-Item <dossier de la skill>).Target`) ou un lien (`readlink`) vers `<dépôt>/global/skills/verification-prealable` ; le dépôt est trois niveaux au-dessus, le dossier qui contient `global/` et `modele/`. Pas de lien : contrôle sauté, « installateur du modèle non lancé ».

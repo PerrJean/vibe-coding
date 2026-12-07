@@ -1,5 +1,15 @@
 # Historique
 
+## À paraître
+
+- Guide rendu plus généraliste : le README dit que `modele/` et `global/` sont écrits pour Claude Code et que les règles valent pour tout agent ; la règle « hors d'AppData » est rangée sous Windows, avec sa condition (agent dans une application empaquetée) ; l'exemple chiffré des fichiers tenus à la main passe en annexe ; les liens vers audit-qualite et verification-prealable visent leur skill.
+- Skills globales sans commande ni chemin propre à un système : elles lisent la section Environnement du CLAUDE.md global, qui gagne quatre lignes facultatives (dossier des rapports, dossier des outils durables, commande de mémoire libre, sauvegarde de la configuration) et la règle qui va avec. audit-qualite y prend ses dossiers ; verification-prealable y prend sa commande de mémoire libre, son contrôle Git Bash ne vaut que sous Windows et son premier contrôle vise tout dépôt distant ; passation 4.6 ne cherche le dépôt de sauvegarde que s'il est déclaré ; cadrage-design 1.2 cherche ses références aussi sur Google Play et sur le web.
+- Dépôt : `PASSATION.md` à la racine est ignoré par git sur tout clone, plus seulement sur le poste de l'auteur ; `modele/PASSATION.md` reste suivi.
+- Guide, partie D, « Sessions parallèles » : les chiffres d'un seul poste passent en annexe ; les refus de lancement et le réveil de la session maître sont attribués à Claude Code dans l'application de bureau, pas à tout outil ; le seuil de cinq messages par session à part est marqué « à mesurer ».
+- Modèle : `pre-merge-commit` dit en tête qu'il lit la CI par `gh`, donc sur GitHub seulement, et qu'ailleurs il avertit à chaque fusion.
+- Modèle : `.claude/launch.json` est retiré. Ses deux entrées (maquettes, app sur données fictives) venaient d'un seul projet et arrivaient dans tout projet ouvert, outil personnel compris. Le guide, partie F, dit comment un projet déclare ses propres serveurs pour que l'agent voie l'app ; `MIGRATION.md` dit de ne pas reprendre le fichier.
+- `MIGRATION.md` : `global/CLAUDE.md` est copié à l'installation, pas relié ; ses lignes nouvelles se reportent à la main.
+
 ## 4.4, 7 décembre 2026
 
 - Migration : `MIGRATION.md` dit, version par version, ce qui change dans les fichiers copiés du modèle et comment l'adopter dans un projet ouvert avant, sans écraser ses adaptations.
@@ -15,7 +25,7 @@
 - Guide, partie D : une section « Sessions parallèles » porte les règles d'une vague, tirées d'un projet d'application mené avec jusqu'à huit sessions à part (registre/0020, 0021). La session maître demande à l'humain l'accord de lancer la liste nommée des sessions, fixe le nombre de sessions qui codent d'après la mémoire libre, réserve les numéros du registre, prépare les absences, tient seule « À décider » et fusionne seule. Elle fusionne une branche dès qu'elle est prête, sauf si une autre branche ouverte touche les mêmes fichiers, après avoir relu son diff, et reporte elle-même au journal des changements les lignes que les sessions mettent dans leur rapport. Sa passation de vague dit « main rendue » avec le numéro de la CI en cours, et la suivante répare un rouge avant toute fusion. Une session à part ne s'adresse à la session maître que pour « prêt », une question, un blocage ou une pièce commune. Son brief nomme les pièces communes avec l'accord déjà donné, les sessions sœurs dont elle dépend et la question à leur poser en premier. Elle ne fusionne pas. Lexique : pièce commune, session à part, session maître, vague.
 - Modèle : SUJETS.md gagne le sujet « identité visuelle » (logo, couleurs, typographie), de « SPEC validée » au « premier écran codé » (registre/0021, A9). Constat : un logo arrivé après coup a fait changer la couleur de deux écrans déjà codés.
 - Règle des deux projets abandonnée (registre/0023) : une skill globale est terminée, et une pratique de la partie G passe dans les règles, quand un essai dans un projet a donné sa mesure. Le CLAUDE.md du dépôt, le README et les parties C et G du guide le disent.
-- Modèle : `./verifier` tourne sous le bash 3.2 de macOS. `mapfile` y manquait : la liste des tests restait vide et la vérification finissait à 0 échec sans rien lancer. Les tableaux vides sous `set -u` et l'alternance `\|` propre à GNU grep sont corrigés aussi. `outils/tester_verifier.sh` lance `./verifier` dans un projet jetable, et le workflow du dépôt le joue avec `/bin/bash` sous macOS.
+- Modèle : `./verifier` tourne sous le bash 3.2 de macOS. `mapfile` y manquait : la liste des tests restait vide et la vérification finissait à 0 échec sans rien lancer. Les tableaux vides sous `set -u` et l'alternance `\|` propre à GNU grep sont corrigés aussi. `outils/tester_verifier.sh` lance `./verifier` dans un projet jetable ; la CI du dépôt le joue sous bash 3.2 (voir plus bas).
 - Skill passation, version 4.4 : une dernière étape « Archivage » vérifie que le worktree est propre et fusionné, que l'envoi est fait selon la section « Envoi » du CLAUDE.md du projet (sans elle, tout envoi demande une validation) et que la passation est transmise. Les trois remplies, elle propose une fois d'archiver la discussion ; sinon, elle dit ce qui manque. La discussion maître le fait pour chaque sous-discussion. `global/CLAUDE.md` demande de lancer passation en fin de discussion.
 - CLAUDE.md du dépôt : la section « Push » devient « Envoi », le nom que lit la skill passation. Une branche fusionnée dans main avec une CI verte est retirée sans demander : worktree, branche locale, branche distante. Seule la suppression d'une branche distante non fusionnée demande encore une validation.
 - Le dépôt a son registre : `registre/0000-convention.md` renvoie à la convention du modèle et déclare les étapes du dépôt.
@@ -68,7 +78,7 @@
 
 ## 3, 2 octobre 2026
 
-- Confrontation à un kit interne de contribution encadré par une équipe tech : ajout du squelette du premier jour, des tests déterministes, du test des tests, des droits minimum, du budget d'exécution et d'une commande de vérification unique.
+- Confrontation à un kit de contribution encadré par une équipe technique : ajout du squelette du premier jour, des tests déterministes, du test des tests, des droits minimum, du budget d'exécution et d'une commande de vérification unique.
 
 ## 2, 22 septembre 2026
 

@@ -39,6 +39,6 @@ premier jet. C'est l'utilisateur qui l'a arrêté. Il y avait deux causes :
 
 ## Reste
 
-- Faire marcher la skill modifiée dans deux projets avant de la dire terminée.
+- Faire marcher la skill modifiée dans un projet, mesure relevée (registre/0023), avant de la dire terminée.
 - Dans un projet déjà ouvert, ajouter le sujet à son `SUJETS.md` et les deux lignes à son
   `CLAUDE.md` : ces fichiers sont des copies, le modèle ne les met pas à jour.

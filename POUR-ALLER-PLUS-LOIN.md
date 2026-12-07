@@ -33,7 +33,7 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 - **Une règle vérifiable devient un test, une règle de processus devient un hook.** Ce qui reste en prose coûte du contexte à chaque session, pour toujours, et une session lancée avant son ajout l'ignore.
 - **Une leçon vit dans son fichier, datée et mesurée.** On la lit pour changer une règle, pas pour agir.
 - **Les dépendances sont déclarées.** Le contrat liste les tables et les fichiers que le projet lit et écrit, et un test vérifie que le code n'en touche pas d'autres.
-- **Les fichiers tenus à la main restent petits.** Un fichier de correspondances de 413 Ko, modifié par 48 commits avec des lignes de plus de 5 000 caractères, doit être généré ou découpé.
+- **Les fichiers tenus à la main restent petits.** Un fichier de correspondances ou de données que l'on retouche commit après commit, et dont les lignes ne tiennent plus à l'écran, se génère ou se découpe.
 
 ## C. La vérification avancée
 
@@ -44,7 +44,7 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 - À tester : ce qui se décide dès le jour 0, et la revue de sécurité à chaque seuil d'exposition ([décisions irréversibles et seuils d'exposition](#décisions-irréversibles-et-seuils-dexposition)).
 - **L'agent travaille avec les droits minimum.** Lecture seule par défaut, écriture seulement à l'étape qui l'exige, jamais d'abord en production.
 - **Les données personnelles, dès que le projet manipule des données réelles de personnes.** Structure réelle mais valeurs anonymisées dans les tests, rien dans git, rien dans les fichiers produits qui ne soit nécessaire. La taille du projet ne change rien : un prototype qui exporte des personnes est concerné.
-- **Un audit qualité à intervalles réguliers**, avec un prompt fixe et en lecture seule : composition du dépôt, taille, complexité, duplication, code mort, survie du code. Le premier projet audité aurait dû s'arrêter bien plus tôt : ses signaux étaient mesurables. La skill [audit-qualite](global/skills/) le fait.
+- **Un audit qualité à intervalles réguliers**, avec un prompt fixe et en lecture seule : composition du dépôt, taille, complexité, duplication, code mort, survie du code. Le premier projet audité aurait dû s'arrêter bien plus tôt : ses signaux étaient mesurables. La skill [audit-qualite](global/skills/audit-qualite/SKILL.md) le fait.
 
 ## D. Les sessions et le travail en parallèle
 
@@ -62,10 +62,10 @@ Une vague, c'est une session maître et des sessions à part qui travaillent en 
 
 La consigne de la session maître, avant et pendant la vague :
 
-- **Elle demande à l'humain l'accord de lancer la liste nommée des sessions.** L'outil peut refuser de lancer une session que l'humain n'a pas demandée en ses propres mots : dans ce projet, deux lancements sur trois ont été refusés. Une liste validée vaut accord pour ces sessions-là, pas pour d'autres. On n'affaiblit aucun réglage de l'outil pour éviter le refus.
-- **Elle fixe le nombre de sessions qui codent d'après la mémoire libre**, relevée au lancement. Une session qui ne fait que lire ou écrire du texte ne compte pas. Huit sessions sur un portable de 7,4 Go ont laissé 0,3 Go libres, et une fusion a pris 2 007 s au lieu d'environ 390 s. Le seuil chiffré viendra d'une mesure faite sur une vague.
+- **Elle demande à l'humain l'accord de lancer la liste nommée des sessions.** Un outil peut refuser de lancer une session que l'humain n'a pas demandée en ses propres mots : c'est le cas de Claude Code dans l'application de bureau. Une liste validée vaut accord pour ces sessions-là, pas pour d'autres. On n'affaiblit aucun réglage de l'outil pour éviter le refus.
+- **Elle fixe le nombre de sessions qui codent d'après la mémoire libre**, relevée au lancement. Une session qui ne fait que lire ou écrire du texte ne compte pas. Sur un portable de moins de 8 Go, huit sessions ont saturé la mémoire et fortement ralenti les fusions (chiffres en [annexe](ANNEXE.md)). Le seuil chiffré viendra d'une mesure faite sur une vague.
 - **Elle réserve les numéros du registre** dans la consigne de chaque session. Sans cela, trois sessions allaient prendre le même numéro de fiche.
-- **Elle prépare les absences.** Avant de partir, l'humain valide une file de tâches, et la session maître lance d'avance les sessions de la file : en son absence, l'outil peut refuser d'en lancer une depuis un tour qu'aucun humain n'a écrit. Pendant l'absence, rien d'irréversible. Pour un choix visible, l'option la plus facile à défaire, notée « à confirmer ».
+- **Elle prépare les absences.** Avant de partir, l'humain valide une file de tâches, et la session maître lance d'avance les sessions de la file : si l'outil refuse de lancer une session depuis un tour qu'aucun humain n'a écrit, comme Claude Code dans l'application de bureau, aucune ne démarre en son absence. Pendant l'absence, rien d'irréversible. Pour un choix visible, l'option la plus facile à défaire, notée « à confirmer ».
 - **Elle tient seule la section « À décider »**, en tête de la passation. Les questions des sessions à part y entrent, et l'humain les tranche en une séance, par un questionnaire en fin de vague. Sans cette boîte unique, une session reste bloquée sur sa question pendant que l'humain est dans une autre, et les choix faits en son absence se dispersent.
 - **Elle seule fusionne**, une branche à la fois, après avoir relu son diff : un « prêt » est un rapport, pas une preuve.
 - **Elle fusionne une branche dans la branche principale dès qu'elle est prête, sans attendre les autres chantiers, sauf si une autre branche ouverte touche les mêmes fichiers.** Pas de branche de vague qui attendrait la fin de toutes les sessions : chaque branche passe par la voie normale (CI verte, fusion sans avance rapide). Une fusion tôt se relit en petit, libère la session à part, qui peut être archivée, donne aux sessions suivantes une base à jour, et ôte à l'humain la question « tout fusionner maintenant, ou attendre ? ». Quand deux branches ouvertes touchent les mêmes fichiers, elle fusionne d'abord celle dont l'autre dépend ; l'autre intègre ensuite la branche principale et redit « prêt ». Elle compare les fichiers des branches (`git diff --stat`), pas les intitulés des tâches.
@@ -74,12 +74,12 @@ La consigne de la session maître, avant et pendant la vague :
 
 La consigne de chaque session à part :
 
-- **Elle ne s'adresse à la session maître que pour « prêt », une question, un blocage ou une pièce commune.** Chaque message réveille la session maître, qui relit alors tout son contexte : c'est sa plus grosse dépense, et elle ne se voit pas.
+- **Elle ne s'adresse à la session maître que pour « prêt », une question, un blocage ou une pièce commune.** Avec un outil où chaque message réveille la session maître, comme Claude Code dans l'application de bureau, elle relit alors tout son contexte : c'est sa plus grosse dépense, et elle ne se voit pas.
 - **Son brief nomme les pièces communes qu'elle touchera probablement, avec l'accord déjà donné.** Une pièce commune, comme le journal des changements ou le fichier de règles, ne se touche qu'avec l'accord de la session maître. Sans accord prévu, la session revient le demander pour une évidence.
 - **Son brief nomme les sessions sœurs dont elle dépend, et la question à leur poser en premier.** Elle apprend d'abord ce qui conditionne son travail, au lieu de le découvrir à la fusion.
 - **Elle ne fusionne pas.** Elle intègre la branche principale dans sa branche, rejoue la vérification et dit « prêt ». Deux sessions qui fusionnent chacune leur chantier finissent par croiser leurs fusions.
 
-Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun lancement prévu refusé, aucun numéro en double, moins de cinq messages par session à part, toutes les questions d'une vague tranchées en une séance, aucune fusion sur une branche principale rouge. Une mesure qui manque sa cible remet la règle en question.
+Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun lancement prévu refusé, aucun numéro en double, moins de cinq messages par session à part (seuil à mesurer), toutes les questions d'une vague tranchées en une séance, aucune fusion sur une branche principale rouge. Une mesure qui manque sa cible remet la règle en question.
 
 ## E. La mesure et les arrêts
 
@@ -92,13 +92,13 @@ Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun lan
 
 ## F. Les outils et l'environnement
 
-- **L'environnement se règle au jour 0.** Connexion au dépôt distant, shell, droits d'installation : ce qui manque arrête la dernière étape d'une session réussie, pas la première. La skill [verification-prealable](global/skills/) le contrôle avant une passe longue.
-- **Sous Windows**, un shell Linux (WSL2) évite la plupart des commandes qui échouent. À défaut, déclarer le shell dans le fichier de règles global pour que l'agent n'écrive pas de syntaxe incompatible.
-- **Les outils durables s'installent hors d'AppData.** Un agent qui tourne dans une application empaquetée peut voir ses écritures dans AppData redirigées vers le cache de l'application : des outils installés là peuvent devenir invisibles ou disparaître. Installe-les dans le dossier personnel, hors d'AppData, et vérifie au jour 0 où ils sont réellement installés.
+- **L'environnement se règle au jour 0.** Connexion au dépôt distant, shell, droits d'installation : ce qui manque arrête la dernière étape d'une session réussie, pas la première. La skill [verification-prealable](global/skills/verification-prealable/SKILL.md) le contrôle avant une passe longue.
+- **Sous Windows**, un shell Linux (WSL2) évite la plupart des commandes qui échouent. À défaut, déclarer le shell dans le fichier de règles global pour que l'agent n'écrive pas de syntaxe incompatible. Si l'agent tourne dans une application empaquetée (installée depuis le Microsoft Store, par exemple), ses écritures dans AppData peuvent être redirigées vers le cache de l'application : des outils installés là deviennent invisibles ou disparaissent. Installe les outils durables dans le dossier personnel, hors d'AppData, et vérifie au jour 0 où ils sont réellement installés.
 - **Les outils Python de base** : uv pour les environnements, ruff pour le format et les erreurs simples, pre-commit pour les contrôles, un vérificateur de types. Aucun ne demande de droits d'administration.
 - **Un fichier .gitattributes** fixe les fins de ligne une fois pour toutes.
 - **Une intégration continue** relance la commande de vérification à chaque envoi.
 - À tester : builder, éditeur ou agent, et l'export du code vérifié avant de commencer ([choisir son niveau de contrôle](#choisir-son-niveau-de-contrôle)).
+- **L'agent voit l'app qu'il construit.** Pour une app à écrans, le projet déclare comment se lancent ses serveurs locaux, par exemple les maquettes et l'app sur données fictives, pour que l'agent ouvre les écrans et les vérifie lui-même. Avec Claude Code, c'est le fichier `.claude/launch.json` : une entrée par serveur, avec sa commande et son port. Chaque projet écrit les siens : le modèle n'en fournit pas.
 - **Côté agent** : les skills pour les enchaînements répétés, les hooks pour les contrôles, les worktrees pour le parallèle, les environnements distants pour les passes longues, le bac à sable et le mode automatique pour les passes sans surveillance.
 - **Le langage se choisit d'après la destination de l'outil** : celui de l'équipe qui le reprendra, ou à défaut le plus adapté au problème.
 

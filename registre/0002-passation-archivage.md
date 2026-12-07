@@ -16,7 +16,7 @@ vérification pour chacune de ses sous-discussions.
 
 ## Reste
 
-- Faire marcher la skill modifiée dans deux projets avant de la dire terminée.
+- Faire marcher la skill modifiée dans un projet, mesure relevée (registre/0023), avant de la dire terminée.
 
 ## Tranché
 
