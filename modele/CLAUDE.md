@@ -32,6 +32,7 @@ Modèle vibe-coding 4.4
 ## Preuve
 - Lance ./verifier avant de déclarer une tâche finie. Colle sa sortie.
 - Tout chiffre cité sort d'une commande. Jamais de compte de mémoire.
+- Un contrôle de ./verifier mesure ce que nomme sa décision : même objet, même unité, même condition. Il cite la fiche de sa décision.
 
 ## Git
 - Toute session qui écrit travaille dans son propre worktree.
