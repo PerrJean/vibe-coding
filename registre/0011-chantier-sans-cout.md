@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `modele` | `ouvert` | 25 | | `claude-opus-5-5` |
+| `defaut` | `modele` | `en cours` | 25 | | `claude-opus-5-5` |
 
 Groupe : skill `chantier`. Source : note de transmission du projet A (2026-12-07), leçon 2.
 
@@ -39,3 +39,6 @@ fait respecter. Le contrôle lit l'en-tête de la convention, pas un format prop
 ## Reste
 
 - Le point 2 retouche une skill globale : accord de l'auteur du dépôt avant d'écrire.
+- 2026-12-07, fait au modèle, point 1 : `./verifier` refuse une fiche `chantier` au statut
+  `clos …` dont `cout_reel` est vide. L'en-tête se lit par le nom des colonnes, hors blocs de
+  code ; une fiche sans l'en-tête de la convention est ignorée.

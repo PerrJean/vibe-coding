@@ -9,7 +9,11 @@
 #   ./verifier            envoi (pre-push) : tout le dépôt, tous les tests.
 # En CI (variable CI posée, comme sur GitHub Actions) : les tests nommés dans tests/locaux.txt
 # (données locales, secret) sont sautés, et le contrôle des termes interdits l'est si la liste
-# est absente. Ils restent lancés sur le poste.
+# est absente. Ils restent lancés sur le poste. Un outil absent est un échec en CI, où le gabarit
+# installe ce que le projet déclare, et un avertissement sur le poste (outil_absent).
+# Un contrôle mesuré en pixels (mise en page, capture) fait foi sur le poste : polices et taille
+# d'écran diffèrent en CI. Ses tests, nommés dans tests/pixels.txt, y avertissent sans bloquer ;
+# ses exceptions gelées ne se jugent que sur le poste.
 # Exemple à adapter : les seuils sont en tête, les tests dans lister_tests et lancer_tests.
 
 set -u
@@ -21,8 +25,11 @@ PLAFOND_FONCTION=80       # au-delà : avertissement (Python)
 PLAFOND_OCTETS=500000     # au-delà : échec, sauf fichier déclaré « livre » dans .gitattributes
 PLAFOND_DIFF=400          # lignes modifiées par fichier existant en un commit (GROS_DIFF_OK=1 pour passer)
 PLAFOND_CONTRAT=100       # lignes de CONTRAT.md : au-delà, c'est le projet qui se découpe
+PLAFOND_PASSATION=15000   # octets de PASSATION.md : au-delà, avertissement
+LIMITE_PASSATION=25000    # au-delà : échec. Lu sur le disque, même si PASSATION.md n'est pas suivi
 TESTS_LENTS=tests/lents.txt
 TESTS_LOCAUX=tests/locaux.txt   # tests qui demandent des données locales ou un secret : sautés en CI
+TESTS_PIXELS=tests/pixels.txt   # tests mesurés en pixels : non bloquants en CI, bloquants sur le poste
 # Termes refusés dans les fichiers et dans l'auteur des commits (employeur, clients, projets
 # internes). Liste hors du dépôt. Vide ("") : contrôle désactivé, décision à prendre au jour 0.
 LISTE_INTERDITS="$HOME/.config/termes-interdits.txt"
@@ -34,6 +41,7 @@ AUTORISES='(^|/)\.env\.exemple$'
 RE_DONNEES="\.($EXT_DONNEES)\$"
 RE_CODE="\.($EXT_CODE)\$"
 RE_SOURCE='\.(py|js|mjs)$'
+RE_FICHE='^registre/[0-9]{4}-.*\.md$'
 SECRETS='(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{20,}|xox[abpr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|(password|passwd|mot_de_passe|secret|token|api_key)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'[:space:]]{8,})'
 
 # Python : python sous Windows (python3 y est souvent un raccourci vers le Store), python3 ailleurs.
@@ -53,6 +61,12 @@ avertissements=0
 echec() { echo "  ÉCHEC  $*"; echecs=$((echecs + 1)); }
 avert() { echo "  AVERT  $*"; avertissements=$((avertissements + 1)); }
 etape() { echo "== $*"; }
+# Outil absent ($1) pour un contrôle ($2) : échec en CI, avertissement sur le poste.
+outil_absent() {
+  if [ -n "${CI:-}" ]; then echec "$1 absent en CI : $2 impossible. Déclarer la dépendance (package-lock.json, uv.lock, requirements.txt)"
+  else avert "$1 absent : $2 sauté sur ce poste"
+  fi
+}
 
 # Fichiers à contrôler : indexés (rapide) ou suivis par git (fusion, complet).
 fichiers=()
@@ -151,6 +165,63 @@ else
   [ "$n" -gt "$PLAFOND_CONTRAT" ] && echec "CONTRAT.md : $n lignes. Le contrat ne se rogne pas : c'est le projet qui se découpe"
 fi
 
+# Titres en double sous le même parent (hors blocs de code) : « numéro: titre ».
+titres_doubles() {
+  awk '
+    /^```/ { code = !code; next }
+    code || !match($0, /^#+ /) { next }
+    {
+      n = RLENGTH - 1; titre[n] = $0
+      for (i = n + 1; i <= 6; i++) titre[i] = ""
+      cle = ""; for (i = 1; i < n; i++) cle = cle titre[i] "\034"
+      if (++vu[cle $0] == 2) print NR ": " $0
+    }'
+}
+
+etape "Titres en double dans les fichiers fusionnés en union (.gitattributes)"
+if [ ${#fichiers[@]} -gt 0 ]; then
+  while IFS= read -r f; do
+    while IFS= read -r t; do echec "$f:$t : titre en double, recopié par une fusion en union ? Garder un exemplaire"; done \
+      < <(contenu "$f" | titres_doubles)
+  done < <(printf '%s\n' "${fichiers[@]}" | git -c core.quotePath=false check-attr --stdin merge | sed -n 's/: merge: union$//p')
+fi
+
+# Fiche du registre (convention commune) : « nature statut cout_reel » de son en-tête, lu par
+# le nom des colonnes ; rien pour une fiche sans en-tête.
+entete_fiche() {
+  awk '
+    function net(s) { gsub(/[`[:space:]]/, "", s); return s }
+    /^```/ { code = !code; next }
+    code { next }
+    etat == 0 && /^\|[[:space:]]*nature[[:space:]]*\|/ {
+      n = split($0, t, "|"); for (i = 1; i <= n; i++) col[net(t[i])] = i; etat = 1; next
+    }
+    etat == 1 { if (!("nature" in col && "statut" in col && "cout_reel" in col)) exit; etat = 2; next }
+    etat == 2 {
+      split($0, v, "|")
+      print net(v[col["nature"]]) " " net(v[col["statut"]]) " " net(v[col["cout_reel"]]); exit
+    }'
+}
+
+etape "Registre : chantier clos avec son coût réel"
+for f in ${fichiers[@]+"${fichiers[@]}"}; do
+  [[ "$f" =~ $RE_FICHE ]] || continue
+  nature= statut= cout=
+  read -r nature statut cout < <(contenu "$f" | entete_fiche)
+  if [ "${nature:-}" = chantier ] && [[ "${statut:-}" == clos* ]] && [ -z "${cout:-}" ]; then
+    echec "$f : chantier clos sans cout_reel. Le relever dans les compteurs de l'outil"
+  fi
+done
+
+etape "PASSATION.md sous son plafond ($PLAFOND_PASSATION octets, limite $LIMITE_PASSATION)"
+if [ -f PASSATION.md ]; then
+  octets=$(wc -c < PASSATION.md | tr -d ' ')
+  consigne="une section de session tient en quelques lignes, celle d'une branche fusionnée se retire"
+  if [ "$octets" -gt "$LIMITE_PASSATION" ]; then echec "PASSATION.md : $octets octets. Consolider : $consigne"
+  elif [ "$octets" -gt "$PLAFOND_PASSATION" ]; then avert "PASSATION.md : $octets octets. Consolider : $consigne"
+  fi
+fi
+
 if [ "$MODE" = rapide ]; then
   etape "Taille du diff (plafond $PLAFOND_DIFF lignes par fichier existant)"
   while IFS=$'\t' read -r ajout suppr f; do
@@ -169,7 +240,9 @@ else
   etape "Longueur des fonctions Python (plafond $PLAFOND_FONCTION)"
   py_fichiers=()
   for f in ${fichiers[@]+"${fichiers[@]}"}; do [[ "$f" == *.py ]] && py_fichiers+=("$f"); done
-  if [ "${#py_fichiers[@]}" -gt 0 ]; then
+  if [ "${#py_fichiers[@]}" -gt 0 ] && ! command -v "$PY" >/dev/null; then
+    outil_absent "$PY" "contrôle des fonctions Python"
+  elif [ "${#py_fichiers[@]}" -gt 0 ]; then
     while IFS= read -r ligne; do avert "$ligne"; done \
       < <(fonctions_longues "$PLAFOND_FONCTION" "${py_fichiers[@]}")
   fi
@@ -221,13 +294,31 @@ tests_modules() {
       || echo "!$f"
   done | sort -u
 }
-tester() { # $1 : 1 si bloquant ; ensuite les fichiers de test
-  local bloquant=$1; shift
+tester() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant ; ensuite les fichiers de test
+  local bloquant=$1 raison=$2; shift 2
   if [ $# -eq 0 ]; then echo "  aucun test à lancer"; return 0; fi
   echo "  $# fichier(s) de test"
   lancer_tests "$@" && return 0
   if [ "$bloquant" = 1 ]; then echec "tests en échec"
-  else avert "tests en échec, NON bloquant sur $BRANCHE : la fusion les rejouera"
+  else avert "tests en échec, NON bloquant : $raison"
+  fi
+}
+# Lance les tests lus sur l'entrée. En CI, ceux de tests/pixels.txt passent à part, sans bloquer.
+tester_entree() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant
+  local t pixels=() liste=() motifs=
+  [ -n "${CI:-}" ] && [ -f "$TESTS_PIXELS" ] && motifs=$(grep -Ev '^[[:space:]]*(#|$)' "$TESTS_PIXELS")
+  while IFS= read -r t; do
+    case $t in
+      "!"*) avert "${t#!} : aucun test à son nom" ;;
+      "") ;;
+      *) if [ -n "$motifs" ] && printf '%s\n' "$motifs" | grep -qxF -- "$t"; then pixels+=("$t")
+         else liste+=("$t"); fi ;;
+    esac
+  done
+  tester "$1" "$2" ${liste[@]+"${liste[@]}"}
+  if [ ${#pixels[@]} -gt 0 ]; then
+    echo "  mesurés en pixels ($TESTS_PIXELS), non bloquants en CI :"
+    tester 0 "mesure en pixels, elle fait foi sur le poste" "${pixels[@]}"
   fi
 }
 
@@ -235,21 +326,13 @@ if [ "$MODE" = rapide ] && [ "$FUSION_EN_COURS" = 0 ]; then
   bloquant=1
   case "$BRANCHE" in chantier/*) bloquant=0 ;; esac
   etape "Tests des modules touchés ($BRANCHE, $([ $bloquant = 1 ] && echo bloquants || echo non bloquants))"
-  liste=()
-  while IFS= read -r t; do
-    case $t in "!"*) avert "${t#!} : aucun test à son nom" ;; ?*) liste+=("$t") ;; esac
-  done < <(tests_modules | hors_ci)
-  tester "$bloquant" ${liste[@]+"${liste[@]}"}
+  tester_entree "$bloquant" "branche $BRANCHE, la fusion les rejouera" < <(tests_modules | hors_ci)
 elif [ "$MODE" = complet ]; then
   etape "Tous les tests"
-  liste=()
-  while IFS= read -r t; do liste+=("$t"); done < <(lister_tests | hors_ci)
-  tester 1 ${liste[@]+"${liste[@]}"}
+  tester_entree 1 "" < <(lister_tests | hors_ci)
 else
   etape "Tests de la fusion : tous sauf les lents ($TESTS_LENTS)"
-  liste=()
-  while IFS= read -r t; do liste+=("$t"); done < <(tests_sans_lents | hors_ci)
-  tester 1 ${liste[@]+"${liste[@]}"}
+  tester_entree 1 "" < <(tests_sans_lents | hors_ci)
 fi
 if [ "$MODE" != rapide ] && [ -d tests ]; then
   arbitrages=$(grep -rIc 'ARBITRAGE' tests 2>/dev/null | awk -F: '{s+=$2} END {print s+0}')
