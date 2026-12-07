@@ -37,6 +37,6 @@ La skill passation écrit dans PASSATION.md la ligne « Prochain sujet dû : <su
 
 ## Reste
 
-- Faire marcher la skill passation modifiée dans deux projets avant de la dire terminée.
+- Faire marcher la skill passation modifiée dans un projet, mesure relevée (registre/0023), avant de la dire terminée.
 - Fusionner à la main la ligne de la section « Cadrage » dans le CLAUDE.md global du poste, qui est
   une copie.

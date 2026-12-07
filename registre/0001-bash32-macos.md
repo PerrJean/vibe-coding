@@ -24,6 +24,8 @@ lancer un seul test. La CI ne le voyait pas : `./verifier` n'y tournait que sous
   `&>>`, `|&`).
 - `outils/tester_verifier.sh` : `./verifier` dans un projet jetable, quatre modes, en CI simulée.
 - Workflow `verifier-depot` : ce test lancé avec `/bin/bash` sous macOS, avec `bash` sous Ubuntu.
+  Depuis le 2026-12-04 : `verifier-depot` le joue sous Ubuntu et sous bash 3.2 en conteneur ;
+  macOS passe par `verifier-macos.yml`, indicatif.
 
 ## Tranché
 

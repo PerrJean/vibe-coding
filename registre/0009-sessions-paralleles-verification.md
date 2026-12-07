@@ -10,13 +10,13 @@ coût estimé ne couvre que cette fiche.
 
 Sources, toutes anonymisées :
 
-- **Projet A** : app de budget (Node et Preact), menée du 2026-12-02 au 2026-12-04 par une session
+- **Projet A** : app web (Node), menée du 2026-12-02 au 2026-12-04 par une session
   maître et jusqu'à huit sessions à part en même temps. Sa fiche « sessions parallèles » tient
   vingt points (notés A1 à A20 ci-dessous) ; ses leçons du 2026-12-04 sur la vérification sont
   notées Aa à Aj.
 - **Projet B** : projet web, suite de 5 500 tests. Retours d'un lot de page mené par la skill
   `chantier` (notés B1 à B8).
-- Poste commun aux deux : portable de 6 cœurs, 7,4 Go de mémoire, 0,3 Go libres au moment du
+- Poste commun aux deux : portable de moins de 8 Go de mémoire, 0,3 Go libres au moment du
   constat.
 
 ## Synthèse
@@ -152,7 +152,7 @@ lieu d'environ 390 s sous la charge des autres vérifications.
   poste, sauf les tests que la CI saute (données locales, `tests/locaux.txt`), à jouer à part.
   Retenue, cette piste rend en partie sans objet Aa, Ab et l'étape 8 de B3.
 - **Où.** `modele/verifier` et `modele/.githooks/` (modes des crochets de fusion et d'envoi) ;
-  `modele/CLAUDE.md`, « Envoi » ; `global/skills/chantier/SKILL.md`, étapes 8 et 9. À essayer
+  `modele/CLAUDE.md`, section « Envoi » à créer ; `global/skills/chantier/SKILL.md`, étapes 8 et 9. À essayer
   d'abord au projet A.
 - **Mesure.** Au projet A, sur une vague : aucune suite complète sur le poste, et pas plus de
   rouges en CI après fusion qu'avant l'essai.
@@ -197,7 +197,7 @@ lieu d'environ 390 s sous la charge des autres vérifications.
 ### Ai — Le nombre de sessions se règle sur la mémoire
 
 - **Constat.** Projet A, 2026-12-04 : jusqu'à huit sessions à part en même temps sur un poste de
-  7,4 Go (0,3 Go libres au moment du constat).
+  moins de 8 Go (0,3 Go libres au moment du constat).
 - **Correctif.** La session maître fixe le nombre de sessions qui codent en même temps selon la
   mémoire libre, relevée au lancement de la vague ; les sessions qui ne font que lire ou écrire du
   texte ne comptent pas. La règle chiffrée reste à mesurer : mémoire d'une session qui code et
@@ -277,7 +277,7 @@ lieu d'environ 390 s sous la charge des autres vérifications.
 
 ### B8 — Estimation d'un lot de plusieurs points
 
-- **Constat.** Projet B : lot de page estimé 400 k (forfait « évolution de page » du projet),
+- **Constat.** Projet B : lot de page estimé 400 k (forfait par type de lot du projet),
   clos à 722 k, soit ×1,8. Agent des tests 354 k, code 266 k, revue 103 k. Projet A : les
   deux chantiers lancés sans contrat écrit d'avance ont fini à ×3,1 et ×2,6 (4 696 k et 3 936 k
   pour 1 500 k) ; les cinq lancés avec contrat et plan d'écran, entre ×0,4 et ×1,5.
