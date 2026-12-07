@@ -40,6 +40,7 @@ Modèle vibe-coding 4.3
 - Les fichiers interdits sont dans .gitignore et refusés par le hook. Ne jamais utiliser --no-verify.
 - Ne défais jamais un réglage git fait par une autre session : signale-le.
 - Fusionne avec git merge --no-ff : une avance rapide ne joue aucun hook.
+- Dernière CI de la branche principale rouge : ne fusionne qu'une branche reparation/<nom> qui la répare. Le hook pre-merge-commit le vérifie.
 
 ## Fin de session
 - Au-delà de 80 % de contexte : commit, mets à jour PASSATION.md, arrête.

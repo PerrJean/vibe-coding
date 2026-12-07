@@ -45,3 +45,9 @@ ceux qu'il fournit lui-même.
 - 2026-12-07, fait au modèle : `PASSATION.md merge=union` dans `.gitattributes`, avec un
   exemple commenté ; `./verifier` échoue sur un titre en double sous le même parent, hors
   blocs de code, dans tout fichier en union.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt : « Une section par session ». Le gabarit `modele/PASSATION.md`
+  suit la skill `passation` : une section datée par session, retirée à la fusion de sa branche,
+  et « À décider » en tête. L'union et le contrôle des titres en double s'y appliquent.

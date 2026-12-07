@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- Modèle : le gabarit `PASSATION.md` prend une section datée par session, retirée à la fusion de sa branche, avec « À décider » en tête, comme la skill passation ; l'union et le contrôle des titres en double s'y appliquent (registre/0017). Le CLAUDE.md du modèle, section « Git » : sur une CI rouge de la branche principale, seule une branche `reparation/<nom>` se fusionne (registre/0015).
 - Modèle, CI : le gabarit `verifier.yml` installe ce que le projet déclare (`package-lock.json` donne `npm ci`, `uv.lock` donne `uv sync`, `requirements.txt` donne `pip install -r`) et échoue sur un manifeste sans verrou. En CI, `./verifier` traite un outil absent comme un échec ; sur le poste, il avertit (registre/0019, Ae). Constat : des outils manquaient en CI sans bruit, jusqu'au premier test qui en dépendait.
 - Modèle : un test mesuré en pixels, nommé dans `tests/pixels.txt`, avertit en CI et bloque sur le poste, où il fait foi : polices et taille d'écran diffèrent en CI (registre/0019, Af). `.claude/launch.json` déclare le serveur des maquettes et l'app sur données fictives, pour la vérification visuelle (A8, B7). `estampiller_modele.py` laisse les `.json` sans tampon.
 - Modèle : `pre-merge-commit` refuse une fusion dans la branche principale quand sa dernière CI terminée est rouge, sauf depuis une branche `reparation/…` ; sans `gh` ou sans réseau, il avertit (registre/0015). Constat : une CI est restée rouge sur quatre envois, et deux fusions ont suivi.

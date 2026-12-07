@@ -46,3 +46,9 @@ sur une autre forge garde la règle écrite seule.
   (`gh run list --workflow verifier.yml --status completed`), refuse sur `failure`, `timed_out`
   ou `startup_failure` hors branche de réparation, avertit sans `gh` ou sans réseau. Reste la
   ligne de `modele/CLAUDE.md`, hors de cette session.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt : « reparation/ » comme préfixe par défaut des branches de
+  réparation, et « Ligne dans Git » : la règle s'écrit dans la section « Git » de
+  `modele/CLAUDE.md`. Fait le même jour.
