@@ -98,6 +98,7 @@ Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun lan
 - **Un fichier .gitattributes** fixe les fins de ligne une fois pour toutes.
 - **Une intégration continue** relance la commande de vérification à chaque envoi.
 - À tester : builder, éditeur ou agent, et l'export du code vérifié avant de commencer ([choisir son niveau de contrôle](#choisir-son-niveau-de-contrôle)).
+- **L'agent voit l'app qu'il construit.** Pour une app à écrans, le projet déclare comment se lancent ses serveurs locaux, par exemple les maquettes et l'app sur données fictives, pour que l'agent ouvre les écrans et les vérifie lui-même. Avec Claude Code, c'est le fichier `.claude/launch.json` : une entrée par serveur, avec sa commande et son port. Chaque projet écrit les siens : le modèle n'en fournit pas.
 - **Côté agent** : les skills pour les enchaînements répétés, les hooks pour les contrôles, les worktrees pour le parallèle, les environnements distants pour les passes longues, le bac à sable et le mode automatique pour les passes sans surveillance.
 - **Le langage se choisit d'après la destination de l'outil** : celui de l'équipe qui le reprendra, ou à défaut le plus adapté au problème.
 
