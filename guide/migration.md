@@ -22,6 +22,7 @@ La skill [verification-prealable](../global/skills/verification-prealable/SKILL.
 | Fichier | Ce qui change | Comment l'adopter |
 | --- | --- | --- |
 | `CLAUDE.md` | Une ligne dans « Preuve » : un contrôle de `./verifier` mesure ce que nomme sa décision et cite sa fiche. | Ajouter la ligne. |
+| `PASSATION.md` | L'en-tête dit que la session maître seule écrit le fichier quand elle coordonne ; deux lignes de la passation de vague, « Main rendue » et « Mesures ». | Reprendre l'en-tête et les deux lignes dans le gabarit, sans toucher aux sections en cours. |
 
 ## De 4.3 à 4.4
 
