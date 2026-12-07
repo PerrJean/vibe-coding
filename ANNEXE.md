@@ -33,6 +33,7 @@ Les chiffres viennent de trois sources : le retour d'expérience d'un premier pr
 | Fichier de règles court | Un fichier de règles de 1 306 lignes et 26 000 tokens lu par 46 prompts sur 70. Un chantier ouvrait 80 000 tokens de contexte avant de commencer |
 | Règle devenue test ou hook | Sur six formes de défaut déclarées, trois sans garde-fou, dont une revenue quatre fois. Une règle « ne jamais committer » écrite en prose, ignorée par une session lancée avant son ajout |
 | Un worktree par session | Des lignes indexées par une session emportées dans le commit d'une autre, et un hook activé sans validation, dans le même dossier partagé |
+| Sessions parallèles | Huit sessions à part sur un portable de moins de 8 Go : 0,3 Go de mémoire libre, une fusion en 2 007 s au lieu d'environ 390 s. Deux lancements de session sur trois refusés par l'outil, faute d'accord de l'humain en ses propres mots |
 | Contrôle de la taille du diff | Une réécriture de fichier en diff de 1 287 lignes, des fins de ligne converties par erreur |
 | Recalibrer l'estimation | Ratio réel sur estimé médian de 1,70, 88 % de dépassements sur 119 points |
 | Arrêts tous les 30 points | Les indicateurs viraient au rouge vers le point 150, le ralentissement n'a été ressenti que vers le point 230 |
