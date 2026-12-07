@@ -162,6 +162,27 @@ else
   [ "$n" -gt "$PLAFOND_CONTRAT" ] && echec "CONTRAT.md : $n lignes. Le contrat ne se rogne pas : c'est le projet qui se découpe"
 fi
 
+# Titres en double sous le même parent (hors blocs de code) : « numéro: titre ».
+titres_doubles() {
+  awk '
+    /^```/ { code = !code; next }
+    code || !match($0, /^#+ /) { next }
+    {
+      n = RLENGTH - 1; titre[n] = $0
+      for (i = n + 1; i <= 6; i++) titre[i] = ""
+      cle = ""; for (i = 1; i < n; i++) cle = cle titre[i] "\034"
+      if (++vu[cle $0] == 2) print NR ": " $0
+    }'
+}
+
+etape "Titres en double dans les fichiers fusionnés en union (.gitattributes)"
+if [ ${#fichiers[@]} -gt 0 ]; then
+  while IFS= read -r f; do
+    while IFS= read -r t; do echec "$f:$t : titre en double, recopié par une fusion en union ? Garder un exemplaire"; done \
+      < <(contenu "$f" | titres_doubles)
+  done < <(printf '%s\n' "${fichiers[@]}" | git -c core.quotePath=false check-attr --stdin merge | sed -n 's/: merge: union$//p')
+fi
+
 if [ "$MODE" = rapide ]; then
   etape "Taille du diff (plafond $PLAFOND_DIFF lignes par fichier existant)"
   while IFS=$'\t' read -r ajout suppr f; do

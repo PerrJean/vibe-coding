@@ -16,6 +16,12 @@
 *.docx binary
 *.zip binary
 
+# Fichiers où chaque session ajoute en fin de liste : fusion en union, sans conflit.
+# ./verifier échoue sur un titre en double sous le même parent, ce que l'union recopie deux fois.
+# À compléter par le projet (journal, idées). Exemple :
+# JOURNAL.md merge=union
+PASSATION.md merge=union
+
 # Fichiers générés livrés : versionnés volontairement, déclarés ici avec l'attribut « livre ».
 # ./verifier les dispense du contrôle de taille. Exemple :
 # site/images/** livre

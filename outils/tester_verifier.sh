@@ -3,7 +3,8 @@
 #   outils/tester_verifier.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
 # Contrôles, pour chaque mode (complet, fusion, rapide, rapide sans fichier indexé) : code 0 ;
 # le test ordinaire tourne ; le test nommé dans tests/locaux.txt, qui échouerait, est sauté ;
-# celui de tests/pixels.txt, qui échoue, avertit en CI et échoue hors CI.
+# celui de tests/pixels.txt, qui échoue, avertit en CI et échoue hors CI. Puis des défauts posés
+# exprès, que ./verifier doit refuser.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
 bash_teste=${1:-bash}
@@ -70,9 +71,17 @@ echo "== Hors CI, les pixels bloquent"
 (unset CI; "$bash_teste" ./verifier --fusion > "$tmp/poste.txt" 2>&1)
 verifie "poste : pixels bloquants" contient poste "ÉCHEC  tests en échec"
 
+echo "== Défauts, en CI"
+cp PASSATION.md "$tmp/passation.md"
+printf '\n## État\n- Date : recopiée par une fusion en union\n' >> PASSATION.md
+"$bash_teste" ./verifier > "$tmp/defauts.txt" 2>&1
+verifie "défauts : code 1" test $? = 1
+verifie "défauts : titre en double dans PASSATION.md" contient defauts "## État : titre en double"
+cp "$tmp/passation.md" PASSATION.md
+
 echo "== Tests reçus par node"
-verifie "pixels.test.mjs reçu 3 fois (complet, fusion, poste)" test "$(grep -c 'pixels.test.mjs' "$tmp/node.log")" = 3
-verifie "ordinaire.test.mjs reçu 4 fois" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 4
+verifie "pixels.test.mjs reçu 4 fois (complet, fusion, poste, défauts)" test "$(grep -c 'pixels.test.mjs' "$tmp/node.log")" = 4
+verifie "ordinaire.test.mjs reçu 5 fois" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 5
 verifie "local.test.mjs reçu hors CI seulement" test "$(grep -c 'local.test.mjs' "$tmp/node.log")" = 1
 
 echo "== Résultat : $echecs échec(s)"
