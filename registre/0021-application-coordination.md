@@ -52,3 +52,6 @@ Ag et A18 touchent aussi `global/skills/passation/SKILL.md` ; Aj touche
   il faut définir des règles ». Règle écrite au guide, partie D : la session maître fusionne une
   branche dès qu'elle est prête, sauf si une autre branche ouverte touche les mêmes fichiers,
   après relecture de son diff ; elle reporte elle-même les lignes du journal des changements.
+- 2026-12-07, l'auteur du dépôt : « oui, ajoute-les partout ». Fusion dans la branche principale dès
+  qu'une branche est prête, sans branche de vague : `CLAUDE.md` du dépôt et du modèle, section
+  « Git », et guide, partie D. Les skills (`chantier`, étape 9) suivront avec 0012.
