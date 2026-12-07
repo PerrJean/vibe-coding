@@ -29,3 +29,9 @@ registre/0009, « Reste ».
 ## Reste
 
 - Retouche des règles du dépôt : rien ne s'écrit avant la réponse de l'auteur.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt : « Abandon complet ». La règle des deux projets tombe pour les
+  skills et pour la partie G : une pratique entre dans les règles après un essai mesuré dans un
+  seul projet.

@@ -38,3 +38,8 @@ Consigne type de session maître (guide, partie G, ou fiche 0021) ; pour (b), r�
 
 Général pour toute session maître de cet outil. Le comportement du filtre peut changer avec
 l'outil : la consigne le décrit sans le citer.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt : « Accord sur une liste ». La consigne de session maître demande,
+  avant la vague, l'accord de lancer la liste nommée des sessions ; aucun réglage touché.
