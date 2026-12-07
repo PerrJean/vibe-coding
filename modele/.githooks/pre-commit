@@ -2,12 +2,13 @@
 # Modèle vibe-coding 4.4
 # À chaque commit : les fichiers indexés (secrets, données, gros fichiers, termes interdits,
 # CONTRAT.md), puis les tests des modules touchés. Ces tests ne bloquent pas sur une branche
-# chantier/*, ils bloquent ailleurs. Le commit qui conclut une fusion en conflit reçoit les
-# tests de la fusion, bloquants.
+# dont le nom contient « chantier », ils bloquent ailleurs. Le commit qui conclut une fusion en
+# conflit reçoit les tests de la fusion, bloquants.
 # Ce commit-là, sur la branche principale, est refusé si sa dernière CI terminée est rouge, sauf
-# si la branche fusionnée (MERGE_HEAD) est la tête d'une branche de réparation, locale ou
-# distante. Sans gh, sans réseau ou sans CI lisible : avertit, laisse passer. Mêmes règles que
-# pre-merge-commit, lues dans .githooks/ci_principale.sh.
+# fusion de réparation : la branche fusionnée, nommée dans la première ligne de MERGE_MSG, contient
+# MOT_REPARATION, ou une telle branche, locale ou distante, pointe sur MERGE_HEAD. Sans gh, sans
+# réseau ou sans CI lisible : avertit, laisse passer. Mêmes règles que pre-merge-commit, lues dans
+# .githooks/ci_principale.sh.
 # Actif après : git config core.hooksPath .githooks (committé, donc vu par tous les worktrees).
 # Ne jamais contourner avec --no-verify : corriger, ou signaler à l'humain.
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -21,19 +22,12 @@ fi
 
 if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
   . .githooks/ci_principale.sh || exit 1
-  # MERGE_HEAD est la tête d'une branche de réparation, locale ou distante.
-  fusion_de_reparation() {
-    local r
-    for r in $(git for-each-ref --points-at MERGE_HEAD --format='%(refname)' refs/heads refs/remotes); do
-      case $r in
-        refs/heads/*) r=${r#refs/heads/} ;;
-        refs/remotes/*) r=${r#refs/remotes/*/} ;;
-      esac
-      case $r in "$PREFIXE_REPARATION"*) return 0 ;; esac
-    done
-    return 1
-  }
-  if [ "$(git symbolic-ref --short -q HEAD)" = "$PRINCIPALE" ] && ! fusion_de_reparation; then
+  # Branches fusionnées : les noms entre apostrophes de « Merge branch 'x' » (première ligne).
+  msg=$(git rev-parse --git-path MERGE_MSG)
+  noms=
+  [ -f "$msg" ] && noms=$(head -n 1 "$msg" | sed -n '/^Merge /p' | awk -F"'" '{ for (i = 2; i <= NF; i += 2) print $i }')
+  if [ "$(git symbolic-ref --short -q HEAD)" = "$PRINCIPALE" ] &&
+      ! fusion_de_reparation $noms MERGE_HEAD; then
     ci_principale || exit 1
   fi
 fi

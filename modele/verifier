@@ -3,13 +3,17 @@
 # Commande de vérification unique : la même pour l'humain, l'agent et les hooks.
 # Les contrôles sont rangés par durée : un contrôle trop lent pour son moment finit désactivé.
 #   ./verifier --rapide   commit (pre-commit) : les fichiers indexés, puis les tests des
-#                         modules touchés. Tests non bloquants sur chantier/*, bloquants ailleurs.
+#                         modules touchés. Tests non bloquants sur une branche dont le nom
+#                         contient « chantier », bloquants ailleurs.
 #   ./verifier --fusion   fusion (pre-merge-commit) : tout le dépôt, tous les tests sauf
 #                         les lents (tests/lents.txt). Dix minutes au plus.
 #   ./verifier --plage BASE TIP
 #                         envoi d'une autre branche que la principale (pre-push) : les fichiers
-#                         ajoutés ou modifiés entre BASE et TIP, lus dans TIP, les secrets des
-#                         lignes ajoutées, puis les tests des modules touchés, comme --rapide.
+#                         ajoutés, modifiés ou changés de type entre BASE et TIP, lus dans TIP ;
+#                         les secrets des lignes ajoutées par chaque commit de la plage ; les
+#                         termes interdits de chaque commit ; CONTRAT.md s'il est dans la plage ;
+#                         puis les tests des modules touchés, comme --rapide, si TIP est HEAD
+#                         (sinon : avertissement, la CI de la branche les joue).
 #                         Taille du diff non rejouée : pre-commit l'a jugée commit par commit.
 #                         Branche qui décide du blocage des tests : VERIFIER_BRANCHE, à défaut
 #                         la branche courante.
@@ -67,7 +71,7 @@ case "${1:-}" in
   *) usage ;;
 esac
 BRANCHE=$(git symbolic-ref --short -q HEAD || echo "(détachée)")
-[ "$MODE" = plage ] && BRANCHE=${VERIFIER_BRANCHE:-$BRANCHE}
+if [ "$MODE" = plage ] || [ "$BRANCHE" = "(détachée)" ]; then BRANCHE=${VERIFIER_BRANCHE:-$BRANCHE}; fi
 # Le commit qui conclut une fusion en conflit passe par pre-commit, pas par pre-merge-commit :
 # il reçoit les tests de la fusion, bloquants.
 FUSION_EN_COURS=0
@@ -89,13 +93,20 @@ outil_absent() {
 diff_controle() {
   if [ "$MODE" = plage ]; then git diff "$@" "$BASE" "$TIP"; else git diff --cached "$@"; fi
 }
+# Diff dont on lit les lignes ajoutées : celui de diff_controle, plus en plage celui de chaque
+# commit de BASE..TIP.
+diff_ajouts() {
+  local opts="-U0 --diff-filter=ACMRT --no-color --no-ext-diff --no-textconv"
+  diff_controle $opts
+  if [ "$MODE" = plage ]; then git log -p --format= $opts "$BASE..$TIP"; fi
+}
 
-# Fichiers à contrôler : indexés (rapide), ajoutés ou modifiés dans la plage (plage), ou suivis
-# par git (fusion, complet).
+# Fichiers à contrôler : indexés (rapide), ajoutés, modifiés ou changés de type dans la plage
+# (plage), ou suivis par git (fusion, complet).
 fichiers=()
 if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
   while IFS= read -r -d '' f; do fichiers+=("$f"); done \
-    < <(diff_controle --name-only -z --diff-filter=ACMR)
+    < <(diff_controle --name-only -z --diff-filter=ACMRT)
 else
   while IFS= read -r -d '' f; do [ -f "$f" ] && fichiers+=("$f"); done \
     < <(git ls-files -z)
@@ -163,7 +174,7 @@ done
 
 etape "Secrets en clair"
 if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
-  trouve=$(diff_controle -U0 --diff-filter=ACMR | grep -E '^\+[^+]' | grep -En "$SECRETS" | head -5)
+  trouve=$(diff_ajouts | grep -E '^\+[^+]' | grep -En "$SECRETS" | head -5)
   [ -n "$trouve" ] && echec "secret probable dans les lignes ajoutées :" && echo "$trouve" | sed 's/^/         /'
 else
   for f in ${fichiers[@]+"${fichiers[@]}"}; do
@@ -187,7 +198,9 @@ fi
 
 etape "CONTRAT.md sous son plafond ($PLAFOND_CONTRAT lignes)"
 contrat=$(contenu CONTRAT.md 2>/dev/null)
-if [ -z "$contrat" ]; then
+if [ "$MODE" = plage ] && ! printf '%s\n' ${fichiers[@]+"${fichiers[@]}"} | grep -qxF CONTRAT.md; then
+  echo "  hors de la plage : non contrôlé"
+elif [ -z "$contrat" ]; then
   echo "  CONTRAT.md absent : à écrire au jour 0"
 else
   n=$(printf '%s\n' "$contrat" | wc -l | tr -d ' ')
@@ -351,9 +364,12 @@ tester_entree() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant
   fi
 }
 
-if { [ "$MODE" = rapide ] && [ "$FUSION_EN_COURS" = 0 ]; } || [ "$MODE" = plage ]; then
+if [ "$MODE" = plage ] && [ "$TIP" != "$(git rev-parse -q --verify HEAD)" ]; then
+  etape "Tests des modules touchés ($BRANCHE)"
+  avert "tests non joués sur le poste : TIP n'est pas le commit sorti (HEAD). La CI de la branche les joue"
+elif { [ "$MODE" = rapide ] && [ "$FUSION_EN_COURS" = 0 ]; } || [ "$MODE" = plage ]; then
   bloquant=1
-  case "$BRANCHE" in chantier/*) bloquant=0 ;; esac
+  case "$BRANCHE" in *chantier*) bloquant=0 ;; esac
   etape "Tests des modules touchés ($BRANCHE, $([ $bloquant = 1 ] && echo bloquants || echo non bloquants))"
   tester_entree "$bloquant" "branche $BRANCHE, la fusion les rejouera" < <(tests_modules | hors_ci)
 elif [ "$MODE" = complet ]; then

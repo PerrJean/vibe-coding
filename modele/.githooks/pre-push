@@ -8,7 +8,8 @@
 #   sha distant ; à la première poussée, la base commune avec <distant>/<principale>, à défaut
 #   avec <principale>. Aucune base : vérification complète.
 # Une suppression ne vérifie rien. Plusieurs réfs : la complète une fois si l'une l'exige, sinon
-# une plage par réf. ; l'envoi est refusé si l'une échoue.
+# une plage par réf. ; l'envoi est refusé si l'une échoue. Aucune ligne sur l'entrée (lancé à la
+# main) : vérification complète.
 # Actif après : git config core.hooksPath .githooks (committé, donc vu par tous les worktrees).
 # Ne jamais contourner avec --no-verify : corriger, ou signaler à l'humain.
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -18,10 +19,14 @@ distant=${1:-origin}
 nul() { case $1 in *[!0]*) return 1 ;; esac; }  # sha nul : réf. absente d'un côté
 commit_connu() { git rev-parse -q --verify "$1^{commit}" >/dev/null; }
 
+# Entrée sur un terminal : lancé à la main, vérification complète.
+[ -t 0 ] && exec bash ./verifier </dev/null
 # Lignes de Git lues d'abord, entières : ./verifier ne les reçoit pas.
 complet=0
 plages=
+lignes=0
 while read -r ref_locale sha_local ref_distante sha_distant; do
+  [ -n "$ref_locale" ] && lignes=$((lignes + 1))
   [ -n "$sha_local" ] || continue
   nul "$sha_local" && continue
   if [ "$ref_distante" = "refs/heads/$PRINCIPALE" ]; then complet=1; continue; fi
@@ -37,6 +42,7 @@ while read -r ref_locale sha_local ref_distante sha_distant; do
 "
   fi
 done
+[ "$lignes" = 0 ] && complet=1
 
 if [ "$complet" = 1 ]; then
   exec bash ./verifier </dev/null

@@ -3,8 +3,10 @@
 # Avant chaque fusion : tout le dépôt, et tous les tests sauf les lents (tests/lents.txt),
 # bloquants. Dix minutes au plus : au-delà, ranger des tests dans tests/lents.txt.
 # Une fusion dans la branche principale est refusée si sa dernière CI terminée est rouge, sauf
-# depuis une branche de réparation. Sans gh, sans réseau ou sans CI lisible : avertit, laisse passer.
-# Branche principale, préfixe de réparation et lecture de la CI : .githooks/ci_principale.sh.
+# depuis une branche de réparation : son nom contient MOT_REPARATION, ou une telle branche, locale
+# ou distante, pointe sur le commit fusionné (fusion par sha). Sans gh, sans réseau ou sans CI
+# lisible : avertit, laisse passer.
+# Branche principale, mot de réparation et lecture de la CI : .githooks/ci_principale.sh.
 # Git ne l'appelle que pour une fusion qui crée un commit sans conflit : fusionner avec
 # git merge --no-ff (une avance rapide ne joue aucun hook). Une fusion en conflit se conclut
 # par un commit ordinaire, que pre-commit couvre.
@@ -13,19 +15,10 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 . .githooks/ci_principale.sh || exit 1
 
-# Fusion depuis une branche de réparation, locale ou distante. Git nomme les branches fusionnées
-# dans GIT_REFLOG_ACTION (« merge <branche> ») ; MERGE_HEAD n'existe pas encore ici.
-depuis_reparation() {
-  local b r
-  for b in ${GIT_REFLOG_ACTION#* }; do
-    b=${b#refs/heads/}; b=${b#refs/remotes/}
-    for r in $(git remote); do b=${b#"$r"/}; done
-    case $b in "$PREFIXE_REPARATION"*) return 0 ;; esac
-  done
-  return 1
-}
-
-if [ "$(git symbolic-ref --short -q HEAD)" = "$PRINCIPALE" ] && ! depuis_reparation; then
+# Git nomme les branches fusionnées dans GIT_REFLOG_ACTION (« merge <branche ou sha> ») ;
+# MERGE_HEAD, lu s'il existe déjà.
+if [ "$(git symbolic-ref --short -q HEAD)" = "$PRINCIPALE" ] &&
+    ! fusion_de_reparation ${GIT_REFLOG_ACTION#* } MERGE_HEAD; then
   ci_principale || exit 1
 fi
 

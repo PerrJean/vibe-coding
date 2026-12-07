@@ -12,7 +12,9 @@ le contrôle ne se tait jamais. Les messages nomment les fichiers, jamais les te
 
 --index : le contenu indexé, celui qui entre dans le dépôt (pre-commit).
 --disque : les fichiers suivis, tels qu'ils sont sur le disque.
---plage BASE TIP : les fichiers ajoutés ou modifiés entre BASE et TIP, lus dans TIP (pre-push).
+--plage BASE TIP : les fichiers ajoutés, modifiés ou changés de type entre BASE et TIP, lus dans
+TIP, et ceux de chaque commit de BASE..TIP, lus à ce commit (pre-push). BASE et TIP sont des
+commits ; git les reçoit après --end-of-options (git 2.24 et suivants).
 --auteur : refuse aussi une identité dont le nom ou l'adresse contient un terme : l'auteur du
 commit à venir, ou l'auteur et le validateur de chaque commit de BASE..TIP (--plage).
 Les chemins sont lus dans git, jamais reçus en argument. Un échec de git refuse :
@@ -31,6 +33,38 @@ def git(*args):
     return fini.stdout
 
 
+def fin_options():
+    """--end-of-options si git le connaît (2.24 et suivants), sinon rien."""
+    version = re.search(rb"(\d+)\.(\d+)", git("version"))
+    if version and (int(version[1]), int(version[2])) >= (2, 24):
+        return ["--end-of-options"]
+    return []
+
+
+def commit(nom):
+    """Sha du commit nommé, ou RuntimeError : un nom d'option n'est jamais passé à git."""
+    if nom.startswith("-"):
+        raise RuntimeError(f"commit invalide : {nom}")
+    return git("rev-parse", "-q", "--verify", f"{nom}^{{commit}}").decode().strip()
+
+
+def blobs(sortie, quand):
+    """(chemin, sha, quand) de chaque fichier d'une sortie --raw -z de git."""
+    champs = sortie.split(b"\0")
+    for meta, brut in zip(champs[0::2], champs[1::2]):
+        if meta.startswith(b":"):
+            yield brut.decode("utf-8", "replace"), meta.split()[3].decode(), quand
+
+
+def fichiers_plage(base, tip):
+    """(chemin, sha, quand) des fichiers de BASE..TIP lus dans TIP, puis de chaque commit."""
+    fin, raw = fin_options(), ["--raw", "-z", "--no-abbrev", "--no-renames", "--diff-filter=ACMRT"]
+    yield from blobs(git("diff", *raw, *fin, base, tip), "")
+    for c in git("rev-list", *fin, f"{base}..{tip}").decode().split():
+        sortie = git("diff-tree", "-r", "--root", "--no-commit-id", *raw, c)
+        yield from blobs(sortie, f" (commit {c[:7]})")
+
+
 def lire_liste(chemin):
     if not chemin.is_file():
         return []
@@ -45,18 +79,21 @@ def motif(termes):
 
 def contenus(mode, plage):
     """(chemin, texte) de chaque fichier à contrôler."""
+    if mode == "--plage":
+        vus = set()
+        for chemin, sha, quand in fichiers_plage(*plage):
+            if sha not in vus:
+                vus.add(sha)
+                yield chemin + quand, git("cat-file", "blob", sha).decode("utf-8", "ignore")
+        return
     if mode == "--index":
-        sortie = git("diff", "--cached", "--name-only", "-z", "--no-renames", "--diff-filter=ACMR")
-    elif mode == "--plage":
-        sortie = git("diff", "--name-only", "-z", "--no-renames", "--diff-filter=ACMR", *plage)
+        sortie = git("diff", "--cached", "--name-only", "-z", "--no-renames", "--diff-filter=ACMRT")
     else:
         sortie = git("ls-files", "-z")
     for brut in (c for c in sortie.split(b"\0") if c):
         chemin = brut.decode("utf-8", "replace")
         if mode == "--index":
             octets = git("show", f":{chemin}")
-        elif mode == "--plage":
-            octets = git("show", f"{plage[1]}:{chemin}")
         elif Path(chemin).is_file():
             octets = Path(chemin).read_bytes()
         else:
@@ -69,7 +106,8 @@ def identites(mode, plage):
     if mode != "--plage":
         yield "auteur du commit (git config user.name / user.email)", git("var", "GIT_AUTHOR_IDENT")
         return
-    sortie = git("log", "-z", "--format=%h%n%an <%ae>%n%cn <%ce>", f"{plage[0]}..{plage[1]}")
+    plage_log = f"{plage[0]}..{plage[1]}"
+    sortie = git("log", "-z", "--format=%h%n%an <%ae>%n%cn <%ce>", *fin_options(), plage_log)
     for bloc in (b for b in sortie.split(b"\0") if b):
         sha, auteur, validateur = (bloc.split(b"\n", 2) + [b"", b""])[:3]
         yield f"auteur du commit {sha.decode()}", auteur
@@ -105,6 +143,8 @@ def main(argv):
     m = motif(termes)
     fautes = []
     try:
+        if mode == "--plage":
+            plage = [commit(nom) for nom in plage]
         for chemin, texte in contenus(mode, plage):
             if m.search(texte):
                 fautes.append(chemin)
