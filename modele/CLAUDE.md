@@ -45,5 +45,9 @@ Modèle vibe-coding 4.4
 - Pas de branche de vague : chaque branche va dans la branche principale par la voie normale (CI verte, git merge --no-ff). Une branche encore en cours intègre la branche principale avant de dire « prêt ».
 - Dernière CI de la branche principale rouge : ne fusionne qu'une branche reparation/<nom> qui la répare. Le hook pre-merge-commit le vérifie.
 
+## Commandes longues
+- Une commande qui peut dépasser le délai de l'outil (envoi ou commit dont le hook vérifie, suite complète) se lance en arrière-plan, sa sortie dans un fichier. Un délai d'outil dépassé ne dit rien du résultat : avant de relancer, vérifie que la commande ne tourne plus et relis l'état visé (la branche distante pour un envoi).
+- N'arrête que les processus que tu as lancés et dont tu as noté le numéro. Jamais d'arrêt par motif de ligne de commande : d'autres sessions tournent sur le poste.
+
 ## Fin de session
 - Au-delà de 80 % de contexte : commit, mets à jour PASSATION.md, arrête.
