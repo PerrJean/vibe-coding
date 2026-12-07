@@ -52,7 +52,10 @@ produit.
    (Hypothèse), le bord coupé de 16 px (Avis) et « une action principale » (Avis) restent au même
    niveau. Pour le nombre d'options, une expérience de terrain (Étude) ne porte que sur des
    recommandations commerciales [24].
-8. Recommandation : deux skills dans `global/skills/`, un tronc commun (règles, profils, outil), une
+8. Mobile et bureau ne font pas des skills différentes (décision de l'auteur, question 9) : la
+   méthode et l'outil sont les mêmes ; le plancher, la hauteur utile et quelques règles changent.
+   L'appareil est un profil de la couche de projet (§ 5.5).
+9. Recommandation : deux skills dans `global/skills/`, un tronc commun (règles, profils, outil), une
    couche de projet dans un fichier que la skill crée au premier écran, et un essai mesuré au projet A
    (fiche 0023 : un seul projet suffit).
 
@@ -190,8 +193,8 @@ petite largeur et la plus petite hauteur rencontrées. Elle donne 360 × 667 en 
 format rare (375 × 667, 2,60 %), et 360 × 780 dans le monde. Elle bouge avec un seul format :
 **la méthode du projet A est retenue**.
 
-Tablette et bureau : aucun profil sans un écran pour l'essayer (prompt de l'auteur). Les données
-ci-dessus suffiront le jour venu.
+Tablette et bureau : aucun profil écrit sans un écran pour l'essayer (prompt de l'auteur). Les
+données ci-dessus suffiront le jour venu ; ce qui change sur bureau est au § 5.5.
 
 ### 5.4 Hauteur utile
 
@@ -215,6 +218,43 @@ Conséquences pour la mesure :
 
 Un utilisateur mobile sur cinq agrandit la taille du texte, d'après un relevé néerlandais de 2023
 [19]. Le budget se mesure à la taille par défaut. La tenue à 200 % reste une règle séparée (WCAG 1.4.4).
+
+### 5.5 Mobile et bureau : ce qui change
+
+Décision de l'auteur, 2026-12-07 (fiche 0022, question 9) : les mêmes deux skills servent tous les
+appareils. L'appareil est un **profil**, déclaré dans la couche de projet, pas une skill. Un écran
+adaptatif se construit une fois et se mesure à chaque profil servi.
+
+| Ce qui ne change pas | Ce qui change |
+|---|---|
+| La méthode : plan validé, mesure, relecture à froid, tri contre le registre, avant / après | Le plancher et le calcul de la hauteur utile |
+| L'outil : la ligne est `innerHeight` ou le haut d'une barre fixe ; même relevé, même calcul | Quelques règles propres à un profil (colonne « Profils » du § 7) |
+| F1, F2, F5, F7, F9, F10, F12 | Des réglages contraires entre profils (sections repliées ou dépliées) |
+
+| Point | Téléphone | Bureau | Source, niveau |
+|---|---|---|---|
+| Plancher, méthode du § 5.3 | 360 × 800 | 1366 × 768 (10 premières tailles, 70,95 % du marché, couverture 84,8 %, script Python du 2026-12-07) | Statcounter, novembre 2026 [12] |
+| Hauteur utile | Écran moins les barres système (PWA) ou fenêtre mesurée (navigateur) | Écran moins la barre des tâches et l'interface du navigateur : aucune source, se mesure | [13], [14] ; non trouvé |
+| Ligne de flottaison | Données d'attention transposées du bureau | Données mesurées sur bureau | Étude [1] |
+| Sections longues | Repliées | Dépliées ; pas d'onglets horizontaux pour le contenu central | Étude, Baymard [33] |
+| Densité | Faible | Plus forte acceptée | Avis [S2] |
+| Place de l'action | Ni dans le quart haut, ni collée au bord bas (toucher) | Pas de règle de place trouvée ; F1 suffit | Étude [8], [9] |
+| Cibles | 24 px (Norme), 48 px recommandé | 24 px (Norme) | WCAG 2.5.8 ; [26] |
+| Survol | Absent : rien ne doit en dépendre | Un contenu qui apparaît au survol se ferme, se survole et reste | Norme, WCAG 1.4.13 [34] |
+| Clavier et focus | Clavier externe rare ; la règle vaut quand même | Tout se fait au clavier, focus visible | Norme, WCAG 2.1.1 et 2.4.7 [34] |
+| Longueur des lignes | Bornée par la largeur | 80 caractères au plus sur écran large | Norme AAA, WCAG 1.4.8 [34] |
+| `vh` et barres du navigateur | Piège (F14) | Sans objet | [16], [17] |
+| Retour du téléphone | F13 | Sans objet | Observation [10] |
+
+Conséquences pour les skills :
+- `ecrans.json` déclare les profils servis (`"profils": ["telephone"]`) ; la skill lit un fichier de
+  référence par profil (`references/telephone.md`, puis `bureau.md` le jour où un écran l'utilise).
+- Le plan d'écran a une ligne de budget par profil ; l'outil mesure chacun.
+- Le message de construction ajoute une option quand le dépassement ne touche qu'un profil :
+  « replier sur ce profil seulement ».
+- Une skill à part ne se justifierait que pour une autre nature d'écran (outil de bureau dense :
+  tableaux, panneaux multiples, clavier) ou une autre plateforme (app native, sans DOM). Elle
+  partagerait le tronc.
 
 ---
 
@@ -252,25 +292,26 @@ Playwright 1.65 (novembre 2026) [20] :
 
 ## 7. Règles du tronc commun
 
-Statut proposé par défaut dans le tronc. Une règle de niveau Avis ou Hypothèse n'y est jamais un
+Statut proposé par défaut dans le tronc ; la colonne « Profils » dit où la règle s'applique (§ 5.5).
+Une règle de niveau Avis ou Hypothèse n'y est jamais un
 interdit ; le projet peut la durcir par une décision (§ 8).
 
-| ID | Règle | Niveau, source | Statut par défaut | Vérification |
-|---|---|---|---|---|
-| F1 | À l'ouverture, l'action principale et la phrase-verdict sont au-dessus de la ligne | Étude, sur bureau [1] ; transposée au mobile | Interdit | Script |
-| F2 | Une page qui dépasse montre un élément coupé à la ligne (pas de faux plancher) | Observation [2], [3] | Interdit | Script |
-| F3 | L'élément coupé montre au moins 16 px | Avis [S10] ; aucune source plus solide trouvée | Repère (règle le seuil de F2) | Script |
-| F4 | Un dépassement de 1 à 20 % de la hauteur utile s'arbitre (retirer, fusionner, replier, déplacer, accepter avec indice) | Hypothèse ; Contentsquare (moins d'un visiteur mobile sur deux défile, indicateur non défini) [4] | Repère, signalé à la construction | Script : px, %, éléments entièrement cachés |
-| F5 | Une seule action principale par écran ou par couche | Avis convergents [5], [6], [7] ; aucune étude contrôlée trouvée | Déconseillé | Script si déclarée ; œil sinon |
-| F6 | L'action principale n'est pas dans le quart haut de la hauteur utile ; jamais collée au bord bas ni sous la barre | Étude [8], [9] ; Observation [10] ; une étude de 2026 trouve le toucher plus réussi contre le bord, avec l'index [25] | Déconseillé | Script (place) ; œil (bord bas) |
-| F7 | Plus de 3 options pour une décision qu'on tranche vite ou sans préférence claire | Étude : pas d'effet général [27], conditions de l'effet [28] ; optimum à 2 pour des recommandations commerciales [24] ; le chiffre 3 : Avis | Déconseillé | Script : options par décision ; œil : le contexte |
-| F8 | Deux niveaux de dépliants au plus | Avis [29] ; une étude en conduite simulée trouve une charge visuelle qui croît avec la profondeur, sans seuil [30] | Déconseillé | Script : profondeur des dépliants ouverts |
-| F9 | Lister et construire les états : première utilisation, vide, chargement, erreur, hors ligne, beaucoup de données, valeurs très longues | Avis [S9], [31] | Repère ; un état non construit se signale | Œil (liste) ; script (mesure de chaque état) |
-| F10 | Message d'erreur près de sa cause, avec un remède, sans reproche, saisie gardée | Avis [32] | Déconseillé | Œil |
-| F11 | Cibles tactiles de 24 × 24 px au moins | Norme (WCAG 2.2, 2.5.8) ; Étude : erreurs stables à partir de 9,6 mm, environ 54 px CSS [26] | Interdit (Norme) ; 48 px recommandé | Script (axe-core `target-size`) |
-| F12 | Les écrans sœurs ont un poids comparable | Avis [S2] | Repère | Script : mots, cibles, hauteur par écran |
-| F13 | Une feuille du bas se ferme aussi par le retour du téléphone | Observation [10] | Déconseillé | Œil, sur un téléphone |
-| F14 | Jamais de hauteur en `vh` pour remplir l'écran | Chrome [16], CSS Values 4 [17] | Déconseillé | Script : recherche de `vh` dans les styles |
+| ID | Règle | Profils | Niveau, source | Statut par défaut | Vérification |
+|---|---|---|---|---|---|
+| F1 | À l'ouverture, l'action principale et la phrase-verdict sont au-dessus de la ligne | Tous | Étude, sur bureau [1] ; transposée au mobile | Interdit | Script |
+| F2 | Une page qui dépasse montre un élément coupé à la ligne (pas de faux plancher) | Tous | Observation [2], [3] | Interdit | Script |
+| F3 | L'élément coupé montre au moins 16 px | Tous | Avis [S10] ; aucune source plus solide trouvée | Repère (règle le seuil de F2) | Script |
+| F4 | Un dépassement de 1 à 20 % de la hauteur utile s'arbitre (retirer, fusionner, replier, déplacer, accepter avec indice) | Tous | Hypothèse ; Contentsquare (moins d'un visiteur mobile sur deux défile, indicateur non défini) [4] | Repère, signalé à la construction | Script : px, %, éléments entièrement cachés |
+| F5 | Une seule action principale par écran ou par couche | Tous | Avis convergents [5], [6], [7] ; aucune étude contrôlée trouvée | Déconseillé | Script si déclarée ; œil sinon |
+| F6 | L'action principale n'est pas dans le quart haut de la hauteur utile ; jamais collée au bord bas ni sous la barre | Téléphone | Étude [8], [9] ; Observation [10] ; une étude de 2026 trouve le toucher plus réussi contre le bord, avec l'index [25] | Déconseillé | Script (place) ; œil (bord bas) |
+| F7 | Plus de 3 options pour une décision qu'on tranche vite ou sans préférence claire | Tous | Étude : pas d'effet général [27], conditions de l'effet [28] ; optimum à 2 pour des recommandations commerciales [24] ; le chiffre 3 : Avis | Déconseillé | Script : options par décision ; œil : le contexte |
+| F8 | Deux niveaux de dépliants au plus | Tous | Avis [29] ; une étude en conduite simulée trouve une charge visuelle qui croît avec la profondeur, sans seuil [30] | Déconseillé | Script : profondeur des dépliants ouverts |
+| F9 | Lister et construire les états : première utilisation, vide, chargement, erreur, hors ligne, beaucoup de données, valeurs très longues | Tous | Avis [S9], [31] | Repère ; un état non construit se signale | Œil (liste) ; script (mesure de chaque état) |
+| F10 | Message d'erreur près de sa cause, avec un remède, sans reproche, saisie gardée | Tous | Avis [32] | Déconseillé | Œil |
+| F11 | Cibles de 24 × 24 px au moins | Tous ; 48 px : téléphone | Norme (WCAG 2.2, 2.5.8) ; Étude : erreurs stables à partir de 9,6 mm, environ 54 px CSS [26] | Interdit (Norme) ; 48 px recommandé | Script (axe-core `target-size`) |
+| F12 | Les écrans sœurs ont un poids comparable | Tous | Avis [S2] | Repère | Script : mots, cibles, hauteur par écran |
+| F13 | Une feuille du bas se ferme aussi par le retour du téléphone | Téléphone | Observation [10] | Déconseillé | Œil, sur un téléphone |
+| F14 | Jamais de hauteur en `vh` pour remplir l'écran | Téléphone | Chrome [16], CSS Values 4 [17] | Déconseillé | Script : recherche de `vh` dans les styles |
 
 Avant / après, par rapport aux statuts tranchés au projet A :
 
@@ -444,6 +485,8 @@ anciennes ; les numéros ci-dessous sont propres à ce rapport.
 - [30] Louveton, McCall, Engel (2024), prépublication : https://arxiv.org/abs/2404.11469
 - [31] NN/g, Designing Empty States in Complex Applications (2021) : https://www.nngroup.com/articles/empty-state-interface-design/
 - [32] NN/g, Error-Message Guidelines (2023) : https://www.nngroup.com/articles/error-message-guidelines/
+- [33] Baymard, Avoid horizontal tabs : https://baymard.com/blog/avoid-horizontal-tabs
+- [34] W3C, WCAG 2.2, critères 1.4.8, 1.4.13, 2.1.1, 2.4.7 : https://www.w3.org/TR/WCAG22/
 
 Skills et spécifications :
 

@@ -39,6 +39,9 @@ Une question par choix ; l'option recommandée vient en premier. Détail : rappo
    ou la décision comme sixième niveau de preuve.
 8. Extraits tiers (§ 3.3) : quatre extraits MIT traduits, avec leur notice ; des idées citées
    seulement, sans extrait.
+9. Mobile et bureau (§ 5.5), posée après les huit premières : les mêmes skills avec des profils
+   d'appareil ; les mêmes, plus une skill à part pour les outils de bureau denses ; des skills
+   séparées pour le mobile et le bureau.
 
 ## À tester
 
@@ -74,3 +77,7 @@ Une question par choix ; l'option recommandée vient en premier. Détail : rappo
      une règle de niveau Étude ou Norme passe d'abord par l'avant / après.
   8. Quatre extraits MIT traduits, notice gardée dans `licences-tierces.md` de la skill ;
      Superpowers et `mobile-design` : idées citées.
+- 2026-12-07, l'auteur du dépôt, à la question 9 : l'option recommandée. Les deux mêmes skills
+  servent tous les appareils ; l'appareil est un profil déclaré dans `ecrans.json`, avec un
+  fichier de référence par profil, une colonne « Profils » dans les règles et un budget par
+  profil dans le plan d'écran. Le profil bureau s'écrit le jour où un écran l'utilise.
