@@ -29,6 +29,7 @@ Les chiffres viennent de trois sources : le retour d'expérience d'un premier pr
 | Plafond de taille | Trois fichiers entre 5 400 et 7 600 lignes, les trois plus réécrits. Deux fichiers multipliés par 7 en 57 jours |
 | Plafond tous langages | Une page HTML de 2 612 lignes que la règle limitée au Python ne voyait pas |
 | La ligne de commande n'orchestre pas | Une fonction principale de 1 285 puis 1 768 lignes, avec un défaut de commit caché dedans |
+| Fichiers tenus à la main petits | Un fichier de correspondances de 413 Ko, modifié par 48 commits, avec des lignes de plus de 5 000 caractères |
 | Fichier de règles court | Un fichier de règles de 1 306 lignes et 26 000 tokens lu par 46 prompts sur 70. Un chantier ouvrait 80 000 tokens de contexte avant de commencer |
 | Règle devenue test ou hook | Sur six formes de défaut déclarées, trois sans garde-fou, dont une revenue quatre fois. Une règle « ne jamais committer » écrite en prose, ignorée par une session lancée avant son ajout |
 | Un worktree par session | Des lignes indexées par une session emportées dans le commit d'une autre, et un hook activé sans validation, dans le même dossier partagé |

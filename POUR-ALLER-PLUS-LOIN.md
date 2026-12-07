@@ -33,7 +33,7 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 - **Une règle vérifiable devient un test, une règle de processus devient un hook.** Ce qui reste en prose coûte du contexte à chaque session, pour toujours, et une session lancée avant son ajout l'ignore.
 - **Une leçon vit dans son fichier, datée et mesurée.** On la lit pour changer une règle, pas pour agir.
 - **Les dépendances sont déclarées.** Le contrat liste les tables et les fichiers que le projet lit et écrit, et un test vérifie que le code n'en touche pas d'autres.
-- **Les fichiers tenus à la main restent petits.** Un fichier de correspondances de 413 Ko, modifié par 48 commits avec des lignes de plus de 5 000 caractères, doit être généré ou découpé.
+- **Les fichiers tenus à la main restent petits.** Un fichier de correspondances ou de données que l'on retouche commit après commit, et dont les lignes ne tiennent plus à l'écran, se génère ou se découpe.
 
 ## C. La vérification avancée
 
@@ -44,7 +44,7 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 - À tester : ce qui se décide dès le jour 0, et la revue de sécurité à chaque seuil d'exposition ([décisions irréversibles et seuils d'exposition](#décisions-irréversibles-et-seuils-dexposition)).
 - **L'agent travaille avec les droits minimum.** Lecture seule par défaut, écriture seulement à l'étape qui l'exige, jamais d'abord en production.
 - **Les données personnelles, dès que le projet manipule des données réelles de personnes.** Structure réelle mais valeurs anonymisées dans les tests, rien dans git, rien dans les fichiers produits qui ne soit nécessaire. La taille du projet ne change rien : un prototype qui exporte des personnes est concerné.
-- **Un audit qualité à intervalles réguliers**, avec un prompt fixe et en lecture seule : composition du dépôt, taille, complexité, duplication, code mort, survie du code. Le premier projet audité aurait dû s'arrêter bien plus tôt : ses signaux étaient mesurables. La skill [audit-qualite](global/skills/) le fait.
+- **Un audit qualité à intervalles réguliers**, avec un prompt fixe et en lecture seule : composition du dépôt, taille, complexité, duplication, code mort, survie du code. Le premier projet audité aurait dû s'arrêter bien plus tôt : ses signaux étaient mesurables. La skill [audit-qualite](global/skills/audit-qualite/SKILL.md) le fait.
 
 ## D. Les sessions et le travail en parallèle
 
@@ -67,9 +67,8 @@ Et une règle d'économie : **avant d'écrire une fonction utilitaire, chercher 
 
 ## F. Les outils et l'environnement
 
-- **L'environnement se règle au jour 0.** Connexion au dépôt distant, shell, droits d'installation : ce qui manque arrête la dernière étape d'une session réussie, pas la première. La skill [verification-prealable](global/skills/) le contrôle avant une passe longue.
-- **Sous Windows**, un shell Linux (WSL2) évite la plupart des commandes qui échouent. À défaut, déclarer le shell dans le fichier de règles global pour que l'agent n'écrive pas de syntaxe incompatible.
-- **Les outils durables s'installent hors d'AppData.** Un agent qui tourne dans une application empaquetée peut voir ses écritures dans AppData redirigées vers le cache de l'application : des outils installés là peuvent devenir invisibles ou disparaître. Installe-les dans le dossier personnel, hors d'AppData, et vérifie au jour 0 où ils sont réellement installés.
+- **L'environnement se règle au jour 0.** Connexion au dépôt distant, shell, droits d'installation : ce qui manque arrête la dernière étape d'une session réussie, pas la première. La skill [verification-prealable](global/skills/verification-prealable/SKILL.md) le contrôle avant une passe longue.
+- **Sous Windows**, un shell Linux (WSL2) évite la plupart des commandes qui échouent. À défaut, déclarer le shell dans le fichier de règles global pour que l'agent n'écrive pas de syntaxe incompatible. Si l'agent tourne dans une application empaquetée (installée depuis le Microsoft Store, par exemple), ses écritures dans AppData peuvent être redirigées vers le cache de l'application : des outils installés là deviennent invisibles ou disparaissent. Installe les outils durables dans le dossier personnel, hors d'AppData, et vérifie au jour 0 où ils sont réellement installés.
 - **Les outils Python de base** : uv pour les environnements, ruff pour le format et les erreurs simples, pre-commit pour les contrôles, un vérificateur de types. Aucun ne demande de droits d'administration.
 - **Un fichier .gitattributes** fixe les fins de ligne une fois pour toutes.
 - **Une intégration continue** relance la commande de vérification à chaque envoi.

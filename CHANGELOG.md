@@ -3,7 +3,7 @@
 ## À paraître
 
 - Règle des deux projets abandonnée (registre/0023) : une skill globale est terminée, et une pratique de la partie G passe dans les règles, quand un essai dans un projet a donné sa mesure. Le CLAUDE.md du dépôt, le README et les parties C et G du guide le disent.
-- Modèle : `./verifier` tourne sous le bash 3.2 de macOS. `mapfile` y manquait : la liste des tests restait vide et la vérification finissait à 0 échec sans rien lancer. Les tableaux vides sous `set -u` et l'alternance `\|` propre à GNU grep sont corrigés aussi. `outils/tester_verifier.sh` lance `./verifier` dans un projet jetable, et le workflow du dépôt le joue avec `/bin/bash` sous macOS.
+- Modèle : `./verifier` tourne sous le bash 3.2 de macOS. `mapfile` y manquait : la liste des tests restait vide et la vérification finissait à 0 échec sans rien lancer. Les tableaux vides sous `set -u` et l'alternance `\|` propre à GNU grep sont corrigés aussi. `outils/tester_verifier.sh` lance `./verifier` dans un projet jetable ; la CI du dépôt le joue sous bash 3.2 (voir plus bas).
 - Skill passation, version 4.4 : une dernière étape « Archivage » vérifie que le worktree est propre et fusionné, que l'envoi est fait selon la section « Envoi » du CLAUDE.md du projet (sans elle, tout envoi demande une validation) et que la passation est transmise. Les trois remplies, elle propose une fois d'archiver la discussion ; sinon, elle dit ce qui manque. La discussion maître le fait pour chaque sous-discussion. `global/CLAUDE.md` demande de lancer passation en fin de discussion.
 - CLAUDE.md du dépôt : la section « Push » devient « Envoi », le nom que lit la skill passation. Une branche fusionnée dans main avec une CI verte est retirée sans demander : worktree, branche locale, branche distante. Seule la suppression d'une branche distante non fusionnée demande encore une validation.
 - Le dépôt a son registre : `registre/0000-convention.md` renvoie à la convention du modèle et déclare les étapes du dépôt.
@@ -17,6 +17,7 @@
 - Partie G du guide, deux pratiques à tester tirées d'un projet d'application. Lancer des chantiers d'écrans en parallèle : le contrat de chaque écran écrit avant, un fichier par moment du parcours dans chaque couche commune dès le deuxième écran, et des fichiers nommés dans chaque fiche de chantier, sans fichier commun à deux chantiers ouverts. Un contrôle de `./verifier` mesure ce que nomme sa décision, et la cite.
 
 - CI du dépôt : la fusion ne dépend plus que de machines Linux, toujours libres. `verifier-depot` joue les contrôles sous Ubuntu, puis `./verifier` du modèle sous bash 3.2, le bash de macOS, dans un conteneur Linux. `verifier-macos` les rejoue sous macOS quand un envoi touche un dossier de scripts, chaque lundi sur main et à la main ; il est indicatif et ne bloque pas la fusion. Les deux partagent `controles.yml`. Constat : en un après-midi, GitHub a annulé trois fois le job macOS faute de machine libre, sans qu'aucun test ait joué, et chaque fusion attendait sa relance.
+- Guide rendu plus généraliste : le README dit que `modele/` et `global/` sont écrits pour Claude Code et que les règles valent pour tout agent ; la règle « hors d'AppData » est rangée sous Windows, avec sa condition (agent dans une application empaquetée) ; l'exemple chiffré des fichiers tenus à la main passe en annexe ; les liens vers audit-qualite et verification-prealable visent leur skill.
 
 ## 4.3, 9 novembre 2026
 
@@ -56,7 +57,7 @@
 
 ## 3, 2 octobre 2026
 
-- Confrontation à un kit interne de contribution encadré par une équipe tech : ajout du squelette du premier jour, des tests déterministes, du test des tests, des droits minimum, du budget d'exécution et d'une commande de vérification unique.
+- Confrontation à un kit de contribution encadré par une équipe technique : ajout du squelette du premier jour, des tests déterministes, du test des tests, des droits minimum, du budget d'exécution et d'une commande de vérification unique.
 
 ## 2, 22 septembre 2026
 
