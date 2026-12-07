@@ -98,6 +98,10 @@ passer un vrai dépassement ; citer la fiche de la décision permet de relire l'
 - 2026-12-02, l'auteur du dépôt : règle 1, un sujet et un événement de plus dans `SUJETS.md`, en
   plus des lignes de `CLAUDE.md` et de la skill chantier, quand elle passera dans les règles.
 - 2026-12-02, l'auteur du dépôt : règle 2, « moment du parcours », pas « écran ».
+- 2026-12-07, l'auteur du dépôt, à l'entretien du registre, pour aligner 0008 sur le tranché 2 de 0009
+  (pas de passage par « À tester », on juge à l'ajout si une règle est générale) : la règle 3 est
+  générale et entre au modèle ; les règles 1 et 2, propres aux apps dont plusieurs écrans se
+  codent en parallèle, restent à essayer au projet A.
 
 ## Fait
 
@@ -108,5 +112,7 @@ passer un vrai dépassement ; citer la fiche de la décision permet de relire l'
 ## Reste
 
 - Essayer les trois pratiques dans le projet d'origine, mesure relevée.
-- Après un essai qui a donné sa mesure (registre/0023) : appliquer au modèle les textes ci-dessus, dans une
-  nouvelle fiche qui renvoie à celle-ci.
+- Règles 1 et 2 : après un essai qui a donné sa mesure (registre/0023), appliquer au modèle les
+  textes ci-dessus, dans une nouvelle fiche qui renvoie à celle-ci.
+- Règle 3 : son texte dans `modele/CLAUDE.md`, section « Preuve », et sa pratique retirée de
+  `guide/a-tester.md`.

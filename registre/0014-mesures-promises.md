@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `ouvert` | 20 | | `claude-opus-5-5` |
+| `defaut` | `global` | `en cours` | 20 | | `claude-opus-5-5` |
 
 Groupe : skill `passation`. Source : note de transmission du projet A (2026-12-07), leçon 10.
 
