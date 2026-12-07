@@ -62,6 +62,51 @@ avec le bash du système.
   rouge, refusée ; depuis `reparation/<nom>`, acceptée.
 - C7. `outils/tester_verifier.sh` reste vert ; le mode `--plage` y est ajouté au tour des modes.
 
+### Second tour (revue du 2026-12-07 : NE PASSE PAS)
+
+Ajouts à la spec, après la revue et le tranché « contient » (fiche 0026, écart 1).
+
+7. **Noms de branche** : une branche de réparation est une branche dont le nom contient
+   `reparation` ; une branche de chantier, une branche dont le nom contient `chantier`, avec ou
+   sans préfixe (`claude/…`). `pre-merge-commit` et `pre-commit` reconnaissent la réparation par
+   la même règle, sur le nom de la branche fusionnée et sur toute branche, locale ou distante,
+   qui pointe sur le commit fusionné. `./verifier` rend non bloquants les tests d'une branche de
+   chantier, en rapide comme en plage. `PREFIXE_REPARATION` devient `MOT_REPARATION`.
+8. **Plage, changements de type** : les fichiers changés de type (lien devenu fichier, `T`)
+   sont contrôlés comme les ajoutés et modifiés (`ACMRT`), dans `./verifier` et dans
+   `termes_interdits.py`.
+9. **Plage, historique** : les secrets se cherchent dans les lignes ajoutées de chaque commit de
+   la plage (`git log -p BASE..TIP`), et les termes interdits dans les fichiers de chaque commit,
+   lus à ce commit : un secret ajouté puis retiré dans la plage est refusé.
+10. **Plage, CONTRAT.md** : contrôlé seulement s'il est dans la plage.
+11. **Plage, tests** : si TIP n'est pas le commit sorti (`HEAD`), les tests de la plage ne
+    tournent pas sur le poste ; un avertissement le dit, la CI de la branche les joue.
+12. **`pre-push` sans entrée de Git** (lancé à la main, entrée sur un terminal) : vérification
+    complète, comme avant ce chantier.
+13. **`termes_interdits.py`** passe BASE et TIP à git après `--end-of-options`.
+14. **CI** : `controles.yml` joue `outils/tester_crochets.sh` avec le bash du système, délai du
+    job porté à 25 minutes.
+
+Critères ajoutés, dans `outils/tester_crochets.sh` ou `outils/tester_verifier.sh` :
+
+- C8. Branche `claude/reparation-x` fusionnée sur la principale rouge : acceptée, sans conflit
+  comme après conflit ; `claude/autre` : refusée.
+- C9. Branche `claude/chantier-x` : tests de la plage en échec, poussée acceptée avec « NON
+  bloquant » ; `claude/autre` : refusée.
+- C10. Lien symbolique devenu fichier avec un secret, dans la plage : poussée refusée.
+- C11. Secret ajouté puis retiré dans deux commits de la plage : poussée refusée.
+- C12. Terme interdit (la liste de test en porte un vrai) dans un fichier de la plage : refusée ;
+  le même terme dans un fichier lu sur le disque mais pas dans TIP : sans effet.
+- C13. CONTRAT.md trop long déjà dans BASE, plage qui ne le touche pas : acceptée.
+- C14. Poussée d'une branche qui n'est pas celle sortie, test rouge dans la plage : acceptée
+  avec l'avertissement « tests non joués ».
+- C15. `pre-push` lancé sans entrée de Git : vérification complète.
+- C4 rendu stable : son refus doit venir du défaut ancien qu'il vise, et la liste des tests lancés
+  se relève pour la seule poussée de C4.
+
+Hors tour : un sous-module vers un commit inconnu refusé à tort (déjà vrai en `--index`) ;
+`--source` de `git check-attr` (git 2.40, absent du git d'Apple).
+
 Hors partie (a) : Aa, Ab, Ad, A7 (attendent le résultat de Ak au projet A).
 
 Groupe : vérification et crochets. Fiche d'application de registre/0009, section 1 (déjà en
