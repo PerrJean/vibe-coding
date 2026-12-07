@@ -54,7 +54,7 @@ Une question par choix ; l'option recommandée vient en premier. Détail : rappo
 
 - `global/skills/construire-ecran/` : SKILL.md, tronc commun (`references/` : règles F1 à F14, profil téléphone,
   états, couche de projet, licences tierces), gabarit `gabarit-ecrans.json`, outil (`outils/` : relevé dans la page
-  sans dépendance, calcul, couche, plancher, budget), données datées (`donnees/`), essais (`evals/` : 28 tests, dont
+  sans dépendance, calcul, couche, plancher, budget), données datées (`donnees/`), essais (`evals/` : 31 tests, dont
   une page d'exemple).
 - `global/skills/revue-ecran/` : SKILL.md et `references/erreurs-et-etats.md`, renvois au tronc.
 - `cadrage-design` 1.1 propose `construire-ecran` au premier écran codé.
@@ -103,7 +103,7 @@ par configuration.
 ## Reste
 
 - Tessl, si l'auteur accepte l'installation du CLI et l'envoi des deux skills.
-- Montrer les skills à l'auteur avant le commit (règle de la vague), puis fusion par la session maître.
+- Fusion par la session maître.
 - Le branchement du projet A sur les skills générales, dans le projet A (prompt 3), avec sa couche `ecrans.json`.
 - La mesure de « À tester » à la prochaine recette d'un écran du projet A ; puis clore.
 - Le profil bureau, le jour où un écran l'utilise.

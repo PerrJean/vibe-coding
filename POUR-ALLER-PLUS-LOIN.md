@@ -179,6 +179,8 @@ Un projet numérique a une vingtaine de sujets : le besoin et les données, mais
 
 *À l'essai dans la skill [cadrage-design](global/skills/cadrage-design/SKILL.md).*
 
+*À l'essai : la skill [construire-ecran](global/skills/construire-ecran/SKILL.md) tient le budget d'écran pendant la construction ; [revue-ecran](global/skills/revue-ecran/SKILL.md) revoit un écran avant de le montrer.*
+
 Un agent dessine des écrans corrects et sans intention : il suit la convention partout, ou son propre goût. Le cadrage donne au design des sources qu'on peut citer : une mission, des personas, des moments, des principes. Il vient d'un projet d'application où il a marché une fois, ce qui n'est pas encore une preuve.
 
 - Les moments sont distincts des parcours : un parcours décrit ce qu'on fait, un moment ce qu'on ressent. Les pics et les creux, la première ouverture, le premier échec, le retour après une absence, la fin, décident si l'application est gardée ou abandonnée. L'effort de design délibéré s'y concentre. Ailleurs, la convention suffit et coûte moins.
