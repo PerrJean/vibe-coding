@@ -39,6 +39,7 @@ AUTORISES='(^|/)\.env\.exemple$'
 RE_DONNEES="\.($EXT_DONNEES)\$"
 RE_CODE="\.($EXT_CODE)\$"
 RE_SOURCE='\.(py|js|mjs)$'
+RE_FICHE='^registre/[0-9]{4}-.*\.md$'
 SECRETS='(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{20,}|xox[abpr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|(password|passwd|mot_de_passe|secret|token|api_key)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'[:space:]]{8,})'
 
 # Python : python sous Windows (python3 y est souvent un raccourci vers le Store), python3 ailleurs.
@@ -182,6 +183,33 @@ if [ ${#fichiers[@]} -gt 0 ]; then
       < <(contenu "$f" | titres_doubles)
   done < <(printf '%s\n' "${fichiers[@]}" | git -c core.quotePath=false check-attr --stdin merge | sed -n 's/: merge: union$//p')
 fi
+
+# Fiche du registre (convention commune) : « nature statut cout_reel » de son en-tête, lu par
+# le nom des colonnes ; rien pour une fiche sans en-tête.
+entete_fiche() {
+  awk '
+    function net(s) { gsub(/[`[:space:]]/, "", s); return s }
+    /^```/ { code = !code; next }
+    code { next }
+    etat == 0 && /^\|[[:space:]]*nature[[:space:]]*\|/ {
+      n = split($0, t, "|"); for (i = 1; i <= n; i++) col[net(t[i])] = i; etat = 1; next
+    }
+    etat == 1 { if (!("nature" in col && "statut" in col && "cout_reel" in col)) exit; etat = 2; next }
+    etat == 2 {
+      split($0, v, "|")
+      print net(v[col["nature"]]) " " net(v[col["statut"]]) " " net(v[col["cout_reel"]]); exit
+    }'
+}
+
+etape "Registre : chantier clos avec son coût réel"
+for f in ${fichiers[@]+"${fichiers[@]}"}; do
+  [[ "$f" =~ $RE_FICHE ]] || continue
+  nature= statut= cout=
+  read -r nature statut cout < <(contenu "$f" | entete_fiche)
+  if [ "${nature:-}" = chantier ] && [[ "${statut:-}" == clos* ]] && [ -z "${cout:-}" ]; then
+    echec "$f : chantier clos sans cout_reel. Le relever dans les compteurs de l'outil"
+  fi
+done
 
 if [ "$MODE" = rapide ]; then
   etape "Taille du diff (plafond $PLAFOND_DIFF lignes par fichier existant)"
