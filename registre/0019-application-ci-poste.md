@@ -38,3 +38,5 @@ et le test, qui mesurait les glyphes, changeait de résultat.
   (`.claude/launch.json` : maquettes et app sur données fictives). `estampiller_modele.py` laisse
   les `.json` sans tampon. Restent la partie G du guide et la ligne de revue de la leçon 4.
 - 2026-12-07, fait : ligne de revue de la leçon 4, skill chantier 1.1, étape 7 (fusion c9c553c). `.claude/launch.json` retiré du modèle par l'audit (fusion bbbef0a).
+- 2026-12-07, réparé : le saut des `.json` du contrôle de dérive de `outils/tester_installateur.sh`
+  cassait l'analyse sous bash 3.2 (`verifier-macos` rouge) ; motif `(*.json)`, voir 0001.

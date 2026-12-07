@@ -65,7 +65,7 @@ lien=$(readlink "$claude/skills/verification-prealable")
 verifie "dépôt trois niveaux au-dessus du lien de la skill" test "$(cd "$lien/../../.." && pwd)" = "$depot"
 version=$(grep -m1 -E '^## [0-9]' "$depot/CHANGELOG.md" | sed -E 's/^## ([0-9.]+).*/\1/')
 sans_tampon=$(git -C "$depot" ls-files modele/ | while IFS= read -r f; do
-  case $f in *.json) continue ;; esac  # un .json n'admet aucun commentaire : jamais estampillé
+  case $f in (*.json) continue ;; esac  # un .json n'admet aucun commentaire : jamais estampillé
   head -5 "$depot/$f" | grep -qE "^(# )?Modèle vibe-coding $version\$" || echo "$f"
 done)
 verifie "fichiers de modele/ estampillés $version" test -z "$sans_tampon"
