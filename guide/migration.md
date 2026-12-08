@@ -4,16 +4,17 @@
 
 Le modèle se copie dans un projet à son ouverture, puis rien ne le met à jour : le projet adapte ses fichiers, et une copie brute de la nouvelle version effacerait ces adaptations. Cette page dit, version par version, ce qui change dans les fichiers copiés et comment l'adopter.
 
-Les skills et les hooks de [global/](../global/) n'ont rien à migrer. Ils vivent dans le dépôt, reliés à `~/.claude` : un `git pull` du dépôt les met à jour dans tous les projets à la fois, et le hook `maj-main.py` le fait au démarrage de chaque session une fois déclaré. Un hook nouveau, lui, ne vaut qu'après avoir relancé l'installateur, qui le déclare dans `settings.json`. Seul `global/CLAUDE.md` est copié à l'installation, pas relié : ses lignes nouvelles, que nomme le CHANGELOG, se reportent à la main dans `~/.claude/CLAUDE.md`.
+Les skills et les hooks de [global/](../global/) n'ont rien à migrer dans les projets. Ils vivent dans le dépôt, reliés à `~/.claude` : un `git pull` du dépôt met à jour ceux qui existent déjà dans tous les projets à la fois, et le hook `maj-main.py` le fait au démarrage de chaque session une fois déclaré. Une skill nouvelle ou un hook nouveau, eux, ne valent qu'après avoir relancé l'installateur : il relie chaque skill une par une, et déclare les hooks dans `settings.json`. Seul `global/CLAUDE.md` est copié à l'installation, pas relié : ses lignes nouvelles, que nomme le CHANGELOG, se reportent à la main dans `~/.claude/CLAUDE.md`.
 
 ## La marche à suivre
 
-1. Une session, dans son propre worktree, sur une branche `migration-<version>`.
-2. Trouver la version du projet : la ligne « Modèle vibe-coding X.Y » en tête de ses fichiers. Appliquer ensuite chaque section de cette page au-delà de cette version, dans l'ordre.
-3. Pour chaque fichier de la section, comparer la copie du projet au modèle : `git diff --no-index <fichier du projet> <dépôt>/modele/<fichier>`. Un fichier que le projet n'a pas modifié se remplace. Un fichier adapté ne reçoit que les ajouts listés, à la main.
-4. Avant d'écrire : la liste de ce qui change, fichier par fichier, montrée à l'humain, qui donne son accord.
-5. Dans chaque fichier repris, le tampon passe à la nouvelle version.
-6. `./verifier`, puis le commit, puis la fusion par la voie normale. Si `./verifier` échoue sur un contrôle nouveau, on corrige les données du projet, pas le contrôle.
+1. Le poste d'abord : `git pull` dans le dossier du dépôt vibe-coding (fait par `maj-main.py` s'il est déclaré), puis relancer l'installateur si la version apporte une skill ou un hook nouveaux (voir [l'outillage](outillage.md#installation)).
+2. Une session, dans son propre worktree, sur une branche `migration-<version>`.
+3. Trouver la version du projet : la ligne « Modèle vibe-coding X.Y » en tête de ses fichiers. Appliquer ensuite chaque section de cette page au-delà de cette version, dans l'ordre.
+4. Pour chaque fichier de la section, comparer la copie du projet au modèle : `git diff --no-index <fichier du projet> <dépôt>/modele/<fichier>`. Un fichier que le projet n'a pas modifié se remplace. Un fichier adapté ne reçoit que les ajouts listés, à la main.
+5. Avant d'écrire : la liste de ce qui change, fichier par fichier, montrée à l'humain, qui donne son accord.
+6. Dans chaque fichier repris, le tampon passe à la nouvelle version.
+7. `./verifier`, puis le commit, puis la fusion par la voie normale. Si `./verifier` échoue sur un contrôle nouveau, on corrige les données du projet, pas le contrôle.
 
 La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
 
@@ -40,4 +41,4 @@ Côté `global/` : la skill passation 4.8 et la skill chantier 1.2 arrivent par 
 | `PASSATION.md` | Une section datée par session, retirée quand sa branche est fusionnée, et « À décider » en tête. | Réécrire la passation dans ce format : ne garder que ce qui reste à faire, le reste vit dans le registre et les commits. |
 | `.claude/launch.json` | Nouveau : les serveurs que l'agent lance pour voir l'app, dont un servi sur données fictives. | Retiré du modèle après la 4.4 : ne pas le reprendre ; déclarer ses propres serveurs si l'agent doit voir l'app. |
 
-Côté `global/`, rien à faire dans les projets : la skill passation (versions 4.4 et 4.5), ouverture-projet, cadrage-design 1.1 et les nouvelles skills [construire-ecran](../global/skills/construire-ecran/SKILL.md) et [revue-ecran](../global/skills/revue-ecran/SKILL.md) arrivent par le `git pull` du dépôt. La skill construire-ecran crée elle-même le fichier `ecrans.json` d'un projet, au premier écran qu'elle construit.
+Côté `global/`, rien à faire dans les projets : la skill passation (versions 4.4 et 4.5), ouverture-projet et cadrage-design 1.1 arrivent par le `git pull` du dépôt. Les nouvelles skills [construire-ecran](../global/skills/construire-ecran/SKILL.md) et [revue-ecran](../global/skills/revue-ecran/SKILL.md) demandent en plus de relancer l'installateur, qui crée leur lien. La skill construire-ecran crée elle-même le fichier `ecrans.json` d'un projet, au premier écran qu'elle construit.
