@@ -2,7 +2,11 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `en cours` | 120 | | `claude-opus-5-5` |
+| `chantier` | `modele` | `clos 2026-12-08` | 120 | 1661 | `claude-opus-5-5` |
+
+Coût réel partiel : partie (a) seule, sous-agents seuls, la session maître qui l'a menée non
+comptée. Hors écart médian (méthode de registre/0034). Clôture et retour : sections « Clôture
+de la partie (a) » et « Retour ».
 
 Partie (a), lancée le 2026-12-07 : estimée à 90 brut. Écart médian non calculable : aucun
 chantier clos chiffré dans le registre (0001 et 0006, seules fiches closes, n'ont pas de
@@ -136,6 +140,9 @@ Hors partie (a) : Aa, Ad, A7 (attendent le résultat de Ak au projet A) ; Ab pas
 
 ## Partie (b) — verrou par poste (inscrite le 2026-12-08, à lancer après la (a))
 
+Remplacée par registre/0033 (niveaux de vérification, verrou de poste), lancée à part le
+2026-12-08. Le texte ci-dessous reste comme trace de la proposition.
+
 Constat : registre/0027, second incident. Le verrou de `./verifier` du projet A, dans le dossier
 commun git, ne couvre qu'un dépôt ; six suites de test d'un autre dépôt ont fait tomber sa
 vérification complète en faux échecs par délai (15 tests arrêtés vers 480 s). Ak ne rend pas Ab
@@ -201,8 +208,57 @@ de la vérification partagée (1 s et 4 s contre 333,5 s) ; rien sur le verrou n
 - Mesure : durées des crochets sur une vague, relevées dans la ligne « Mesures » (fiche 0014).
 - Essai : le projet A, puis le projet B.
 
+## Clôture de la partie (a) (2026-12-08)
+
+Coût réel 1661 (milliers de tokens), somme des compteurs `subagent_tokens` du harnais pour les
+sous-agents dont la description cite 0018 : tests 631, code 462, revue 568 (1 661 164 tokens,
+`python -c "print(631290+461645+568229)"`). Écart 1661 / 90 = ×18,46. Écart médian : ×10,85,
+registre/0025 seul ; 0018 compté, il passerait à ×14,66 (médiane de deux), mais un coût partiel
+en reste hors. Modèle de plan et d'exécution : le courant, aucune remontée.
+
+Fait : `pre-push` (complet vers la principale, plage ailleurs, envoi mixte, tube vide, terminal),
+`./verifier --plage` (fichiers et chaque commit de la plage lus dans git, fusions comprises,
+arbre vide pour une branche orpheline, secrets dans les seules lignes de hunk),
+`termes_interdits.py --plage`, `pre-commit` et `pre-merge-commit` sur la CI de la principale,
+`ci_principale.sh` partagé ; bancs `outils/tester_crochets.sh` et `outils/tester_crochets_plage.sh`,
+131 appels de contrôle (61 et 70, `grep -cE '^\s*(accepte|refuse|verifie) '`), critères C1 à
+C28, joués en CI par `controles.yml` ; `guide/outillage.md` et `guide/migration.md`. Diff contre
+`main` : 14 fichiers, 1 305 lignes ajoutées, 79 retirées (`git diff --stat 5bf4f9d...HEAD`).
+
+Revue : quatre revues NE PASSE PAS, puis une vérification PASSE (tours de code nommés dans les
+commits). Première revue : noms de branche, changements de type, historique de la plage,
+CONTRAT.md, tests hors HEAD, crochet lancé à la main (points 7 à 14, C8 à C16). Deuxième :
+branche sans base, envoi mixte, commit par commit, fichiers marqués binaires (points 15 à 18,
+C17 à C24). Troisième : secret dans une ligne qui commence par « + », déjà-vu trop lent, réf.
+locale avec espaces (C25 à C27 ; banc ramené de 37 995 ms à 16 180 ms). Quatrième, ciblée :
+faux secret tiré de l'en-tête `+++ b/` du diff, corrigé par le filtre des hunks (C28), seau
+jamais négatif.
+
+## Retour
+
+Prévu 90, mesuré 1661 sans la session maître. Causes de l'écart, par catégorie :
+
+- **Défaut évitable par le processus** (la plus lourde) : la spec remplaçait un contrôle
+  complet par un contrôle partiel sans dire ce que le complet garantissait. Chaque tour de revue
+  a trouvé une garantie perdue (historique, fusions, auteurs, binaires, orphelines) : quatre
+  revues au lieu d'une, et dix-huit points de spec au lieu de six. Une liste d'équivalence écrite avant
+  les tests (« ce que vérifiait le complet ; ce que vérifie la plage ; l'écart accepté ») les
+  aurait posés au premier tour. Le chantier touchait aussi trois mécanismes d'un bloc (crochets,
+  vérifieur, CI) : chaque correction rejouait tous les bancs.
+- **Incompréhension** : « branche de session à part » lue comme un préfixe ; tranché le
+  2026-12-07 (toute branche autre que la principale), puis « contient » au second tour.
+- **Périmètre ajouté** : la partie (b), inscrite en cours de route, sortie ensuite vers
+  registre/0033 ; sans effet sur le coût de la (a).
+- **Poste ou outil** : bancs lents sous Git Bash, bash 3.2 de macOS à tenir (tableaux indexés au
+  lieu de tableaux associatifs), et les suites de revue lancées en parallèle qui ont fait échouer
+  un autre projet (E-61, E-62, E-71).
+
+Échec inscrit : E-78. Ligne candidate pour la skill chantier, soumise à l'auteur.
+
 ## Reste
 
+- Points 5 et 6 de la troisième revue, passés à registre/0033 : bancs jamais joués sous
+  bash 3.2 avant fusion ; `git push origin b:main` contrôle le disque et non le commit poussé.
 - Demander au projet A le résultat de l'essai de Ak : s'il est retenu, Aa, Ab et une part de 0012
   deviennent en partie sans objet. Cette fiche attend ce résultat.
 - Mesure de Ak, relevée par le projet A à sa prochaine vague : durée d'une session à part entre « code fini » et « prêt », commits qui touchent `PASSATION.md` par vague, heures de CI de la branche principale rouge. Avant : 68 CI dont 11 rouges, `./verifier` complet 907 s contre 15 s en rapide ; après adoption, une seule soirée : 6 CI, 0 rouge.
