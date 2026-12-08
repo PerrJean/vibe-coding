@@ -384,7 +384,7 @@ elif [ "$MODE" != plage ]; then
   etape "Longueur des fonctions Python (plafond $PLAFOND_FONCTION)"
   py_fichiers=()
   for f in ${fichiers[@]+"${fichiers[@]}"}; do [[ "$f" == *.py ]] && py_fichiers+=("$f"); done
-  if [ "${#py_fichiers[@]}" -gt 0 ] && ! command -v "$PY" >/dev/null; then
+  if [ "${#py_fichiers[@]}" -gt 0 ] && ! "$PY" --version >/dev/null 2>&1; then
     outil_absent "$PY" "contrôle des fonctions Python"
   elif [ "${#py_fichiers[@]}" -gt 0 ]; then
     while IFS= read -r ligne; do avert "$ligne"; done \
@@ -428,7 +428,7 @@ tester() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant ; ensuite
   local bloquant=$1 raison=$2 sans=() r; shift 2
   if [ $# -eq 0 ]; then echo "  aucun test à lancer"; return 0; fi
   echo "  $# fichier(s) de test"
-  command -v "$PY" >/dev/null || { outil_absent "$PY" "lancement des tests"; return 0; }
+  "$PY" --version >/dev/null 2>&1 || { outil_absent "$PY" "lancement des tests"; return 0; }
   [ "$MODE" = complet ] && sans=(--sans-budget "$TESTS_LENTS")
   printf '%s\n' "$@" | "$PY" "$LANCEUR" tests --budget-fichier "$BUDGET_FICHIER" --facteur "$FACTEUR_DELAI" \
     --sortie-mesures "$MESURES" ${sans[@]+"${sans[@]}"} -- "$BASH" ./verifier --un-test
