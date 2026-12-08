@@ -25,8 +25,18 @@ La skill [verification-prealable](../global/skills/verification-prealable/SKILL.
 | `CLAUDE.md` | Une ligne dans « Preuve » : un contrôle de `./verifier` mesure ce que nomme sa décision et cite sa fiche. | Ajouter la ligne. |
 | `CLAUDE.md` | Une section « Commandes longues », avant « Fin de session » : une commande plus longue que le délai de l'outil se lance en arrière-plan, sa sortie dans un fichier, et un délai dépassé se vérifie avant toute relance ; un processus ne s'arrête que par son numéro, jamais par motif ; une suite lourde à la fois sur le poste. | Ajouter la section telle quelle. Si le `PASSATION.md` ou le journal du projet porte déjà cette leçon, la retirer d'« À savoir » : la règle la remplace. |
 | `PASSATION.md` | L'en-tête dit que la session maître seule écrit le fichier quand elle coordonne ; deux lignes de la passation de vague, « Main rendue » et « Mesures ». | Reprendre l'en-tête et les deux lignes dans le gabarit, sans toucher aux sections en cours. |
+| `JOURNAL_METHODE.md` | Nouveau : le journal de méthode, chaque section de vague finie par son bloc de vague. | Absent : copier le gabarit, sous le nom du projet. Présent : garder le récit, ajouter sous son titre le paragraphe du gabarit sur le bloc de vague, et le bloc à la prochaine section de vague. |
+| `.gitattributes` | `JOURNAL_METHODE.md merge=union`. | Ajouter la ligne si le projet ne l'a pas déjà. |
+| `SUJETS.md` | L'événement « premières sessions parallèles », et le sujet de la méthode revue en entier avant le parallèle (vérification et ses durées, crochets, CI), ses écarts en constats au journal de méthode. | Ajouter l'événement à sa place dans la liste, et le sujet `ouvert` ; `tranché` si le projet a déjà revu sa méthode en passant au parallèle, la colonne « où » nommant la fiche ou la section du journal. |
 
-Côté `global/` : la skill passation 4.8 et la skill chantier 1.2 arrivent par le `git pull` du dépôt. `global/CLAUDE.md` gagne la même section « Commandes longues », avant « Secrets et données » : elle se reporte à la main dans `~/.claude/CLAUDE.md` (l'installateur pose le modèle à côté, sous `CLAUDE.vibe-coding.md`, si le fichier existe déjà).
+Liste de contrôle de la méthode du premier jour, à revoir une fois pendant cette migration ; ce qui manque s'ajoute sur la branche de migration :
+
+- un test au moins passe, et la dernière CI de la branche principale est verte ; sinon, le test du squelette de la skill ouverture-projet, puis la CI lue jusqu'au vert ;
+- dans `SUJETS.md`, la colonne « où » du sujet « tests » nomme la skill chercher-l-existant tant qu'il est ouvert : lanceur et outils de contrôle existants avant tout contrôle écrit pour le projet ;
+- celle du sujet « structure du code et contrats », ouvert, nomme la skill architecte une fois l'installateur relancé pour la relier ;
+- le journal de méthode a son bloc de vague, et le projet est inscrit dans la liste locale des projets lus par le dépôt du modèle, sur le poste de lecture.
+
+Côté `global/` : la skill passation 4.8, la skill chantier 1.2 et la skill ouverture-projet 1.3 arrivent par le `git pull` du dépôt. `global/CLAUDE.md` gagne la même section « Commandes longues », avant « Secrets et données » : elle se reporte à la main dans `~/.claude/CLAUDE.md` (l'installateur pose le modèle à côté, sous `CLAUDE.vibe-coding.md`, si le fichier existe déjà).
 
 ## De 4.3 à 4.4
 
