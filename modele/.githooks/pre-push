@@ -6,10 +6,12 @@
 # - Vers toute autre réf. : ./verifier --plage <base> <sha envoyé>, les fichiers de la plage et
 #   les tests des modules qu'elle touche ; la CI de la branche joue la suite complète. Base : le
 #   sha distant ; à la première poussée, la base commune avec <distant>/<principale>, à défaut
-#   avec <principale>. Aucune base : vérification complète.
-# Une suppression ne vérifie rien. Plusieurs réfs : la complète une fois si l'une l'exige, sinon
-# une plage par réf. ; l'envoi est refusé si l'une échoue. Lancé à la main (entrée qui n'est pas
-# le tube de Git) : vérification complète. Tube vide (envoi déjà à jour) : rien à vérifier.
+#   avec <principale>. Aucune base (branche orpheline) : l'arbre vide, tout le contenu du sha
+#   envoyé, lu dans git, jamais sur le disque.
+# Une suppression ne vérifie rien. Plusieurs réfs : la complète une fois si l'une vise la
+# principale, et une plage pour chacune des autres ; l'envoi est refusé si l'une échoue. Lancé à
+# la main (entrée qui n'est pas le tube de Git) : vérification complète. Tube vide (envoi déjà à
+# jour) : rien à vérifier.
 # Actif après : git config core.hooksPath .githooks (committé, donc vu par tous les worktrees).
 # Ne jamais contourner avec --no-verify : corriger, ou signaler à l'humain.
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -37,22 +39,21 @@ while read -r ref_locale sha_local ref_distante sha_distant; do
     base=$sha_distant
   else
     base=$(git merge-base "$sha_local" "refs/remotes/$distant/$PRINCIPALE" 2>/dev/null ||
-      git merge-base "$sha_local" "refs/heads/$PRINCIPALE" 2>/dev/null)
+      git merge-base "$sha_local" "refs/heads/$PRINCIPALE" 2>/dev/null ||
+      git hash-object -t tree --stdin </dev/null)
   fi
-  if [ -z "$base" ]; then complet=1
-  else plages="$plages$base $sha_local ${ref_distante#refs/heads/}
+  plages="$plages$base $sha_local ${ref_distante#refs/heads/}
 "
-  fi
 done
 if [ "$lignes" = 0 ]; then
   [ "$tube" = 1 ] && exit 0
   complet=1
 fi
 
-if [ "$complet" = 1 ]; then
-  exec bash ./verifier </dev/null
-fi
 r=0
+if [ "$complet" = 1 ]; then
+  bash ./verifier </dev/null || r=1
+fi
 while read -r base sha nom; do
   [ -n "$sha" ] || continue
   echo "== Envoi de $nom : plage ${base%"${base#???????}"}..${sha%"${sha#???????}"}"

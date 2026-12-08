@@ -10,11 +10,15 @@
 #   ./verifier --plage BASE TIP
 #                         envoi d'une autre branche que la principale (pre-push) : les fichiers
 #                         ajoutés, modifiés ou changés de type entre BASE et TIP, lus dans TIP ;
-#                         les secrets des lignes ajoutées par chaque commit de la plage ; les
-#                         termes interdits de chaque commit ; CONTRAT.md s'il est dans la plage ;
+#                         ceux de chaque commit de la plage, lus à ce commit, une fusion contre
+#                         son premier parent : chemins interdits, données, poids, secrets des
+#                         lignes ajoutées, termes interdits (lignes des fichiers de code : TIP
+#                         seul) ; CONTRAT.md s'il est dans la plage ;
 #                         puis les tests des modules touchés, comme --rapide, si TIP est HEAD
 #                         (sinon : avertissement, la CI de la branche les joue).
 #                         Taille du diff non rejouée : pre-commit l'a jugée commit par commit.
+#                         BASE : un commit, ou l'arbre vide (branche sans base commune) : tout le
+#                         contenu de TIP, et tous ses commits.
 #                         Branche qui décide du blocage des tests : VERIFIER_BRANCHE, à défaut
 #                         la branche courante.
 #   ./verifier            envoi de la branche principale (pre-push) : tout le dépôt, tous les tests.
@@ -65,8 +69,12 @@ case "${1:-}" in
   --rapide) MODE=rapide ;;
   --fusion) MODE=fusion ;;
   --plage) MODE=plage
-    BASE=$(git rev-parse -q --verify "${2:-}^{commit}") || usage
-    TIP=$(git rev-parse -q --verify "${3:-}^{commit}") || usage ;;
+    # BASE : un commit, ou un arbre ; commits de la plage : BASE..TIP, ou tous ceux de TIP.
+    REVS=commit
+    BASE=$(git rev-parse -q --verify "${2:-}^{commit}" 2>/dev/null) ||
+      { REVS=; BASE=$(git rev-parse -q --verify "${2:-}^{tree}"); } || usage
+    TIP=$(git rev-parse -q --verify "${3:-}^{commit}") || usage
+    REVS=${REVS:+$BASE..}$TIP ;;
   "") ;;
   *) usage ;;
 esac
@@ -93,12 +101,20 @@ outil_absent() {
 diff_controle() {
   if [ "$MODE" = plage ]; then git diff "$@" "$BASE" "$TIP"; else git diff --cached "$@"; fi
 }
-# Diff dont on lit les lignes ajoutées : celui de diff_controle, plus en plage celui de chaque
-# commit de BASE..TIP.
+# Diff dont on lit les lignes ajoutées, fichiers marqués binaires compris (--text) : celui de
+# diff_controle, plus en plage celui de chaque commit, une fusion contre son premier parent.
 diff_ajouts() {
-  local opts="-U0 --diff-filter=ACMRT --no-color --no-ext-diff --no-textconv"
+  local opts="-U0 --text --diff-filter=ACMRT --no-color --no-ext-diff --no-textconv" m
   diff_controle $opts
-  if [ "$MODE" = plage ]; then git log -p --format= $opts "$BASE..$TIP"; fi
+  [ "$MODE" = plage ] || return 0
+  git log -p --root --no-merges --format= $opts "$REVS"
+  for m in $(git rev-list --merges "$REVS"); do git diff $opts "$m^1" "$m"; done
+}
+# Plage : sortie --raw -z des fichiers de chaque commit, chacun précédé de son sha.
+raw_commits() {
+  local raw="-z --raw --no-abbrev --no-renames --diff-filter=ACMRT" m
+  git log --root --no-merges --format=%H $raw "$REVS"
+  for m in $(git rev-list --merges "$REVS"); do printf '%s\0' "$m"; git diff-tree -r $raw "$m^1" "$m"; done
 }
 
 # Fichiers à contrôler : indexés (rapide), ajoutés, modifiés ou changés de type dans la plage
@@ -143,22 +159,61 @@ for chemin in sys.argv[2:]:
 PYEOF
 }
 
-etape "Fichiers interdits : secrets, sorties, dépendances, données"
-for f in ${fichiers[@]+"${fichiers[@]}"}; do
-  if [[ "$f" =~ $INTERDITS ]] && ! [[ "$f" =~ $AUTORISES ]]; then
-    echec "$f : secret, sortie ou dépendance, à retirer de git (.gitignore)"
-  elif [[ "$f" =~ $RE_DONNEES ]] && ! est_livre "$f"; then
-    echec "$f : fichier de données. Hors de git, ou déclaré « livre » dans .gitattributes"
+# Plage : fichiers de chaque commit, une fois par (blob, chemin), sauf ceux déjà lus dans TIP :
+# chemin, blob et commit court dans pc_chemin, pc_blob, pc_commit.
+pc_chemin=() pc_blob=() pc_commit=()
+if [ "$MODE" = plage ]; then
+  vus=$'\n' quand= meta=
+  while IFS= read -r -d '' jeton; do
+    if [ -z "$meta" ]; then
+      jeton=${jeton#$'\n'}
+      case $jeton in :*) meta=$jeton ;; *) quand=${jeton:0:7} ;; esac
+      continue
+    fi
+    blob=${meta#* * * }; blob=${blob%% *}; meta=
+    case $vus in *$'\n'"$blob $jeton"$'\n'*) continue ;; esac
+    vus="$vus$blob $jeton"$'\n'
+    [ "$quand" = TIP ] && continue
+    pc_chemin+=("$jeton"); pc_blob+=("$blob"); pc_commit+=("$quand")
+  done < <(printf 'TIP\0'; git diff --raw -z --no-abbrev --no-renames --diff-filter=ACMRT "$BASE" "$TIP"; raw_commits)
+fi
+
+# Chemin $1 interdit ou de données ; $2 : précision ajoutée au chemin dans le message.
+juger_nom() {
+  if [[ "$1" =~ $INTERDITS ]] && ! [[ "$1" =~ $AUTORISES ]]; then
+    echec "$1$2 : secret, sortie ou dépendance, à retirer de git (.gitignore)"
+  elif [[ "$1" =~ $RE_DONNEES ]] && ! est_livre "$1"; then
+    echec "$1$2 : fichier de données. Hors de git, ou déclaré « livre » dans .gitattributes"
   fi
+}
+# Fichier $1 de $2 octets ; $3 : précision ajoutée au chemin dans le message.
+juger_poids() {
+  if [ "$2" -gt "$PLAFOND_OCTETS" ] && ! est_livre "$1"; then
+    echec "$1$3 : $2 octets. Fichier produit ? Sinon, le déclarer « livre » dans .gitattributes"
+  fi
+}
+
+etape "Fichiers interdits : secrets, sorties, dépendances, données"
+noms=$'\n'
+for f in ${fichiers[@]+"${fichiers[@]}"}; do juger_nom "$f" ""; noms="$noms$f"$'\n'; done
+i=0
+while [ $i -lt ${#pc_chemin[@]} ]; do
+  f=${pc_chemin[$i]}
+  case $noms in *$'\n'"$f"$'\n'*) ;; *) juger_nom "$f" " (commit ${pc_commit[$i]})"; noms="$noms$f"$'\n' ;; esac
+  i=$((i + 1))
 done
 
 etape "Poids des fichiers"
 for f in ${fichiers[@]+"${fichiers[@]}"}; do
-  octets=$(contenu "$f" | wc -c | tr -d ' ')
-  if [ "$octets" -gt "$PLAFOND_OCTETS" ] && ! est_livre "$f"; then
-    echec "$f : $octets octets. Fichier produit ? Sinon, le déclarer « livre » dans .gitattributes"
-  fi
+  juger_poids "$f" "$(contenu "$f" | wc -c | tr -d ' ')" ""
 done
+if [ ${#pc_blob[@]} -gt 0 ]; then
+  i=0
+  while read -r octets; do
+    case $octets in ""|*[!0-9]*) ;; *) juger_poids "${pc_chemin[$i]}" "$octets" " (commit ${pc_commit[$i]})" ;; esac
+    i=$((i + 1))
+  done < <(printf '%s\n' "${pc_blob[@]}" | git cat-file --batch-check='%(objectsize)')
+fi
 
 etape "Taille des fichiers de code (plafond $PLAFOND_LIGNES, limite dure $LIMITE_DURE_LIGNES)"
 for f in ${fichiers[@]+"${fichiers[@]}"}; do
@@ -174,7 +229,7 @@ done
 
 etape "Secrets en clair"
 if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
-  trouve=$(diff_ajouts | grep -E '^\+[^+]' | grep -En "$SECRETS" | head -5)
+  trouve=$(diff_ajouts | grep -aE '^\+[^+]' | grep -aEn "$SECRETS" | head -5)
   [ -n "$trouve" ] && echec "secret probable dans les lignes ajoutées :" && echo "$trouve" | sed 's/^/         /'
 else
   for f in ${fichiers[@]+"${fichiers[@]}"}; do

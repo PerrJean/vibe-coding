@@ -13,10 +13,12 @@ le contrôle ne se tait jamais. Les messages nomment les fichiers, jamais les te
 --index : le contenu indexé, celui qui entre dans le dépôt (pre-commit).
 --disque : les fichiers suivis, tels qu'ils sont sur le disque.
 --plage BASE TIP : les fichiers ajoutés, modifiés ou changés de type entre BASE et TIP, lus dans
-TIP, et ceux de chaque commit de BASE..TIP, lus à ce commit (pre-push). BASE et TIP sont des
-commits ; git les reçoit après --end-of-options (git 2.24 et suivants).
+TIP, et ceux de chaque commit de BASE..TIP, lus à ce commit, une fusion contre son premier parent
+(pre-push). TIP est un commit ; BASE, un commit ou un arbre : avec l'arbre vide (branche sans base
+commune), les commits de la plage sont tous ceux de TIP. git les reçoit après --end-of-options
+(git 2.24 et suivants).
 --auteur : refuse aussi une identité dont le nom ou l'adresse contient un terme : l'auteur du
-commit à venir, ou l'auteur et le validateur de chaque commit de BASE..TIP (--plage).
+commit à venir, ou l'auteur et le validateur de chaque commit de la plage (--plage).
 Les chemins sont lus dans git, jamais reçus en argument. Un échec de git refuse :
 aucun fichier n'est sauté en silence.
 """
@@ -41,11 +43,22 @@ def fin_options():
     return []
 
 
-def commit(nom):
-    """Sha du commit nommé, ou RuntimeError : un nom d'option n'est jamais passé à git."""
+def objet(nom, genre):
+    """Sha de l'objet nommé, du genre donné (commit, tree), ou RuntimeError.
+    Un nom d'option n'est jamais passé à git."""
     if nom.startswith("-"):
-        raise RuntimeError(f"commit invalide : {nom}")
-    return git("rev-parse", "-q", "--verify", f"{nom}^{{commit}}").decode().strip()
+        raise RuntimeError(f"{genre} invalide : {nom}")
+    return git("rev-parse", "-q", "--verify", f"{nom}^{{{genre}}}").decode().strip()
+
+
+def plage_git(base, tip):
+    """(base, tip, révisions de la plage) : base commit, ou arbre (tous les commits de TIP)."""
+    tip = objet(tip, "commit")
+    try:
+        base = objet(base, "commit")
+    except RuntimeError:
+        return objet(base, "tree"), tip, tip
+    return base, tip, f"{base}..{tip}"
 
 
 def blobs(sortie, quand):
@@ -56,12 +69,17 @@ def blobs(sortie, quand):
             yield brut.decode("utf-8", "replace"), meta.split()[3].decode(), quand
 
 
-def fichiers_plage(base, tip):
-    """(chemin, sha, quand) des fichiers de BASE..TIP lus dans TIP, puis de chaque commit."""
+def fichiers_plage(base, tip, revs):
+    """(chemin, sha, quand) des fichiers de la plage lus dans TIP, puis de chaque commit, une
+    fusion contre son premier parent."""
     fin, raw = fin_options(), ["--raw", "-z", "--no-abbrev", "--no-renames", "--diff-filter=ACMRT"]
     yield from blobs(git("diff", *raw, *fin, base, tip), "")
-    for c in git("rev-list", *fin, f"{base}..{tip}").decode().split():
-        sortie = git("diff-tree", "-r", "--root", "--no-commit-id", *raw, c)
+    for ligne in git("rev-list", "--parents", *fin, revs).decode().splitlines():
+        c, *parents = ligne.split()
+        if parents:
+            sortie = git("diff-tree", "-r", *raw, parents[0], c)
+        else:
+            sortie = git("diff-tree", "-r", "--root", "--no-commit-id", *raw, c)
         yield from blobs(sortie, f" (commit {c[:7]})")
 
 
@@ -106,8 +124,7 @@ def identites(mode, plage):
     if mode != "--plage":
         yield "auteur du commit (git config user.name / user.email)", git("var", "GIT_AUTHOR_IDENT")
         return
-    plage_log = f"{plage[0]}..{plage[1]}"
-    sortie = git("log", "-z", "--format=%h%n%an <%ae>%n%cn <%ce>", *fin_options(), plage_log)
+    sortie = git("log", "-z", "--format=%h%n%an <%ae>%n%cn <%ce>", *fin_options(), plage[2])
     for bloc in (b for b in sortie.split(b"\0") if b):
         sha, auteur, validateur = (bloc.split(b"\n", 2) + [b"", b""])[:3]
         yield f"auteur du commit {sha.decode()}", auteur
@@ -144,7 +161,7 @@ def main(argv):
     fautes = []
     try:
         if mode == "--plage":
-            plage = [commit(nom) for nom in plage]
+            plage = plage_git(*plage)
         for chemin, texte in contenus(mode, plage):
             if m.search(texte):
                 fautes.append(chemin)
