@@ -341,3 +341,8 @@ Après la fusion de 0018 (a) (656a8d4), le 2026-12-08 : points 1.3, 2, 3, 5, 6 e
   places, commun au poste, ne se règle plus en tête de `./verifier` de chaque projet (deux
   projets pourraient en déclarer deux différents pour les mêmes places) : il se lit dans le
   dossier des places, 1 par défaut, modifiable à la main. Point 1.3 et critère V11.
+- 2026-12-08, l'auteur du dépôt, à la passation de vague : décisions prises hors spec « Valider
+  tout » (dossier `~/.config/vibe-coding/places`, `VIBE_PLACES`, code 75 ; la place suit la
+  commande ; tests lents jamais lancés en `--rapide` ni en `--plage` ; `--rapide` sous le verrou
+  pendant une fusion en conflit). Écarts K3 (118 s sur le poste pour 60 s, 15 s en CI) et V10
+  (5,4 s en CI pour 5 s) : « Accepter, noter », revus à l'essai au projet A.

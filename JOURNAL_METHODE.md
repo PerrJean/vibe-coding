@@ -46,3 +46,44 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Vérification : test de l'outil 3,7 s ; CI de la branche citée dans le message « prêt ».
 - Allers-retours avec l'auteur : lieu du journal de ce dépôt ×2.
 - Signaux atteints : aucun.
+
+### 2026-12-08 — Vague de la session maître : vérification, coût des chantiers, retours du projet A
+
+- Méthode : une session maître a coordonné des sessions à part (0033, 0034, 0035, 0030,
+  0031, 0024) et mené elle-même 0018 (a) par sous-agents ; chaque branche fusionnée par
+  `git merge --no-ff` après relecture du diff et CI verte. Les retours du projet A sont arrivés
+  par messages collés par l'auteur, pas par `outils/lire_projets.py`.
+- Retours du projet A : budget d'écran muet par lien (construire-ecran 1.3), installation qui
+  rejouait la suite complète (0035), coût des chantiers sous-évalué de moitié ou plus quand seuls
+  les sous-agents comptaient (0034), tests lents et verrou disputé (0033).
+- Erreurs relevées : 0018 (a) a remplacé un contrôle complet sans dire ce qu'il garantissait,
+  quatre revues NE PASSE PAS (E-78) ; 0033 a mené cinq mécanismes d'un bloc, en 22 commits ;
+  le dépôt compte 7 CI rouges sur la journée ; une fiche close avant son essai (0030), rouverte.
+
+#### Bloc de vague
+- Lu : projet A, par ses retours collés (constats 1 à 8 du 2026-12-08) ; `outils/lire_projets.py`
+  non lancé, à la demande de l'auteur.
+- Constats :
+  - majeur | vérification | 0018 (a) : coût 1661 pour 90 estimés, ×18,46, sous-agents seuls
+    (`registre/0018`, somme des compteurs du harnais) | contrôle remplacé sans liste
+    d'équivalence, trois mécanismes d'un bloc | skill chantier 1.4, à l'essai (0036) | aucun
+  - majeur | vérification | 0033 : 22 commits sur sa branche (`git rev-list --count
+    --no-merges main..origin/chantier/0033`, avant fusion), 1 936 998 tokens en sous-agents |
+    cinq mécanismes d'un bloc, défauts propres à la CI vus seulement en CI | cas d'essai de
+    0036 | garde-fou : un tour de revue de plus, puis fiche à part (non déclenché)
+  - mineur | mesure des coûts | 0025 recomptée de 543 à 668 en comptant sa session | la
+    convention ne disait pas quels compteurs | `outils/cout_chantier.py` (0034) | aucun
+- Fiches closes : 0018 (a), estimé 90, réel 1661 partiel (session maître non comptée, hors écart
+  médian) ; 0025, estimé 50, réel 668 (recompte de 0034), ×13,36.
+- Vérification et CI : 18 fusions dans main ce jour (`git log --merges --first-parent
+  --since=2026-12-08T00:00 main`) ; `verifier-depot` 55 passages dont 7 rouges,
+  `verifier-macos` 10 dont 0 rouge (`gh run list --created 2026-12-08`).
+- Allers-retours : partie (b) de 0018 inscrite puis sortie vers 0033 ; fiche 0030 close puis
+  rouverte jusqu'à son essai.
+- Leçons : un contrôle allégé se spécifie par ce qu'il garantissait ; un chantier de plus de
+  deux mécanismes se découpe avant le code ; un coût de chantier compte la session qui le mène.
+- Fiches ouvertes : 0036 (en cours jusqu'à son essai).
+- Correctifs livrés : `./verifier --plage` et crochets légers (0018 a) ; niveaux de
+  vérification et verrou du poste (0033) ; relevé du coût (0034) ; skill chantier 1.4 et 1.5 ;
+  skill architecte (0030) ; construire-ecran 1.3. Mesure : à l'essai au projet A, après sa
+  migration.
