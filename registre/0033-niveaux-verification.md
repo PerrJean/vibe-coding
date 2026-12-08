@@ -207,8 +207,8 @@ Test Flakiness ».
 
 ## Reste
 
-- Validation de la spec par l'auteur.
-- Code après la fusion de 0018 (a) dans la principale.
+- Tests, code, revue et clôture : après la fusion de 0018 (a) dans la principale, qui modifie
+  les mêmes fichiers. Puis l'essai au projet A à sa migration.
 
 ## Tranché
 
@@ -224,3 +224,5 @@ Test Flakiness ».
     projet A le confirme avant la clôture.
   - Q4, fusion sur la principale : « CI verte de la tête » fusionnée ; `gh` absent ou réseau,
     `--fusion` en local sous le verrou.
+- 2026-12-08, l'auteur du dépôt : spec « Validée ». La question annonçait 19 critères ; le
+  compte (`grep -c -E '^- [VTKR][0-9]+\.'`) en donne 16 : V1 à V10, T1, K1 à K4, R1.
