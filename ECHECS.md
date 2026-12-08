@@ -94,6 +94,7 @@ simplification, règle, ou rien et pourquoi) ; Règle liée.
 | E-73 | 2026-12-08 | vécu, retour du projet A | Playwright lancé sans `PLAYWRIGHT_BROWSERS_PATH` a cherché ses navigateurs sous AppData : 17 échecs factices avant relance. | projet A, Windows | candidate : la variable fixée dans la configuration Playwright du projet ; un seul cas | — |
 | E-74 | 2026-12-08 | vécu, retour du projet A | Une session a lancé des tests de `./verifier` pendant que son crochet de fusion tournait : verrou disputé, premier échec. | projet A | script : registre/0033 (verrou par poste ; le message dit qui tient chaque place) | — |
 | E-75 | 2026-12-08 | vécu, retour du projet A | Sous Windows PowerShell 5.1, `Set-Content -Encoding utf8` ajoute un BOM : deux sujets de commit commencent par un caractère invisible. | projet A, Windows | candidate hors dépôt : réglage du poste (environnement PowerShell 5.1), proposé à l'auteur | — |
+| E-76 | 2026-12-08 | vécu, retour du projet A (constat 8) ; registre/0034 | Le chantier 0049 du projet A coûtait 339 milliers de tokens en sous-agents seuls, 1 721 tout compté avec la session du chantier. La convention disait « relevé dans les compteurs de l'outil » sans dire lesquels, et qu'un chantier mené en session principale n'avait aucun coût mesurable : l'écart médian, ici comme au projet A, ne comptait que les sous-agents. | projet A, ce dépôt (0025, 0030) | script (`modele/outils/cout_chantier.py` : session et sous-agents, mesure partielle marquée, écart médian calculé) | CV-04, CV-05, CV-07, CH-06, CH-36 |
 
 ## Externes
 

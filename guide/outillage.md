@@ -22,6 +22,7 @@ Deux dossiers, deux rôles. [modele/](../modele/) se copie dans chaque projet, �
 | `PASSATION.md` | La note de passation entre sessions (règle 8) |
 | `JOURNAL_METHODE.md` | Le journal de méthode : le récit de chaque vague, fini par son bloc de vague (voir plus bas) |
 | `registre/0000-convention.md` | La convention du registre du projet : un point par fichier, six champs |
+| `outils/cout_chantier.py` | Le relevé du coût d'un chantier, lu dans les transcriptions de Claude Code : `python -I outils/cout_chantier.py --branche chantier/<id>` rend `cout_reel` (entrée, création de cache et sortie, chaque réponse une fois, session et sous-agents), les lectures de cache à part, le coût par rôle et la part de reprise ; `--ecart registre` rend l'écart médian des cinq derniers chantiers clos |
 
 Chaque fichier porte en tête la ligne « Modèle vibe-coding X.Y » : c'est elle qui dit, plus tard, quelle migration appliquer.
 
@@ -110,7 +111,7 @@ Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit d
 ```
 
 - **Un constat** tient sur une sous-ligne de six champs séparés par `|` : le niveau, la famille, le fait et sa mesure avec la commande qui la donne, la cause supposée, le correctif proposé et où il irait, ce que le projet a fait en attendant. `majeur` quand il bloque : envoi ou fusion refusés pour une raison de méthode, verrou, règles qui se contredisent, session arrêtée faute de règle. `mineur` sinon : boucle d'itération trop longue même si elle aboutit, décision prise après coup qui pouvait l'être avant.
-- **Les fiches closes** pendant la vague, avec leur coût estimé, leur coût réel relevé dans les compteurs de l'outil, et l'écart.
+- **Les fiches closes** pendant la vague, avec leur coût estimé, leur coût réel relevé par `outils/cout_chantier.py`, et l'écart.
 - **Les durées** de vérification et de CI sortent d'une commande ou de la CI, avec son numéro.
 - **Les allers-retours** comptent, par sujet, les fois où il a fallu revenir vers l'auteur sur un même point.
 - **Les signaux** d'une boucle trop longue, encore à l'essai : la même commande ou le même test relancé une troisième fois pour le même sujet, un troisième aller-retour sur un même point, un coût réel au-delà du double de l'estimé, une étape au-delà du double de sa durée attendue, une question dont la réponse était dans un fichier du projet, un plafond atteint sans avertissement.

@@ -35,14 +35,24 @@ La fiche commence par :
 | **etape** | une valeur de la liste que ce projet déclare, ci-dessous |
 | **statut** | `ouvert` · `en cours` · `gelé` · `clos AAAA-MM-JJ` · `écarté AAAA-MM-JJ` · `remplacé par NNNN`, toujours écrit, jamais déduit |
 | **cout_estime** | un nombre seul, en milliers de tokens, posé avant de commencer |
-| **cout_reel** | un nombre seul, en milliers de tokens, relevé à la clôture dans les compteurs de l'outil, jamais déclaré par l'agent |
+| **cout_reel** | un nombre seul, en milliers de tokens, relevé à la clôture par `outils/cout_chantier.py`, jamais déclaré par l'agent : entrée, création de cache et sortie, chaque réponse comptée une fois, sur la session du chantier et tous ses sous-agents ; les lectures de cache à part |
 | **modele** | l'identifiant exact (`claude-opus-5-5`) ; plusieurs séparés par une virgule |
 
 - Une cellule de coût ne porte **qu'un nombre** ; le détail par sous-chantier
   va sous le tableau.
-- `cout_reel` reste vide tant que le point n'est pas clos. Le coût d'un
-  sous-agent se relève par la session qui l'a lancé. Un chantier mené en
-  session principale n'a aucun coût mesurable : il passe par un sous-agent.
+- `cout_reel` reste vide tant que le point n'est pas clos. Un chantier se
+  mène dans sa propre session à part. Mené dans une session maître, il se
+  mesure entre bornes (`--depuis`, `--jusqua`), porte sous le tableau la ligne
+  `Mesure : partielle (session maître)` et sort de l'écart médian. Un
+  chantier clos qu'on ne peut recompter porte `Mesure : non recomptée
+  (<raison>)`.
+- À la clôture, sous le tableau : la sortie de l'outil (total, cache, coût
+  par rôle, part de reprise). Si `cout_reel` dépasse l'estimation corrigée
+  (celle écrite sous le tableau, sinon `cout_estime`), la ligne `Cause de
+  l'écart : <valeur>`, une valeur parmi `défaut évitable par le processus`,
+  `incompréhension`, `périmètre ajouté`, `poste ou outil` ; les deux
+  premières ouvrent une fiche `defaut` de méthode. Durée et allers-retours
+  avec l'auteur : au bloc de vague du journal de méthode.
 - `remplacé par NNNN` marque une règle ou un arbitrage obsolète : on ne
   l'applique plus, on lit le point qui le remplace. Le point remplacé garde
   son fichier.
@@ -65,10 +75,13 @@ siennes, et `etape` ne prend que ces valeurs.
 ## Mesure
 
 **Écart médian** : la médiane de `cout_reel / cout_estime` sur les cinq
-derniers chantiers clos. Il se lit à chaque estimation : `cout_estime` vaut
-l'estimation brute multipliée par lui, et la fiche l'écrit sous son tableau
-avec les cinq ratios. Un lot de n points s'estime point par point. La
-clôture relève le coût par rôle (tests, code, revue) et recalcule l'écart.
+derniers chantiers clos, hors mesures partielles et non recomptées, rendue
+par `outils/cout_chantier.py --ecart registre`. Il se lit à chaque
+estimation : `cout_estime` vaut l'estimation brute multipliée par lui, et la
+fiche colle sous son tableau la sortie de la commande. Un lot de n points
+s'estime point par point. La clôture relève le coût par rôle (spec, tests,
+code, revue, corrections) et la part de reprise par l'outil, et recalcule
+l'écart.
 
 **Recalibrage tous les 30 points clos**, avec cinq chiffres et un arrêt
 possible :
