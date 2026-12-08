@@ -12,7 +12,7 @@ Ces règles s'ajoutent au CLAUDE.md global.
 - Quand un choix se tranche, cherche « à revoir » dans les .md : dans le même commit, mets à jour chaque document qui l'attendait et retire la mention.
 
 ## Code
-- Fichier : 500 lignes au plus, tous langages. Fonction : au-delà de 80 lignes, scinde ou justifie.
+- Fichier de code : 500 lignes au plus, tous langages. Fonction : au-delà de 80 lignes, scinde ou justifie.
 - Sépare récupération des données, calculs et affichage.
 - Connexions, clients et horloge en paramètre. Valeurs métier dans une table de référence.
 - Pas d'abstraction avant le deuxième cas réel. Pas d'option non demandée.
@@ -20,7 +20,7 @@ Ces règles s'ajoutent au CLAUDE.md global.
 - Avant d'écrire un utilitaire, cherche une bibliothèque.
 
 ## Tests
-- Dans tests/. Données anonymisées, réelles ou fictives selon le sujet « données ». Date fixée, ordre explicite. Un test attend une condition, jamais une durée.
+- Dans tests/, jamais dans src/. Données anonymisées, réelles ou fictives selon le sujet « données ». Date fixée, ordre explicite. Un test attend une condition, jamais une durée.
 - Règle métier non tranchée par la donnée : test ignoré marqué ARBITRAGE.
 - Test à données locales ou à secret : nommé dans tests/locaux.txt, que la CI saute. Jamais supprimé.
 
@@ -29,6 +29,6 @@ Ces règles s'ajoutent au CLAUDE.md global.
 - Un contrôle de ./verifier mesure ce que nomme sa décision (même objet, unité, condition) et cite sa fiche.
 
 ## Git
-- Fichier entièrement à toi et suivi : git commit -- <chemins>. Script nouveau, seul dans l'index : git add --chmod=+x <fichier>, git commit sans chemin, puis git ls-files -s <fichier> affiche 100755.
+- Fichier entièrement à toi et suivi : git commit -- <chemins>. Script nouveau, ou fichier dont le mode change : vérifie que l'index ne contient rien d'autre, puis git add --chmod=+x <fichier>, git commit sans chemin, puis git ls-files -s <fichier> affiche 100755.
 - Fusionne avec git merge --no-ff : une avance rapide ne joue aucun hook.
 - Sessions parallèles : lis SESSIONS_PARALLELES.md.

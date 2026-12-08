@@ -16,7 +16,7 @@ L'agent ne devine rien de cette section. Une valeur absente se demande, puis se 
 - Dossier des outils durables : <…>, hors des dossiers que l'application de l'agent redirige
 - Mémoire libre : <commande>
 - Sauvegarde de cette configuration : <…>
-- Modèles de plan et d'exécution (skill chantier) : <…>
+- Modèles (skill chantier) : plan <…>, exécution <…>
 
 ## Avant d'agir
 - Une tâche par demande. Plus de deux fichiers touchés : dis-le d'abord.
@@ -24,7 +24,7 @@ L'agent ne devine rien de cette section. Une valeur absente se demande, puis se 
 - Ce que la donnée ne tranche pas est une question pour moi, jamais une hypothèse.
 
 ## Preuve
-- Avant de déclarer une tâche finie, lance la vérification de ton niveau et colle sa sortie. La suite complète est la CI.
+- Avant de déclarer une tâche finie, lance la vérification de ton niveau et colle sa sortie. La suite complète est la CI, quand le projet en a une.
 - Tout chiffre cité sort d'une commande.
 
 ## Git
@@ -39,7 +39,7 @@ L'agent ne devine rien de cette section. Une valeur absente se demande, puis se 
 
 ## Secrets et données
 - Aucun secret dans le code ni dans git : fichier local ignoré, ou variable d'environnement.
-- Données réelles de personnes : anonymisées dans les tests, absentes de git et des sorties inutiles.
+- Données réelles de personnes : anonymisées dans les tests, absentes de git et des sorties qui n'en ont pas besoin.
 
 ## Fin de session
 - Au-delà de 80 % de contexte : commit, passation, arrêt. En fin de discussion, lance la skill passation.

@@ -85,7 +85,7 @@ L'installateur relie chaque skill (une jonction sous Windows, qui ne demande pas
 
 Le dossier des outils durables compte sous Windows : une application installée depuis un magasin d'applications peut rediriger les écritures dans AppData vers son cache, et un outil installé là disparaît. On le met dans le dossier personnel, hors d'AppData.
 
-La section Modèles, juste après, est facultative : elle sert à la skill chantier pour faire planifier par un modèle et exécuter par un autre.
+La ligne des modèles, à la fin de la section, est facultative : elle sert à la skill chantier pour faire planifier par un modèle et exécuter par un autre.
 
 ## Ouvrir un projet avec le modèle
 

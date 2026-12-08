@@ -142,19 +142,27 @@ la session : global 387, modele 333.
 `wc -w global/CLAUDE.md modele/CLAUDE.md`, sur la branche `chantier/0039` :
 
 ```
- 387 global/CLAUDE.md
- 349 modele/CLAUDE.md
- 736 total
+ 396 global/CLAUDE.md
+ 365 modele/CLAUDE.md
+ 761 total
 ```
 
 Hors budget : `modele/SESSIONS_PARALLELES.md` 136 mots, lu à la demande. Le `CLAUDE.md` du dépôt
 passe de 862 à 901 mots avec G-24 et G-25 (`wc -w`), sans budget fixé ; dans ce dépôt, ces deux
 règles étaient déjà chargées par le `CLAUDE.md` global. Mots toujours chargés dans un projet du
-modèle, les deux fichiers : 1 503 avant, 736 après. Marge : 13 mots pour `global/CLAUDE.md`, 51
+modèle, les deux fichiers : 1 503 avant, 761 après. Marge : 4 mots pour `global/CLAUDE.md`, 35
 pour `modele/CLAUDE.md` ; une règle qui entre en fait sortir une autre.
 
 L'inventaire de 0032 n'est pas réécrit ligne à ligne : il reste le relevé de `95a32fa`, et son
 « Reste » renvoie à cette fiche, qui donne la destination de chaque règle G et M.
+
+Revue (sous-agent neuf, diff contre la spec) : premier tour NE PASSE PAS, trois écarts
+bloquants corrigés : G-14 avait perdu le cas « fichier dont le mode change » et la vérification
+de l'index ; `guide/outillage.md` citait encore la section « Modèles » ; `guide/migration.md`
+renvoyait à `registre/`. Remarques reprises : « quand le projet en a une » (G-10), « qui n'en ont
+pas besoin » (G-22), « jamais dans src/ » (M-19), « Fichier de code » (M-11), la forme de la ligne
+des modèles, et le CHANGELOG sur les exemples repris. Non reprises : « Tranché » de M-02, « de
+ligne de commande » de G-19 (même sens, budget).
 
 ## Reste
 
@@ -168,6 +176,8 @@ L'inventaire de 0032 n'est pas réécrit ligne à ligne : il reste le relevé de
   session maître » répètent M-32 et M-33 ; elles peuvent renvoyer au `SESSIONS_PARALLELES.md` du
   projet quand il existe.
 - Lot 2 de 0032 (`git config merge.ff false`) : M-31 sortira de `modele/CLAUDE.md` ce jour-là.
+- `guide/plus-loin.md`, ligne 34 (hors périmètre) : « L'agent la propose en fin de tâche » ne
+  repose plus sur une règle depuis la sortie de G-23 ; à reformuler en conseil.
 - `~/.claude/CLAUDE.md` du poste : non modifié par ce chantier ; ce qui peut y changer est dit à
   la session maître et dans `guide/migration.md`.
 
