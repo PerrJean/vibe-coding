@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | 50 | | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-08` | 50 | 543 | `claude-opus-5-5` |
 
 Inscrit le 2026-12-07 à la demande de l'auteur du dépôt, sans être lancé. Écart médian non
 calculable : aucun chantier clos chiffré au registre.
@@ -84,6 +84,39 @@ Critères d'acceptation :
    suivait le numéro passe au paragraphe suivant). Le contrôle joué sur cette branche passe.
 8. **Doc** : `CHANGELOG.md` (À paraître) décrit le contrôle et cite les quatre skills ;
    `guide/outillage.md` dit la ligne `Version`, la règle d'incrément et où joue le contrôle.
+
+## Clôture (2026-12-08)
+
+Coût réel 543 (milliers de tokens), somme des compteurs `subagent_tokens` du harnais, cinq
+lancements : tests 212 (27 tests, puis 4 de plus après la revue), code 88, revue 243 (deux tours).
+Commande : `python -c "print(sum([96156,115418,88392,115577,127110]))"`, 542653. Écart 543 / 50 =
+×10,85 ; écart médian recalculé sur les chantiers clos chiffrés du registre : ×10,85, ce chantier
+seul (aucun autre clos n'a de `cout_reel`). Modèle de plan et d'exécution : le courant, aucune
+remontée.
+
+Fait : `outils/controler_versions_skills.py` (263 lignes) et ses 30 tests ; job `versions` de
+`verifier-depot` ; `.githooks/pre-push` ; ligne `Version` alignée dans les neuf skills
+(audit-qualite 1.0, chercher-l-existant 1.0, construire-ecran 1.1, revue-ecran 1.1) ; CHANGELOG et
+`guide/outillage.md`. Revue : NE PASSE PAS au premier tour (faux refus au pre-push de `main` après
+deux fusions empilées sur la même skill, reproduit ; quatre cassures invisibles aux tests), PASSE
+au second. Le pre-push de `main` contrôle désormais chaque commit de premier parent contre son
+premier parent ; `origin/main` absente (premier envoi) : contrôle sauté et dit.
+
+## Reste
+
+- Une base mal formée (`Version 1.0. Texte`) compte comme sans version : toute version est
+  acceptée. Ne se reproduit plus, le critère 1 refusant toute tête mal formée.
+- Une branche antérieure envoyée depuis un worktree qui a le script est refusée par la forme
+  sans le conseil « intégrer main ».
+- Pre-push : un envoi forcé de `main` dont le SHA distant est inconnu en local n'est pas contrôlé,
+  sans le dire ; un `origin/main` local en retard peut faire refuser à tort une branche qui a
+  intégré un `main` local non envoyé (deux pas). La CI rattrape le premier, le second est rare.
+- Le contrôle ne joue au `pre-push` du poste qu'une fois la branche fusionnée : le hook lu est
+  celui du dossier principal.
+- Les branches ouvertes qui touchent une skill sans monter sa version seront refusées par la CI
+  dès qu'elles auront intégré `main`.
+- À tester : la mesure promise (refus du contrôle et corrections avant fusion, sur les dix
+  fusions suivantes).
 
 ## Tranché
 
