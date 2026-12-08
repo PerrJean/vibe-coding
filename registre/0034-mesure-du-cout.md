@@ -217,3 +217,11 @@ Hors spec : `modele/verifier` dit encore « le relever dans les compteurs de l'o
 chantier clos sans coût, et `outils/tester_verifier.sh` attend ce message ; le garde-fou CH-50 de
 la skill chantier dit encore « relevé au harnais ». Fichiers et section tenus par le chantier
 0033 : à reprendre après sa fusion (« Reste »).
+
+## Tranché
+
+- 2026-12-08, l'auteur du dépôt : spec validée telle qu'au commit 18fc699.
+- 2026-12-08, l'auteur du dépôt : la ligne « Cause de l'écart » ne s'écrit que si `cout_reel`
+  dépasse l'estimation corrigée.
+- 2026-12-08, l'auteur du dépôt : le message de `modele/verifier`, son test et le garde-fou CH-50
+  de la skill chantier vont au « Reste », repris après la fusion de 0033.
