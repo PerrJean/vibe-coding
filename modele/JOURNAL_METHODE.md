@@ -1,6 +1,6 @@
 # Journal de méthode : <projet>
 
-Modèle vibe-coding 4.5
+Modèle vibe-coding 4.6
 
 Le récit de la méthode, vague après vague : ce qui a été fait, les retours, les erreurs et leur correction. Une section par vague sous « Vagues », la plus récente en bas, titrée `### <AAAA-MM-JJ> — <sujet de la vague>`. Un défaut de méthode ne se corrige pas dans le projet : il s'écrit ici en constat.
 

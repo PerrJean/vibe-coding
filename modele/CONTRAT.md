@@ -1,6 +1,6 @@
 # Contrat : <projet>
 
-Modèle vibe-coding 4.5
+Modèle vibe-coding 4.6
 
 Cent lignes au plus. Au-delà, découper en plusieurs outils qui se passent des fichiers.
 
