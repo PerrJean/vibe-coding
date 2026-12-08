@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Teste les crochets de modele/.githooks/ sur les critères de plage du second et du troisième
-# tour de registre/0018 : C10 à C14 et C16 à C24, dans un projet jetable tiré de modele/,
+# Teste les crochets de modele/.githooks/ sur les critères de plage du second au quatrième
+# tour de registre/0018 : C10 à C14 et C16 à C27, dans un projet jetable tiré de modele/,
 # crochets actifs, avec un dépôt distant nu local (origin). Les autres critères sont dans
 # outils/tester_crochets.sh ; l'outillage commun (faux node, faux gh, projet jetable, aides) dans
 # outils/crochets_commun.sh.
@@ -202,6 +202,68 @@ refuse "C24 : commit refusé (--rapide)" c24-commit
 verifie "C24 : le refus du commit nomme un secret" dit c24-commit "secret probable"
 git reset -q --hard
 git checkout -q main
+
+echo "== C25 : ligne ajoutée dont le contenu commence par « + », avec un secret"
+# Valeurs fictives, construites ici : le littéral n'entre pas dans le dépôt.
+MDP_PLUS=$(printf '+ %s%s = "%s"' pass word abcdefgh12345678)
+GHP_PLUS=$(printf '+%s%s_%s' g hp ABCDEFGHIJabcdefghij0123456789KLMNOP)
+selon_secrets() { ( eval "$(grep '^SECRETS=' verifier)"; printf '%s\n' "$1" | grep -qE "$SECRETS" ); }
+ajout_double_plus() { git diff --cached -U0 --no-color | grep -qxF -- "+$1"; }
+# $2 tenant la ligne $3 : envoi de travail/$1 (commit sans crochets), puis commit crochets actifs.
+secret_plus() {
+  git checkout -q -b "travail/$1" origin/main
+  printf '%s\n' "$3" > "$2"; git add "$2"
+  verifie "préalable : $2, la ligne correspond à SECRETS de ./verifier" selon_secrets "$3"
+  verifie "préalable : $2, ligne ajoutée « ++… » dans le diff" ajout_double_plus "$3"
+  sans_crochets commit -qm "$2 avec une ligne « + », poste sans crochets"
+  operation "$1" git push origin "travail/$1"
+  refuse "C25 : $2 : poussée refusée" "$1"
+  verifie "C25 : $2 : le refus nomme un secret" dit "$1" "secret probable"
+  git checkout -q -b "travail/$1-commit" origin/main
+  printf '%s\n' "$3" > "$2"; git add "$2"
+  operation "$1-commit" git commit -qm "$2 avec une ligne « + »"
+  refuse "C25 : $2 : commit refusé (--rapide)" "$1-commit"
+  verifie "C25 : $2 : le refus du commit nomme un secret" dit "$1-commit" "secret probable"
+  git reset -q --hard
+}
+secret_plus c25-notes notes.md "$MDP_PLUS"
+secret_plus c25-patch correctif.patch "$GHP_PLUS"
+git checkout -q main
+
+echo "== C26 : .env et fichier trop lourd introduits par la résolution d'une fusion, retirés ensuite"
+dans_fusion_seule_f() { # fichier présent dans la fusion HEAD, absent de ses deux parents
+  est_fusion && git cat-file -e "HEAD:$1" 2>/dev/null &&
+    ! git cat-file -e "HEAD^1:$1" 2>/dev/null && ! git cat-file -e "HEAD^2:$1" 2>/dev/null
+}
+git checkout -q -b travail/c26-cote origin/main; modifier cote.txt c26
+git checkout -q -b travail/c26 origin/main; modifier src/alpha.mjs "// c26"
+sans_crochets merge --no-ff --no-commit travail/c26-cote
+cp "$tmp/env" .env; cp "$tmp/lourd" lourd.txt; git add -f .env lourd.txt
+sans_crochets commit -qm "fusion de travail/c26-cote, résolution fautive, poste sans crochets"
+verifie "préalable : .env dans la fusion seule" dans_fusion_seule_f .env
+verifie "préalable : lourd.txt dans la fusion seule" dans_fusion_seule_f lourd.txt
+fusion_c26=$(git rev-parse HEAD | cut -c1-7)
+git rm -q .env lourd.txt
+committer ".env et lourd.txt retirés"
+verifie "préalable : .env et lourd.txt absents de TIP" \
+  eval '! git cat-file -e HEAD:.env 2>/dev/null && ! git cat-file -e HEAD:lourd.txt 2>/dev/null'
+operation c26 git push origin travail/c26
+refuse "C26 : poussée refusée" c26
+verifie "C26 : le refus nomme .env (commit $fusion_c26)" dit c26 ".env (commit $fusion_c26)"
+verifie "C26 : le refus nomme lourd.txt (commit $fusion_c26)" dit c26 "lourd.txt (commit $fusion_c26)"
+git checkout -q main
+
+echo "== C27 : envoi vers main d'une réf. locale tapée avec des espaces (HEAD@{1 minute ago})"
+# Pre-push appelé comme par Git : la ligne $1 passée par un tube.
+pre_push_tube() { printf '%s\n' "$1" | bash .githooks/pre-push origin "$tmp/distant.git"; }
+operation c27-temoin pre_push_tube "refs/heads/main $(git rev-parse main) refs/heads/main $(distant main)"
+accepte "préalable : ligne ordinaire vers main, par un tube : envoi accepté" c27-temoin
+journal "préalable : ligne ordinaire vers main : tous les tests lancés" c27-temoin tous_recus c27-temoin
+operation c27 pre_push_tube "HEAD@{1 minute ago} $(git rev-parse main) refs/heads/main $(distant main)"
+accepte "C27 : envoi accepté" c27
+verifie "C27 : vérification complète jouée" dit c27 "== Résultat (complet"
+journal "C27 : tous les tests lancés" c27 tous_recus c27
+verifie "C27 : aucune plage (ni « minute », ni autre)" tait c27 "== Envoi de"
 
 # En dernier : tant que le comportement manque, l'envoi est accepté et avance origin/main.
 echo "== C22 : git push origin main b, b portant un secret absent du disque et de main"
