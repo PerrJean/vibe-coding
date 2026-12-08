@@ -2,59 +2,55 @@
 
     python carte.py [--racine DIR] [--blocs FICHIER] [--plafond-lignes N] [--seuil P] [--json]
 
-Fichiers lus, sous la racine (défaut : dossier courant) et jamais au-delà, liens exclus : ceux
-de « git ls-files » si un dépôt y suit des fichiers, sinon ceux du disque hors dossiers cachés
-et node_modules. Lignes : nombre de « \\n ». Blocs : blocs.json à la racine s'il existe ;
-sinon un bloc par dossier de premier niveau, plus « racine » pour ses fichiers, sans budget.
-Seuil d'alerte par défaut : 80 (%). --plafond-lignes prime sur plafond_lignes.
+Fichiers lus, sous la racine (défaut : dossier courant) : ceux de « git ls-files » si un dépôt
+y suit des fichiers (source « git »), sinon ceux du disque hors dossiers cachés et
+node_modules (source « disque »). Un fichier dont le chemin réel sort de la racine (lien,
+jonction) est écarté. Lignes : nombre de « \\n ». Un fichier binaire (octet nul dans ses 8
+premiers Ko) compte ses octets, 0 ligne, et n'est pas confronté au plafond.
+Blocs : blocs.json à la racine s'il existe ; sinon un bloc par dossier de premier niveau, plus
+« racine » pour ses fichiers, sans budget. Seuil d'alerte par défaut : 80 (%).
+--plafond-lignes prime sur plafond_lignes. Imports : voir l'en-tête de imports.py, à côté.
 
 Fichier des blocs, JSON ; tout champ est facultatif sauf nom et chemins :
     {"plafond_lignes": 500,
      "blocs": [{"nom": "accueil", "role": "écran d'accueil", "chemins": ["app/accueil/**"],
                 "lignes": 1500, "octets": 100000, "compression": "gzip",
                 "depend_de": ["commun"]}]}
-- plafond_lignes : lignes au plus par fichier. role : une phrase.
+- plafond_lignes : lignes au plus par fichier. nom : unique. role : une phrase.
 - chemins : motifs relatifs à la racine, en « / » : « * » sans « / », « ** » pour tout
   sous-dossier, « ? » pour un caractère, « dossier/ » pour tout le dossier. Un fichier va au
   premier bloc dont un motif le couvre.
 - lignes, octets : budgets du bloc, entiers positifs ; compression « gzip » : octets mesurés
   sur le contenu concaténé puis compressé.
-- depend_de : blocs que ce bloc peut importer ; tout autre import est « hors du sens déclaré ».
+- depend_de : blocs existants que ce bloc peut importer ; tout autre import est « hors du sens
+  déclaré ».
 
-Sortie : une page (blocs du plus fort pourcentage au plus faible, les cinq mesures les plus
-proches de leur budget, hors carte, dépendances hors du sens déclaré, doublons de six lignes) ;
---json rend les mêmes données. Codes : 0 carte rendue, quels que soient les pourcentages ;
-2 erreur d'usage (racine absente, JSON illisible, bloc mal formé).
+Sortie : une page (source et nombre de fichiers, blocs du plus fort pourcentage au plus
+faible, les cinq mesures les plus proches de leur budget, hors carte, dépendances hors du sens
+déclaré, doublons de six lignes ; une fenêtre présente dans plus de 10 fichiers est ignorée).
+--json rend les mêmes données : blocs, plus_proches, hors_carte, dependances, doublons,
+sans_blocs, fichiers, plafond_lignes, seuil, source.
+Codes : 0 carte rendue, quels que soient les pourcentages ; 2 erreur d'usage (racine absente,
+JSON illisible, bloc mal formé, nom en double, depend_de inconnu, seuil négatif).
 """
 import argparse
-import bisect
 import json
 import os
-import posixpath
 import re
 import subprocess
 import sys
 import zlib
 
+ICI = os.path.dirname(os.path.abspath(__file__))
+if ICI not in sys.path:
+    sys.path.insert(0, ICI)
+from imports import analyser  # noqa: E402
+
 DEPASSE, ALERTE, OK, SANS = "dépassé", "alerte", "ok", "sans budget"
 BUDGETS = ("lignes", "octets")
-FENETRE, FENETRE_CARACTERES = 6, 120
-EXT_JS = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte")
-EXT_HTML, EXT_PY = (".html", ".htm"), (".py", ".pyw")
-EXT_CIBLES = (".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".json", ".vue",
-              ".svelte", ".css")
-SUFFIXES_JS = ("",) + EXT_CIBLES + tuple("/index" + e for e in EXT_CIBLES[:5])
-JS_IMPORTS = [
-    re.compile(r"\b(?:import|export)\b[\w\s{},*$]*?\bfrom\s*(['\"])([^'\"\n]+)\1"),
-    re.compile(r"\bimport\s*(['\"])([^'\"\n]+)\1"),
-    re.compile(r"\b(?:import|require)\s*\(\s*(['\"])([^'\"\n]+)\1"),
-]
-HTML_LIENS = re.compile(r"\b(?:src|href)\s*=\s*(['\"])([^'\"]*)\1", re.IGNORECASE)
-SCHEMA = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
-PY_IMPORT = re.compile(r"^\s*import\s+([\w.]+(?:\s+as\s+\w+)?(?:\s*,\s*[\w.]+(?:\s+as\s+\w+)?)*)")
-PY_FROM = re.compile(r"^\s*from\s+(\.*)([\w.]*)\s+import\s+\(?\s*([\w\s,]*)")
+FENETRE, FENETRE_CARACTERES, COPIES_MAX = 6, 120, 10
+TETE_BINAIRE = 8192
 JETONS = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}
-VARIABLES_GIT = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
 
 
 class ErreurUsage(Exception):
@@ -71,6 +67,8 @@ def lire_arguments(argv):
     options = p.parse_args(argv)
     if not os.path.isdir(options.racine):
         raise ErreurUsage("racine absente : %s" % options.racine)
+    if options.seuil < 0:
+        raise ErreurUsage("--seuil doit être positif ou nul")
     entier_positif(options.plafond_lignes, "--plafond-lignes")
     return options
 
@@ -118,7 +116,17 @@ def charger_blocs(chemin):
     if not isinstance(donnees, dict) or not isinstance(donnees.get("blocs"), list):
         raise ErreurUsage("fichier des blocs : un objet avec une liste « blocs » est attendu")
     plafond = entier_positif(donnees.get("plafond_lignes"), "plafond_lignes")
-    return plafond, [valider_bloc(b, i + 1) for i, b in enumerate(donnees["blocs"])]
+    blocs = [valider_bloc(b, i + 1) for i, b in enumerate(donnees["blocs"])]
+    noms = [b["nom"] for b in blocs]
+    doubles = sorted({n for n in noms if noms.count(n) > 1})
+    if doubles:
+        raise ErreurUsage("nom de bloc en double : %s" % ", ".join(doubles))
+    for b in blocs:
+        inconnus = [n for n in b["depend_de"] or [] if n not in noms]
+        if inconnus:
+            raise ErreurUsage("bloc %s : depend_de vise un bloc inconnu : %s"
+                              % (b["nom"], ", ".join(inconnus)))
+    return plafond, blocs
 
 
 def motif_en_regex(motif):
@@ -129,131 +137,63 @@ def motif_en_regex(motif):
 
 
 def blocs_par_defaut(fichiers):
-    blocs = [{"nom": d, "chemins": [d + "/**"]}
-             for d in sorted({f.split("/", 1)[0] for f in fichiers if "/" in f})]
+    dossiers = sorted({f.split("/", 1)[0] for f in fichiers if "/" in f})
+    blocs = [{"nom": d, "chemins": [d + "/**"]} for d in dossiers]
     if any("/" not in f for f in fichiers):
-        blocs.append({"nom": "racine", "chemins": ["*"]})
+        blocs.append({"nom": "(racine)" if "racine" in dossiers else "racine", "chemins": ["*"]})
     return [valider_bloc(b, i + 1) for i, b in enumerate(blocs)]
 
 
 def lister_git(racine):
-    env = {k: v for k, v in os.environ.items() if k not in VARIABLES_GIT}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    commande = ["git", "-c", "core.fsmonitor=false", "-C", racine, "ls-files", "-z"]
     try:
-        r = subprocess.run(["git", "-C", racine, "ls-files", "-z"], capture_output=True, env=env)
+        r = subprocess.run(commande, capture_output=True, env=env)
     except OSError:
         return []
     return [n for n in r.stdout.decode("utf-8", "replace").split("\0") if n and not r.returncode]
 
 
+def sous_racine(chemin, racine_reelle):
+    """Vrai si le chemin réel (liens et jonctions résolus) est sous la racine réelle."""
+    try:
+        reel = os.path.normcase(os.path.realpath(chemin))
+        return os.path.commonpath([racine_reelle, reel]) == racine_reelle
+    except (ValueError, OSError):
+        return False
+
+
 def lister_fichiers(racine):
-    """Fichiers réguliers sous la racine, chemins relatifs en « / », triés."""
-    fichiers, garde = lister_git(racine), set()
+    """Rend (fichiers réguliers sous la racine, en « / », triés ; source « git » ou « disque »)."""
+    racine_reelle = os.path.normcase(os.path.realpath(racine))
+    fichiers = lister_git(racine)
+    source = "git" if fichiers else "disque"
     for dossier, sous, noms in ([] if fichiers else os.walk(racine)):
-        sous[:] = [d for d in sous if not d.startswith(".") and d != "node_modules"]
+        sous[:] = [d for d in sous if not d.startswith(".") and d != "node_modules"
+                   and sous_racine(os.path.join(dossier, d), racine_reelle)]
         rel = os.path.relpath(dossier, racine).replace(os.sep, "/")
         fichiers.extend(("" if rel == "." else rel + "/") + n for n in noms)
+    garde = set()
     for rel in fichiers:
         complet = os.path.join(racine, *rel.split("/"))
-        if ".." not in rel.split("/") and not os.path.islink(complet) and os.path.isfile(complet):
+        if (".." not in rel.split("/") and not os.path.islink(complet)
+                and os.path.isfile(complet) and sous_racine(complet, racine_reelle)):
             garde.add(rel)
-    return sorted(garde)
+    return sorted(garde), source
 
 
 def lire(racine, rel):
-    """Rend (contenu en octets ou None si illisible, taille, texte ou None si non décodable)."""
+    """Rend (contenu ou None si illisible, taille, texte ou None, binaire)."""
     complet, contenu, taille, texte = os.path.join(racine, *rel.split("/")), None, 0, None
     try:
         taille = os.path.getsize(complet)
         with open(complet, "rb") as f:
             contenu = f.read()
-        taille = len(contenu)
-        texte = None if b"\0" in contenu else contenu.decode("utf-8-sig")
+        texte = contenu.decode("utf-8-sig")
     except (OSError, UnicodeDecodeError):
         pass
-    return contenu, taille, texte
-
-
-def premier(candidats, ensemble):
-    return next((c for c in candidats if c in ensemble), None)
-
-
-def numeroteur(texte):
-    debuts = [0] + [m.end() for m in re.finditer("\n", texte)]
-    return lambda position: bisect.bisect_right(debuts, position)
-
-
-def resoudre_chemin(base, cible, ensemble, suffixes):
-    p = posixpath.normpath(posixpath.join(base, cible))
-    if p == ".." or p.startswith("../") or p.startswith("/"):
-        return None
-    candidats = [p + s for s in suffixes]
-    sans_ext, ext = posixpath.splitext(p)
-    if ext in (".js", ".jsx", ".mjs", ".cjs"):
-        candidats += [sans_ext + e for e in (".ts", ".tsx", ".mts", ".cts")]
-    return premier(candidats, ensemble)
-
-
-def imports_js(rel, texte, ensemble):
-    ligne_de, vus, rendus = numeroteur(texte), set(), []
-    for motif in JS_IMPORTS:
-        for m in motif.finditer(texte):
-            if m.start() in vus or not m.group(2).startswith("."):
-                continue
-            vus.add(m.start())
-            trouve = resoudre_chemin(posixpath.dirname(rel), m.group(2), ensemble, SUFFIXES_JS)
-            if trouve:
-                rendus.append((ligne_de(m.start()), trouve))
-    return rendus
-
-
-def imports_html(rel, texte, ensemble):
-    ligne_de, rendus = numeroteur(texte), []
-    for m in HTML_LIENS.finditer(texte):
-        cible = re.split(r"[?#]", m.group(2).strip(), maxsplit=1)[0]
-        if not cible or cible.startswith("//") or SCHEMA.match(cible) or "{" in cible:
-            continue
-        base = "" if cible.startswith("/") else posixpath.dirname(rel)
-        trouve = resoudre_chemin(base, cible.lstrip("/"), ensemble, ("", "/index.html"))
-        if trouve:
-            rendus.append((ligne_de(m.start()), trouve))
-    return rendus
-
-
-def resoudre_py(rel, points, module, noms, ensemble):
-    """Fichiers du projet visés par un import Python : depuis la racine, puis le dossier du
-    fichier ; un import relatif part du dossier du fichier."""
-    parties = rel.split("/")[:-1]
-    monte = len(points) - 1
-    if monte > len(parties):
-        return []
-    bases = ["/".join(parties[:len(parties) - monte])] if points else ["", "/".join(parties)]
-    for base in bases:
-        chemin = posixpath.join(base, module.replace(".", "/")) if module else base
-        candidats = [posixpath.join(chemin, n) for n in noms] + ([chemin] if module else [])
-        trouves = [premier([posixpath.normpath(c + s) for s in (".py", "/__init__.py")],
-                           ensemble) for c in candidats]
-        if any(trouves):
-            return [t for t in trouves if t]
-    return []
-
-
-def imports_py(rel, texte, ensemble):
-    rendus = []
-    for numero, ligne in enumerate(texte.split("\n"), 1):
-        m = PY_FROM.match(ligne)
-        if m:
-            noms = [n.split()[0] for n in m.group(3).split(",") if n.split()]
-            cibles = resoudre_py(rel, m.group(1), m.group(2), noms, ensemble)
-        else:
-            m = PY_IMPORT.match(ligne)
-            morceaux = m.group(1).split(",") if m else []
-            cibles = [c for x in morceaux for c in resoudre_py(rel, "", x.split()[0], [], ensemble)]
-        rendus.extend((numero, c) for c in cibles)
-    return rendus
-
-
-ANALYSEURS = dict([(e, imports_js) for e in EXT_JS] + [(e, imports_html) for e in EXT_HTML]
-                  + [(e, imports_py) for e in EXT_PY])
+    binaire = contenu is not None and b"\0" in contenu[:TETE_BINAIRE]
+    return contenu, taille, None if binaire else texte, binaire
 
 
 def fenetres(texte):
@@ -268,13 +208,16 @@ def fenetres(texte):
 
 
 def doublons(empreintes):
-    """empreintes : chemin -> {empreinte: ligne}. Rend les cinq paires les plus partagées."""
+    """empreintes : chemin -> {empreinte: ligne}. Rend les cinq paires les plus partagées ;
+    une empreinte présente dans plus de COPIES_MAX fichiers est ignorée."""
     par_empreinte = {}
     for chemin in sorted(empreintes):
         for h, ligne in empreintes[chemin].items():
             par_empreinte.setdefault(h, []).append((chemin, ligne))
     paires = {}
     for occurrences in par_empreinte.values():
+        if len(occurrences) > COPIES_MAX:
+            continue
         for i, (a, la) in enumerate(occurrences):
             for b, lb in occurrences[i + 1:]:
                 compte = paires.setdefault((a, b), [0, la, lb])
@@ -293,16 +236,15 @@ def parcourir(racine, fichiers, blocs):
                     if b["compression"] == "gzip"}
     tailles_gz = dict.fromkeys(compresseurs, 0)
     for rel in fichiers:
-        contenu, taille, texte = lire(racine, rel)
+        contenu, taille, texte, binaire = lire(racine, rel)
         rang = next((i for i, b in enumerate(blocs) if any(m.match(rel) for m in b["motifs"])),
                     None)
-        mesures[rel] = {"bloc": rang, "octets": taille,
-                        "lignes": contenu.count(b"\n") if contenu else 0}
+        mesures[rel] = {"bloc": rang, "octets": taille, "binaire": binaire,
+                        "lignes": contenu.count(b"\n") if contenu and not binaire else 0}
         if rang in compresseurs and contenu:
             tailles_gz[rang] += len(compresseurs[rang].compress(contenu))
         if texte is not None:
-            analyseur = ANALYSEURS.get(posixpath.splitext(rel)[1].lower())
-            imports_par_fichier[rel] = analyseur(rel, texte, ensemble) if analyseur else []
+            imports_par_fichier[rel] = analyser(rel, texte, ensemble)
             empreintes[rel] = fenetres(texte)
     for rang, compresseur in compresseurs.items():
         tailles_gz[rang] += len(compresseur.flush())
@@ -330,7 +272,8 @@ def mesurer_bloc(rang, bloc, mesures, tailles_gz, plafond, seuil):
     if fichiers:
         f = plus_gros(fichiers, mesures)[0]
         n = mesures[f]["lignes"]
-        gros = {"chemin": f, "lignes": n, "pct": pct(n, plafond) if plafond else None}
+        confronte = plafond and not mesures[f]["binaire"]
+        gros = {"chemin": f, "lignes": n, "pct": pct(n, plafond) if confronte else None}
     return {"nom": bloc["nom"], "role": bloc["role"], "chemins": bloc["chemins"],
             "depend_de": bloc["depend_de"], "compression": bloc["compression"],
             "fichiers": len(fichiers), "lignes": lignes, "octets": octets,
@@ -344,7 +287,7 @@ def plus_proches(blocs_mesures, mesures, plafond):
     if plafond:
         candidats += [{"quoi": "fichier %s, lignes" % f, "budget": plafond,
                        "mesure": m["lignes"], "pct": pct(m["lignes"], plafond)}
-                      for f, m in mesures.items()]
+                      for f, m in mesures.items() if not m["binaire"]]
     candidats.sort(key=lambda c: (-c["pct"], -c["mesure"], c["quoi"]))
     return [{"quoi": c["quoi"], "mesure": c["mesure"], "budget": c["budget"], "pct": c["pct"]}
             for c in candidats[:5]]
@@ -382,20 +325,21 @@ def construire_carte(options):
     chemin_blocs = options.blocs or os.path.join(racine, "blocs.json")
     if options.blocs and not os.path.isfile(chemin_blocs):
         raise ErreurUsage("fichier des blocs absent : %s" % chemin_blocs)
-    fichiers = lister_fichiers(racine)
     sans_blocs = not os.path.isfile(chemin_blocs)
-    plafond, blocs = ((None, blocs_par_defaut(fichiers)) if sans_blocs
-                      else charger_blocs(chemin_blocs))
+    plafond, blocs = (None, None) if sans_blocs else charger_blocs(chemin_blocs)
+    fichiers, source = lister_fichiers(racine)
+    blocs = blocs_par_defaut(fichiers) if sans_blocs else blocs
     plafond = options.plafond_lignes or plafond
     mesures, tailles_gz, imports_par_fichier, empreintes = parcourir(racine, fichiers, blocs)
     blocs_mesures = [mesurer_bloc(i, b, mesures, tailles_gz, plafond, options.seuil)
                      for i, b in enumerate(blocs)]
-    carte = {"blocs": blocs_mesures,
-             "plus_proches": plus_proches(blocs_mesures, mesures, plafond),
-             "hors_carte": hors_carte(mesures),
-             "dependances": dependances(blocs_mesures, mesures, imports_par_fichier),
-             "doublons": doublons(empreintes), "sans_blocs": sans_blocs}
-    return carte, {"fichiers": len(fichiers), "plafond": plafond, "seuil": options.seuil}
+    return {"blocs": blocs_mesures,
+            "plus_proches": plus_proches(blocs_mesures, mesures, plafond),
+            "hors_carte": hors_carte(mesures),
+            "dependances": dependances(blocs_mesures, mesures, imports_par_fichier),
+            "doublons": doublons(empreintes), "sans_blocs": sans_blocs,
+            "fichiers": len(fichiers), "plafond_lignes": plafond, "seuil": options.seuil,
+            "source": source}
 
 
 def avec_budget(b, cle):
@@ -458,12 +402,14 @@ def section_dependances(carte):
     return lignes
 
 
-def rendre_texte(carte, contexte):
-    plafond = contexte["plafond"]
-    lignes = ["Carte de structure : %d fichier(s), %d bloc(s), plafond par fichier : %s, "
-              "seuil d'alerte : %d %%."
-              % (contexte["fichiers"], len(carte["blocs"]),
-                 "%d lignes" % plafond if plafond else "aucun", contexte["seuil"])]
+def rendre_texte(carte):
+    plafond = carte["plafond_lignes"]
+    source = ("lus par git ls-files" if carte["source"] == "git" else
+              "lus sur le disque, hors dossiers cachés et node_modules (aucun suivi par git)")
+    lignes = ["Carte de structure : %d fichier(s) %s." % (carte["fichiers"], source),
+              "%d bloc(s), plafond par fichier : %s, seuil d'alerte : %d %%."
+              % (len(carte["blocs"]), "%d lignes" % plafond if plafond else "aucun",
+                 carte["seuil"])]
     if carte["sans_blocs"]:
         lignes.append("Aucun fichier de blocs : un bloc par dossier de premier niveau. "
                       "Déclarez les blocs et leurs budgets dans blocs.json (format : en-tête "
@@ -482,14 +428,11 @@ def main(argv=None):
             pass
     try:
         options = lire_arguments(argv)
-        carte, contexte = construire_carte(options)
+        carte = construire_carte(options)
     except ErreurUsage as erreur:
         print("carte.py : erreur : %s" % erreur, file=sys.stderr)
         return 2
-    if options.json:
-        print(json.dumps(carte, ensure_ascii=False, indent=2))
-    else:
-        print(rendre_texte(carte, contexte))
+    print(json.dumps(carte, ensure_ascii=False, indent=2) if options.json else rendre_texte(carte))
     return 0
 
 

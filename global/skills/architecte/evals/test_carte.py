@@ -433,7 +433,9 @@ class UnePage(Base):
         self.assertEqual({b["nom"]: b["budgets"]["lignes"]["pct"] for b in carte["blocs"]}, pcts)
         self.assertTrue(all(b["etat"] in ETATS for b in carte["blocs"]))
         self.assertEqual(set(carte), {"blocs", "plus_proches", "hors_carte", "dependances",
-                                      "doublons", "sans_blocs"})
+                                      "doublons", "sans_blocs", "fichiers", "plafond_lignes",
+                                      "seuil", "source"})
+        self.assertEqual(carte["fichiers"], 20)
 
 
 class ErreursDUsage(Base):
