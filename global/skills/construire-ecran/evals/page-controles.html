@@ -8,7 +8,8 @@
      F15 : p.fixe (hauteur fixe) et div.long (sans coupure) ; F16 : .sans-focus ; F17 : .plat (désactivé),
      .choisi-sans (aria-pressed), .sans-appui (pas de :active) ; F18 : .gris ; F19 : .tourne ; F20 : viewport-fit=cover
      sans zone sûre. « ?correct » ajoute le pendant correct de F19 (prefers-reduced-motion) et de F20 (env() dans
-     une feuille de style). -->
+     une feuille de style). .imbrique, .active:fond, .presse et le lien choisi sont des pendants corrects de F17 :
+     aucun ne doit être signalé. -->
 <script>
   if (location.search.includes('correct')) {
     document.write('<style>@media (prefers-reduced-motion: reduce) { .tourne { animation: none; } }'
@@ -32,6 +33,11 @@
   .cache { appearance: none; position: absolute; opacity: 0; }
   .tourne { display: inline-block; animation: tourner 1s linear infinite; }
   @keyframes tourner { to { transform: rotate(1turn); } }
+  /* Pendants corrects de F17 que la revue a demandés : :active imbriqué, classe échappée, :is(), lien choisi par classe. */
+  .imbrique { & span { display: inline; } &:active { background: #ccd; } }
+  .active\:fond:active { background: #ccd; }
+  .presse:is(:active, .tenu) { background: #ccd; }
+  .lien.choisi { font-weight: 700; }
 </style>
 </head>
 <body>
@@ -50,6 +56,10 @@
   <button class="choisi-sans btn" type="button" aria-pressed="true">Choisi sans</button>
   <label class="carte-choix"><input class="cache" type="radio" name="r" checked> Option</label>
   <div class="tourne">o</div>
+  <button class="imbrique" type="button"><span>Imbriqué</span></button>
+  <button class="active:fond" type="button">Échappé</button>
+  <button class="presse" type="button">Pressé</button>
+  <nav><a class="lien choisi" href="#a" aria-current="page">Accueil</a> <a class="lien" href="#b">Suite</a></nav>
 </main>
 </body>
 </html>

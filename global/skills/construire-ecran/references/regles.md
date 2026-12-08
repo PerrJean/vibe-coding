@@ -60,9 +60,10 @@ Vérification « script » : `outils/budget.mjs` ; « œil » : la session, puis
   Le doublement touche les tailles de texte, pas les requêtes de média en `em` : un zoom du navigateur peut faire plus.
 - F16 et F17 comparent l'élément, ses pseudo-éléments, ses premiers enfants, son voisin suivant et son parent : un
   état montré ailleurs passe pour absent. L'état appuyé ne se déclenche pas par script : seule une règle `:active` se
-  lit, et le dessin natif d'un bouton du navigateur n'est pas vu. F16 mesure les 200 premiers éléments actifs.
+  lit, et le dessin natif d'un bouton du navigateur n'est pas vu. F16 mesure les 200 premiers éléments actifs. Un
+  élément choisi par un attribut ARIA se compare à ses voisins du même genre au repos ; sans voisin, il n'est pas jugé.
 - Le focus posé par script déclenche les gestionnaires de l'app (validation à la sortie d'un champ, liste qui
-  s'ouvre) : dans le navigateur intégré, recharger la page après le relevé. Après un clic, Chromium ne déclenche pas
+  s'ouvre, élément créé pendant le relevé) : dans le navigateur intégré, recharger la page après le relevé. Après un clic, Chromium ne déclenche pas
   `:focus-visible` par script : dans un état atteint par des clics, le focus est souvent « non mesuré ».
 - F19 ne compte pas les transitions, et ne voit pas une réduction des animations faite par script (bibliothèque
   d'animation, `matchMedia`) : la raison du déconseillé gardé le dit.

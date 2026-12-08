@@ -135,7 +135,7 @@ function constaterControles(c, ajouter, notes, ouverture) {
   if (n) ajouter('F15', 'texte coupé', `texte à 200 % : ${pluriel(n, 'élément')} qui ${n > 1 ? 'débordent ou rognent leur' : 'déborde ou rogne son'} texte : ${quelques(t.coupes)}`);
   if (ok(f) && f.sans.length) ajouter('F16', 'focus invisible', `focus sans changement visible : ${quelques(f.sans)}`);
   if (ok(f) && f.total > f.mesures) notes.push(`focus : ${f.mesures} éléments actifs mesurés sur ${f.total} (F16, le reste à l'œil)`);
-  if (ok(f) && f.nonMesures) notes.push(`focus : ${pluriel(f.nonMesures, 'élément')} non mesuré${f.nonMesures > 1 ? 's' : ''}, :focus-visible non déclenché par le script ; essayer au clavier (F16, œil)`);
+  if (ok(f) && f.nonMesures) notes.push(`focus : ${pluriel(f.nonMesures, 'élément')} non mesuré${f.nonMesures > 1 ? 's' : ''} : focus refusé, ou :focus-visible non déclenché par le script ; essayer au clavier (F16, œil)`);
   if (ok(e) && e.desactivesSans.length) ajouter('F17', 'désactivé', `désactivé, et pareil qu'actif : ${quelques(e.desactivesSans)}`);
   if (ok(e) && e.choisisSans.length) ajouter('F17', 'choisi', `choisi, et pareil qu'au repos : ${quelques(e.choisisSans)}`);
   if (ok(e) && e.appuyesSans.length) ajouter('F17', 'appuyé', `aucun style :active lisible (état appuyé) : ${quelques(e.appuyesSans)} ; un bouton au dessin natif du navigateur a le sien`);

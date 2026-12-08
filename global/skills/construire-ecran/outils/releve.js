@@ -292,29 +292,48 @@ function choisisAria(o) {
   const tous = actifs(o);
   const sans = [];
   for (const e of tous.filter(choisi)) {
+    const attr = ARIA.find((a) => e.getAttribute(a) && e.getAttribute(a) !== 'false');
     const groupe = e.closest('[role="tablist"], [role="radiogroup"], [role="group"], [role="toolbar"], nav, ul, ol') || e.parentElement;
-    const pairs = tous.filter((x) => x !== e && groupe.contains(x) && x.tagName === e.tagName && !x.disabled && !choisi(x));
+    const proches = tous.filter((x) => x !== e && groupe.contains(x) && x.tagName === e.tagName && !x.disabled && !choisi(x));
+    // D'abord les voisins qui portent le même attribut à false, ou le même rôle : ce sont les mêmes contrôles au repos.
+    const memes = proches.filter((x) => x.getAttribute(attr) === 'false' || (e.getAttribute('role') && x.getAttribute('role') === e.getAttribute('role')));
+    const pairs = memes.length ? memes : proches;
     const moi = empreinte(e, false);
     if (pairs.some((x) => empreinte(x, false) === moi)) sans.push(o.decrire(e));
   }
   return sans;
 }
 
-/** Les sélecteurs des règles :active, coupés après le composé qui porte :active, sans les pseudo-classes d'action ;
- *  `&` d'une règle imbriquée remplacé par le sélecteur parent. */
+/** Coupe une liste de sélecteurs aux virgules de premier niveau, pas à celles de :is(), :not() ou d'un attribut. */
+function couperSelecteurs(liste) {
+  const out = [];
+  let prof = 0, debut = 0;
+  for (let i = 0; i < liste.length; i++) {
+    const c = liste[i];
+    if (c === '\\') { i++; continue; }
+    if (c === '(' || c === '[') prof++;
+    else if (c === ')' || c === ']') prof--;
+    else if (c === ',' && prof === 0) { out.push(liste.slice(debut, i)); debut = i + 1; }
+  }
+  out.push(liste.slice(debut));
+  return out;
+}
+
+/** Les sélecteurs des règles :active, chaque pseudo-classe d'action remplacée par :is(*) (toujours valide, y compris
+ *  dans :is(:active, .x)) ; `&` d'une règle imbriquée remplacé par le sélecteur de chaque règle parente, en remontant
+ *  (@media sauté). Un élément est appuyable s'il est visé, ou s'il contient la cible (button:active > span). */
 function selecteursAppui() {
   const ACTIVE = /(?<!\\):active(?![\w-])/;
   const out = [];
   for (const r of reglesLisibles()) {
     if (!r.selectorText || !ACTIVE.test(r.selectorText)) continue;
-    const parent = r.parentRule && r.parentRule.selectorText;
-    for (const s of r.selectorText.split(',')) {
-      const i = s.search(ACTIVE);
-      if (i < 0) continue;
-      const fin = s.slice(i).search(/[\s>+~]/);
-      let tete = (fin < 0 ? s : s.slice(0, i + fin)).replace(/(?<!\\):(active|hover|focus-visible|focus-within|focus)(?![\w-])/g, '').trim();
-      if (tete.includes('&')) { if (!parent) continue; tete = tete.replace(/&/g, `:is(${parent})`); }
-      out.push(!tete || /[\s>+~]$/.test(tete) ? `${tete}*` : tete);
+    for (const s of couperSelecteurs(r.selectorText)) {
+      if (!ACTIVE.test(s)) continue;
+      let sel = s.replace(/(?<!\\):(active|hover|focus-visible|focus-within|focus)(?![\w-])/g, ':is(*)').trim();
+      for (let p = r.parentRule; p && sel.includes('&'); p = p.parentRule) {
+        if (p.selectorText) sel = sel.replace(/&/g, `:is(${p.selectorText})`);
+      }
+      if (!sel.includes('&')) out.push(sel);
     }
   }
   return out;
@@ -337,7 +356,7 @@ function releverEtats(o) {
   }
   choisisSans.push(...choisisAria(o));
   const appui = selecteursAppui();
-  const appuyable = (e) => appui.some((s) => { try { return e.matches(s); } catch (x) { return false; } });
+  const appuyable = (e) => appui.some((s) => { try { return e.matches(s) || !!e.querySelector(s); } catch (x) { return false; } });
   const appuyesSans = actifs(o, APPUYABLES).filter((e) => !e.disabled && (e.tagName !== 'A' || getComputedStyle(e).display !== 'inline') && !appuyable(e)).map(o.decrire);
   return { desactivesSans, choisisSans, appuyesSans };
 }
@@ -371,7 +390,7 @@ function releverTexteDouble(o) {
 /** Rend l'attribut style d'un élément. Chromium réécrit un style en ligne changé par le CSSOM à la lecture suivante,
  *  même après removeAttribute (il reste style="") : on le relit avant de le retirer, jusqu'à ce qu'il parte. */
 function rendreStyle(e, v) {
-  if (v !== null) { e.setAttribute('style', v); return; }
+  if (v !== null) { e.style.cssText = v; return; } // cssText passe sous une CSP sans 'unsafe-inline', setAttribute non
   for (let k = 0; k < 3 && e.getAttribute('style') !== null; k++) e.removeAttribute('style');
 }
 
