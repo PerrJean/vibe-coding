@@ -48,6 +48,8 @@ Les skills :
 | [audit-qualite](../global/skills/audit-qualite/SKILL.md) | Audite en lecture seule la qualité d'un dépôt, en dix mesures chiffrées |
 | [passation](../global/skills/passation/SKILL.md) | Clôt une session : commit de ses seuls fichiers, puis la note de passation |
 
+Chaque skill porte sous son titre une ligne « Version X.Y ». Elle monte d'un pas à chaque modification d'un fichier de son dossier : la mineure, de X.Y à X.(Y+1), pour un ajout, une précision ou une correction ; la majeure, de X.Y à (X+1).0, quand une session ou un projet doit faire autrement, par exemple une étape retirée ou renumérotée, ou un fichier produit dont le format change. Le [CHANGELOG](../CHANGELOG.md), section « À paraître », cite la skill avec son nouveau numéro. Un contrôle du dépôt le vérifie avant chaque envoi et dans la CI : une skill modifiée sans pas de version, ou sans sa ligne au CHANGELOG, est refusée. Un poste n'a qu'une version de chaque skill, celle de la branche principale du dépôt (voir « Mise à jour ») : le numéro dit laquelle tourne.
+
 ## Prérequis
 
 - **Claude Code**, en ligne de commande ou dans une application.
