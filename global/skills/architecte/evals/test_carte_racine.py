@@ -1,6 +1,7 @@
 """Tests de outils/carte.py : racine et lecture sûres.
 
-fsmonitor jamais lancé, jonctions Windows, racine passée par un lien, git en erreur.
+fsmonitor jamais lancé, jonctions Windows, racine passée par un lien, git en erreur ou
+introuvable, git posé dans le projet jamais lancé.
 """
 import os
 import shutil
@@ -144,28 +145,63 @@ class RacineResolue(AvecGit):
         self.comparer(lien)
 
 
-@unittest.skipIf(WINDOWS, "faux git : un .cmd n'est pas trouvé par subprocess sous Windows")
+def faux_git(dossier, corps):
+    """Écrit un git factice dans dossier : git.cmd sous Windows, script sh ailleurs."""
+    dossier.mkdir(exist_ok=True)
+    if WINDOWS:
+        (dossier / "git.cmd").write_text("@echo off\r\n" + corps[1] + "\r\n", encoding="utf-8")
+    else:
+        (dossier / "git").write_text("#!/bin/sh\n" + corps[0] + "\n", encoding="utf-8")
+        (dossier / "git").chmod(0o755)
+
+
 @unittest.skipUnless(GIT, "git absent")
 class GitEnErreur(AvecGit):
-    """Un dépôt dont git échoue : la sortie le dit, et les fichiers viennent du disque."""
+    """Un dépôt dont git échoue ou manque : la sortie le dit, les fichiers viennent du disque."""
 
-    def test_git_qui_echoue(self):
+    def depot(self):
         self.ecrire("app/a.txt", b"a\n")
         self.git("init", "-q")
         self.git("add", "app/a.txt")
-        faux = self.base / "fauxbin"
-        faux.mkdir()
-        (faux / "git").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
-        (faux / "git").chmod(0o755)
-        env = dict(environnement(), PATH=str(faux))
         self.declarer([{"nom": "app", "chemins": ["app/**"]}])
+
+    def verifier(self, env, motif):
         carte = self.carte(env=env)
         self.assertEqual(carte["source"], "disque")
         self.assertEqual(self.bloc(carte, "app")["fichiers"], 1)
         texte = self.texte(env=env)
         self.assertNotIn("aucun suivi par git", texte)
         lignes = [l.lower() for l in texte.splitlines()]
-        self.assertTrue(any("erreur" in l and "git" in l for l in lignes), texte)
+        self.assertTrue(any("erreur" in l and motif in l for l in lignes), texte)
+
+    def test_git_qui_echoue(self):
+        self.depot()
+        faux_git(self.base / "fauxbin", ("exit 1", "exit /b 1"))
+        self.verifier(dict(environnement(), PATH=str(self.base / "fauxbin")), "git")
+
+    def test_git_introuvable(self):
+        self.depot()
+        (self.base / "vide").mkdir()
+        self.verifier(dict(environnement(), PATH=str(self.base / "vide")), "introuvable")
+
+
+@unittest.skipUnless(GIT, "git absent")
+class GitPiege(AvecGit):
+    """Un git posé à la racine du projet n'est jamais lancé, même cherché dans le dossier
+    courant (Windows sans NoDefaultCurrentDirectoryInExePath, « . » dans PATH ailleurs)."""
+
+    def test_git_du_projet_jamais_lance(self):
+        self.ecrire("app/a.txt", b"a\n")
+        self.git("init", "-q")
+        self.git("add", "app/a.txt")
+        temoin = (self.base / "temoin.txt").as_posix()
+        faux_git(self.racine, ("touch '%s'; exit 1" % temoin, "echo x> \"%s\"" % temoin))
+        env = environnement()
+        env.pop("NoDefaultCurrentDirectoryInExePath", None)
+        env["PATH"] = os.pathsep.join([".", str(self.racine), os.path.dirname(GIT)])
+        carte = self.carte(cwd=self.racine, env=env)
+        self.assertFalse(os.path.exists(temoin), "git du projet lancé")
+        self.assertEqual(carte["source"], "git")
 
 
 if __name__ == "__main__":

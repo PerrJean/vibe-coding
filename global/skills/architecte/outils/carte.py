@@ -4,9 +4,9 @@
 
 Fichiers lus, sous la racine (défaut : dossier courant) : ceux de « git ls-files » si un dépôt
 y suit des fichiers (source « git »), sinon ceux du disque hors dossiers cachés et
-node_modules (source « disque »). Un dépôt présent (« .git » en remontant) mais git
-introuvable ou en échec : lecture du disque, et le texte dit « git en erreur » (stderr avec
---json). Un fichier n'est gardé que si son chemin réel vaut son chemin attendu sous la racine
+node_modules (source « disque »). git est pris dans les seules entrées absolues de PATH, hors
+de la racine. Un dépôt présent (« .git » en remontant) mais git introuvable ou en échec :
+lecture du disque, et le texte dit « git en erreur » (stderr avec --json). Un fichier n'est gardé que si son chemin réel vaut son chemin attendu sous la racine
 résolue : liens et jonctions sont écartés, qu'ils mènent dehors ou dedans. Lignes : nombre de
 « \\n ». Un fichier binaire (octet nul dans ses 8 premiers Ko) compte ses octets, 0 ligne, et
 n'est pas confronté au plafond.
@@ -40,7 +40,6 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import zlib
@@ -159,12 +158,32 @@ def dans_un_depot(racine):
         dossier = parent
 
 
+def trouver_git(racine_reelle):
+    """Rend le premier git exécutable des entrées absolues de PATH, hors de la racine, ou None :
+    jamais le dossier courant, ni un git posé dans le projet."""
+    exts = [e for e in os.environ.get("PATHEXT", ".EXE").split(";") if e] if os.name == "nt" \
+        else [""]
+    racine = os.path.normcase(racine_reelle)
+    for entree in os.environ.get("PATH", "").split(os.pathsep):
+        if not os.path.isabs(entree):
+            continue
+        for ext in exts:
+            chemin = os.path.join(entree, "git" + ext)
+            if not (os.path.isfile(chemin) and os.access(chemin, os.X_OK)):
+                continue
+            reel = os.path.normcase(os.path.realpath(chemin))
+            if os.path.splitdrive(reel)[0] != os.path.splitdrive(racine)[0] \
+                    or os.path.commonpath([reel, racine]) != racine:
+                return chemin
+    return None
+
+
 def lister_git(racine):
     """Rend (fichiers suivis, erreur) ; erreur : None, ou le motif d'un git en échec dans un
     dépôt (git introuvable, code non nul autre que « not a git repository »)."""
     if not dans_un_depot(racine):
         return [], None
-    git = shutil.which("git")
+    git = trouver_git(os.path.realpath(racine))
     if not git:
         return [], "git introuvable"
     env = dict((k, v) for k, v in os.environ.items() if not k.startswith("GIT_"))
