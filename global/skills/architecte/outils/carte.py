@@ -4,9 +4,12 @@
 
 Fichiers lus, sous la racine (défaut : dossier courant) : ceux de « git ls-files » si un dépôt
 y suit des fichiers (source « git »), sinon ceux du disque hors dossiers cachés et
-node_modules (source « disque »). Un fichier dont le chemin réel sort de la racine (lien,
-jonction) est écarté. Lignes : nombre de « \\n ». Un fichier binaire (octet nul dans ses 8
-premiers Ko) compte ses octets, 0 ligne, et n'est pas confronté au plafond.
+node_modules (source « disque »). Un dépôt présent (« .git » en remontant) mais git
+introuvable ou en échec : lecture du disque, et le texte dit « git en erreur » (stderr avec
+--json). Un fichier n'est gardé que si son chemin réel vaut son chemin attendu sous la racine
+résolue : liens et jonctions sont écartés, qu'ils mènent dehors ou dedans. Lignes : nombre de
+« \\n ». Un fichier binaire (octet nul dans ses 8 premiers Ko) compte ses octets, 0 ligne, et
+n'est pas confronté au plafond.
 Blocs : blocs.json à la racine s'il existe ; sinon un bloc par dossier de premier niveau, plus
 « racine » pour ses fichiers, sans budget. Seuil d'alerte par défaut : 80 (%).
 --plafond-lignes prime sur plafond_lignes. Imports : voir l'en-tête de imports.py, à côté.
@@ -37,6 +40,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import zlib
@@ -144,42 +148,68 @@ def blocs_par_defaut(fichiers):
     return [valider_bloc(b, i + 1) for i, b in enumerate(blocs)]
 
 
+def dans_un_depot(racine):
+    dossier = os.path.realpath(racine)
+    while True:
+        if os.path.exists(os.path.join(dossier, ".git")):
+            return True
+        parent = os.path.dirname(dossier)
+        if parent == dossier:
+            return False
+        dossier = parent
+
+
 def lister_git(racine):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    commande = ["git", "-c", "core.fsmonitor=false", "-C", racine, "ls-files", "-z"]
+    """Rend (fichiers suivis, erreur) ; erreur : None, ou le motif d'un git en échec dans un
+    dépôt (git introuvable, code non nul autre que « not a git repository »)."""
+    if not dans_un_depot(racine):
+        return [], None
+    git = shutil.which("git")
+    if not git:
+        return [], "git introuvable"
+    env = dict((k, v) for k, v in os.environ.items() if not k.startswith("GIT_"))
+    env.update(LC_ALL="C", LANGUAGE="C")
     try:
-        r = subprocess.run(commande, capture_output=True, env=env)
-    except OSError:
-        return []
-    return [n for n in r.stdout.decode("utf-8", "replace").split("\0") if n and not r.returncode]
+        r = subprocess.run([git, "-c", "core.fsmonitor=false", "-C", racine, "ls-files", "-z"],
+                           capture_output=True, env=env)
+    except OSError as erreur:
+        return [], "git ne se lance pas (%s)" % erreur
+    if r.returncode:
+        message = r.stderr.decode("utf-8", "replace").strip()
+        if "not a git repository" in message:
+            return [], None
+        return [], (message.splitlines() or ["code de sortie %d" % r.returncode])[0][:200]
+    return [n for n in r.stdout.decode("utf-8", "replace").split("\0") if n], None
 
 
-def sous_racine(chemin, racine_reelle):
-    """Vrai si le chemin réel (liens et jonctions résolus) est sous la racine réelle."""
+def a_sa_place(complet, attendu):
+    """Vrai si le chemin réel vaut le chemin attendu sous la racine résolue : écarte liens et
+    jonctions, qu'ils mènent hors de la racine ou ailleurs dedans."""
     try:
-        reel = os.path.normcase(os.path.realpath(chemin))
-        return os.path.commonpath([racine_reelle, reel]) == racine_reelle
-    except (ValueError, OSError):
+        return os.path.normcase(os.path.realpath(complet)) == os.path.normcase(attendu)
+    except (OSError, ValueError):
         return False
 
 
 def lister_fichiers(racine):
-    """Rend (fichiers réguliers sous la racine, en « / », triés ; source « git » ou « disque »)."""
-    racine_reelle = os.path.normcase(os.path.realpath(racine))
-    fichiers = lister_git(racine)
+    """Rend (fichiers réguliers sous la racine, en « / », triés ; source ; erreur git ou None)."""
+    racine_reelle = os.path.realpath(racine)
+    fichiers, erreur = lister_git(racine)
     source = "git" if fichiers else "disque"
     for dossier, sous, noms in ([] if fichiers else os.walk(racine)):
+        rel = os.path.relpath(dossier, racine)
+        reel = racine_reelle if rel == "." else os.path.join(racine_reelle, rel)
         sous[:] = [d for d in sous if not d.startswith(".") and d != "node_modules"
-                   and sous_racine(os.path.join(dossier, d), racine_reelle)]
-        rel = os.path.relpath(dossier, racine).replace(os.sep, "/")
-        fichiers.extend(("" if rel == "." else rel + "/") + n for n in noms)
+                   and a_sa_place(os.path.join(dossier, d), os.path.join(reel, d))]
+        prefixe = "" if rel == "." else rel.replace(os.sep, "/") + "/"
+        fichiers.extend(prefixe + n for n in noms)
     garde = set()
     for rel in fichiers:
-        complet = os.path.join(racine, *rel.split("/"))
-        if (".." not in rel.split("/") and not os.path.islink(complet)
-                and os.path.isfile(complet) and sous_racine(complet, racine_reelle)):
+        parties = rel.split("/")
+        complet = os.path.join(racine, *parties)
+        if os.path.isfile(complet) and a_sa_place(complet, os.path.join(racine_reelle, *parties)):
             garde.add(rel)
-    return sorted(garde), source
+    return sorted(garde), source, erreur
 
 
 def lire(racine, rel):
@@ -327,19 +357,20 @@ def construire_carte(options):
         raise ErreurUsage("fichier des blocs absent : %s" % chemin_blocs)
     sans_blocs = not os.path.isfile(chemin_blocs)
     plafond, blocs = (None, None) if sans_blocs else charger_blocs(chemin_blocs)
-    fichiers, source = lister_fichiers(racine)
+    fichiers, source, erreur_git = lister_fichiers(racine)
     blocs = blocs_par_defaut(fichiers) if sans_blocs else blocs
     plafond = options.plafond_lignes or plafond
     mesures, tailles_gz, imports_par_fichier, empreintes = parcourir(racine, fichiers, blocs)
     blocs_mesures = [mesurer_bloc(i, b, mesures, tailles_gz, plafond, options.seuil)
                      for i, b in enumerate(blocs)]
-    return {"blocs": blocs_mesures,
-            "plus_proches": plus_proches(blocs_mesures, mesures, plafond),
-            "hors_carte": hors_carte(mesures),
-            "dependances": dependances(blocs_mesures, mesures, imports_par_fichier),
-            "doublons": doublons(empreintes), "sans_blocs": sans_blocs,
-            "fichiers": len(fichiers), "plafond_lignes": plafond, "seuil": options.seuil,
-            "source": source}
+    carte = {"blocs": blocs_mesures,
+             "plus_proches": plus_proches(blocs_mesures, mesures, plafond),
+             "hors_carte": hors_carte(mesures),
+             "dependances": dependances(blocs_mesures, mesures, imports_par_fichier),
+             "doublons": doublons(empreintes), "sans_blocs": sans_blocs,
+             "fichiers": len(fichiers), "plafond_lignes": plafond, "seuil": options.seuil,
+             "source": source}
+    return carte, erreur_git
 
 
 def avec_budget(b, cle):
@@ -352,7 +383,7 @@ def avec_budget(b, cle):
 def section_blocs(blocs):
     tri = sorted(blocs, key=lambda b: (-(b["pct_max"] if b["pct_max"] is not None else -1),
                                        -b["lignes"], b["nom"]))
-    largeur = min(max([len(b["nom"]) for b in blocs] + [4]), 30)
+    largeur = min(max([len(b["nom"]) for b in blocs] + [4]), 40)
     gabarit = "  %-*s  %-11s %5s %8s %14s %18s  %s"
     lignes = ["Blocs, du plus fort pourcentage au plus faible :",
               gabarit % (largeur, "bloc", "état", "%", "fichiers", "lignes", "octets",
@@ -362,7 +393,7 @@ def section_blocs(blocs):
         if g:
             gros = "%s (%d l.%s)" % (g["chemin"], g["lignes"],
                                      "" if g["pct"] is None else ", %d %%" % g["pct"])
-        lignes.append(gabarit % (largeur, b["nom"][:largeur], b["etat"],
+        lignes.append(gabarit % (largeur, b["nom"], b["etat"],
                                  "-" if b["pct_max"] is None else b["pct_max"], b["fichiers"],
                                  avec_budget(b, "lignes"), avec_budget(b, "octets"), gros))
     return lignes
@@ -402,10 +433,13 @@ def section_dependances(carte):
     return lignes
 
 
-def rendre_texte(carte):
+def rendre_texte(carte, erreur_git=None):
     plafond = carte["plafond_lignes"]
     source = ("lus par git ls-files" if carte["source"] == "git" else
               "lus sur le disque, hors dossiers cachés et node_modules (aucun suivi par git)")
+    if erreur_git:
+        source = "(git en erreur : %s ; lus sur le disque, hors dossiers cachés et " \
+                 "node_modules)" % erreur_git
     lignes = ["Carte de structure : %d fichier(s) %s." % (carte["fichiers"], source),
               "%d bloc(s), plafond par fichier : %s, seuil d'alerte : %d %%."
               % (len(carte["blocs"]), "%d lignes" % plafond if plafond else "aucun",
@@ -428,11 +462,14 @@ def main(argv=None):
             pass
     try:
         options = lire_arguments(argv)
-        carte = construire_carte(options)
+        carte, erreur_git = construire_carte(options)
     except ErreurUsage as erreur:
         print("carte.py : erreur : %s" % erreur, file=sys.stderr)
         return 2
-    print(json.dumps(carte, ensure_ascii=False, indent=2) if options.json else rendre_texte(carte))
+    if erreur_git and options.json:
+        print("carte.py : git en erreur : %s ; lus sur le disque" % erreur_git, file=sys.stderr)
+    print(json.dumps(carte, ensure_ascii=False, indent=2) if options.json
+          else rendre_texte(carte, erreur_git))
     return 0
 
 

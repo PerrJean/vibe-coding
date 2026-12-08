@@ -32,6 +32,20 @@ class Binaires(Base):
         self.assertEqual(carte["hors_carte"]["plus_gros"],
                          [{"chemin": "autre.bin", "lignes": 0, "octets": 81}])
 
+    def test_octet_nul_apres_8_ko_reste_texte(self):
+        self.ecrire("t/long.txt", b"x\n" * 5000 + b"\0")
+        self.declarer([{"nom": "t", "chemins": ["t/**"]}], plafond_lignes=10000)
+        t = self.bloc(self.carte(), "t")
+        self.assertEqual(t["lignes"], 5000)
+        self.assertEqual(t["plus_gros"], {"chemin": "t/long.txt", "lignes": 5000, "pct": 50})
+
+    def test_bloc_d_un_seul_binaire(self):
+        self.ecrire("b/seul.bin", b"\x00" + b"z\n" * 30)
+        self.declarer([{"nom": "b", "chemins": ["b/**"]}], plafond_lignes=10)
+        b = self.bloc(self.carte(), "b")
+        self.assertEqual((b["fichiers"], b["lignes"], b["octets"]), (1, 0, 61))
+        self.assertIsNone(b["plus_gros"]["pct"])
+
 
 class LiensHorsRacine(Base):
     """Un lien symbolique qui mène hors de la racine n'est jamais lu."""
@@ -105,7 +119,9 @@ class Contexte(Base):
         self.declarer([{"nom": "app", "chemins": ["app/**"]}])
         carte = self.carte()
         self.assertEqual((carte["source"], carte["fichiers"]), ("git", 1))
-        self.assertIn("git", self.texte().lower())
+        texte = self.texte()
+        self.assertIn("git ls-files", texte)
+        self.assertNotIn("disque", texte)
 
 
 class DoublonsPrecis(Base):
@@ -119,7 +135,7 @@ class DoublonsPrecis(Base):
         self.declarer([{"nom": "t", "chemins": ["t/**"]}])
 
     def test_fenetre_dans_plus_de_dix_fichiers_ignoree(self):
-        self.ecrire_avec_entete(12)
+        self.ecrire_avec_entete(11)
         partage = lignes_code("K", 6)
         for i in (3, 7):
             chemin = self.racine / "t" / f"f{i:02d}.py"

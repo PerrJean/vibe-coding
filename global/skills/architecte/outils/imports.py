@@ -14,7 +14,8 @@ numéro, à partir de 1, du début de l'instruction d'import.
   racine, « x » du dossier du fichier ; un dossier vise son « index.html ».
 - Python (.py .pyw) : « import a.b », « from a.b import c », relatifs compris. Un import
   absolu se cherche depuis la racine, puis depuis le dossier du fichier ; « from a import b »
-  vise d'abord le sous-module a/b.py, sinon a.py ou a/__init__.py.
+  rend un seul fichier par nom : le premier trouvé de a/b.py, a/b/__init__.py, a.py,
+  a/__init__.py.
 """
 import bisect
 import posixpath
@@ -92,12 +93,17 @@ def resoudre_py(rel, points, module, noms, ensemble):
     bases = ["/".join(parties[:len(parties) - monte])] if points else ["", "/".join(parties)]
     for base in bases:
         chemin = posixpath.join(base, module.replace(".", "/")) if module else base
-        candidats = [posixpath.join(chemin, n) for n in noms] + ([chemin] if module else [])
-        trouves = [premier([posixpath.normpath(c + s) for s in (".py", "/__init__.py")],
-                           ensemble) for c in candidats]
-        if any(trouves):
-            return [t for t in trouves if t]
+        du_module = fichiers_py(chemin) if module else []
+        trouves = ([premier(fichiers_py(posixpath.join(chemin, n)) + du_module, ensemble)
+                    for n in noms] if noms else [premier(du_module, ensemble)])
+        trouves = list(dict.fromkeys(t for t in trouves if t))
+        if trouves:
+            return trouves
     return []
+
+
+def fichiers_py(chemin):
+    return [posixpath.normpath(chemin + s) for s in (".py", "/__init__.py")]
 
 
 def imports_py(rel, texte, ensemble):

@@ -60,21 +60,21 @@ class Base(unittest.TestCase):
             opts += ["--blocs", str(self.fichier_blocs)]
         return opts
 
-    def lancer(self, *args, cwd=None):
+    def lancer(self, *args, cwd=None, env=None):
         self.assertTrue(SCRIPT.is_file(), f"script absent : {SCRIPT}")
         r = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True,
-                           env=environnement(), cwd=cwd or self.base, timeout=30)
+                           env=env or environnement(), cwd=cwd or self.base, timeout=30)
         return r.returncode, r.stdout.decode("utf-8"), r.stderr.decode("utf-8", "replace")
 
-    def carte(self, *args, std=True, cwd=None):
+    def carte(self, *args, std=True, cwd=None, env=None):
         opts = self.options() if std else []
-        code, sortie, err = self.lancer(*opts, "--json", *args, cwd=cwd)
+        code, sortie, err = self.lancer(*opts, "--json", *args, cwd=cwd, env=env)
         self.assertEqual(code, 0, err)
         return json.loads(sortie)
 
-    def texte(self, *args, std=True, cwd=None):
+    def texte(self, *args, std=True, cwd=None, env=None):
         opts = self.options() if std else []
-        code, sortie, err = self.lancer(*opts, *args, cwd=cwd)
+        code, sortie, err = self.lancer(*opts, *args, cwd=cwd, env=env)
         self.assertEqual(code, 0, err)
         return sortie
 
