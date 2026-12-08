@@ -7,8 +7,8 @@
 Demande de l'auteur du dépôt, transmise le 2026-12-08 : faire de ce dépôt la tour de contrôle
 des règles. Une règle n'existe que si elle répond à un échec documenté ; celles qui ne servent
 pas sortent. Le but est de trier, pas d'ajouter : chaque règle de plus affaiblit l'attention
-portée aux autres (étude IFScale, citée par la demande : 68 % de suivi sur 500 instructions
-données ensemble, pour les meilleurs modèles ; lien à retrouver pour le registre des échecs).
+portée aux autres (étude IFScale, [arXiv 2507.11538](https://arxiv.org/abs/2507.11538) : 68 %
+de suivi sur 500 instructions données ensemble, pour les meilleurs modèles ; voir `ECHECS.md`, X-01).
 
 Cinq phases : 1, cet état des lieux, sans rien modifier d'autre ; 2, un questionnaire à
 l'auteur, réponses dans la section « Tranché » de cette fiche ; 3, la discipline d'entrée et de
@@ -150,7 +150,9 @@ la sortie brute en donne une par groupe.
   `CLAUDE.md` du dépôt (« Contenu ») et ajouté à la phrase de licence des textes du README. À la
   racine plutôt que dans le registre, qui ne range que des fiches numérotées, ou dans `guide/`,
   qui ne renvoie pas au registre.
-- Phase 4 : le registre des échecs, dont les échecs causés par une règle.
+- 2026-12-08, fait : phase 4, `ECHECS.md` à la racine, distinct de `registre/`, rempli depuis les
+  fiches 0001 à 0031 et l'annexe ; trois échecs externes, chacun lié à une règle existante.
+  Les échecs causés par une règle ou un contrôle portent « cause : » dans « Règle liée ».
 - Phase 5 : la révision mensuelle.
 - Ensuite, une fiche par lot de mise en œuvre, chacune avec son accord : dédoublonnage et
   plafonds des deux `CLAUDE.md` avec le pack « sessions parallèles » ; les quatre lots de

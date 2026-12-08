@@ -101,4 +101,4 @@ Deux non sur quatre : le projet a changé de régime. Découper, ou le faire aud
 
 Les versions précédentes et ce qui a changé sont dans [CHANGELOG.md](CHANGELOG.md).
 
-Les textes (ce README, les pages du dossier `guide/`, le CHANGELOG, la discipline des règles, les recherches de `recherche/`) sont sous licence [CC BY 4.0](LICENSE-TEXTES) : tu peux les reprendre et les adapter, y compris en entreprise, en citant l'auteur. Le code (les dossiers `modele/`, `global/` et `outils/` : hooks, scripts, skills) est sous licence [MIT](LICENSE).
+Les textes (ce README, les pages du dossier `guide/`, le CHANGELOG, la discipline des règles, le registre des échecs, les recherches de `recherche/`) sont sous licence [CC BY 4.0](LICENSE-TEXTES) : tu peux les reprendre et les adapter, y compris en entreprise, en citant l'auteur. Le code (les dossiers `modele/`, `global/` et `outils/` : hooks, scripts, skills) est sous licence [MIT](LICENSE).

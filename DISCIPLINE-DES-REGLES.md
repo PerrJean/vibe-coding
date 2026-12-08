@@ -10,7 +10,7 @@ registre/0032.
 
 Une règle n'entre qu'avec ces cinq réponses, écrites dans sa fiche :
 
-1. **L'échec évité.** Vécu : la fiche ou l'incident. Externe : le lien. Sans échec, elle
+1. **L'échec évité**, inscrit au [registre des échecs](ECHECS.md). Vécu : la fiche ou l'incident. Externe : le lien. Sans échec, elle
    n'entre que comme hypothèse.
 2. **Pourquoi pas plus léger**, dans cet ordre : un script ou un réglage qui l'applique seul ;
    sinon une simplification qui rend l'échec impossible ; sinon seulement, une règle écrite.
@@ -41,7 +41,7 @@ voit l'ensemble des documents et leurs doublons.
 
 - **Jamais déclenchée en six mois** : la situation qu'elle vise ne s'est présentée dans aucun
   journal, passation, fiche ou refus de script. Elle sort, ou repasse en hypothèse.
-- **Nuisible** : citée comme cause d'un échec au registre des échecs (blocage, temps perdu,
+- **Nuisible** : citée comme cause d'un échec au [registre des échecs](ECHECS.md) (blocage, temps perdu,
   contradiction avec une autre règle). Elle se revoit ou sort à la révision suivante, sans
   attendre six mois.
 - **Remplacée** par un script ou un réglage : la phrase sort du `CLAUDE.md` le jour où le
