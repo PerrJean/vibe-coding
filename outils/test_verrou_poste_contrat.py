@@ -76,6 +76,21 @@ class Contrat(commun.Places):
         self.assertEqual(self.prendre("depot-suivant").numero, 1,
                          "place non rendue après la fin de la commande")
 
+    def test_contrat_commande_recoit_place_et_attente_dans_son_environnement(self):
+        # Point 1, intégration : ./verifier lit VERROU_POSTE_PLACE (place déjà tenue) et
+        # VERROU_POSTE_ATTENTE (secondes attendues, pour le journal des mesures).
+        temoin = os.path.join(self.signaux, "environnement.txt")
+        ecrire = ("import os; open(%r, 'w', encoding='utf-8').write("
+                  "os.environ.get('VERROU_POSTE_PLACE', '<absente>') + '\\n' + "
+                  "os.environ.get('VERROU_POSTE_ATTENTE', '<absente>'))" % temoin)
+        resultat = self.executer([sys.executable, commun.SCRIPT, "--depot", "depot-env", "--",
+                                  sys.executable, "-c", ecrire])
+        self.assertEqual(resultat.returncode, 0, "stderr :\n" + resultat.stderr)
+        with open(temoin, encoding="utf-8") as f:
+            place, attente = f.read().split("\n")
+        self.assertEqual(place, "1/1")
+        self.assertRegex(attente, r"^[0-9]+$")
+
     def test_contrat_main_sans_commande_code_2(self):
         for argv in (["--depot", "x"], ["--depot", "x", "--"]):
             with self.subTest(argv=argv):

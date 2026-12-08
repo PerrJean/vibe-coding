@@ -5,13 +5,17 @@
 # le test ordinaire tourne ; le test nommé dans tests/locaux.txt, qui échouerait, est sauté ;
 # celui de tests/pixels.txt, qui échoue, avertit en CI et échoue hors CI. Puis des défauts posés
 # exprès, que ./verifier doit refuser. Enfin --plage BASE TIP : code 0, seuls les tests des
-# modules touchés entre BASE et TIP.
+# modules touchés entre BASE et TIP. Verrou du poste (V5, registre/0033), dossier des places
+# jetable (VIBE_PLACES) : la seule place tenue par un témoin, ./verifier complet hors CI attend,
+# --rapide, --plage et CI=1 --fusion finissent sans attendre. Journal : --mesures après deux
+# passages en fusion rend 2 pour ce mode.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
 bash_teste=${1:-bash}
 depot=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+a_arreter=""   # numéros des processus lancés en arrière-plan, arrêtés à la sortie
+trap 'for p in $a_arreter; do kill "$p" 2>/dev/null; done; rm -rf "$tmp"' EXIT
 projet=$tmp/projet
 cp -R "$depot/modele" "$projet"
 cd "$projet" || exit 2
@@ -31,6 +35,11 @@ git init -q -b main
 git add -A
 git -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm essai
 export CI=true
+# Places jetables : aucun ./verifier de ce banc ne touche aux places du poste.
+mkdir -p "$tmp/places"
+export VIBE_PLACES="$tmp/places"
+unset VERROU_POSTE_PLACE VERROU_POSTE_ATTENTE
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
 "$bash_teste" -c 'echo "bash testé : $BASH_VERSION"'
 
 echecs=0
@@ -104,6 +113,74 @@ echo "== Tests reçus par node"
 verifie "pixels.test.mjs reçu 4 fois (complet, fusion, poste, défauts)" test "$(grep -c 'pixels.test.mjs' "$tmp/node.log")" = 4
 verifie "ordinaire.test.mjs reçu 6 fois (dont la plage)" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 6
 verifie "local.test.mjs reçu hors CI seulement" test "$(grep -c 'local.test.mjs' "$tmp/node.log")" = 1
+
+# Vrai dès que le fichier $1 contient le texte $2 ; faux si le processus $3 finit sans l'écrire,
+# ou après 10 s.
+attendre_texte() {
+  local i=0
+  while [ $i -lt 200 ]; do
+    grep -qF -- "$2" "$1" 2>/dev/null && return 0
+    if ! kill -0 "$3" 2>/dev/null; then grep -qF -- "$2" "$1" 2>/dev/null; return; fi
+    sleep 0.05; i=$((i + 1))
+  done
+  return 1
+}
+# Lance la commande ($2...) en arrière-plan, sortie dans $tmp/$1.txt : vrai si elle finit sans
+# attendre de place. Arrêtée par son numéro dès qu'elle attend, ou après 30 s. Code dans code_fin.
+code_fin=
+fini_sans_attendre() {
+  local nom=$1 pid i=0; shift
+  "$@" > "$tmp/$nom.txt" 2>&1 &
+  pid=$!
+  code_fin=
+  while kill -0 "$pid" 2>/dev/null; do
+    if grep -qF "en attente d'une place" "$tmp/$nom.txt" || [ $i -ge 600 ]; then
+      kill "$pid" 2>/dev/null; { wait "$pid"; } 2>/dev/null
+      return 1
+    fi
+    sleep 0.05; i=$((i + 1))
+  done
+  wait "$pid"; code_fin=$?
+  ! grep -qF "en attente d'une place" "$tmp/$nom.txt"
+}
+
+echo "== Verrou du poste (V5), la seule place tenue par un témoin"
+"$PY" .githooks/verrou_poste.py --depot temoin --mode temoin -- "$PY" -c '
+import os, sys, time
+limite = time.monotonic() + 60
+while not os.path.exists(sys.argv[1]) and time.monotonic() < limite:
+    time.sleep(0.05)
+' "$tmp/fin-temoin" > "$tmp/temoin.txt" 2>&1 &
+temoin=$!
+a_arreter="$a_arreter $temoin"
+verifie "V5 témoin : place 1/1 obtenue" attendre_texte "$tmp/temoin.txt" "place 1/1 obtenue" "$temoin"
+CI= "$bash_teste" ./verifier > "$tmp/complet-poste.txt" 2>&1 &
+attend=$!
+a_arreter="$a_arreter $attend"
+verifie "V5 complet hors CI : en attente d'une place" \
+  attendre_texte "$tmp/complet-poste.txt" "en attente d'une place" "$attend"
+kill "$attend" 2>/dev/null; { wait "$attend"; } 2>/dev/null
+verifie "V5 --rapide hors CI : fini sans place" fini_sans_attendre rapide-poste env CI= "$bash_teste" ./verifier --rapide
+verifie "V5 --plage hors CI : fini sans place" fini_sans_attendre plage-poste env CI= "$bash_teste" ./verifier --plage "$base" HEAD
+verifie "V5 CI=1 --fusion : fini sans place" fini_sans_attendre fusion-ci env CI=1 "$bash_teste" ./verifier --fusion
+verifie "V5 CI=1 --fusion : code 0" test "$code_fin" = 0
+[ "$code_fin" = 0 ] || sed 's/^/         /' "$tmp/fusion-ci.txt"
+: > "$tmp/fin-temoin"
+{ wait "$temoin"; } 2>/dev/null
+
+echo "== Journal des mesures (--mesures)"
+journal="$(git rev-parse --path-format=absolute --git-common-dir)/vibe-mesures.tsv"
+rm -f "$journal"
+"$bash_teste" ./verifier --mesures > "$tmp/mesures-vide.txt" 2>&1
+verifie "--mesures sans journal : code 0" test $? = 0
+lancer mesures-1 --fusion
+lancer mesures-2 --fusion
+verifie "journal dans le dossier commun git" test -f "$journal"
+"$bash_teste" ./verifier --mesures > "$tmp/mesures.txt" 2>&1
+verifie "--mesures : code 0" test $? = 0
+verifie "--mesures : 2 passages en fusion" grep -qE '^[[:space:]]*fusion : 2 passage' "$tmp/mesures.txt"
+"$bash_teste" ./verifier --mesures > "$tmp/mesures-bis.txt" 2>&1
+verifie "--mesures n'ajoute aucun passage" grep -qE '^[[:space:]]*fusion : 2 passage' "$tmp/mesures-bis.txt"
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]
