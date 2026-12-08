@@ -9,6 +9,7 @@ Sous Windows, le lanceur entre dans un job object avant de lancer la commande, q
 descendants ; à la mort du lanceur, le système ferme le job, les tue, et relâche la place.
 Nombre de places : fichier « places » du dossier (un entier ; absent : 1).
 Dossier : variable VIBE_PLACES, sinon ~/.config/vibe-coding/places.
+La commande reçoit VERROU_POSTE_PLACE (« i/N ») et VERROU_POSTE_ATTENTE (secondes attendues).
 
 Usage :
     <python> .githooks/verrou_poste.py [--depot NOM] [--mode MODE] -- commande [arguments]
@@ -34,6 +35,8 @@ INTERVALLE_MESSAGE = 30       # secondes entre deux messages d'attente
 INTERVALLE_ESSAI = 0.1        # secondes entre deux essais de prise
 CODE_PLACE_NON_OBTENUE = 75   # distinct de 1 (échec) et de 2 (usage)
 VARIABLE_DOSSIER = "VIBE_PLACES"
+VARIABLE_PLACE = "VERROU_POSTE_PLACE"       # « i/N » : place tenue, pour la commande
+VARIABLE_ATTENTE = "VERROU_POSTE_ATTENTE"   # secondes entières attendues avant la place
 
 CODE_INTERRUPTION = 130
 CODE_COMMANDE_INTROUVABLE = 127
@@ -254,7 +257,13 @@ def _commande_impossible(erreur):
     return CODE_COMMANDE_INTROUVABLE
 
 
-def _executer(place, commande):
+def _environnement(place, attente):
+    """Environnement de la commande : celui du lanceur, plus la place et l'attente."""
+    return dict(os.environ, **{VARIABLE_PLACE: "%d/%d" % (place.numero, place.total),
+                               VARIABLE_ATTENTE: str(int(attente))})
+
+
+def _executer(place, commande, environnement):
     """POSIX : remplace ce processus par la commande (même pid), qui hérite du verrou.
 
     Ainsi la place reste tenue tant que la commande vit, et se libère à sa mort, même tuée."""
@@ -265,7 +274,7 @@ def _executer(place, commande):
     sys.stdout.flush()
     sys.stderr.flush()
     try:
-        os.execvp(commande[0], commande)
+        os.execvpe(commande[0], commande, environnement)
     except OSError as erreur:
         place.rendre()
         return _commande_impossible(erreur)
@@ -329,7 +338,7 @@ def _entrer_dans_un_job():
         raise erreur
 
 
-def _lancer_sous_job(place, commande):
+def _lancer_sous_job(place, commande, environnement):
     """Windows : entre dans le job, lance la commande, attend sa fin, rend la place.
 
     Ctrl+C, reçu aussi par la commande, est noté sans interrompre l'attente : « interrompu »
@@ -346,7 +355,7 @@ def _lancer_sous_job(place, commande):
             _ecrire(sys.stderr, PREFIXE + "job object indisponible (%s) : la commande ne "
                     "s'arrêtera pas avec ce lanceur" % erreur)
         try:
-            code = subprocess.call(commande)
+            code = subprocess.call(commande, env=environnement)
         except OSError as erreur:
             return _commande_impossible(erreur)
     finally:
@@ -370,6 +379,7 @@ def main(argv=None, *, environ=None, horloge=time.monotonic, dormir=time.sleep):
     depot = arguments.depot or _depot_par_defaut()
     dossier = dossier_places(environ)
     try:
+        debut = horloge()
         try:
             place = prendre_place(dossier, depot, arguments.mode, horloge=horloge, dormir=dormir)
         except PlaceNonObtenue:
@@ -380,9 +390,10 @@ def main(argv=None, *, environ=None, horloge=time.monotonic, dormir=time.sleep):
                     "%s (%s)" % (dossier, erreur))
             return CODE_PLACE_NON_OBTENUE
         _ecrire(sys.stderr, PREFIXE + "place %d/%d obtenue" % (place.numero, place.total))
+        environnement = _environnement(place, max(0, horloge() - debut))
         if fcntl is not None:
-            return _executer(place, commande)
-        return _lancer_sous_job(place, commande)
+            return _executer(place, commande, environnement)
+        return _lancer_sous_job(place, commande, environnement)
     except KeyboardInterrupt:
         _ecrire(sys.stderr, PREFIXE + "interrompu")
         return CODE_INTERRUPTION
