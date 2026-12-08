@@ -1,6 +1,9 @@
 # Note de reprise locale de l'auteur, jamais publiée (le modèle garde la sienne)
 /PASSATION.md
 
+# Liste locale des projets lus (dossiers réels, dernier commit lu) ; modèle : son .exemple.json
+/outils/projets-lus.json
+
 .DS_Store
 Thumbs.db
 desktop.ini
