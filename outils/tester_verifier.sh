@@ -200,9 +200,14 @@ verifie "V5 CI=1 --fusion : fini sans place" fini_sans_attendre fusion-ci env CI
 verifie "V5 CI=1 --fusion : code 0" test "$code_fin" = 0
 [ "$code_fin" = 0 ] || sed 's/^/         /' "$tmp/fusion-ci.txt"
 # Fusion en conflit en cours : pre-commit la conclut par --rapide, qui joue les tests de la fusion.
-principale=$(git symbolic-ref --short HEAD)
-git checkout -q -b essai-conflit-a && echo a > conflit.txt && git add conflit.txt && commit_essai a
-git checkout -q -b essai-conflit-b "$principale" && echo b > conflit.txt && git add conflit.txt && commit_essai b
+# Commits de préparation sans crochets : la section « Défauts » laisse sur le disque un
+# PASSATION.md au-delà de sa limite, que pre-commit refuserait.
+retour=$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)
+depart=$(git rev-parse HEAD)
+mkdir -p "$tmp/sans-crochets"
+prepa() { git -c core.hooksPath="$tmp/sans-crochets" -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm "$1"; }
+git checkout -q -b essai-conflit-a "$depart" && echo a > conflit.txt && git add conflit.txt && prepa a
+git checkout -q -b essai-conflit-b "$depart" && echo b > conflit.txt && git add conflit.txt && prepa b
 git merge -q essai-conflit-a > /dev/null 2>&1
 verifie "V5 fusion en conflit : MERGE_HEAD posé" eval 'git rev-parse -q --verify MERGE_HEAD > /dev/null'
 CI= "$bash_teste" ./verifier --rapide > "$tmp/rapide-fusion.txt" 2>&1 &
@@ -211,7 +216,7 @@ a_arreter="$a_arreter $attend"
 verifie "V5 --rapide hors CI, fusion en conflit : en attente d'une place" \
   attendre_texte "$tmp/rapide-fusion.txt" "en attente d'une place" "$attend"
 kill "$attend" 2>/dev/null; { wait "$attend"; } 2>/dev/null
-git merge --abort; git checkout -q "$principale"; git branch -q -D essai-conflit-a essai-conflit-b
+git merge --abort; git checkout -q "$retour"; git branch -q -D essai-conflit-a essai-conflit-b
 : > "$tmp/fin-temoin"
 { wait "$temoin"; } 2>/dev/null
 fi
