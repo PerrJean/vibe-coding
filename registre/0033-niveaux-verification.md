@@ -261,6 +261,12 @@ Décisions prises hors spec par la session du chantier, à confirmer par l'auteu
 - Points 2, 3, 5, 6, 7 et critères V5 à V9, T1, K1 à K4, R1 : après la fusion de 0018 (a) dans
   la principale, qui modifie les mêmes fichiers. Les tests du verrou passent alors dans
   `controles.yml` (Linux et macOS). Puis l'essai au projet A à sa migration.
+- Reçus de la troisième revue de 0018 à sa fusion (656a8d4), le 2026-12-08 :
+  - les bancs `tester_crochets.sh`, `tester_crochets_plage.sh`, `tester_verifier.sh` n'ont jamais
+    été joués sous bash 3.2 avant fusion ; seul `verifier-macos` le fait, après coup ;
+  - `git push origin b:main` déclenche la vérification complète, qui contrôle le disque (la
+    branche sortie) et non le commit poussé. Le point 5.1 (la principale passe par `--plage` sur
+    le sha envoyé) le règle.
 
 ## Tranché
 
