@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `outils` | `en cours` | 855 | | |
+| `chantier` | `outils` | `clos 2026-12-08` | 855 | 464 | `claude-opus-5-5` |
 
 Écart médian, `python -I modele/outils/cout_chantier.py --ecart registre` (2026-12-08) :
 
@@ -28,6 +28,46 @@ Découpe : deux mécanismes (la CI, la skill chantier), pas plus de deux : le ch
 `python outils/controler_versions_skills.py` : « aucune skill modifiée, accepté ».
 
 Idées du backlog : ce dépôt n'en tient pas, rien à relever.
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0038`, relevé avant le
+commit de clôture :
+
+```
+total : 464 (464312 tokens : entrée, création de cache, sortie)
+cache : 11179 (11178521 tokens lus en cache, hors total)
+contexte le plus long : 184 (183997 tokens), session
+rôles :
+  session : 172 (171861)
+  tests : 100 (100118)
+  code : 83 (82711)
+  revue : 110 (109622)
+reprise : 10 % après la coupure du 2026-12-08T15:28:10Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0038, CI par chemins et skill
+```
+
+Sous l'estimation (×0,54) : l'écart médian ×6,79 ne reposait que sur deux chantiers. Déroulé :
+aucune remontée de modèle (un seul modèle). Tests : 26 écrits rouges (script absent), 28 au
+vert après la revue. Revue : deux tours ; le premier NE PASSE PAS, quatre cassures non vues par
+les tests (étiquette, exception, base à la main, avertissement) et deux tournures de la skill,
+corrigées par la session (petite correction, un fichier de tests) ; le second PASSE, les quatre
+cassures rougissent. Hors spec, décisions du codeur : une erreur d'arguments joue tout en code 0 ;
+une valeur vide de `--base` ou `--avant` vaut absente ; une valeur qui commence par `-` est
+introuvable ; un événement inconnu joue tout, avec un avertissement ; si le job `chemins` lui-même
+échoue, les jobs filtrés sont sautés et la CI finit rouge (pas de faux vert, mais la garde ne joue
+pas dans ce cas).
+
+Écart médian recalculé, `--ecart registre` sur la branche avant l'intégration de main : 0025
+×13,36, 0037 ×0,22, 0038 ×0,54, médiane ×0,54, trois chantiers retenus.
+
+Vérification (critère 7) :
+- Envoi 15ec47d, `push`, passage 48092987556 : la branche change `.github/`, tout joue, vert ;
+  `ecrans` seul a duré 4 min 08 (15:23:53 → 15:28:01).
+- Lancement à la main sur la branche, `base` 15ec47d (diff : `outils/test_chemins_ci.py`,
+  `global/skills/chantier/SKILL.md`), passage 48094266391 : vert en 32 s (15:29:56 → 15:30:28) ;
+  `bash32` et `ecrans` sautés, les quatre bancs de `linux` sautés, la garde, l'installateur et
+  les tests Python joués (`gh api …/actions/jobs/<id> --jq '.steps[]'`).
+- Le script sur des commits réels, dans un clone jetable : envoi sur main 526a2c3..88f0519
+  (`ECHECS.md`, fiche 0038) → `bancs=false`, `ecrans=false` ; 88f0519..0e5f248 (version 4.6,
+  19 fichiers de `modele/`) → `bancs=true`, `ecrans=false`.
 
 Ouvert le 2026-12-08 à la demande de l'auteur : « les tests ne sont toujours pas proportionnés
 sur ce projet ». Échec E-80. Deux mécanismes, une partie chacun : la CI du dépôt (a), la skill
@@ -141,6 +181,14 @@ ne déclenche rien.
 - CHANGELOG, « À paraître » : chantier 1.7, et la CI par chemins.
 - Critères : `outils/controler_versions_skills.py` accepte la montée à 1.7 ; la skill dit les
   quatre points ci-dessus en une section, à l'impératif.
+
+## Reste
+
+- Un envoi réel de texte seul qui saute les bancs ne se voit qu'après la fusion : la branche
+  change `.github/`, donc chacun de ses envois joue tout. Premier envoi de texte sur main après
+  la fusion : relever ses jobs (`gh run view <id> --json jobs`).
+- La mesure de « À tester » : les dix envois qui suivent la fusion, et le coût du prochain
+  chantier de texte seul mené par la voie légère.
 
 ## À tester
 
