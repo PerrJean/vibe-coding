@@ -72,3 +72,148 @@ chantier qui changent.
 5. **Forme** : à l'impératif, sans justification dans la convention ni dans la skill.
 
 Statut : **hypothèse** jusqu'à l'essai de l'outil sur un chantier réel.
+
+## Spec
+
+Fichiers : `modele/outils/cout_chantier.py` (l'outil, un seul fichier : il se lance en `python
+-I`), `outils/test_cout_chantier.py` (ses tests, `unittest`, transcriptions fabriquées dans un
+dossier temporaire, jamais une vraie transcription), une étape de `.github/workflows/controles.yml`,
+`modele/registre/0000-convention.md`, `global/skills/chantier/SKILL.md` (étapes 1 et 10, ligne de
+version), `guide/outillage.md`, `guide/migration.md`, `CHANGELOG.md`, `ECHECS.md` (E-76),
+`registre/0025-versionnage-skills.md` et `registre/0006-textes-cadrage.md` (recompte), cette fiche.
+Python 3.8 ou plus, bibliothèque standard seule, 500 lignes au plus, 80 par fonction. Première
+ligne `#!/usr/bin/env python3`, le tampon du modèle juste dessous (`python
+outils/estampiller_modele.py`), bit exécutable (`git ls-files -s` rend `100755`).
+
+Transcriptions lues (Claude Code) : des fichiers `.jsonl`, un objet JSON par ligne, avec `type`,
+`timestamp` (ISO UTC, suffixe `Z`), `gitBranch`, `uuid` et `message`. Une réponse du modèle : des
+lignes `"type": "assistant"` dont `message` porte `id` et `usage` (`input_tokens`,
+`cache_creation_input_tokens`, `cache_read_input_tokens`, `output_tokens`) ; une même réponse
+s'écrit sur plusieurs lignes au même `message.id`, une par bloc de contenu. Une session :
+`<dossier du projet>/<id>.jsonl`. Ses sous-agents : `<dossier du projet>/<id>/subagents/agent-*.jsonl`,
+chacun avec à côté son `agent-*.meta.json`, dont `description` est le libellé donné au lancement
+(« Tests du contrôle des versions », « Revue neuve du chantier 0030 »). Les dossiers de projets
+sont sous `~/.claude/projects/`.
+
+Usage :
+
+- `python -I cout_chantier.py [--depuis D] [--jusqua D] [--reprise-depuis INSTANT]
+  TRANSCRIPTION...` : chaque argument est un `.jsonl`. Un fichier de session entraîne d'office
+  les `.jsonl` de son dossier `<id>/subagents/`, leurs `meta.json` lus à côté. Un fichier rangé
+  dans un dossier `subagents` est un sous-agent.
+- `python -I cout_chantier.py --branche B [--racine DIR] [--depuis D] [--jusqua D]
+  [--reprise-depuis INSTANT]`, à la place des chemins : les sessions trouvées sous `--racine`
+  (par défaut `~/.claude/projects`), voir critère 6.
+- `python -I cout_chantier.py --ecart REGISTRE` : mode à part, voir critère 7.
+
+Bornes `--depuis` et `--jusqua` : une date `AAAA-MM-JJ` (jour entier en UTC : `--depuis` dès
+00:00:00, `--jusqua` jusqu'à 23:59:59 inclus) ou un instant ISO 8601 (suffixe `Z` ou décalage).
+Sans borne : les transcriptions entières (un chantier par session à part, de son ouverture au
+« prêt »). Codes : 0 relevé rendu ; 2 erreur d'usage, avec un message : fichier ou dossier absent,
+aucune transcription trouvée, borne illisible, bornes inversées, chemins et `--branche` donnés
+ensemble, `--ecart` joint à une autre option. Une ligne JSON illisible dans une transcription est
+sautée et comptée, jamais une erreur.
+
+Critères d'acceptation :
+
+1. **Total** : la somme, sur les réponses, de `input_tokens` + `cache_creation_input_tokens` +
+   `output_tokens`. Une réponse est un `message.id`, comptée une fois sur l'ensemble des fichiers
+   lus, doublons d'un fichier à l'autre compris ; chacun de ses compteurs vaut le plus grand de
+   ses lignes. Une ligne `assistant` avec `usage` et sans `message.id` compte pour elle seule, par
+   son `uuid`. Un fichier donné deux fois, ou donné et entraîné par sa session, n'est lu qu'une
+   fois. Affiché en milliers arrondis à l'unité (au plus proche, la moitié vers le haut : 1 500
+   tokens donnent 2), suivi du nombre exact de tokens entre parenthèses. Ce nombre de milliers
+   est la valeur de `cout_reel`.
+2. **Cache** : la somme des `cache_read_input_tokens`, sur sa ligne, en milliers et en nombre
+   exact, jamais ajoutée au total. **Contexte le plus long** : le maximum, sur une réponse, de
+   `input_tokens` + `cache_creation_input_tokens` + `cache_read_input_tokens`, en milliers, avec
+   le fichier où il a eu lieu (`session`, ou la description du sous-agent).
+3. **Rôles** : la session (fichier de premier niveau) a le rôle `session`. Un sous-agent prend
+   le sien dans sa `description` : le mot-clé qui y apparaît le premier, sans tenir compte de la
+   casse ni des accents, en début de mot (radicaux) : `revue` ou `relecture` donnent `revue` ;
+   `corrig` ou `correction`, `corrections` ; `spec`, `spec` ; `test`, `tests` ; `cod`, `code` ;
+   sinon `autre` (« Corriger selon la revue » donne `corrections`, « Coder selon la spec »
+   `code`). Sans `meta.json` ou sans `description` : `autre`, nommé par son nom de
+   fichier. Puis un sous-agent `tests` ou `code` dont la première ligne comptée est postérieure à
+   la coupure de reprise (critère 4) passe en `corrections`. Une réponse vue dans deux fichiers va
+   au premier lu : les sessions dans l'ordre des arguments, chacune suivie de ses sous-agents
+   triés par nom de fichier. Sortie : un rôle par ligne, dans l'ordre `session`, `spec`, `tests`,
+   `code`, `revue`, `corrections`, `autre`, les rôles nuls omis, chacun en milliers et en nombre
+   exact ; la somme des nombres exacts des rôles égale le total exact.
+4. **Reprise** : l'instant d'une réponse est le `timestamp` de sa première ligne. Coupure :
+   l'instant de la dernière réponse du premier sous-agent `revue`, par instant de fin, dont le
+   dernier texte contient `NE PASSE PAS` en capitales (dernier texte : celui de la dernière ligne
+   `assistant` qui porte un bloc `text`). Part de reprise : le coût des réponses strictement
+   postérieures à la coupure, tous fichiers, rapporté au total, en pourcentage entier (au plus
+   proche, la moitié vers le haut). La sortie nomme le sous-agent et l'instant de la coupure.
+   `--reprise-depuis INSTANT` force la coupure, et la sortie le dit. Aucune revue NE PASSE PAS et
+   pas d'option : la ligne `reprise : 0 %, aucune revue NE PASSE PAS`.
+5. **Bornes** : une ligne dont le `timestamp` est hors bornes, ou absent quand une borne est
+   donnée, ne compte nulle part (total, cache, contexte, rôles, reprise). Bornes inversées :
+   code 2.
+6. **Branche** : `--branche B` lit les `.jsonl` de premier niveau de chaque dossier immédiat de
+   `--racine`, et retient chaque session dont au moins une ligne porte `gitBranch` égal à B,
+   comptée en entier (aux bornes près) avec ses sous-agents. La sortie liste les sessions
+   retenues, une par ligne : identifiant, premier et dernier instant, branches vues, coût de la
+   session avec ses sous-agents en milliers (un intrus se voit). Aucune
+   session trouvée : code 2, le message nomme la branche et la racine.
+7. **Écart** : `--ecart REGISTRE` lit les fiches `NNNN-*.md` du dossier, `0000-convention.md`
+   exclue. Il retient celles dont la première ligne de données du premier tableau porte (cellules
+   sans espaces ni accents graves autour) nature `chantier`, statut `clos AAAA-MM-JJ`,
+   `cout_estime` et `cout_reel` entiers positifs, et dont aucune ligne ne commence par `Mesure :
+   partielle` ou `Mesure : non recomptée`. Il les trie par date de clôture puis par numéro, et prend
+   les cinq dernières. Sortie : chaque fiche retenue (numéro, `cout_estime`, `cout_reel`, ratio
+   réel sur estimé à deux décimales, virgule décimale, préfixe `×`, par exemple `×10,85`), la
+   médiane sous la même forme (nombre pair : moyenne des deux du milieu), puis les chantiers clos
+   écartés, chacun avec sa raison, la première qui s'applique : `non recomptée`, `partielle`,
+   `sans cout_reel`. Moins de cinq retenues : la sortie le dit avec leur nombre ; aucune : elle le
+   dit, code 0. Dossier absent : code 2.
+8. **Sortie** : en français, dans cet ordre : fichiers lus (nombre de sessions, de sous-agents,
+   de lignes illisibles), période couverte (premier et dernier instant comptés), total, cache et
+   contexte le plus long, rôles, reprise. Tient en 40 lignes au plus pour une session et vingt
+   sous-agents, la liste des sessions de `--branche` en plus. Les descriptions s'affichent telles
+   quelles. La sortie est écrite en UTF-8 quel que soit le terminal : l'outil règle lui-même son
+   flux de sortie, `-I` ignorant `PYTHONIOENCODING`.
+9. **Tests** : `python -m unittest outils/test_cout_chantier.py` couvre 1 à 8 en lançant l'outil
+   par `sys.executable -I` en sous-processus, sur des transcriptions et un registre fabriqués dans
+   un dossier temporaire ; aucun test ne lit `~/.claude` (toujours des chemins ou `--racine`
+   donnés). Un test vérifie la syntaxe 3.8 (`ast.parse(source, feature_version=(3, 8))`). La suite
+   prend moins de dix secondes et joue en CI, étape de `controles.yml` (Linux et macOS).
+10. **Convention** : dans `modele/registre/0000-convention.md`, le champ `cout_reel` dit « relevé
+    à la clôture par `outils/cout_chantier.py`, jamais déclaré par l'agent », avec la règle en une
+    phrase (entrée, création de cache et sortie, chaque réponse une fois, session du chantier et
+    ses sous-agents ; lectures de cache à part). La puce qui suit le tableau des champs ne dit plus
+    que le coût d'un sous-agent se relève par la session qui l'a lancé, ni qu'un chantier mené en
+    session principale n'a aucun coût mesurable. Elle dit à la place : un chantier par session à
+    part ; mené dans une session maître, il est mesuré entre bornes et marqué sous le tableau par
+    la ligne `Mesure : partielle (session maître)`, et sort de l'écart médian ; un chantier clos
+    qu'on ne peut recompter porte `Mesure : non recomptée (<raison>)`. À la clôture, sous le
+    tableau : la sortie de l'outil (total, cache, rôles, reprise), et la ligne `Cause de l'écart :
+    <valeur>` quand `cout_reel` dépasse l'estimation corrigée (celle écrite sous le tableau, sinon
+    `cout_estime`), valeur prise parmi `défaut évitable par le processus`, `incompréhension`, `périmètre ajouté`,
+    `poste ou outil` ; les deux premières ouvrent une fiche `defaut` de méthode. Durée et
+    allers-retours : renvoi au bloc de vague du journal de méthode. Section « Mesure » : l'écart
+    médian se calcule par `--ecart` ; le coût par rôle est celui de l'outil.
+11. **Skill** : `global/skills/chantier/SKILL.md`, étape 1 : l'écart médian sort du mode écart de
+    l'outil de relevé que nomme la convention du registre. Étape 10 : `cout_reel` et le coût par
+    rôle sortent de cet outil, sa sortie collée sous le tableau ; la cause de l'écart s'écrit
+    selon la convention ; chaque sous-agent est lancé avec une description qui nomme son rôle
+    (spec, tests, code, revue, corrections). La skill nomme l'outil comme elle nomme déjà
+    `./verifier --rapide` : « `outils/cout_chantier.py` au modèle », sans commande d'un système.
+    Ligne `Version` montée d'un pas mineur depuis la version de `main` au moment d'intégrer (1.3 si
+    rien n'a bougé) ; `outils/controler_versions_skills.py` passe sur la branche.
+12. **Recompte** : `registre/0025-versionnage-skills.md` recompté par `--branche chantier/0025` ;
+    `cout_reel` reçoit la nouvelle valeur, la sortie de l'outil va sous la clôture, l'ancienne
+    valeur (543, compteurs `subagent_tokens`, sous-agents seuls) reste dans le texte. Les autres
+    chantiers clos du registre sans transcription sur le poste (0006) portent `Mesure : non
+    recomptée (<raison>)`. `--ecart registre` joué sur la branche retient 0025 et écarte 0006, sa
+    sortie collée dans cette fiche.
+13. **Doc** : `CHANGELOG.md` (À paraître) décrit l'outil, la convention changée et `chantier
+    1.3` ; `guide/outillage.md` dit l'outil, où il est et comment le lancer ; `guide/migration.md`
+    dit de copier l'outil dans `outils/` du projet, de reporter les lignes de la convention, et de
+    recompter les chantiers clos ou de les marquer `non recomptée` ; `ECHECS.md` reçoit E-76.
+
+Hors spec : `modele/verifier` dit encore « le relever dans les compteurs de l'outil » pour un
+chantier clos sans coût, et `outils/tester_verifier.sh` attend ce message ; le garde-fou CH-50 de
+la skill chantier dit encore « relevé au harnais ». Fichiers et section tenus par le chantier
+0033 : à reprendre après sa fusion (« Reste »).
