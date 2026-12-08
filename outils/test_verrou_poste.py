@@ -14,6 +14,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -102,9 +103,19 @@ class Places(unittest.TestCase):
         self.env = {k: v for k, v in os.environ.items() if k not in VARIABLES_GIT_RETIREES}
         self.env.update({verrou_poste.VARIABLE_DOSSIER: self.places, "PYTHONIOENCODING": "utf-8"})
         self.lances = []
+        self.lecteurs = []
+        self.fins_de_fichier = {}
+        # Dossiers de travail des processus (dépôts jetables) : supprimés après terminer.
+        self.jetables = []
+        self.addCleanup(self.supprimer_jetables)
         self.addCleanup(self.terminer)
 
+    def supprimer_jetables(self):
+        for dossier in self.jetables:
+            supprimer(dossier)
+
     def terminer(self):
+        """fin-* pour tous, attente des processus, puis de la fin de leur stdout (commandes comprises)."""
         for nom, _ in self.lances:
             open(os.path.join(self.signaux, "fin-" + nom), "w").close()
         for _, processus in self.lances:
@@ -113,12 +124,35 @@ class Places(unittest.TestCase):
             except subprocess.TimeoutExpired:
                 processus.kill()
                 processus.wait(timeout=5)
+        for fil, processus in self.lecteurs:
+            fil.join(timeout=5)
+            # Un tube dont la lecture bloque encore n'est pas fermé : close attendrait le fil.
+            if not fil.is_alive():
+                processus.stdout.close()
+
+    def lire_jusqu_a_la_fin(self, nom, processus):
+        """Lit le stdout du processus dans un fil ; l'événement marque la fin de fichier."""
+        fin_de_fichier = threading.Event()
+
+        def lire():
+            try:
+                processus.stdout.read()
+            except (OSError, ValueError):
+                return
+            fin_de_fichier.set()
+
+        fil = threading.Thread(target=lire, daemon=True)
+        fil.start()
+        self.lecteurs.append((fil, processus))
+        self.fins_de_fichier[nom] = fin_de_fichier
 
     def ecrire_places(self, contenu):
         with open(os.path.join(self.places, "places"), "w", encoding="utf-8", newline="") as f:
             f.write(contenu)
 
     def lancer(self, nom, depot=None, mode=None, cwd=None):
+        """Ligne de commande réelle ; stdout en tube, hérité par la commande : sa fin de fichier
+        dit que le processus et sa commande sont morts."""
         commande = [sys.executable, SCRIPT]
         if depot is not None:
             commande += ["--depot", depot]
@@ -127,8 +161,9 @@ class Places(unittest.TestCase):
         commande += ["--", sys.executable, self.enfant, self.signaux, nom]
         with open(self.chemin_erreur(nom), "wb") as erreur:
             processus = subprocess.Popen(commande, cwd=cwd, env=self.env, stdin=subprocess.DEVNULL,
-                                         stdout=subprocess.DEVNULL, stderr=erreur)
+                                         stdout=subprocess.PIPE, stderr=erreur)
         self.lances.append((nom, processus))
+        self.lire_jusqu_a_la_fin(nom, processus)
         return processus
 
     def chemin_erreur(self, nom):
@@ -213,6 +248,14 @@ class Attente(Places):
         self.finir("b")
         self.attendre_fin("b", second)
 
+    def test_contrat_premier_tue_sa_commande_s_arrete(self):
+        # La commande enfant hérite du tube stdout du premier : fin de fichier = plus d'écrivain vivant.
+        premier = self.lancer("a", depot="depot-tue", mode="verification")
+        self.attendre_pret("a", premier)
+        premier.kill()
+        self.assertTrue(self.fins_de_fichier["a"].wait(timeout=5),
+                        "la commande du premier vit encore 5 s après sa mort (tube stdout ouvert)")
+
     def test_v3_deux_places_deux_tiennent_le_troisieme_attend(self):
         self.ecrire_places("2\n")
         a = self.lancer("a", depot="depot-a", mode="verification")
@@ -270,7 +313,7 @@ class NombreDePlaces(Places):
 
     def depot_git(self, prefixe):
         dossier = tempfile.mkdtemp(prefix=prefixe)
-        self.addCleanup(supprimer, dossier)
+        self.jetables.append(dossier)
         resultat = subprocess.run(["git", "init", "-q"], cwd=dossier, env=self.env,
                                   capture_output=True, text=True, encoding="utf-8", errors="replace")
         if resultat.returncode != 0:
@@ -367,16 +410,26 @@ class AttenteMaximale(Places):
         encore.rendre()
 
     def test_contrat_main_rend_le_code_de_la_commande(self):
+        # Ligne de commande réelle, en sous-processus : sous POSIX, main remplace son processus
+        # par la commande (exec), ce qui ne peut pas se faire dans le processus du test.
+        commande = [sys.executable, SCRIPT, "--depot", "depot-code", "--",
+                    sys.executable, "-c", "import sys; sys.exit(3)"]
+        try:
+            resultat = subprocess.run(commande, env=self.env, stdin=subprocess.DEVNULL,
+                                      capture_output=True, text=True, encoding="utf-8",
+                                      errors="replace", timeout=ECHEANCE)
+        except subprocess.TimeoutExpired:
+            self.fail("verrou_poste.py ne finit pas en %s s" % ECHEANCE)
+        self.assertEqual(resultat.returncode, 3, "stderr :\n" + resultat.stderr)
         horloge = HorlogeFactice(pas_fixe=1.0, appels_max=100)
-        argv = ["--depot", "depot-code", "--", sys.executable, "-c", "import sys; sys.exit(3)"]
-        with contextlib.redirect_stderr(io.StringIO()):
-            code = verrou_poste.main(argv, environ={"VIBE_PLACES": self.places},
-                                     horloge=horloge, dormir=horloge.dormir)
-            self.assertEqual(code, 3)
-            argv[-1] = "pass"
-            self.assertEqual(verrou_poste.main(argv, environ={"VIBE_PLACES": self.places},
-                                               horloge=horloge, dormir=horloge.dormir), 0,
-                             "place non rendue après la première commande")
+        try:
+            place = verrou_poste.prendre_place(Path(self.places), "depot-suivant", "essai",
+                                               horloge=horloge, dormir=horloge.dormir,
+                                               attente_max=5, sortie=io.StringIO())
+        except verrou_poste.PlaceNonObtenue:
+            self.fail("place non rendue après la fin de la commande")
+        self.assertEqual(place.numero, 1)
+        place.rendre()
 
     def test_contrat_main_sans_commande_code_2(self):
         for argv in (["--depot", "x"], ["--depot", "x", "--"]):
