@@ -37,6 +37,7 @@ Ce dépôt est public. Tout ce qui y entre devient public, et reste dans l'histo
 - Tout changement visible s'inscrit au CHANGELOG. Nouvelle version : relance python outils/estampiller_modele.py.
 - global/skills/ et global/hooks/ sont reliés à ~/.claude sur ce poste : une modification y est active aussitôt, dans toutes les sessions.
 - Une skill de global/skills/ se modifie dans le dépôt, sur une branche et dans un worktree, jamais à travers ~/.claude : la jonction mène au dossier principal et contourne le worktree.
+- Une skill de global/skills/ ne cite aucun fichier en dur : elle découvre les conventions du projet courant. Elle n'écrit aucune commande ni aucun chemin propre à un système : elle lit la section Environnement du CLAUDE.md global.
 
 ## Code
 - Fichier de code : 500 lignes maximum. Fonction : au-delà de 80 lignes, scinde ou justifie.
