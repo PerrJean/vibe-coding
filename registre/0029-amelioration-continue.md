@@ -61,6 +61,20 @@ elle : rien de cette fiche n'arrive dans un `CLAUDE.md` avant d'y être passé.
 | pause demandée trois fois à ce dépôt, sans effet | majeur | 0027, troisième incident |
 | structure décidée après coup, un écran au bord de son plafond de poids | mineur (signal 6) | 0030 |
 
+## Fait
+
+- 2026-12-08, point 7 : `outils/lire_projets.py`, en lecture seule, et sa liste locale ignorée
+  par git (`outils/projets-lus.json`, modèle `outils/projets-lus.exemple.json`), testé par
+  `outils/tester_lire_projets.py` en CI. Première lecture du projet A (2026-12-07 au 2026-12-08,
+  59 commits) en 1,4 s, sans écriture dans son `.git` ; ce qu'elle a appris est dans
+  `JOURNAL_METHODE.md`.
+- 2026-12-08, point 8 : `JOURNAL_METHODE.md` de ce dépôt, tranché par l'auteur (même nom et même
+  forme que dans les projets) ; forme du bloc de vague, « liste à champs fixes », tranchée par
+  l'auteur et décrite dans `guide/outillage.md`.
+- Reste : chaque projet ajoute le bloc à sa prochaine section de vague (à porter par la
+  migration) ; la liste locale se crée sur chaque poste de lecture, après la fusion de cette
+  branche (le chemin par défaut n'est ignoré qu'à partir d'elle).
+
 ## À tester
 
 - Attendu : chaque constat majeur traité avant la vague suivante du projet qui l'a remonté ;
