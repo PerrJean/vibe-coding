@@ -159,11 +159,19 @@ for chemin in sys.argv[2:]:
 PYEOF
 }
 
+# Déjà-vu rangé en 256 seaux (tableaux indexés : bash 3.2), pour que chaque recherche reste courte
+# sur une longue plage. Seau d'un chemin, dans $seau : sa longueur et son dernier caractère.
+seau_chemin() {
+  local o
+  printf -v o '%d' "'${1: -1}"
+  seau=$(( (${#1} * 31 + o) % 256 ))
+}
+
 # Plage : fichiers de chaque commit, une fois par (blob, chemin), sauf ceux déjà lus dans TIP :
 # chemin, blob et commit court dans pc_chemin, pc_blob, pc_commit.
 pc_chemin=() pc_blob=() pc_commit=()
 if [ "$MODE" = plage ]; then
-  vus=$'\n' quand= meta=
+  vus=() quand= meta=
   while IFS= read -r -d '' jeton; do
     if [ -z "$meta" ]; then
       jeton=${jeton#$'\n'}
@@ -171,8 +179,9 @@ if [ "$MODE" = plage ]; then
       continue
     fi
     blob=${meta#* * * }; blob=${blob%% *}; meta=
-    case $vus in *$'\n'"$blob $jeton"$'\n'*) continue ;; esac
-    vus="$vus$blob $jeton"$'\n'
+    case $blob in [0-9a-f][0-9a-f]*) seau=$((16#${blob:0:2})) ;; *) seau=0 ;; esac
+    case ${vus[$seau]-$'\n'} in *$'\n'"$blob $jeton"$'\n'*) continue ;; esac
+    vus[$seau]="${vus[$seau]-$'\n'}$blob $jeton"$'\n'
     [ "$quand" = TIP ] && continue
     pc_chemin+=("$jeton"); pc_blob+=("$blob"); pc_commit+=("$quand")
   done < <(printf 'TIP\0'; git diff --raw -z --no-abbrev --no-renames --diff-filter=ACMRT "$BASE" "$TIP"; raw_commits)
@@ -194,12 +203,18 @@ juger_poids() {
 }
 
 etape "Fichiers interdits : secrets, sorties, dépendances, données"
-noms=$'\n'
-for f in ${fichiers[@]+"${fichiers[@]}"}; do juger_nom "$f" ""; noms="$noms$f"$'\n'; done
+noms=()
+for f in ${fichiers[@]+"${fichiers[@]}"}; do
+  juger_nom "$f" ""; seau_chemin "$f"; noms[$seau]="${noms[$seau]-$'\n'}$f"$'\n'
+done
 i=0
 while [ $i -lt ${#pc_chemin[@]} ]; do
   f=${pc_chemin[$i]}
-  case $noms in *$'\n'"$f"$'\n'*) ;; *) juger_nom "$f" " (commit ${pc_commit[$i]})"; noms="$noms$f"$'\n' ;; esac
+  seau_chemin "$f"
+  case ${noms[$seau]-$'\n'} in
+    *$'\n'"$f"$'\n'*) ;;
+    *) juger_nom "$f" " (commit ${pc_commit[$i]})"; noms[$seau]="${noms[$seau]-$'\n'}$f"$'\n' ;;
+  esac
   i=$((i + 1))
 done
 
@@ -229,7 +244,9 @@ done
 
 etape "Secrets en clair"
 if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
-  trouve=$(diff_ajouts | grep -aE '^\+[^+]' | grep -aEn "$SECRETS" | head -5)
+  # Toute ligne ajoutée, même celle dont le contenu commence par « + » (liste, .patch) : un
+  # en-tête « +++ b/<chemin> » ne correspond pas au motif des secrets.
+  trouve=$(diff_ajouts | grep -aE '^\+' | grep -aEn "$SECRETS" | head -5)
   [ -n "$trouve" ] && echec "secret probable dans les lignes ajoutées :" && echo "$trouve" | sed 's/^/         /'
 else
   for f in ${fichiers[@]+"${fichiers[@]}"}; do

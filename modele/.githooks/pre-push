@@ -29,8 +29,15 @@ tube=0
 complet=0
 plages=
 lignes=0
-while read -r ref_locale sha_local ref_distante sha_distant; do
-  [ -n "$ref_locale" ] && lignes=$((lignes + 1))
+# Les trois derniers champs : la réf. locale est passée telle que tapée, espaces compris
+# (HEAD@{1 minute ago}).
+while IFS= read -r ligne; do
+  [ -n "$ligne" ] || continue
+  lignes=$((lignes + 1))
+  sha_distant=${ligne##* }; reste=${ligne% *}
+  ref_distante=${reste##* }; reste=${reste% *}
+  sha_local=${reste##* }
+  [ "$reste" = "$ligne" ] && continue
   [ -n "$sha_local" ] || continue
   nul "$sha_local" && continue
   if [ "$ref_distante" = "refs/heads/$PRINCIPALE" ]; then complet=1; continue; fi
