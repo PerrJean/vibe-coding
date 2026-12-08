@@ -4,6 +4,8 @@
 # - bash32 : ./verifier du modèle sous bash 3.2, le bash de macOS, dans un conteneur Linux. Les
 #   outils (grep, sed, awk) y restent ceux de GNU ; ceux de macOS sont couverts par
 #   verifier-macos.yml, indicatif.
+# - versions : les tests du contrôle des versions des skills, puis le contrôle lui-même, sur
+#   l'historique complet (registre/0025).
 name: verifier-depot
 
 on:
@@ -30,3 +32,15 @@ jobs:
           docker run --rm -v "$PWD:/depot" -w /depot bash:3.2 sh -c '
             apk add --no-cache -q git python3 grep sed gawk coreutils findutils diffutils &&
             bash ./outils/tester_verifier.sh bash'
+
+  versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Tests du contrôle des versions des skills
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_controler_versions_skills.py
+      - name: Versions des skills
+        run: PYTHONIOENCODING=utf-8 python3 outils/controler_versions_skills.py
