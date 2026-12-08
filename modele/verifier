@@ -5,10 +5,10 @@
 #   ./verifier --rapide   niveau commit (pre-commit) : les fichiers indexés, puis les tests des
 #                         modules touchés. Tests non bloquants sur une branche dont le nom
 #                         contient « chantier », bloquants ailleurs.
-#   ./verifier --fusion   niveau CI (pre-merge-commit, CI) : tout le dépôt, tous les tests sauf
-#                         les lents (tests/lents.txt).
+#   ./verifier --fusion   niveau CI (CI à chaque envoi, fusion hors principale) : tout le
+#                         dépôt, tous les tests sauf les lents (tests/lents.txt).
 #   ./verifier --plage BASE TIP
-#                         niveau envoi, autre branche que la principale (pre-push) : les fichiers
+#                         niveau envoi (pre-push, principale comprise) : les fichiers
 #                         ajoutés, modifiés ou changés de type entre BASE et TIP, lus dans TIP ;
 #                         ceux de chaque commit de la plage, lus à ce commit, une fusion contre
 #                         son premier parent : chemins interdits, données, poids, secrets des
@@ -21,7 +21,7 @@
 #                         contenu de TIP, et tous ses commits.
 #                         Branche qui décide du blocage des tests : VERIFIER_BRANCHE, à défaut
 #                         la branche courante.
-#   ./verifier            niveau lents (envoi de la principale, nuit) : tout le dépôt, tous les tests.
+#   ./verifier            niveau lents (job de nuit de la CI) : tout le dépôt, tous les tests.
 #   ./verifier --mesures  résumé par mode du journal des mesures (une ligne par passage).
 #   ./verifier --un-test FICHIER   interne : ce seul fichier de test, sans contrôle.
 # Chaque fichier de test tourne seul, avec un délai (BUDGET_FICHIER × FACTEUR_DELAI) ; arrêté,

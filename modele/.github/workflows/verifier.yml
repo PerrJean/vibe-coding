@@ -1,5 +1,10 @@
 # Modèle vibe-coding 4.4
-# Lance ./verifier à chaque push, sur une machine neuve.
+# CI du projet, sur une machine neuve. Deux jobs :
+# - envoi : à chaque push, ./verifier --fusion, tous les tests sauf ceux de tests/lents.txt ;
+#   10 minutes au plus (budget du niveau CI). Sa conclusion juge la fusion du commit dans la
+#   branche principale (pre-merge-commit, .githooks/ci_principale.sh).
+# - nuit : chaque nuit et à la main (workflow_dispatch), ./verifier complet, lents compris ;
+#   30 minutes au plus.
 # CI est posée par GitHub Actions : ./verifier saute alors les tests nommés dans tests/locaux.txt
 # (données locales, secret) et le contrôle des termes interdits, dont la liste reste sur le poste.
 # Il y traite un outil absent comme un échec, et les tests de tests/pixels.txt comme non bloquants.
@@ -9,15 +14,55 @@ name: verifier
 
 on:
   push:
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  verifier:
+  envoi:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        if: hashFiles('package.json') != ''
+        with:
+          node-version: lts/*
+      - name: Dépendances déclarées
+        run: |
+          set -eu
+          if [ -f package.json ] && [ ! -f package-lock.json ]; then
+            echo "::error::package.json sans package-lock.json : lancer npm install sur le poste et committer le verrou"
+            exit 1
+          fi
+          if [ -f pyproject.toml ] && [ ! -f uv.lock ] && [ ! -f requirements.txt ]; then
+            echo "::error::pyproject.toml sans uv.lock ni requirements.txt : lancer uv lock sur le poste et committer le verrou"
+            exit 1
+          fi
+          if [ -f package-lock.json ]; then npm ci; fi
+          if [ -f uv.lock ]; then
+            python -m pip install uv
+            uv sync --locked
+          elif [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          fi
+          python -m pip install pytest
+      - name: Hooks du dépôt
+        run: git config core.hooksPath .githooks
+      - name: ./verifier --fusion
+        run: ./verifier --fusion
+
+  nuit:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
