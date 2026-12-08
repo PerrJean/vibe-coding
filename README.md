@@ -1,6 +1,6 @@
 # Les commandements d'un projet vibe codé
 
-*Version 4.5, mise à jour le 8 décembre 2026.*
+*Version 4.6, mise à jour le 8 décembre 2026.*
 
 Ce guide s'adresse à toute personne qui fait écrire du code par un agent d'IA (Claude Code, Cursor, Codex ou un autre) sans être développeur. Il tient en quatorze règles, chacune avec son pourquoi. Les règles valent pour tout agent. Les dossiers `modele/` et `global/` sont écrits pour Claude Code (fichier CLAUDE.md, skills, hooks) : avec un autre agent, on en reprend le contenu dans ses propres formats ([l'outillage](guide/outillage.md) dit comment).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modèle vibe-coding 4.5
+# Modèle vibe-coding 4.6
 """Relève le coût d'un chantier dans les transcriptions de Claude Code.
 
 Total : entrée + création de cache + sortie, chaque réponse (message.id) comptée une fois, sur la
