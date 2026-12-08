@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { analyser, comparerPoids, constater, messageAjout, reglesDuProjet, resumer } from './calcul.mjs';
 import { lireCouche, reperesDe } from './couche.mjs';
-import { fenetreDuProfil } from './plancher.mjs';
+import { estLance, fenetreDuProfil } from './plancher.mjs';
 
 const RELEVE = fileURLToPath(new URL('./releve.js', import.meta.url));
 
@@ -168,6 +168,6 @@ export async function principal(argv) {
   return interdits ? 1 : nonMesures.length ? 2 : 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (estLance(import.meta.url)) {
   process.exitCode = await principal(process.argv.slice(2)).catch((e) => { console.error(e.message); return 2; });
 }

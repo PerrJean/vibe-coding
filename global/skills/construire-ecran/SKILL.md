@@ -5,7 +5,7 @@ description: Construire ou modifier un écran d'application (web ou PWA) en tena
 
 # Construire un écran
 
-Version 1.1
+Version 1.3
 
 Les règles du projet et les décisions de son registre priment sur cette skill.
 `<skill>` : le dossier de ce fichier. Tout se construit et se mesure sur des données fictives.
@@ -24,7 +24,8 @@ Remplie par l'essai du 2026-12-07 (registre/0022 du dépôt vibe-coding).
 - **Prérequis** : Node 24 ; Playwright et ses navigateurs dans le projet, sinon le navigateur intégré ; l'app servie
   sur données fictives ; `ecrans.json` complet.
 - **Coût** : 1,5 s par mesure ; jusqu'à 42 s la première, à froid. Avec la skill, +56 % de temps.
-- **Preuves** : 31 tests (`evals/`) ; 5 erreurs de l'outil trouvées par l'essai, corrigées. Cas « ajouter une carte »
+- **Preuves** : 40 tests (`evals/`), dont 7 pour F15 à F20 et 2 pour l'appel par un lien, que n'a encore essayées aucun projet (registre/0024) ;
+  5 erreurs de l'outil trouvées par l'essai, corrigées. Cas « ajouter une carte »
   joué avec et sans la skill : 5/5 contre 4/5 (sans elle, ni plancher ni hauteur utile).
 
 ## 1. La couche de projet
@@ -35,7 +36,7 @@ Remplie par l'essai du 2026-12-07 (registre/0022 du dépôt vibe-coding).
    Champs et attributs : `references/couche-projet.md`.
 3. Lire ce que la couche désigne : `charte`, `inventaire` (section de l'écran), `registre` (sections « Tranché »).
    Une décision du registre prime sur une règle du tronc.
-4. Lire `references/regles.md` (F1 à F14, niveau de preuve, statut) et le fichier de chaque profil servi
+4. Lire `references/regles.md` (F1 à F20, niveau de preuve, statut) et le fichier de chaque profil servi
    (`references/telephone.md`). Lire `references/etats.md` avant de lister les états.
 
 ## 2. Plan d'écran avec son budget
@@ -86,6 +87,7 @@ Dans le navigateur intégré, avec l'accord de l'utilisateur sur le site local :
 fictives, fenêtre réglée à celle de `--plancher` ; exécuter dans la page `<skill>/outils/releve.js` puis
 `releverEcran(<reperes>)` ; écrire le résultat dans `<scratchpad>/releve.json` ;
 `node <skill>/outils/budget.mjs --releve <scratchpad>/releve.json --ecran <nom> [--etat <nom>] [--avant …]`.
+Recharger ensuite la page : les contrôles F15 à F20 y ont posé le focus et changé des états un instant.
 
 ## 5. Ce que l'outil mesure, ce qui reste à l'œil
 
@@ -95,6 +97,8 @@ fictives, fenêtre réglée à celle de `--plancher` ; exécuter dans la page `<
 | Place de l'action et du verdict (F1, F6) ; nombre d'actions principales déclarées (F5) | « Collée au bord bas » (F6) ; une action non déclarée |
 | Options par décision (F7) ; profondeur des dépliants ouverts (F8) | Si la décision se tranche vite ou sans préférence claire |
 | Poids par écran (F12) ; hauteurs en `vh` (F14) | L'écart de poids ; erreurs (F10) ; retour du téléphone (F13) |
+| Texte à 200 % (F15) ; focus visible (F16) ; désactivé, choisi, règle `:active` (F17) | Un focus « non mesuré » : au clavier ; l'état chargement d'un composant (`references/etats.md`) |
+| Surbrillance au toucher (F18) ; animations et « moins d'animations » (F19) ; zones sûres (F20) | L'état appuyé d'un bouton au dessin natif |
 
 F11 (cibles) : script du projet (axe-core `target-size`). Un « déduit, à confirmer » se confirme à l'œil ou se déclare.
 

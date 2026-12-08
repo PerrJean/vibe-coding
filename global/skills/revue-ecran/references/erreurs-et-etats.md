@@ -46,7 +46,7 @@ l'interaction pour qu'elle ne puisse plus arriver.
 
 | Point | Statut par défaut | Niveau | Vérification |
 |---|---|---|---|
-| Le retour du téléphone (bouton ou geste) ferme la feuille, sans quitter l'écran | Déconseillé | Observation [10] | Œil, sur un téléphone : Playwright ne simule pas ce retour (Échap n'en est qu'un équivalent de bureau) |
+| Le retour du téléphone (bouton ou geste) ferme la feuille, sans quitter l'écran | Déconseillé | Observation [10] | Œil, à l'essai sur l'appareil (SKILL.md, § 7) : Playwright ne simule pas ce retour (Échap n'en est qu'un équivalent de bureau) |
 | Un bouton de fermeture visible | Déconseillé | Observation [10] | Œil |
 | Jamais de feuilles empilées, jamais une feuille pour seulement consulter | Déconseillé | Observation [10] | Œil |
 

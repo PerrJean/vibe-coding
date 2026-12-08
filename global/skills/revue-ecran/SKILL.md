@@ -5,7 +5,7 @@ description: Revoir un écran d'application déjà construit avant de le montrer
 
 # Revue d'écran
 
-Version 1.1
+Version 1.2
 
 Les règles du projet et les décisions de son registre priment sur cette skill.
 But : peu d'allers-retours, parce que tout ce qui se voit seul est vu avant de montrer.
@@ -63,7 +63,8 @@ seulement si elles bloquent, en avant / après. Attendre la validation, puis con
 
 1. Captures de chaque état, à la fenêtre du plancher (`budget.mjs --plancher`), en clair et en sombre s'il y a lieu.
 2. Un sous-agent reçoit les captures, la grille de la charte, la section de l'inventaire et le glossaire du projet,
-   **sans le raisonnement de la session**, et rend au plus 25 remarques classées.
+   **sans le raisonnement de la session**, et rend au plus 25 remarques classées. Elle couvre aussi la finesse :
+   hiérarchie, profondeur, rythme des espacements, détail des interactions ; ces remarques sont des repères.
 3. Trier chaque remarque contre `regles.md` et le registre :
    - **retenue** : à corriger ;
    - **reportée** : avec l'écran ou l'événement qui la fera ;
@@ -82,7 +83,9 @@ seulement si elles bloquent, en avant / après. Attendre la validation, puis con
 
 ## 7. Après la validation
 
-- L'inventaire : la section de l'écran telle qu'elle est, les écarts corrigés retirés, les nouveaux relevés.
+- L'inventaire : la section de l'écran telle qu'elle est, les écarts corrigés retirés, les nouveaux relevés, et l'essai
+  sur l'appareil de l'utilisateur avant de clore l'écran : date, appareil, ce qui a été vu au toucher, au défilement
+  sous la barre d'adresse, au texte agrandi et au retour du téléphone (F13) ; un écran sans cet essai reste ouvert.
 - Une décision de l'utilisateur : sa fiche du registre ; un statut changé, dans `surcharges` de `ecrans.json`, avec
   la fiche ; le document qu'elle touche, dans le même commit.
 - Le journal de méthode, s'il existe.

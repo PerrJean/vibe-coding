@@ -186,7 +186,7 @@ function releverEcran(reperes) {
   const b = barre();
   const l = b ? b.el.getBoundingClientRect().top : innerHeight;
   const racine = contenu();
-  return {
+  const mesure = {
     ligne: Math.round(l), fenetre: innerHeight, largeur: innerWidth,
     barre: b ? { nom: decrire(b.el), source: b.source } : null,
     ...blocs(racine, l, b && b.el),
@@ -194,4 +194,229 @@ function releverEcran(reperes) {
     decisions: decisions(), profondeur: profondeur(), poids: poids(racine), stylesVh: stylesVh(), rognes: rognes(racine),
     deduits,
   };
+  // Après le budget : les contrôles F15 à F20 changent la page un instant (focus, états, texte doublé) puis la rendent.
+  mesure.controles = releverControles({ visible, ignore, decrire });
+  return mesure;
+}
+
+// Contrôles F15 à F20 (references/regles.md). Chacun rend { erreur } s'il échoue, sans bloquer le relevé.
+const ACTIFS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), '
+  + '[contenteditable="true"], [contenteditable=""], [role="button"], [role="link"], [role="tab"]';
+const APPUYABLES = 'button, [role="button"], input[type="submit"], input[type="button"], input[type="reset"], summary, a[href]';
+const FOCUS_MAX = 200;
+const actifs = (o, sel = ACTIFS) => [...document.querySelectorAll(sel)].filter((e) => o.visible(e) && !o.ignore(e));
+
+/** Toutes les règles lisibles des feuilles de style, à plat ; les feuilles d'une autre origine sont sautées. */
+function reglesLisibles() {
+  const out = [];
+  const lire = (regles) => { for (const r of regles) { out.push(r); if (r.cssRules) lire(r.cssRules); } };
+  for (const f of document.styleSheets) { try { lire(f.cssRules); } catch (e) { /* signalé par stylesVh */ } }
+  return out;
+}
+
+/** Ce qui se voit d'un élément : ses styles, ceux de ses pseudo-éléments et de ses premiers enfants ; `large` ajoute
+ *  son voisin suivant et son parent (un état se montre souvent par l'un d'eux). */
+function empreinte(el, large = true) {
+  const PROPS = ['color', 'background-color', 'background-image', 'border-top-color', 'border-bottom-color',
+    'border-top-width', 'border-bottom-width', 'outline-style', 'outline-width', 'outline-color', 'box-shadow',
+    'opacity', 'filter', 'text-decoration-line', 'font-weight', 'transform'];
+  const parts = [];
+  const lire = (e, p) => { const cs = getComputedStyle(e, p); parts.push(PROPS.map((k) => cs.getPropertyValue(k)).join('|')); };
+  lire(el); lire(el, '::before'); lire(el, '::after');
+  for (const c of [...el.children].slice(0, 5)) lire(c);
+  if (large && el.nextElementSibling) lire(el.nextElementSibling);
+  if (large && el.parentElement) lire(el.parentElement);
+  return parts.join('§');
+}
+
+/** F19 : animations par images clés (CSS) ou par script, déclarées à la mesure, et présence d'une règle
+ *  prefers-reduced-motion dans les feuilles lisibles. Les transitions ne comptent pas. */
+function releverAnimations(o) {
+  const reduit = reglesLisibles().some((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText));
+  const animees = [];
+  for (const e of document.querySelectorAll('body *')) {
+    if (o.ignore(e) || !o.visible(e)) continue;
+    const nom = getComputedStyle(e).animationName;
+    if (nom && nom !== 'none') animees.push(`${o.decrire(e)} (${nom})`);
+  }
+  for (const a of document.getAnimations ? document.getAnimations() : []) {
+    if (a.playState === 'running' && a.constructor.name === 'Animation') animees.push(`animation par script${a.effect && a.effect.target ? ` sur ${o.decrire(a.effect.target)}` : ''}`);
+  }
+  return { animees, reduit };
+}
+
+/** F20 : viewport-fit=cover déclaré, et env(safe-area-inset-*) présent dans une déclaration lisible ou en ligne. */
+function releverZonesSures() {
+  const meta = document.querySelector('meta[name="viewport"]');
+  const cover = !!meta && /viewport-fit\s*=\s*cover/i.test(meta.content);
+  if (!cover) return { cover, inset: false };
+  const inset = reglesLisibles().some((r) => r.style && r.style.cssText.includes('safe-area-inset'))
+    || [...document.querySelectorAll('[style]')].some((e) => e.getAttribute('style').includes('safe-area-inset'));
+  return { cover, inset };
+}
+
+/** F18 : éléments actifs dont la surbrillance au toucher du navigateur n'est pas transparente. */
+function releverToucher(o) {
+  const liste = actifs(o);
+  const lire = (e) => getComputedStyle(e).getPropertyValue('-webkit-tap-highlight-color');
+  if (liste.length && !lire(liste[0])) return { erreur: '-webkit-tap-highlight-color illisible (navigateur sans cette propriété)' };
+  const transparente = (c) => { const v = c.match(/[\d.]+/g); return c === 'transparent' || (!!v && v.length >= 4 && Number(v[3]) === 0); };
+  const avec = liste.filter((e) => !transparente(lire(e)));
+  return { avec: avec.map(o.decrire), couleur: avec.length ? lire(avec[0]) : '' };
+}
+
+/** F16 : chaque élément actif reçoit le focus par script ; son apparence est comparée au repos. Si rien ne change et
+ *  que :focus-visible n'est pas déclenché, l'élément est « non mesuré » (focus visible attendu au clavier seulement). */
+function releverFocus(o) {
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const tous = actifs(o).filter((e) => !e.disabled);
+  const liste = tous.slice(0, FOCUS_MAX);
+  const repos = liste.map((e) => empreinte(e));
+  const sans = [];
+  let nonMesures = 0;
+  liste.forEach((e, i) => {
+    e.focus({ preventScroll: true, focusVisible: true });
+    if (document.activeElement !== e) { nonMesures++; return; }
+    if (empreinte(e) !== repos[i]) return;
+    if (e.matches(':focus-visible')) sans.push(o.decrire(e)); else nonMesures++;
+  });
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  return { total: tous.length, mesures: liste.length, sans, nonMesures };
+}
+
+/** F17, choisi par un attribut ARIA : comparé aux éléments voisins du même genre qui ne le sont pas (le style suit
+ *  souvent une classe ou un data-state, pas l'attribut). Sans voisin de comparaison, l'élément n'est pas jugé. */
+function choisisAria(o) {
+  const ARIA = ['aria-pressed', 'aria-selected', 'aria-checked', 'aria-current'];
+  const choisi = (e) => ARIA.some((a) => e.getAttribute(a) && e.getAttribute(a) !== 'false');
+  const tous = actifs(o);
+  const sans = [];
+  for (const e of tous.filter(choisi)) {
+    const attr = ARIA.find((a) => e.getAttribute(a) && e.getAttribute(a) !== 'false');
+    const groupe = e.closest('[role="tablist"], [role="radiogroup"], [role="group"], [role="toolbar"], nav, ul, ol') || e.parentElement;
+    const proches = tous.filter((x) => x !== e && groupe.contains(x) && x.tagName === e.tagName && !x.disabled && !choisi(x));
+    // D'abord les voisins qui portent le même attribut à false, ou le même rôle : ce sont les mêmes contrôles au repos.
+    const memes = proches.filter((x) => x.getAttribute(attr) === 'false' || (e.getAttribute('role') && x.getAttribute('role') === e.getAttribute('role')));
+    const pairs = memes.length ? memes : proches;
+    const moi = empreinte(e, false);
+    if (pairs.some((x) => empreinte(x, false) === moi)) sans.push(o.decrire(e));
+  }
+  return sans;
+}
+
+/** Coupe une liste de sélecteurs aux virgules de premier niveau, pas à celles de :is(), :not() ou d'un attribut. */
+function couperSelecteurs(liste) {
+  const out = [];
+  let prof = 0, debut = 0;
+  for (let i = 0; i < liste.length; i++) {
+    const c = liste[i];
+    if (c === '\\') { i++; continue; }
+    if (c === '(' || c === '[') prof++;
+    else if (c === ')' || c === ']') prof--;
+    else if (c === ',' && prof === 0) { out.push(liste.slice(debut, i)); debut = i + 1; }
+  }
+  out.push(liste.slice(debut));
+  return out;
+}
+
+/** Les sélecteurs des règles :active, chaque pseudo-classe d'action remplacée par :is(*) (toujours valide, y compris
+ *  dans :is(:active, .x)) ; `&` d'une règle imbriquée remplacé par le sélecteur de chaque règle parente, en remontant
+ *  (@media sauté). Un élément est appuyable s'il est visé, ou s'il contient la cible (button:active > span). */
+function selecteursAppui() {
+  const ACTIVE = /(?<!\\):active(?![\w-])/;
+  const out = [];
+  for (const r of reglesLisibles()) {
+    if (!r.selectorText || !ACTIVE.test(r.selectorText)) continue;
+    for (const s of couperSelecteurs(r.selectorText)) {
+      if (!ACTIVE.test(s)) continue;
+      let sel = s.replace(/(?<!\\):(active|hover|focus-visible|focus-within|focus)(?![\w-])/g, ':is(*)').trim();
+      for (let p = r.parentRule; p && sel.includes('&'); p = p.parentRule) {
+        if (p.selectorText) sel = sel.replace(/&/g, `:is(${p.selectorText})`);
+      }
+      if (!sel.includes('&')) out.push(sel);
+    }
+  }
+  return out;
+}
+
+/** F17 : désactivé et case choisie comparés au même élément remis au repos un instant ; choisi par ARIA comparé à ses
+ *  voisins ; appuyé : une règle :active lisible qui vise l'élément. Une case au dessin natif se voit déjà. */
+function releverEtats(o) {
+  const comparer = (e, basculer, retablir) => { const avant = empreinte(e); basculer(); const apres = empreinte(e); retablir(); return avant === apres; };
+  const desactivesSans = actifs(o).filter((e) => e.disabled || e.getAttribute('aria-disabled') === 'true').filter((e) => (e.disabled
+    ? comparer(e, () => { e.disabled = false; }, () => { e.disabled = true; })
+    : comparer(e, () => e.setAttribute('aria-disabled', 'false'), () => e.setAttribute('aria-disabled', 'true')))).map(o.decrire);
+  const choisisSans = [];
+  for (const e of document.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked')) {
+    if (o.ignore(e) || !o.visible(e.closest('label') || e)) continue;
+    if (o.visible(e) && getComputedStyle(e).appearance !== 'none') continue;
+    const groupe = e.type === 'radio' && e.name ? [...document.querySelectorAll(`input[type="radio"][name="${CSS.escape(e.name)}"]`)] : [e];
+    const etat = groupe.map((x) => x.checked);
+    if (comparer(e, () => { e.checked = false; }, () => groupe.forEach((x, i) => { x.checked = etat[i]; }))) choisisSans.push(o.decrire(e.closest('label') || e));
+  }
+  choisisSans.push(...choisisAria(o));
+  const appui = selecteursAppui();
+  const appuyable = (e) => appui.some((s) => { try { return e.matches(s) || !!e.querySelector(s); } catch (x) { return false; } });
+  const appuyesSans = actifs(o, APPUYABLES).filter((e) => !e.disabled && (e.tagName !== 'A' || getComputedStyle(e).display !== 'inline') && !appuyable(e)).map(o.decrire);
+  return { desactivesSans, choisisSans, appuyesSans };
+}
+
+/** F15 : la taille de chaque texte doublée (hauteur de ligne en px comprise), puis les éléments qui débordent ou rognent
+ *  leur contenu sans l'avoir fait avant, et le défilement horizontal ajouté. La largeur se compare à clientWidth : sur
+ *  un téléphone, innerWidth s'élargit avec le contenu (page dézoomée). Les styles sont rendus par releverControles. */
+function releverTexteDouble(o) {
+  const candidats = [...document.querySelectorAll('body, body *')].filter((e) => !o.ignore(e) && o.visible(e));
+  const deborde = (e) => {
+    const cs = getComputedStyle(e);
+    if (/^(inline|contents)$/.test(cs.display) || /auto|scroll/.test(cs.overflowX + cs.overflowY)) return false;
+    return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1;
+  };
+  const deja = new Set(candidats.filter(deborde));
+  const racine = document.documentElement;
+  const largeurAvant = Math.max(0, racine.scrollWidth - racine.clientWidth);
+  const tailles = [racine, ...racine.querySelectorAll('body, body *')].filter((e) => e.style)
+    .map((e) => { const cs = getComputedStyle(e); return [e, parseFloat(cs.fontSize), cs.lineHeight]; });
+  for (const [e, fs, lh] of tailles) {
+    e.style.setProperty('font-size', `${2 * fs}px`, 'important');
+    if (lh.endsWith('px')) e.style.setProperty('line-height', `${2 * parseFloat(lh)}px`, 'important');
+  }
+  const largeur = Math.max(0, racine.scrollWidth - racine.clientWidth);
+  const nouveaux = new Set(candidats.filter((e) => !deja.has(e) && deborde(e)));
+  // Le plus profond seulement : un parent qui déborde parce que son enfant déborde n'est pas nommé.
+  const coupes = [...nouveaux].filter((e) => ![...e.querySelectorAll('*')].some((x) => nouveaux.has(x)));
+  return { defilement: largeur > largeurAvant ? largeur : 0, coupes: coupes.map(o.decrire) };
+}
+
+/** Rend l'attribut style d'un élément. Chromium réécrit un style en ligne changé par le CSSOM à la lecture suivante,
+ *  même après removeAttribute (il reste style="") : on le relit avant de le retirer, jusqu'à ce qu'il parte. */
+function rendreStyle(e, v) {
+  if (v !== null) { e.style.cssText = v; return; } // cssText passe sous une CSP sans 'unsafe-inline', setAttribute non
+  for (let k = 0; k < 3 && e.getAttribute('style') !== null; k++) e.removeAttribute('style');
+}
+
+/** Joue les contrôles, puis rend la page : attribut style des éléments que F15 a changés, focus, défilement. Les
+ *  transitions sont coupées par une feuille construite (adoptedStyleSheets), que la politique CSP de la page ne bloque
+ *  pas : un état changé se lit aussitôt. */
+function releverControles(o) {
+  const sur = (f) => { try { return f(); } catch (e) { return { erreur: String((e && e.message) || e).slice(0, 160) }; } };
+  const animations = sur(() => releverAnimations(o));
+  const zonesSures = sur(releverZonesSures);
+  const toucher = sur(() => releverToucher(o));
+  const actif = document.activeElement;
+  const styles = [...document.querySelectorAll('html, body, body *')].filter((e) => e.style).map((e) => [e, e.getAttribute('style')]);
+  const adoptees = document.adoptedStyleSheets;
+  try {
+    if (adoptees && typeof CSSStyleSheet === 'function' && CSSStyleSheet.prototype.replaceSync) {
+      const neutre = new CSSStyleSheet();
+      neutre.replaceSync('*, *::before, *::after { transition: none !important; }');
+      document.adoptedStyleSheets = [...adoptees, neutre];
+    }
+    return { animations, zonesSures, toucher, focus: sur(() => releverFocus(o)), etatsComposants: sur(() => releverEtats(o)), texte200: sur(() => releverTexteDouble(o)) };
+  } finally {
+    if (adoptees) document.adoptedStyleSheets = adoptees;
+    for (const [e, v] of styles) rendreStyle(e, v);
+    if (actif && actif !== document.body && actif.focus) actif.focus({ preventScroll: true });
+    else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    scrollTo(0, 0);
+  }
 }
