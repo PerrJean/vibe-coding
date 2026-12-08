@@ -8,6 +8,8 @@ Coût réel partiel : partie (a) seule, sous-agents seuls, la session maître qu
 comptée. Hors écart médian (méthode de registre/0034). Clôture et retour : sections « Clôture
 de la partie (a) » et « Retour ».
 
+Mesure : partielle (session maître)
+
 Partie (a), lancée le 2026-12-07 : estimée à 90 brut. Écart médian non calculable : aucun
 chantier clos chiffré dans le registre (0001 et 0006, seules fiches closes, n'ont pas de
 `cout_reel`). Estimation gardée à 90.

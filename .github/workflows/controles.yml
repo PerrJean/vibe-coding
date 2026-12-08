@@ -1,9 +1,10 @@
 # Contrôles du dépôt sur une machine neuve, appelés par verifier-depot.yml (Linux) et
 # verifier-macos.yml (macOS) : la garde de publication, le test de l'installateur de global/
 # dans un HOME jetable, le test de la lecture des journaux des projets sur deux dépôts jetables,
-# les tests de la carte de structure de la skill architecte, les tests du verrou du poste et de
-# lancer_tests.py, puis ./verifier et les crochets du modèle dans un projet jetable, avec le bash
-# du système (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
+# les tests de la carte de structure de la skill architecte, ceux du relevé du coût des
+# chantiers (registre/0034), ceux du verrou du poste et de lancer_tests.py (registre/0033), puis
+# ./verifier et les crochets du modèle dans un projet jetable, avec le bash du système
+# (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
 name: controles
 
 on:
@@ -45,6 +46,9 @@ jobs:
 
       - name: Carte de structure de la skill architecte, projets jetables
         run: PYTHONIOENCODING=utf-8 python3 -m unittest discover -s global/skills/architecte/evals
+
+      - name: Relevé du coût des chantiers, transcriptions fabriquées
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_cout_chantier.py
 
       # Dossier de places jetable, posé par les tests (registre/0033, V10 : l'étape sous 5 s).
       - name: Tests du verrou du poste et de lancer_tests.py

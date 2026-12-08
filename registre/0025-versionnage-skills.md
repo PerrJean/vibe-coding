@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `clos 2026-12-08` | 50 | 543 | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-08` | 50 | 668 | `claude-opus-5-5` |
 
 Inscrit le 2026-12-07 à la demande de l'auteur du dépôt, sans être lancé. Écart médian non
 calculable : aucun chantier clos chiffré au registre.
@@ -101,6 +101,28 @@ Fait : `outils/controler_versions_skills.py` (263 lignes) et ses 30 tests ; job 
 deux fusions empilées sur la même skill, reproduit ; quatre cassures invisibles aux tests), PASSE
 au second. Le pre-push de `main` contrôle désormais chaque commit de premier parent contre son
 premier parent ; `origin/main` absente (premier envoi) : contrôle sauté et dit.
+
+Recompte du 2026-12-08 (registre/0034) : `cout_reel` passe de 543 à 668. 543 était la somme des
+compteurs `subagent_tokens`, sous-agents seuls ; 668 compte la session du chantier et ses
+sous-agents, chaque réponse une fois. Commande : `python -I modele/outils/cout_chantier.py
+--branche chantier/0025` ; sortie, liste des sessions omise :
+
+```
+fichiers lus : 1 session, 3 sous-agents, 0 ligne illisible
+période : du 2026-12-08T08:53:28Z au 2026-12-08T09:53:11Z
+total : 668 (667790 tokens : entrée, création de cache, sortie)
+cache : 17561 (17561248 tokens lus en cache, hors total)
+contexte le plus long : 200 (199625 tokens), session
+rôles :
+  session : 196 (196135)
+  tests : 111 (110792)
+  code : 67 (66554)
+  revue : 202 (202281)
+  corrections : 92 (92028)
+reprise : 37 % après la coupure du 2026-12-08T09:23:06Z, premier rendu NE PASSE PAS d'une revue : Revue à froid du chantier 0025
+```
+
+Écart 668 / 50 = ×13,36.
 
 ## Reste
 
