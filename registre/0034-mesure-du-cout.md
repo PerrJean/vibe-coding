@@ -238,6 +238,76 @@ premier) ; la phrase « verdict en première ligne » ajoutée à l'étape 10 de
 le script tenant le cas ; ratio de l'ouverture rectifié (×10,86) ; garde de racine des dossiers
 de projet couverte par un test. Chaque test ajouté rougit sur le code d'avant (vérifié).
 
+## Recompte (2026-12-08)
+
+Chantiers clos du registre : 0006 et 0025 (les autres fiches closes sont des `defaut`). 0025
+recompté par `--branche chantier/0025` : 668 au lieu de 543 (sous-agents seuls), sortie dans sa
+fiche. 0006 n'a plus de transcription sur le poste (les plus anciennes datent du 2026-12-07) :
+`Mesure : non recomptée`. Commande : `python -I modele/outils/cout_chantier.py --ecart registre`,
+sortie :
+
+```
+chantiers clos retenus (cout_estime, cout_reel, réel sur estimé) :
+  0025, clos 2026-12-08 : cout_estime 50, cout_reel 668, ×13,36
+médiane : ×13,36
+moins de cinq chantiers retenus : 1
+chantiers clos écartés :
+  0006, clos 2026-11-27 : non recomptée
+```
+
+Lu en passant, pour les fiches en cours (rien n'y est écrit) : `--branche chantier/0030` rend 1 581
+tout compté, contre 1 340 en sous-agents seuls, et une reprise de 64 %.
+
+## État au 2026-12-08
+
+Fait : `modele/outils/cout_chantier.py` (500 lignes, 47 fonctions, la plus longue 21 lignes,
+`traiter_ligne`, mesuré par `ast`), 100755, tampon 4.4 ; `outils/test_cout_chantier.py` (499
+lignes), `python -m unittest outils/test_cout_chantier.py` : `Ran 23 tests`, `OK` ; étape de CI
+dans `controles.yml` ; convention commune ; skill chantier 1.3 (étapes 1 et 10) ; guide
+(`outillage.md`, `migration.md`) ; CHANGELOG ; E-76 ; recompte de 0025 et 0006. Revue : deux
+tours, NE PASSE PAS puis PASSE.
+
+Coût à ce jour, relevé par l'outil lui-même : `python -I modele/outils/cout_chantier.py --branche
+chantier/0034`, liste des sessions omise :
+
+```
+fichiers lus : 1 session, 6 sous-agents, 0 ligne illisible
+période : du 2026-12-08T11:03:05Z au 2026-12-08T12:12:54Z
+total : 1611 (1611096 tokens : entrée, création de cache, sortie)
+cache : 41607 (41606932 tokens lus en cache, hors total)
+contexte le plus long : 262 (261594 tokens), session
+rôles :
+  session : 272 (272464)
+  spec : 111 (111157)
+  tests : 386 (385844)
+  code : 233 (232602)
+  revue : 297 (296735)
+  corrections : 312 (312294)
+reprise : 33 % après la coupure du 2026-12-08T11:49:57Z, premier rendu NE PASSE PAS d'une revue : revue : outil de relevé 0034
+```
+
+`cout_reel` reste vide jusqu'à la clôture, après l'essai sur un chantier réel. Modèle de plan et
+d'exécution : le courant, aucune remontée.
+
+Décisions prises hors spec : `--racine` sans `--branche` refusé (code 2) ; `--reprise-depuis`
+n'accepte qu'un instant ; un instant sans fuseau compte comme absent ; un fichier qui a un
+`SubagentHandback` ne rend que par lui ; les fiches retenues par `--ecart` s'affichent dans
+l'ordre chronologique.
+
+## Reste
+
+- Essai de l'outil sur un chantier réel, mené en session à part, relevé à sa clôture ; cette
+  fiche se clôt ensuite, `cout_reel` posé par l'outil sur sa propre branche.
+- Après la fusion de 0033 : le message de `modele/verifier` (« le relever dans les compteurs de
+  l'outil ») et sa ligne dans `outils/tester_verifier.sh` ; le garde-fou CH-50 de la skill
+  chantier (« coût d'un sous-agent relevé au harnais »), qui contredit la méthode.
+- `./verifier` pourrait refuser une fiche close qui dépasse l'estimation corrigée sans ligne
+  `Cause de l'écart` : script plutôt que règle écrite, après 0033.
+- L'outil et ses tests sont à la limite de 500 lignes : le prochain ajout simplifie d'abord, ou
+  coupe le fichier de tests en deux (l'outil reste un fichier, lancé en `python -I`).
+- Le projet A recompte ses chantiers à sa migration (`guide/migration.md`).
+- Correction du tour 2 (verdict, garde de racine des projets) sans troisième regard neuf.
+
 ## Tranché
 
 - 2026-12-08, l'auteur du dépôt : spec validée telle qu'au commit 18fc699.

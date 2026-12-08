@@ -7,6 +7,8 @@
 Clos par sa fusion dans main, faite seulement avec une CI verte. Coût réel non relevé :
 chantier mené en session principale, sans compteur.
 
+Mesure : non recomptée (aucune transcription sur le poste ; recompte de registre/0034, 2026-12-08).
+
 ## Demande
 
 - POUR-ALLER-PLUS-LOIN, partie G : « Ouvrir un projet par la carte des sujets » et « Cadrer le
