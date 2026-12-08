@@ -752,4 +752,4 @@ CV (convention), P (PASSATION).
 | K-19 | 0031, point 7 | Le parallèle prévu d'emblée : worktree, ports et dossiers temporaires par session ; une suite lourde à la fois. | 0027 | script (verrou, 0018 b) |
 | K-20 | 0031, point 8 | Chaque règle de méthode porte un déclencheur de révision ; pas de règle avant le deuxième cas réel. | aucun | règle écrite |
 | K-21 | 0031, point 9 | L'amélioration continue branchée dès le départ. | aucun | règle écrite |
-| K-22 | 0027, troisième incident | Mettre en pause, c'est arrêter les agents en cours et pas seulement leurs processus ; reprendre, c'est d'abord demander à l'autre session si elle a fini. | 0027, troisième incident : pause sans effet, envoi de main refusé | règle écrite (en attendant le verrou de 0018 b) |
+| K-22 | 0027, troisième incident | Mettre en pause, c'est arrêter les agents en cours et pas seulement leurs processus ; reprendre, c'est d'abord demander à l'autre session si elle a fini. | 0027, troisième incident : pause sans effet, envoi de main refusé | règle écrite (en attendant le verrou de 0018 b) ; sortie sans objet le 2026-12-08, le verrou du poste la remplace (registre/0033) |

@@ -13,9 +13,9 @@ Deux dossiers, deux rôles. [modele/](../modele/) se copie dans chaque projet, �
 | Fichier | Rôle |
 | --- | --- |
 | `CLAUDE.md` | Les règles courtes que l'agent lit à chaque session : avant d'agir, git, preuve, fin de session |
-| `verifier` | La commande de vérification unique, la même pour toi, l'agent, les hooks et la CI. Quatre modes : `--rapide` au commit, `--plage` à l'envoi d'une autre branche que la principale (les fichiers et les commits envoyés, lus dans git), `--fusion` à la fusion, complet à l'envoi de la principale |
-| `.githooks/` | `pre-commit`, `pre-merge-commit` et `pre-push`, qui lancent `./verifier` ; `ci_principale.sh`, leurs réglages communs (branche principale, CI qui compte, mot des branches de réparation) : une fusion sur la principale est refusée quand sa dernière CI est rouge, sauf réparation ; `termes_interdits.py`, qui refuse un mot d'une liste privée tenue hors du dépôt |
-| `.github/workflows/verifier.yml` | La CI : la même vérification, relancée sur GitHub à chaque envoi |
+| `verifier` | La commande de vérification unique, la même pour toi, l'agent, les hooks et la CI. Un mode par niveau, chacun avec son budget de durée (voir « Les niveaux de vérification ») : `--rapide` au commit, `--plage` à l'envoi (les fichiers et les commits envoyés, lus dans git), `--fusion` en CI, complet la nuit ; `--mesures` résume le journal des mesures |
+| `.githooks/` | `pre-commit`, `pre-merge-commit` et `pre-push`, qui lancent `./verifier` ; `ci_principale.sh`, leurs réglages communs (branche principale, CI qui compte, mot des branches de réparation) : une fusion sur la principale est refusée quand sa dernière CI est rouge, sauf réparation ; `termes_interdits.py`, qui refuse un mot d'une liste privée tenue hors du dépôt ; `lancer_tests.py`, qui lance chaque fichier de test avec son délai, mesure les durées et tient le journal ; `verrou_poste.py`, le verrou du poste |
+| `.github/workflows/verifier.yml` | La CI : `./verifier --fusion` sur GitHub à chaque envoi, seul juge de la suite ; un job de nuit, lançable à la main, joue `./verifier` complet, tests lents compris |
 | `.gitignore`, `.gitattributes` | Secrets et sorties hors de git ; fins de ligne fixées |
 | `SPEC.md`, `CONTRAT.md` | Les gabarits de la spec et du contrat (règles 1 et 2) |
 | `SUJETS.md` | La carte des sujets : chacun avec son déclencheur, son butoir et son état |
@@ -58,7 +58,7 @@ Chaque skill porte sous son titre une ligne « Version X.Y ». Elle monte d'un p
 - **git**, et un dépôt distant dont la connexion est testée.
 - **bash** : `./verifier` et les hooks du modèle sont des scripts bash. Sous Windows, Git Bash, installé avec git, suffit.
 - **Python 3** : les hooks de `global/` et le contrôle des termes interdits l'appellent. La commande est `python` sous Windows, `python3` ailleurs.
-- **gh**, facultatif : le hook de fusion du modèle s'en sert pour lire l'état de la CI sur GitHub. Sans lui, il avertit et laisse passer.
+- **gh**, facultatif : les hooks de fusion du modèle s'en servent pour lire l'état de la CI sur GitHub. Sans lui, ils avertissent, et une fusion sur la principale se juge par `./verifier --fusion` sur le poste.
 
 ## Installation
 
@@ -92,6 +92,27 @@ Dans le dossier du projet, demander à l'agent l'ouverture du projet : la skill 
 L'ouverture finit sur un squelette qui marche de bout en bout, avant toute fonction : `./verifier`, un test trivial qui passe, et la CI qui les joue au premier envoi, lue jusqu'au vert. La vérification et la CI existent ainsi avant le premier incident, au lieu de naître de chacun et de s'alourdir à chaque correctif. Le test est écrit avec le lanceur présent sur le poste (pytest, ou node) : `./verifier` refuse le commit d'un test qu'il ne peut pas lancer. Le premier vrai test le remplace. Elle propose enfin d'inscrire le projet dans la liste locale des projets que lit le dépôt du modèle (section suivante) : un réglage du poste, ignoré par git.
 
 Avant le premier commit : `LISTE_INTERDITS`, en tête de `./verifier`, désigne une liste de termes tenue hors du dépôt (par défaut `~/.config/termes-interdits.txt`), un terme par ligne : employeur, clients, projets internes. Liste absente, le premier commit est refusé. On la crée, ou on vide la variable pour désactiver le contrôle.
+
+## Les niveaux de vérification
+
+`./verifier` joue à quatre niveaux. Chacun a son budget de durée, écrit en tête du fichier et mesuré à chaque passage :
+
+| Niveau | Quand | Ce qui tourne | Budget |
+| --- | --- | --- | --- |
+| commit | `pre-commit`, `./verifier --rapide` | les fichiers indexés, les tests des modules touchés | 20 s |
+| envoi | `pre-push`, `./verifier --plage BASE TIP`, branche principale comprise | les fichiers et les commits de la plage, les tests des modules touchés | 60 s |
+| CI | chaque envoi, sur la machine de CI : `./verifier --fusion` | tout le dépôt, tous les tests sauf ceux de `tests/lents.txt` | 10 min |
+| lents | le job de nuit de la CI, ou à la main : `./verifier` | tout, `tests/lents.txt` compris | 30 min |
+
+La CI est seule juge de la suite : le poste ne la joue plus à l'envoi, même vers la principale. Une fusion sur la principale contrôle les fichiers de la plage fusionnée, sans tests, puis lit par `gh` la dernière CI du commit fusionné : verte, la fusion passe ; rouge, elle est refusée ; en cours ou absente, refusée avec « attendre la CI de la branche ». Sans `gh`, sans réseau ou sans CI lisible, `./verifier --fusion` décide sur le poste, sous le verrou, avec un avertissement. Une fusion sans conflit vers une autre branche joue `./verifier --fusion`, sous le verrou du poste.
+
+**Budgets.** Un dépassement avertit, il ne bloque jamais. Un niveau au-delà de son budget nomme ses trois fichiers de test les plus lents. Chaque fichier de test a aussi le sien, 10 s : au-delà, l'avertissement le nomme et propose de l'inscrire dans `tests/lents.txt`, un chemin par ligne. Un test inscrit là ne tourne plus qu'au niveau lents, la nuit ; il en sort quand il repasse sous son budget.
+
+**Délais et rejeu.** Chaque fichier de test tourne seul, avec un délai : son budget multiplié par `FACTEUR_DELAI`, 5, soit 50 s ; 30 minutes pour un test de `tests/lents.txt`. Un fichier arrêté par son délai est marqué « délai », compté à part des échecs, puis rejoué une fois, après les autres. Rejeu vert : le niveau passe, avec un avertissement. Rejeu de nouveau en délai : échec « délai ». Un échec ordinaire n'est jamais rejoué.
+
+**Le verrou du poste.** Une suite lourde à la fois sur le poste, tous dépôts confondus. `./verifier` complet et `./verifier --fusion` prennent une place par `.githooks/verrou_poste.py` ; `--rapide`, `--plage` et la CI (variable `CI` posée) n'en prennent pas. Les places vivent dans un dossier du compte, `~/.config/vibe-coding/places`, commun à tous les dépôts et à leurs copies ; la variable `VIBE_PLACES` le remplace, pour les tests. Le nombre de places est un réglage du poste, pas d'un projet : un entier seul dans le fichier `places` de ce dossier. Absent : une place. Illisible : une place, et un avertissement qui nomme le fichier. Le système rend la place à la mort du processus qui la tient : rien à nettoyer après un arrêt brutal. Sans place libre, la commande attend et dit, toutes les 30 s, qui tient chaque place : dépôt, mode, heure de départ. Au-delà de 30 minutes, elle s'arrête avec le code 75, « place non obtenue », distinct d'un échec : rien n'a été vérifié, on relance quand le poste est libre. Une session qui attend sa place n'a rien à mettre en pause.
+
+**Le journal des mesures.** Chaque passage ajoute une ligne à `vibe-mesures.tsv`, dans le dossier commun git du dépôt (`git rev-parse --git-common-dir`), hors des fichiers suivis : date, mode, branche, durée, attente de place, fichiers en délai, rejeux. `./verifier --mesures` le résume par mode : nombre de passages, médiane et maximum de la durée. La ligne « Mesures » de la passation de vague en sort. En mode complet et en CI, la sortie donne aussi le nombre de fichiers de test par niveau (commit, CI, lents) : une mesure de la pyramide des tests, sans règle de proportion.
 
 ## Le journal de méthode et son bloc de vague
 

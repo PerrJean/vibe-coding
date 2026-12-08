@@ -116,6 +116,19 @@ Le contrat d'un seul écran ne suffit pas pour travailler en parallèle. Sur un 
 - Mesure : pour chaque chantier, la date d'ouverture, la date de fusion et les conflits rencontrés, notés dans sa fiche du registre.
 - Essai : le projet qui a fait le constat, puis le prochain projet d'application à plusieurs écrans.
 
+## Un port et un dossier temporaire par session
+
+*À tester.*
+
+Le worktree sépare les fichiers suivis de deux sessions, pas ce qu'elles prennent hors de git : un port réseau, un dossier temporaire. Deux sessions qui lancent le même serveur de développement sur le même port, ou des tests qui écrivent dans le même dossier temporaire, se gênent sans que l'une le sache. Aucun incident de ce genre n'est encore relevé : c'est une hypothèse, tirée du travail en parallèle prévu d'emblée.
+
+- Chaque session lance ses serveurs sur un port à elle : le port 0, que le système choisit libre, ou un port lu dans une variable d'environnement de la session, jamais un port écrit en dur dans un test.
+- Les tests écrivent dans un dossier temporaire créé pour eux (`tempfile.mkdtemp`, `mktemp -d`, le dossier temporaire que fournit le lanceur de tests), jamais dans un chemin fixe partagé par les sessions.
+
+- Attendu : aucun échec de lancement ni de test dû à un port occupé ou à un fichier écrit par une autre session.
+- Mesure : ces échecs, notés en constats au journal de méthode, avec la vague où ils sont arrivés.
+- Essai : la prochaine vague où deux sessions lancent un serveur ou des tests qui écrivent sur le disque.
+
 ## L'effort par étape
 
 *Prévu, pas encore à l'essai.*

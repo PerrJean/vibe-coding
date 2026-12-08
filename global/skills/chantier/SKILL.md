@@ -6,7 +6,7 @@ argument-hint: <identifiant du chantier>
 
 # Chantier $ARGUMENTS
 
-Version 1.2
+Version 1.3
 
 Les règles du projet priment sur cette skill. Avant tout, repérer dans le `CLAUDE.md` du projet, et dans `PASSATION.md` s'il existe :
 - le **registre** : où vivent les fiches ouvertes et closes (parfois une archive figée en plus du registre vivant : lire les deux), et la forme d'une fiche, `registre/0000-convention.md` s'il existe ;
@@ -38,7 +38,7 @@ Ce qui manque se demande à l'utilisateur, rien ne s'invente. Un format se recop
 
 ## Session à part (à l'essai)
 Une session maître coordonne la vague ; cette session mène un chantier à part.
-- En local, seulement la vérification rapide (`./verifier --rapide` au modèle) et les tests du chantier, jamais la suite complète : la vérification complète est la CI de sa branche.
+- En local, la vérification de son niveau selon le `CLAUDE.md` du projet (au modèle : `./verifier --rapide`) et les tests du chantier ; la suite complète est la CI de sa branche.
 - À la fin : intégrer la branche principale (`git merge --no-ff <principale>`), pousser la branche selon la règle du projet, dire « prêt » à la session maître avec le hash, fait, reste, décisions et le numéro de la CI de la branche.
 - Ne jamais fusionner dans la branche principale. Ne rien écrire dans `PASSATION.md` : seule la session maître l'écrit.
 - Côté session maître : fusionner une branche seulement si sa dernière CI est verte ; ne pas attendre une CI en cours.
@@ -52,7 +52,7 @@ Le CLAUDE.md global déclare un modèle de plan et un modèle d'exécution. S'il
 - À la clôture, le champ modele liste les modèles utilisés, et la fiche note le nombre de remontées.
 
 ## Garde-fous
-- Avant chaque sous-agent : committer un point d'étape sur la branche du chantier ; nommer dans son prompt les fichiers qu'il ne touche pas ; interdire `git stash`, `checkout`, `reset`. Ne jamais utiliser `--no-verify`. Le prompt dit aussi : une suite lourde à la fois sur le poste, jamais en parallèle sans l'accord de l'utilisateur.
+- Avant chaque sous-agent : committer un point d'étape sur la branche du chantier ; nommer dans son prompt les fichiers qu'il ne touche pas ; interdire `git stash`, `checkout`, `reset`. Ne jamais utiliser `--no-verify`.
 - Au-delà de 80 % de contexte : committer un point d'étape sur la branche, lancer `passation` en nommant l'étape où reprendre, et s'arrêter.
 - Chaque prompt nomme la base sur laquelle mesurer, la plus petite qui suffise à la décision.
 - Le coût d'un sous-agent se relève au harnais dès qu'il rend, jamais en le lui demandant ; la clôture en fait la somme.
