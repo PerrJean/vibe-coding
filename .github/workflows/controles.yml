@@ -1,7 +1,8 @@
 # Contrôles du dépôt sur une machine neuve, appelés par verifier-depot.yml (Linux) et
 # verifier-macos.yml (macOS) : la garde de publication, le test de l'installateur de global/
 # dans un HOME jetable, le test de la lecture des journaux des projets sur deux dépôts jetables,
-# les tests de la carte de structure de la skill architecte, puis ./verifier du modèle dans un projet jetable, avec le bash du système
+# les tests de la carte de structure de la skill architecte, puis ./verifier du modèle dans un
+# projet jetable, avec le bash du système
 # (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
 name: controles
 

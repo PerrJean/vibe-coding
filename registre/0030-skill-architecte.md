@@ -61,6 +61,33 @@ depuis `chantier` et `construire-ecran`, l'avertissement à 80 % dans `modele/ve
 référence : `python .githooks/garde_publication.py --disque`, code 0 ; le dépôt n'a pas d'autre
 vérification rapide.
 
+## Discipline d'entrée
+
+Les cinq réponses de `DISCIPLINE-DES-REGLES.md` pour les règles de la skill `architecte`.
+
+1. **Échec évité** : E-65 (`ECHECS.md`) : écran bloqué à 102 530 octets pour un plafond de
+   100 000, découpage fait après coup ; document de structure de 1 404 lignes, trop long pour servir
+   de carte ; signal 6 de registre/0029 (plafond atteint sans avertissement). Le regard neuf
+   s'appuie en plus sur E-38 (une revue faite après coup a trouvé ce que les revues de chantier
+   n'avaient pas vu). Aucun échec vécu pour « `blocs.json` dans le commit qui crée le fichier » :
+   hypothèse.
+2. **Pourquoi pas plus léger** : la mesure est un script (`outils/carte.py`), pas une consigne ;
+   le déclenchement reste écrit tant que l'avertissement à 80 % de `./verifier` (K-12) et l'appel
+   depuis `chantier` et `construire-ecran` (K-11) ne le tiennent pas : ces deux pièces le
+   remplaceront, voir « Reste ».
+3. **Pour qui, dans quel contexte** : avancé, projet à plafonds, sessions parallèles. Lieu : une
+   skill, lue à la demande ; aucun mot ajouté à un `CLAUDE.md`.
+4. **Un seul endroit** : K-11 et K-17 de l'inventaire (registre/0032) vivent ici et nulle part
+   ailleurs. La skill renvoie à la règle d'abstraction du projet (M-16) sans la répéter ; la
+   nuance « un fichier dédié n'est pas une abstraction » attend sa fusion dans M-16, par la
+   discipline. RE-19 (revue-ecran, découpage réactif) et M-04 (structure écrite avant le premier
+   fichier) restent où ils sont : la skill les complète en amont.
+5. **Forme** : à l'impératif, sans justification dans la skill.
+
+Statut : **hypothèse**. Elle devient règle de projet après l'essai mesuré au projet A
+(registre/0023), règle commune après un second projet. Une skill nouvelle n'est reliée à
+`~/.claude` qu'à la relance de l'installateur : la fusion ne la charge pas d'office.
+
 ## Spec
 
 Fichiers : `global/skills/architecte/SKILL.md` (`Version 1.0`),

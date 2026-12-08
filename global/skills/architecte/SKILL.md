@@ -9,18 +9,16 @@ Version 1.0
 
 Les règles du projet et les décisions de son registre priment sur cette skill.
 `<skill>` : le dossier de ce fichier. `<python>` : l'interpréteur Python que nomme la section Environnement.
-Échec évité : un écran a atteint son plafond de poids par surprise et s'est découpé après coup, sous un contrôle
-rouge (registre/0030 du dépôt vibe-coding, E-65 de son registre des échecs).
 
 ## Fiche de contexte
 
 - **Marche bien quand** : les blocs du projet sont déclarés dans `blocs.json`, chacun avec son budget.
-- **Marche mal quand** : imports dynamiques, alias de chemins ou langage autre que JS, TS, HTML et Python : les
-  dépendances non résolues manquent à la carte.
+- **Marche mal quand** : imports calculés, alias de chemins, paquets Python sous `src/`, langage autre que JS, TS,
+  HTML et Python : ces dépendances manquent à la carte. Hors dépôt git, le disque ne suit pas `.gitignore`.
 - **Prérequis** : Python 3, bibliothèque standard seule ; git facultatif.
 - **Coût** : la carte se calcule en une commande ; le regard neuf, un sous-agent par décision groupée.
-- **Preuves** : tests du script (`evals/`). Pas encore essayée dans un projet : essai au projet A sur commande de la
-  fiche 0030.
+- **Preuves** : tests du script (`evals/`). Hypothèse : pas encore essayée dans un projet ; essai au projet A sur
+  commande de la fiche 0030 du dépôt vibe-coding.
 
 ## Quand
 
@@ -44,7 +42,7 @@ rouge (registre/0030 du dépôt vibe-coding, E-65 de son registre des échecs).
 ## 2. Mesurer
 
 1. `<python> <skill>/outils/carte.py --racine <projet>` ; `--json` pour la passer à un autre outil.
-2. Chaque fichier « hors carte » reçoit un bloc dans `blocs.json`, dans le commit qui l'a créé.
+2. Chaque fichier « hors carte » reçoit un bloc dans `blocs.json`, dans le commit qui le crée.
 3. Une ligne « hors du sens déclaré » se corrige, ou change `depend_de` par une décision inscrite au registre.
 
 ## 3. Prévoir, pour un chantier
@@ -58,22 +56,19 @@ rouge (registre/0030 du dépôt vibe-coding, E-65 de son registre des échecs).
 - Pour chaque décision, deux ou trois options, chacune chiffrée (pourcentage prévu par bloc touché, fichiers
   touchés, effet visible), et une recommandation. Options courantes : fichier à part, module à part, chargement à
   part, réduction, budget relevé.
-- Séparer une responsabilité dans son fichier se fait dès le premier cas ; seule l'interface commune attend le
-  deuxième cas réel, selon la règle d'abstraction du projet.
-- Poser une question à l'utilisateur seulement pour ce qui se voit : une partie d'écran qui devient une page, un
-  temps de chargement, une fonction retirée, un budget relevé. Le reste se tranche par la grille ci-dessus et
-  s'inscrit au registre, dans la fiche du chantier.
+- Une option qui crée une interface commune suit la règle d'abstraction du projet.
+- Poser une question à l'utilisateur pour ce qui se voit : une partie d'écran qui devient une page, un temps de
+  chargement, une fonction retirée, un budget relevé ; et quand les chiffres ne départagent pas les options. Sinon,
+  la recommandation chiffrée tranche et s'inscrit au registre, dans la fiche du chantier.
 
 ## 5. Le regard neuf
 
 1. Un sous-agent neuf reçoit la sortie de la carte, `blocs.json`, les plafonds avec leur source et le plan du
    chantier ; ni le raisonnement ni les conclusions de la session qui code.
 2. Il rend, pour chaque décision, ses options chiffrées et sa recommandation.
-3. Accord : retenir. Désaccord : les deux recommandations vont à l'utilisateur si le choix se voit, sinon la grille
-   tranche et la fiche garde les deux.
+3. Accord : retenir. Désaccord : les deux recommandations vont à l'utilisateur.
 
 ## 6. Rendre
 
 Une page, dans la fiche du chantier ou la note de passation : la sortie de la carte, puis chaque décision (options,
-recommandation, avis du regard neuf), puis les questions. `blocs.json` change dans le même commit que le code qui
-le rend nécessaire.
+recommandation, avis du regard neuf), puis les questions.
