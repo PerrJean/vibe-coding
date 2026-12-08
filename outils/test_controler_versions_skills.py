@@ -11,7 +11,9 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "controler_versions_skills.py")
+# CONTROLE_VERSIONS_SCRIPT désigne une autre copie du script, pour vérifier qu'un test rougit.
+SCRIPT = os.environ.get("CONTROLE_VERSIONS_SCRIPT") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "controler_versions_skills.py")
 
 VARIABLES_GIT_RETIREES = (
     "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
@@ -63,6 +65,8 @@ def contenu_skill(nom, version="1.2", corps="Texte de la skill."):
 class DepotJetable(unittest.TestCase):
     """Dépôt git jetable et aides communes."""
 
+    fin_de_ligne = "\n"
+
     def setUp(self):
         self.depot = tempfile.mkdtemp(prefix="versions-skills-")
         self.addCleanup(supprimer, self.depot)
@@ -73,7 +77,7 @@ class DepotJetable(unittest.TestCase):
 
     def git(self, *args):
         commande = ["git", "-c", "core.hooksPath=" + self.hooks_vides,
-                    "-c", "commit.gpgsign=false"] + list(args)
+                    "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false"] + list(args)
         resultat = subprocess.run(commande, cwd=self.depot, env=self.env,
                                   capture_output=True, text=True, encoding="utf-8")
         if resultat.returncode != 0:
@@ -83,7 +87,7 @@ class DepotJetable(unittest.TestCase):
     def ecrire(self, chemin, contenu):
         complet = os.path.join(self.depot, *chemin.split("/"))
         os.makedirs(os.path.dirname(complet), exist_ok=True)
-        with open(complet, "w", encoding="utf-8", newline="\n") as f:
+        with open(complet, "w", encoding="utf-8", newline=self.fin_de_ligne) as f:
             f.write(contenu)
 
     def skill(self, nom, version="1.2", corps="Texte de la skill.", brut=None):
@@ -143,6 +147,9 @@ class Montee(DepotJetable):
         code, sortie = self.monter("1.2", "1.2", ["Skill alpha 1.2 : précision."])
         self.verifier(1, code, sortie)
         self.assertIn("alpha", sortie)
+        self.assertIn("inchangée", sortie)
+        for mot in ("mineure", "majeure"):
+            self.assertIn(mot, sortie, "règle d'incrément absente du refus")
 
     def test_03_montee_mineure_citee_accepte(self):
         code, sortie = self.monter("1.2", "1.3", ["Skill alpha 1.3 : précision."])
@@ -158,6 +165,8 @@ class Montee(DepotJetable):
         code, sortie = self.monter("1.2", "1.4", ["Skill alpha 1.4 : précision."])
         self.verifier(1, code, sortie)
         self.assertIn("alpha", sortie)
+        self.assertIn("1.2", sortie)
+        self.assertIn("1.4", sortie)
 
     def test_05b_majeure_sans_remise_a_zero_refuse(self):
         code, sortie = self.monter("1.2", "2.1", ["Skill alpha 2.1 : étape retirée."])
@@ -190,6 +199,16 @@ class Montee(DepotJetable):
         self.verifier(1, code, sortie)
         self.assertIn("alpha", sortie)
 
+    def test_06e_citation_par_un_nom_plus_long_avec_tiret_refuse(self):
+        code, sortie = self.monter("1.2", "1.3", ["Skill beta-alpha 1.3 : précision."])
+        self.verifier(1, code, sortie)
+        self.assertIn("alpha", sortie)
+
+    def test_06f_citation_par_un_nom_plus_long_colle_refuse(self):
+        code, sortie = self.monter("1.2", "1.3", ["Skill xalpha 1.3 : précision."])
+        self.verifier(1, code, sortie)
+        self.assertIn("alpha", sortie)
+
     def test_07_changelog_sans_section_a_paraitre_refuse(self):
         code, sortie = self.monter("1.2", "1.3", [], section=False,
                                    anciennes=["Skill alpha 1.3 : précision."])
@@ -197,6 +216,14 @@ class Montee(DepotJetable):
 
     def test_12_forme_virgule_version_acceptee(self):
         code, sortie = self.monter("1.2", "1.3", ["Skill alpha, version 1.3 : précision."])
+        self.verifier(0, code, sortie)
+        self.assertIn("mineure", sortie)
+
+    def test_16_fins_de_ligne_crlf_acceptees(self):
+        self.fin_de_ligne = "\r\n"
+        code, sortie = self.monter("1.2", "1.3", ["Skill alpha 1.3 : précision."])
+        fins = self.git("ls-files", "--eol", "global/skills/alpha/SKILL.md", "CHANGELOG.md")
+        self.assertEqual(fins.count("i/crlf"), 2, "git a normalisé les fins de ligne :\n" + fins)
         self.verifier(0, code, sortie)
         self.assertIn("mineure", sortie)
 
