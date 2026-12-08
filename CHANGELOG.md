@@ -1,5 +1,9 @@
 # Historique
 
+## À paraître
+
+- Skill chantier 1.6, trois lignes à l'essai (registre/0037, échec E-79), sans effet dans un projet sans backlog : à l'étape 1, si le projet tient un backlog, une commande relève les idées ouvertes dont la colonne « touche » (chemin ou motif de fichiers) couvre un fichier du chantier, sa sortie collée dans la fiche ; à l'étape 3, une seule question groupée pour ces idées, au questionnaire unique : intégrer, repousser ou écarter, « intégrer » recommandé pour une idée de la plus petite classe d'effort ; une idée intégrée entre dans l'estimation avant le code et passe « en chantier », une idée écartée garde la raison de l'utilisateur ; à l'étape 10, chaque idée intégrée passe « faite » avec l'identifiant de la fiche. La skill backlog reste au projet qui la tient. `guide/migration.md` dit comment un projet à backlog ajoute la colonne « touche ». Constat : au projet A, deux demandes le même jour de regrouper le travail sur un même écran, et 9 idées faites sur 31 à la revue du backlog, dont 4 sans marque.
+
 ## 4.5, 8 décembre 2026
 
 - Skill chantier 1.4, deux lignes à l'essai (registre/0036, échec E-78) : à l'étape 1, un chantier qui touche plus de deux mécanismes se propose en une fiche par mécanisme, le garder entier se note au tranché ; à l'étape 4, un chantier qui remplace ou allège un contrôle commence sa spec par une liste d'équivalence (garanti avant, garanti après, écart accepté), chaque ligne donnant un critère. Constat : registre/0018 a remplacé la vérification complète de l'envoi sans cette liste ; quatre revues ont chacune trouvé une garantie perdue.

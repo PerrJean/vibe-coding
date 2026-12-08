@@ -2,7 +2,52 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | | | |
+| `chantier` | `global` | `clos 2026-12-08` | 802 | 180 | `claude-opus-5-5` |
+
+Écart médian, `python -I modele/outils/cout_chantier.py --ecart registre` (2026-12-08) :
+
+```
+chantiers clos retenus (cout_estime, cout_reel, réel sur estimé) :
+  0025, clos 2026-12-08 : cout_estime 50, cout_reel 668, ×13,36
+médiane : ×13,36
+moins de cinq chantiers retenus : 1
+chantiers clos écartés :
+  0006, clos 2026-11-27 : non recomptée
+  0018, clos 2026-12-08 : partielle
+```
+
+Un seul chantier clos chiffré : l'écart ne repose que sur lui. Estimation brute 60 (trois
+fichiers de texte, une revue) × 13,36 = 802.
+
+État de référence (session à part, branche `chantier/0037` au départ de 67c9961) :
+`python .githooks/garde_publication.py --disque` sort en 0 sans message ;
+`python outils/controler_versions_skills.py` : « aucune skill modifiée, accepté ».
+
+Idées du backlog : ce dépôt n'en tient pas, rien à relever.
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0037`, relevé avant le
+commit de clôture :
+
+```
+total : 180 (179668 tokens : entrée, création de cache, sortie)
+cache : 2616 (2615740 tokens lus en cache, hors total)
+contexte le plus long : 132 (131710 tokens), session
+rôles :
+  session : 99 (99022)
+  revue : 81 (80646)
+reprise : 0 %, aucune revue NE PASSE PAS
+```
+
+Sous l'estimation (×0,22) : l'écart médian ne reposait que sur 0025, un chantier de code.
+Déroulé : spec et tranché déjà dans la fiche, aucune question ouverte, pas de découpe (un seul
+mécanisme, la skill, et sa doc). Étapes 5 et 6 non jouées : texte seul, sans test à écrire ;
+le critère 5 est le contrôle des versions, accepté (`chantier` : 1.5 → 1.6, mineure). Revue :
+un tour, PASSE, sans cassure tentée. Hors spec, sur la remarque 1 de la revue : à l'étape 3,
+l'idée intégrée s'ajoute à l'estimation de l'étape 1 (estimation brute × écart médian), la
+branche « `cout_estime` s'il est vide » ne pouvant jamais servir.
+
+Écart médian recalculé, `--ecart registre` : 0025 ×13,36 et 0037 ×0,22, médiane ×6,79, deux
+chantiers retenus.
 
 Reçu le 2026-12-08 du projet A (échec E-79). Hypothèse pour la skill chantier, à l'essai jusqu'à
 une mesure dans un projet.
@@ -62,6 +107,21 @@ Critères d'acceptation :
    questionnaire unique.
 4. L'idée intégrée entre dans l'estimation avant le code, et passe « faite » à la clôture.
 5. `outils/controler_versions_skills.py` accepte la montée à 1.6.
+
+## Texte entré
+
+- Étape 1 : si le projet tient un backlog, relever par une commande les idées ouvertes dont la
+  colonne « touche » couvre un fichier du chantier ; commande et sortie dans la fiche.
+- Étape 3 : une question groupée au questionnaire unique, intégrer, repousser ou écarter,
+  « intégrer » recommandé pour la plus petite classe d'effort ; intégrée, elle s'ajoute à
+  l'estimation avant le code et passe « en chantier » ; écartée, avec la raison citée.
+- Étape 10 : chaque idée intégrée passe « faite », avec l'identifiant de la fiche.
+
+## Reste
+
+- Un backlog sans classe d'effort n'a pas d'option recommandée (remarque 2 de la revue) : à
+  trancher à l'essai au projet A.
+- La mesure de « À tester », au projet A, après sa migration.
 
 ## À tester
 
