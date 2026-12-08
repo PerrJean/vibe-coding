@@ -164,6 +164,9 @@ la sortie brute en donne une par groupe.
   les quatre lots de scripts ; les quatre conflits ; une colonne de statut (`hypothèse`,
   `règle`) dans un inventaire vivant, que la première révision mensuelle tient à jour. Rien
   n'en est appliqué par cette fiche.
+- 2026-12-08, fait par registre/0039 : dédoublonnage et plafonds des deux `CLAUDE.md`, pack
+  « sessions parallèles » dans `modele/SESSIONS_PARALLELES.md`. Ce que devient chaque règle G et
+  M y est écrit ; l'inventaire ci-dessous reste le relevé de `95a32fa`.
 - Règle ajoutée par ce chantier : la ligne de renvoi du `CLAUDE.md` du dépôt (D-34, échecs
   E-11 et X-01 de `ECHECS.md`), seule permise hors de la discipline elle-même.
 

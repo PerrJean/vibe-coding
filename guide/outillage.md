@@ -12,7 +12,7 @@ Deux dossiers, deux rôles. [modele/](../modele/) se copie dans chaque projet, �
 
 | Fichier | Rôle |
 | --- | --- |
-| `CLAUDE.md` | Les règles courtes que l'agent lit à chaque session : avant d'agir, git, preuve, fin de session |
+| `CLAUDE.md` | Les règles propres au projet, que l'agent lit à chaque session en plus du `CLAUDE.md` global : cadrage, code, tests, preuve, git |
 | `verifier` | La commande de vérification unique, la même pour toi, l'agent, les hooks et la CI. Un mode par niveau, chacun avec son budget de durée (voir « Les niveaux de vérification ») : `--rapide` au commit, `--plage` à l'envoi (les fichiers et les commits envoyés, lus dans git), `--fusion` en CI, complet la nuit ; `--mesures` résume le journal des mesures |
 | `.githooks/` | `pre-commit`, `pre-merge-commit` et `pre-push`, qui lancent `./verifier` ; `ci_principale.sh`, leurs réglages communs (branche principale, CI qui compte, mot des branches de réparation) : une fusion sur la principale est refusée quand sa dernière CI est rouge, sauf réparation ; `termes_interdits.py`, qui refuse un mot d'une liste privée tenue hors du dépôt ; `lancer_tests.py`, qui lance chaque fichier de test avec son délai, mesure les durées et tient le journal ; `verrou_poste.py`, le verrou du poste |
 | `.github/workflows/verifier.yml` | La CI : `./verifier --fusion` sur GitHub à chaque envoi, seul juge de la suite ; un job de nuit, lançable à la main, joue `./verifier` complet, tests lents compris |
@@ -21,6 +21,7 @@ Deux dossiers, deux rôles. [modele/](../modele/) se copie dans chaque projet, �
 | `SUJETS.md` | La carte des sujets : chacun avec son déclencheur, son butoir et son état |
 | `PASSATION.md` | La note de passation entre sessions (règle 8) |
 | `JOURNAL_METHODE.md` | Le journal de méthode : le récit de chaque vague, fini par son bloc de vague (voir plus bas) |
+| `SESSIONS_PARALLELES.md` | Les règles de la session maître et des sessions à part, que l'agent ne lit que lorsque plusieurs sessions travaillent sur le projet |
 | `registre/0000-convention.md` | La convention du registre du projet : un point par fichier, six champs |
 | `outils/cout_chantier.py` | Le relevé du coût d'un chantier, lu dans les transcriptions de Claude Code : `python -I outils/cout_chantier.py --branche chantier/<id>` rend `cout_reel` (entrée, création de cache et sortie, chaque réponse une fois, session et sous-agents), les lectures de cache à part, le coût par rôle et la part de reprise ; `--ecart registre` rend l'écart médian des cinq derniers chantiers clos |
 
@@ -80,11 +81,11 @@ L'installateur relie chaque skill (une jonction sous Windows, qui ne demande pas
 
 `~/.claude/CLAUDE.md` commence par une section Environnement. L'agent ne devine rien de ce qu'elle doit dire : il lit ce qui y est écrit. Les skills communes n'y codent aucune commande ni aucun chemin propre à un système, elles le lisent là. Une valeur absente, l'agent la demande puis propose de l'ajouter.
 
-À remplir une fois, puis à garder à jour : le système, le shell que l'agent utilise, le dossier des projets, les langages et les outils installés, le dépôt distant et la date de son dernier test de connexion, les droits d'administration, la langue des échanges, le dossier des rapports, le dossier des outils durables, la commande qui donne la mémoire libre, et l'endroit où cette configuration est sauvegardée.
+À remplir une fois, puis à garder à jour : le système, le shell que l'agent utilise (PowerShell 7, Git Bash, bash de WSL2, zsh), le dossier des projets, les langages et les outils installés, le dépôt distant et la date de son dernier test de connexion, les droits d'administration, la langue des échanges, le dossier des rapports, le dossier des outils durables, la commande qui donne la mémoire libre (`free -m`, `vm_stat`, ou `(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory` sous Windows), l'endroit où cette configuration est sauvegardée, et, pour la skill chantier, les modèles de plan et d'exécution (vides : le modèle courant).
 
 Le dossier des outils durables compte sous Windows : une application installée depuis un magasin d'applications peut rediriger les écritures dans AppData vers son cache, et un outil installé là disparaît. On le met dans le dossier personnel, hors d'AppData.
 
-La section Modèles, juste après, est facultative : elle sert à la skill chantier pour faire planifier par un modèle et exécuter par un autre.
+La ligne des modèles, à la fin de la section, est facultative : elle sert à la skill chantier pour faire planifier par un modèle et exécuter par un autre.
 
 ## Ouvrir un projet avec le modèle
 
