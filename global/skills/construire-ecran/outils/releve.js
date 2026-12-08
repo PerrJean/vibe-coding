@@ -230,10 +230,9 @@ function empreinte(el, large = true) {
 }
 
 /** F19 : animations par images clés (CSS) ou par script, déclarées à la mesure, et présence d'une règle
- *  prefers-reduced-motion (feuilles lisibles, scripts en ligne). Les transitions ne comptent pas. */
+ *  prefers-reduced-motion dans les feuilles lisibles. Les transitions ne comptent pas. */
 function releverAnimations(o) {
-  const reduit = reglesLisibles().some((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText))
-    || [...document.querySelectorAll('script:not([src])')].some((s) => s.textContent.includes('prefers-reduced-motion'));
+  const reduit = reglesLisibles().some((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText));
   const animees = [];
   for (const e of document.querySelectorAll('body *')) {
     if (o.ignore(e) || !o.visible(e)) continue;
@@ -369,20 +368,34 @@ function releverTexteDouble(o) {
   return { defilement: largeur > largeurAvant ? largeur : 0, coupes: coupes.map(o.decrire) };
 }
 
-/** Joue les contrôles, puis rend la page : attribut style de chaque élément, focus, défilement. Les transitions sont
- *  coupées par le style en ligne (qu'une politique CSP ne bloque pas) : un état changé se lit aussitôt. */
+/** Rend l'attribut style d'un élément. Chromium réécrit un style en ligne changé par le CSSOM à la lecture suivante,
+ *  même après removeAttribute (il reste style="") : on le relit avant de le retirer, jusqu'à ce qu'il parte. */
+function rendreStyle(e, v) {
+  if (v !== null) { e.setAttribute('style', v); return; }
+  for (let k = 0; k < 3 && e.getAttribute('style') !== null; k++) e.removeAttribute('style');
+}
+
+/** Joue les contrôles, puis rend la page : attribut style des éléments que F15 a changés, focus, défilement. Les
+ *  transitions sont coupées par une feuille construite (adoptedStyleSheets), que la politique CSP de la page ne bloque
+ *  pas : un état changé se lit aussitôt. */
 function releverControles(o) {
   const sur = (f) => { try { return f(); } catch (e) { return { erreur: String((e && e.message) || e).slice(0, 160) }; } };
   const animations = sur(() => releverAnimations(o));
   const zonesSures = sur(releverZonesSures);
   const toucher = sur(() => releverToucher(o));
   const actif = document.activeElement;
-  const styles = [...document.querySelectorAll('*')].filter((e) => e.style).map((e) => [e, e.getAttribute('style')]);
+  const styles = [...document.querySelectorAll('html, body, body *')].filter((e) => e.style).map((e) => [e, e.getAttribute('style')]);
+  const adoptees = document.adoptedStyleSheets;
   try {
-    for (const [e] of styles) e.style.setProperty('transition', 'none', 'important');
+    if (adoptees && typeof CSSStyleSheet === 'function' && CSSStyleSheet.prototype.replaceSync) {
+      const neutre = new CSSStyleSheet();
+      neutre.replaceSync('*, *::before, *::after { transition: none !important; }');
+      document.adoptedStyleSheets = [...adoptees, neutre];
+    }
     return { animations, zonesSures, toucher, focus: sur(() => releverFocus(o)), etatsComposants: sur(() => releverEtats(o)), texte200: sur(() => releverTexteDouble(o)) };
   } finally {
-    for (const [e, v] of styles) { if (v === null) e.removeAttribute('style'); else e.setAttribute('style', v); }
+    if (adoptees) document.adoptedStyleSheets = adoptees;
+    for (const [e, v] of styles) rendreStyle(e, v);
     if (actif && actif !== document.body && actif.focus) actif.focus({ preventScroll: true });
     else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     scrollTo(0, 0);

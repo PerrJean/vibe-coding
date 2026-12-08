@@ -64,8 +64,8 @@ Vérification « script » : `outils/budget.mjs` ; « œil » : la session, puis
 - Le focus posé par script déclenche les gestionnaires de l'app (validation à la sortie d'un champ, liste qui
   s'ouvre) : dans le navigateur intégré, recharger la page après le relevé. Après un clic, Chromium ne déclenche pas
   `:focus-visible` par script : dans un état atteint par des clics, le focus est souvent « non mesuré ».
-- F19 ne compte pas les transitions, et ne voit pas une réduction des animations faite dans un script chargé à part
-  (bibliothèque d'animation) : la raison du déconseillé gardé le dit.
+- F19 ne compte pas les transitions, et ne voit pas une réduction des animations faite par script (bibliothèque
+  d'animation, `matchMedia`) : la raison du déconseillé gardé le dit.
 - L'état « chargement » d'un composant (bouton qui envoie, liste qui se recharge) reste à l'œil : `etats.md`.
 
 ## Sources

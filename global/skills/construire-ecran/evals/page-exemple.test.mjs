@@ -186,7 +186,8 @@ test('contrôles : la page est rendue telle qu\'elle était (texte, focus, état
     document.querySelector('.cache').checked, document.querySelectorAll('[style]').length, document.styleSheets.length]);
   const avant = await etat();
   await page.evaluate(`${RELEVE}\n;releverEcran({})`);
-  assert.deepEqual(await etat(), avant);
+  const restes = await page.evaluate(() => [...document.querySelectorAll('[style]')].map((e) => `${e.tagName}:${e.getAttribute('style')}`).join(' | '));
+  assert.deepEqual(await etat(), avant, restes);
   await contexte.close();
 });
 
