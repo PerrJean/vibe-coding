@@ -131,19 +131,22 @@ Critères d'acceptation :
 3. **Rôles** : la session (fichier de premier niveau) a le rôle `session`. Un sous-agent prend
    le sien dans sa `description` : le mot-clé qui y apparaît le premier, sans tenir compte de la
    casse ni des accents, en début de mot (radicaux) : `revue` ou `relecture` donnent `revue` ;
-   `corrig` ou `correction`, `corrections` ; `spec`, `spec` ; `test`, `tests` ; `cod`, `code` ;
+   `correct` ou `corrig`, `corrections` ; `spec`, `spec` ; `test`, `tests` ; `cod`, `code` ;
    sinon `autre` (« Corriger selon la revue » donne `corrections`, « Coder selon la spec »
-   `code`). Sans `meta.json` ou sans `description` : `autre`, nommé par son nom de
-   fichier. Puis un sous-agent `tests` ou `code` dont la première ligne comptée est postérieure à
-   la coupure de reprise (critère 4) passe en `corrections`. Une réponse vue dans deux fichiers va
+   `code`, « Correctif selon la revue » `corrections`). Sans `meta.json` ou sans `description` : `autre`, nommé par son nom de
+   fichier. Puis chaque réponse d'un sous-agent `tests` ou `code` strictement postérieure à la
+   coupure de reprise (critère 4) passe en `corrections`, réponse par réponse : un sous-agent
+   relancé par message après la coupure écrit ses tours suivants dans le même fichier. Une réponse vue dans deux fichiers va
    au premier lu : les sessions dans l'ordre des arguments, chacune suivie de ses sous-agents
    triés par nom de fichier. Sortie : un rôle par ligne, dans l'ordre `session`, `spec`, `tests`,
    `code`, `revue`, `corrections`, `autre`, les rôles nuls omis, chacun en milliers et en nombre
    exact ; la somme des nombres exacts des rôles égale le total exact.
-4. **Reprise** : l'instant d'une réponse est le `timestamp` de sa première ligne. Coupure :
-   l'instant de la dernière réponse du premier sous-agent `revue`, par instant de fin, dont le
-   dernier texte contient `NE PASSE PAS` en capitales (dernier texte : celui de la dernière ligne
-   `assistant` qui porte un bloc `text`). Part de reprise : le coût des réponses strictement
+4. **Reprise** : l'instant d'une réponse est le `timestamp` de sa première ligne. Un sous-agent a
+   des **rendus** : chaque appel d'outil `SubagentHandback` (son texte dans `input.message`) ; un
+   fichier qui n'en a aucun rend, à chaque tour, le dernier bloc `text` avant la ligne `user`
+   suivante qui porte du texte (pas un `tool_result`), ou avant la fin du fichier. Un rendu est
+   NE PASSE PAS si sa première ligne non vide contient `NE PASSE PAS` en capitales. Coupure :
+   l'instant du premier rendu NE PASSE PAS d'un sous-agent `revue`, tous fichiers confondus. Part de reprise : le coût des réponses strictement
    postérieures à la coupure, tous fichiers, rapporté au total, en pourcentage entier (au plus
    proche, la moitié vers le haut). La sortie nomme le sous-agent et l'instant de la coupure.
    `--reprise-depuis INSTANT` force la coupure, et la sortie le dit. Aucune revue NE PASSE PAS et
@@ -166,7 +169,7 @@ Critères d'acceptation :
    réel sur estimé à deux décimales, virgule décimale, préfixe `×`, par exemple `×10,85`), la
    médiane sous la même forme (nombre pair : moyenne des deux du milieu), puis les chantiers clos
    écartés, chacun avec sa raison, la première qui s'applique : `non recomptée`, `partielle`,
-   `sans cout_reel`. Moins de cinq retenues : la sortie le dit avec leur nombre ; aucune : elle le
+   `sans cout_reel`, `sans cout_estime` (absent ou nul). Moins de cinq retenues : la sortie le dit avec leur nombre ; aucune : elle le
    dit, code 0. Dossier absent : code 2.
 8. **Sortie** : en français, dans cet ordre : fichiers lus (nombre de sessions, de sous-agents,
    de lignes illisibles), période couverte (premier et dernier instant comptés), total, cache et
@@ -217,6 +220,15 @@ Hors spec : `modele/verifier` dit encore « le relever dans les compteurs de l'o
 chantier clos sans coût, et `outils/tester_verifier.sh` attend ce message ; le garde-fou CH-50 de
 la skill chantier dit encore « relevé au harnais ». Fichiers et section tenus par le chantier
 0033 : à reprendre après sa fusion (« Reste »).
+
+## Revue
+
+Tour 1 (2026-12-08) : NE PASSE PAS. Part de reprise à 0 % sur les chantiers réels (le verdict
+d'un sous-agent arrive par `SubagentHandback`, et un sous-agent relancé par message écrit ses
+tours suivants dans le même fichier) ; reclassement en `corrections` par fichier ; sous-agents
+lus sans garde de racine sous `--branche` ; test UTF-8 sans effet hors Windows ; radical
+`correct` ; raison `sans cout_estime` hors spec ; CHANGELOG en avance sur le recompte. Critères
+3, 4 et 7 précisés en conséquence par la session du chantier, sans changer la méthode validée.
 
 ## Tranché
 
