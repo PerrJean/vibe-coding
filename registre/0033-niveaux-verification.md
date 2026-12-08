@@ -269,12 +269,15 @@ Après la fusion de 0018 (a) (656a8d4), le 2026-12-08 : points 1.3, 2, 3, 5, 6 e
 - Phase D, règles et doc. R1 (`wc -w modele/CLAUDE.md global/CLAUDE.md`) : avant 813 et 713,
   après 808 et 695.
 - Mesures en CI, run 48061212454 (20c3c01) vert : `tester_verifier.sh` en 6 à 8 s (T1, sous
-  30 s) ; K3 (`tester_crochets.sh --critere C5`) en 15 s ; étape des tests Python, 39 tests en
-  4,7 s (V10 mesuré sur l'étape commune aux trois fichiers, au ras des 5 s). T1, recherche : aucun
+  30 s) ; K3 (`tester_crochets.sh --critere C5`) en 15 s ; étape des tests Python, `Ran 39
+  tests in 4.877s`. Run 48064855926 (8ad9112), après les corrections de la revue finale :
+  `Ran 42 tests in 5.429s`, tests POSIX compris ; `tester_verifier.sh` en 7 s, K3 en 13 s. T1, recherche : aucun
   `outils/test*.py` ne lance `./verifier`.
 - Revue finale, tour 1 : NE PASSE PAS (tests de `tests/lents.txt` lancés en `--rapide` et
   `--plage` ; fusion en conflit hors principale sans place ; test orphelin sans place sous
-  POSIX) : corrigés au tour 2, avec leurs tests.
+  POSIX) : corrigés, avec leurs tests (L1, V5 en fusion en conflit, `ArretDuLanceur`) ; tour 2
+  PASSE. Le banc de V5 en conflit a demandé trois envois : crochets du projet jetable, puis
+  identité de git absente en CI.
 - Coût à ce jour, sous-agents au harnais (`subagent_tokens`, phases du verrou comprises) : tests
   507 136, code 523 586, revue 353 631, bancs et doc 352 186 ; total 1 736 539, avant le tour 2
   de la revue finale. `cout_reel` se relève à la clôture par `outils/cout_chantier.py`.
@@ -286,6 +289,11 @@ Après la fusion de 0018 (a) (656a8d4), le 2026-12-08 : points 1.3, 2, 3, 5, 6 e
   non suivie : les commits préparatoires de `conflit()` sans crochets, contraire à l'en-tête du
   banc (« Commits et envois passent par git »).
 - `tester_installateur.sh` n'a pas d'identifiants de critère : il refuse tout `--critere`.
+- V10 non tenu en CI : l'étape commune aux trois fichiers de tests Python (verrou, contrat,
+  `lancer_tests.py`) dure 5,4 s pour 5 s ; sur le poste, 6,1 s pour 10 s. Piste : séparer
+  l'étape du verrou.
+- `pre-merge-commit` lit les branches fusionnées dans `GIT_REFLOG_ACTION`, que git ne remplace
+  pas s'il est déjà posé (`git pull`, script) : la fusion retombe alors sur `--fusion` en local.
 - Le budget de 400 mots par CLAUDE.md était déjà dépassé avant ce chantier (808 et 695).
 - M-34 lit la dernière CI de `verifier.yml` sur la principale, job de nuit compris : un test
   lent rouge la nuit bloque les fusions jusqu'à une réparation.
