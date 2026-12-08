@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Modèle vibe-coding 4.4
+# Modèle vibe-coding 4.5
 # À chaque commit : les fichiers indexés (secrets, données, gros fichiers, termes interdits,
 # CONTRAT.md), puis les tests des modules touchés. Ces tests ne bloquent pas sur une branche
 # dont le nom contient « chantier », ils bloquent ailleurs.

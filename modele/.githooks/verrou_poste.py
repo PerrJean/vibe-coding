@@ -1,4 +1,4 @@
-# Modèle vibe-coding 4.4
+# Modèle vibe-coding 4.5
 """Verrou du poste : une suite lourde à la fois, pour tous les dépôts du poste.
 
 Prend une place dans le dossier des places du compte (verrou du système sur place-<i>.verrou),
