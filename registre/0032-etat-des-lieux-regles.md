@@ -92,7 +92,10 @@ skills qui répètent un CLAUDE.md : 82
 ```
 
 Les « mots toujours chargés » comptent les descriptions des skills, présentes dans chaque
-session, et pas leur corps, chargé à l'appel. Le compte par groupe est recopié sur une ligne ;
+session, et pas leur corps, chargé à l'appel. Correction du 2026-12-08, phase 5 : `audit-qualite`
+porte `disable-model-invocation: true`, sa description n'est pas chargée. Avec la commande de
+la révision mensuelle (`DISCIPLINE-DES-REGLES.md`) : descriptions chargées 577 mots, projet du
+modèle 2 103, ce dépôt 2 132 avant la phase 3. Le compte par groupe est recopié sur une ligne ;
 la sortie brute en donne une par groupe.
 
 ## Ce que montre l'inventaire
@@ -153,11 +156,30 @@ la sortie brute en donne une par groupe.
 - 2026-12-08, fait : phase 4, `ECHECS.md` à la racine, distinct de `registre/`, rempli depuis les
   fiches 0001 à 0031 et l'annexe ; trois échecs externes, chacun lié à une règle existante.
   Les échecs causés par une règle ou un contrôle portent « cause : » dans « Règle liée ».
-- Phase 5 : la révision mensuelle.
-- Ensuite, une fiche par lot de mise en œuvre, chacune avec son accord : dédoublonnage et
-  plafonds des deux `CLAUDE.md` avec le pack « sessions parallèles » ; les quatre lots de
-  scripts ; les quatre conflits. Rien n'en est appliqué par cette fiche. Chiffres de clôture attendus : règles, mots toujours chargés,
-  règles sans échec, règles passées en script, avant et après.
+- 2026-12-08, fait : phase 5, section « Réviser chaque mois » de `DISCIPLINE-DES-REGLES.md`
+  (pas de fichier de plus). Proposer la skill `revision-regles` après trois révisions faites de
+  la même façon.
+- Fiches de mise en œuvre à ouvrir, chacune avec son accord, numéros à réserver par la session
+  maître : dédoublonnage et plafonds des deux `CLAUDE.md` avec le pack « sessions parallèles » ;
+  les quatre lots de scripts ; les quatre conflits ; une colonne de statut (`hypothèse`,
+  `règle`) dans un inventaire vivant, que la première révision mensuelle tient à jour. Rien
+  n'en est appliqué par cette fiche.
+- Règle ajoutée par ce chantier : la ligne de renvoi du `CLAUDE.md` du dépôt (D-34, échecs
+  E-11 et X-01 de `ECHECS.md`), seule permise hors de la discipline elle-même.
+
+## Avant et après ce chantier
+
+Commandes : celles de la phase 1 et de la révision mensuelle, le 2026-12-08.
+
+| mesure | avant (95a32fa) | après |
+|---|---|---|
+| règles inventoriées | 429 | 430 (D-34), plus la discipline elle-même |
+| mots toujours chargés, projet du modèle | 2 103 | 2 103 |
+| mots toujours chargés, ce dépôt | 2 132 | 2 152 |
+| règles sans échec retrouvé | 309 | 309, passées `hypothèse`, aucune retirée |
+| règles passées en script | 0 | 0 : quatre lots décidés, à faire par fiche |
+
+Le chantier a posé la méthode ; la baisse viendra des fiches de mise en œuvre.
 
 ## Tranché
 

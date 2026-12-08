@@ -52,3 +52,27 @@ voit l'ensemble des documents et leurs doublons.
 
 Chaque entrée, changement de niveau et sortie se décide dans une fiche, et se relève à la
 révision mensuelle.
+
+## Réviser chaque mois
+
+Une session, une fiche `registre/NNNN-revision-AAAA-MM.md`, nature `arbitrage`. Cinq temps :
+
+1. **Frictions.** Lancer `/insights` sur le mois ; lire les journaux, passations et fiches des
+   projets suivis. Une friction qui revient, ou un blocage, devient une ligne de `ECHECS.md`.
+2. **Échecs externes.** Relire la veille, thème « Échecs documentés d'agents et de skills ».
+   Garder seulement ce qui touche une règle existante ou un trou évident, avec son lien ; il
+   entre comme hypothèse.
+3. **Chaque échec nouveau** reçoit sa réponse dans l'ordre : script ou réglage, simplification,
+   règle écrite, ou rien et pourquoi. Une règle nouvelle passe par « Entrer ».
+4. **Chaque règle** : a-t-elle servi depuis la dernière révision (situation rencontrée, refus de
+   script, échec évité) ? Une règle citée comme cause dans `ECHECS.md` se revoit. Six mois sans
+   déclenchement : elle sort ou repasse en hypothèse. Une hypothèse essayée avec sa mesure monte.
+5. **Budget.** Recompter, et coller la sortie dans la fiche :
+   `wc -w global/CLAUDE.md modele/CLAUDE.md CLAUDE.md`, plus les descriptions des skills chargées
+   (`grep -L 'disable-model-invocation: true' global/skills/*/SKILL.md | xargs grep -h '^description:' | wc -w`).
+   Au-delà de 400 mots pour `global/CLAUDE.md` ou `modele/CLAUDE.md`, une règle sort avant
+   toute entrée.
+
+La fiche donne les chiffres avant et après : règles, mots toujours chargés, règles sans échec,
+règles passées en script. Après trois révisions faites de la même façon, proposer d'en faire une
+skill `revision-regles`, sans l'écrire avant l'accord de l'auteur.
