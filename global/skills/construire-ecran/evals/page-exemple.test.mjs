@@ -32,7 +32,7 @@ before(async () => {
   if (!pw) return;
   serveur = createServer((req, res) => {
     const nom = new URL(req.url, 'http://x').pathname.slice(1);
-    if (nom !== 'page-exemple.html') { res.writeHead(404); res.end(); return; }
+    if (!['page-exemple.html', 'page-controles.html'].includes(nom)) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(readFileSync(join(ICI, nom)));
   });
@@ -55,6 +55,8 @@ async function relever(chemin, clics = []) {
   return r;
 }
 const cles = (a) => constater(a, { profil: 'telephone' }).constats.map((c) => `${c.statut} ${c.cle}`);
+// Les règles F1 à F14 seules : F15 à F20 s'essaient sur page-controles.html.
+const clesBudget = (a) => cles(a).filter((c) => Number(c.match(/ F(\d+) /)[1]) <= 14);
 
 test('ouverture : hauteur utile au haut de la barre déclarée, tout tient, bandeau ignoré', { skip: sauter }, async () => {
   const r = await relever('page-exemple.html');
@@ -68,7 +70,7 @@ test('ouverture : hauteur utile au haut de la barre déclarée, tout tient, band
   assert.deepEqual(a.decisions, [{ nom: 'choix', n: 4 }]);
   assert.deepEqual(a.stylesVh.map((s) => s.selecteur), ['.jamais']);
   assert.deepEqual(r.deduits, []);
-  assert.deepEqual(cles(a), ['déconseillé F7 options › choix', 'déconseillé F14 vh › .jamais']);
+  assert.deepEqual(clesBudget(a), ['déconseillé F7 options › choix', 'déconseillé F14 vh › .jamais']);
 });
 
 test('une carte ajoutée : 42 px de dépassement sans élément coupé, faux plancher (F2)', { skip: sauter }, async () => {
@@ -138,6 +140,55 @@ test('budget.mjs de bout en bout : couche, états, sortie, code 1 sur un interdi
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('contrôles F15 à F20 sur page-controles.html : chaque défaut voulu est vu, son pendant correct ne l\'est pas', { skip: sauter }, async () => {
+  const r = await relever('page-controles.html');
+  const c = r.controles;
+  assert.deepEqual(c.texte200.coupes.map((n) => n.split(' ')[0]), ['p.fixe', 'div.long']);
+  assert.ok(c.texte200.defilement > 0, JSON.stringify(c.texte200));
+  assert.deepEqual(c.focus.sans, ['button.sans-focus « Sans focus »'], JSON.stringify(c.focus));
+  assert.equal(c.focus.nonMesures, 0);
+  assert.deepEqual(c.etatsComposants, {
+    desactivesSans: ['button.plat « Éteint plat »'], choisisSans: ['button.choisi-sans « Choisi sans »'], appuyesSans: ['button.sans-appui « Sans appui »'],
+  });
+  assert.deepEqual(c.toucher.avec, ['button.gris « Gris »']);
+  assert.deepEqual(c.animations.animees.map((n) => n.split(' ')[0]), ['div.tourne']);
+  assert.equal(c.animations.reduit, false);
+  assert.deepEqual(c.zonesSures, { cover: true, inset: false });
+  const statuts = cles(analyser(r)).filter((k) => / F(1[5-9]|20) /.test(k));
+  assert.deepEqual(statuts, [
+    'interdit F15 défilement horizontal', 'interdit F15 texte coupé', 'interdit F16 focus invisible',
+    'repère F17 désactivé', 'repère F17 choisi', 'repère F17 appuyé', 'déconseillé F18 surbrillance au toucher',
+    'déconseillé F19 animation au chargement', 'déconseillé F19 moins d\'animations', 'déconseillé F20 zones sûres',
+  ]);
+});
+
+test('contrôles : prefers-reduced-motion et env(safe-area-inset-*) dans une feuille de style sont vus (?correct)', { skip: sauter }, async () => {
+  const c = (await relever('page-controles.html?correct')).controles;
+  assert.equal(c.animations.reduit, true);
+  assert.deepEqual(c.zonesSures, { cover: true, inset: true });
+});
+
+test('contrôles : page-exemple sans viewport-fit=cover ni animation, aucun constat F19 ni F20', { skip: sauter }, async () => {
+  const c = (await relever('page-exemple.html')).controles;
+  assert.deepEqual(c.zonesSures, { cover: false, inset: false });
+  assert.deepEqual(c.animations.animees, []);
+  assert.equal(c.texte200.erreur, undefined);
+});
+
+test('contrôles : la page est rendue telle qu\'elle était (texte, focus, états)', { skip: sauter }, async () => {
+  const contexte = await navigateur.newContext({ viewport: { width: 360, height: 728 }, isMobile: true, hasTouch: true });
+  const page = await contexte.newPage();
+  await page.goto(new URL('page-controles.html', adresse).href);
+  const etat = () => page.evaluate(() => [document.documentElement.scrollWidth, document.activeElement.tagName,
+    document.querySelector('.plat').disabled, document.querySelector('.choisi-sans').getAttribute('aria-pressed'),
+    document.querySelector('.cache').checked, document.querySelectorAll('[style]').length, document.styleSheets.length]);
+  const avant = await etat();
+  await page.evaluate(`${RELEVE}\n;releverEcran({})`);
+  const restes = await page.evaluate(() => [...document.querySelectorAll('[style]')].map((e) => `${e.tagName}:${e.getAttribute('style')}`).join(' | '));
+  assert.deepEqual(await etat(), avant, restes);
+  await contexte.close();
 });
 
 test('budget.mjs : une couche incomplète rend ses manques et le code 2', async () => {

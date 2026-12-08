@@ -85,6 +85,8 @@ simplification, règle, ou rien et pourquoi) ; Règle liée.
 | E-64 | 2026-12-08 | vécu, registre/0028 | Trois envois identiques avant de lire les durées. | projet A | candidate K-04 (signaux de boucle trop longue) | — |
 | E-65 | 2026-12-05 | vécu, registre/0030 | Un écran à 96 473 octets a fini bloqué à 102 530 pour un plafond de 100 000. Le découpage s'est fait après coup. | projet A | candidates K-11, K-12 (skill architecte) | — |
 | E-66 | 2026-12-08 | vécu, registre/0031 | La vérification a été corrigée incident par incident, chaque correctif l'alourdissant, au lieu d'être revue au passage aux sessions parallèles. | projet A | candidates K-13 à K-21 | — |
+| E-67 | ≤ 2026-12-05 | vécu, registre/0024 | À la première recette sur téléphone, un rectangle gris du navigateur au toucher des boutons et un écran qui défilait à vide sous la barre d'adresse. La charte avait les règles, aucun contrôle ne les faisait respecter, et les captures sans affichage ne les montraient pas. | projet A, téléphone | script (construire-ecran F14, F18) ; règle de la skill revue-ecran (essai sur l'appareil) | CE-55 ; F18 ; RE-39 |
+| E-68 | ≤ 2026-12-05 | vécu, registre/0024 | Une interface correcte mais sans profondeur ni finesse : tout ce qui se mesure était tenu, rien ne guidait le reste. | projet A | règle de la skill revue-ecran (axe finesse de la relecture à froid, en repères), hypothèse | RE-20 |
 | E-69 | 2026-12-08 | vécu, registre/0029 ; `JOURNAL_METHODE.md` | Première lecture du projet A : son journal n'avait aucun bloc de vague. La lecture n'a rien compté (0 bloc, 0 constat), les constats restaient dans le récit. | projet A, lecture des journaux | gabarit (`modele/JOURNAL_METHODE.md`, posé à l'ouverture et à la migration, registre/0031) | — |
 
 ## Externes
