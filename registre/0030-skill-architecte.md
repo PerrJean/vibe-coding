@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | 90 | | |
+| `chantier` | `global` | `clos 2026-12-08` | 90 | 1340 | `claude-opus-5-5` |
 
 Écart médian : ×10,85, sur le seul chantier clos chiffré du registre (0025 : 543 / 50) ; moins de
 cinq, ceux qui existent. `cout_estime` 90 gardé ; estimation corrigée : 90 × 10,85 ≈ 977.
@@ -51,7 +51,13 @@ code là où c'est le plus simple.
 - Attendu, sur une vague du projet A : aucun plafond atteint par surprise (chaque dépassement
   annoncé par l'avertissement à 80 % au moins un chantier avant) ; aucun découpage fait dans
   l'urgence d'un contrôle rouge.
-- Essai : le projet A, sur commande de cette fiche.
+- Essai : le projet A, sur commande de cette fiche. Après relance de l'installateur, qui relie la
+  skill, au début de la vague : `<python> ~/.claude/skills/architecte/outils/carte.py --racine
+  <projet A> --plafond-lignes 500`, puis `blocs.json` écrit avec un budget `octets` gzip de
+  100 000 par écran ; la carte rejouée au début de chaque chantier et à la passation de vague.
+- Mesure attendue : aucun plafond atteint par surprise sur la vague, chaque mesure passée à 100 %
+  vue à 80 % ou plus sur une carte d'un chantier antérieur ; nombre de découpages décidés avant
+  le code contre faits sous un contrôle rouge.
 
 ## Lancement (2026-12-08)
 
@@ -136,6 +142,53 @@ Critères d'acceptation :
 10. **Tests** : `python -m unittest discover -s global/skills/architecte/evals` couvre 1 à 9 sur des
     projets jetables (dossier temporaire, dépôt git compris) en moins de dix secondes, et joue en CI
     (`controles.yml`).
+
+## Clôture (2026-12-08)
+
+Fait : `global/skills/architecte/` : `SKILL.md` (`Version 1.0`), `outils/carte.py` (496 lignes) et
+`outils/imports.py` (131), 50 tests en trois fichiers `evals/test_carte*.py` ; étape de CI dans
+`controles.yml` ; CHANGELOG ; `guide/outillage.md`. Commande des longueurs : `ast.parse` avec
+`feature_version=(3, 8)` sur les cinq fichiers, plus longue fonction 21 lignes (`lister_git`).
+Tests : `python -m unittest discover -s global/skills/architecte/evals`, 50 tests, `OK
+(skipped=3)` sur ce poste (liens symboliques refusés sans privilège) ; en CI Linux, 48 tests au
+commit bc98477, `OK (skipped=5)` (les cinq réservés à Windows).
+
+Revue : trois tours, NE PASSE PAS à chacun. Tour 1 : binaires comptés en lignes, discipline
+d'entrée absente de la fiche, doublons quadratiques (7,4 s, 868 Mo sur 2 000 fichiers), lecture
+hors racine par jonction, analyseurs d'imports sortis pour tenir sous 500 lignes. Tour 2 :
+protections sans test, double compte par jonction intérieure. Tour 3 : un `git` posé à la racine
+du projet pouvait être lancé (`shutil.which` cherche dans le dossier courant sous Windows) ;
+corrigé ensuite par cette session (git pris dans les seules entrées absolues de PATH, hors
+racine), avec un test qui rougit si l'on remet `shutil.which`, sans quatrième regard neuf.
+
+Coût réel 1 340 (milliers de tokens), somme des compteurs `subagent_tokens` du harnais, neuf
+lancements : tests 357 (99 + 120 + 138), code 538 (147 + 186 + 205), revue 445 (152 + 143 + 150).
+Commande : `python -c "print(sum([99304,119850,137994,146799,186015,205441,151769,142740,150122]))"`,
+1340034. Écart 1 340 / 90 = ×14,89 ; écart médian recalculé sur les chantiers clos chiffrés
+(0025 ×10,85, 0030 ×14,89) : ×12,87. Modèle de plan et d'exécution : le courant, aucune
+remontée.
+
+Décisions prises hors spec : fichier des blocs `blocs.json` à la racine du projet ; un fichier
+binaire (octet nul dans ses 8 premiers Ko) compte 0 ligne ; une fenêtre présente dans plus de 10
+fichiers ne compte pas comme doublon ; un fichier n'est lu que si son chemin réel est son chemin
+sous la racine (liens et jonctions écartés) ; git en erreur dit dans la sortie ; le JSON porte
+`fichiers`, `plafond_lignes`, `seuil`, `source`.
+
+## Reste
+
+- Appel de la skill depuis `chantier` et `construire-ecran`, avant le premier fichier (K-11) :
+  fiche à venir, après le chantier 0024 qui modifie `construire-ecran`.
+- Avertissement à 80 % d'un plafond dans `modele/verifier`, qui renvoie à la skill (K-12) : après
+  le chantier 0018, qui modifie ce fichier.
+- Fusion de la nuance « un fichier dédié n'est pas une abstraction » dans M-16
+  (`modele/CLAUDE.md`), par la discipline.
+- Essai au projet A, commande dans « À tester » ; la skill reste hypothèse jusque-là.
+- Revue du tour 3, points non bloquants : motifs `**/` au milieu, `dossier/`, compression inconnue
+  en code 2, `.js` vers `.ts`, `//` en HTML, ordre du gzip, budget booléen sans test qui les
+  garde ; imports écrits en commentaire comptés (à dire dans « Marche mal quand ») ; `vus` sans
+  effet dans `imports_js`.
+- `carte.py` est à 496 lignes pour un plafond de 500 : le prochain ajout sort la mise en page du
+  texte dans un module à part.
 
 ## Tranché
 
