@@ -201,14 +201,15 @@ verifie "V5 CI=1 --fusion : code 0" test "$code_fin" = 0
 [ "$code_fin" = 0 ] || sed 's/^/         /' "$tmp/fusion-ci.txt"
 # Fusion en conflit en cours : pre-commit la conclut par --rapide, qui joue les tests de la fusion.
 # Commits de préparation sans crochets : la section « Défauts » laisse sur le disque un
-# PASSATION.md au-delà de sa limite, que pre-commit refuserait.
+# PASSATION.md au-delà de sa limite, que pre-commit refuserait. La fusion veut une identité,
+# absente en CI.
 retour=$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)
 depart=$(git rev-parse HEAD)
 mkdir -p "$tmp/sans-crochets"
 prepa() { git -c core.hooksPath="$tmp/sans-crochets" -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm "$1"; }
 git checkout -q -b essai-conflit-a "$depart" && echo a > conflit.txt && git add conflit.txt && prepa a
 git checkout -q -b essai-conflit-b "$depart" && echo b > conflit.txt && git add conflit.txt && prepa b
-git merge -q essai-conflit-a > "$tmp/fusion-conflit.txt" 2>&1
+git -c user.name=essai -c user.email=essai merge -q essai-conflit-a > "$tmp/fusion-conflit.txt" 2>&1
 verifie "V5 fusion en conflit : MERGE_HEAD posé" eval 'git rev-parse -q --verify MERGE_HEAD > /dev/null'
 git rev-parse -q --verify MERGE_HEAD > /dev/null ||
   { git log --oneline -3 --all; git status --short; cat "$tmp/fusion-conflit.txt"; } 2>&1 | sed 's/^/         /'
