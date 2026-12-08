@@ -1,8 +1,8 @@
 # Contrôles du dépôt sur une machine neuve, appelés par verifier-depot.yml (Linux) et
 # verifier-macos.yml (macOS) : la garde de publication, le test de l'installateur de global/
 # dans un HOME jetable, le test de la lecture des journaux des projets sur deux dépôts jetables,
-# les tests de la carte de structure de la skill architecte, puis ./verifier du modèle dans un
-# projet jetable, avec le bash du système
+# les tests de la carte de structure de la skill architecte, puis ./verifier et les crochets du
+# modèle dans un projet jetable, avec le bash du système
 # (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
 name: controles
 
@@ -19,7 +19,7 @@ permissions:
 jobs:
   controles:
     runs-on: ${{ inputs.os }}
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
 
@@ -50,3 +50,16 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
           "$b" ./outils/tester_verifier.sh "$b"
+
+      # Crochets du modèle (pre-push, pre-commit, pre-merge-commit) joués par git dans un projet
+      # jetable, avec un dépôt distant nu local et de faux node et gh.
+      - name: Crochets du modèle, bash du système
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
+          "$b" ./outils/tester_crochets.sh "$b"
+
+      # Critères de plage des crochets (second et troisième tour de 0018), même mise en place.
+      - name: Crochets du modèle, plage, bash du système
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
+          "$b" ./outils/tester_crochets_plage.sh "$b"

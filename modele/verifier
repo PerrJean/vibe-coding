@@ -3,10 +3,25 @@
 # Commande de vérification unique : la même pour l'humain, l'agent et les hooks.
 # Les contrôles sont rangés par durée : un contrôle trop lent pour son moment finit désactivé.
 #   ./verifier --rapide   commit (pre-commit) : les fichiers indexés, puis les tests des
-#                         modules touchés. Tests non bloquants sur chantier/*, bloquants ailleurs.
+#                         modules touchés. Tests non bloquants sur une branche dont le nom
+#                         contient « chantier », bloquants ailleurs.
 #   ./verifier --fusion   fusion (pre-merge-commit) : tout le dépôt, tous les tests sauf
 #                         les lents (tests/lents.txt). Dix minutes au plus.
-#   ./verifier            envoi (pre-push) : tout le dépôt, tous les tests.
+#   ./verifier --plage BASE TIP
+#                         envoi d'une autre branche que la principale (pre-push) : les fichiers
+#                         ajoutés, modifiés ou changés de type entre BASE et TIP, lus dans TIP ;
+#                         ceux de chaque commit de la plage, lus à ce commit, une fusion contre
+#                         son premier parent : chemins interdits, données, poids, secrets des
+#                         lignes ajoutées, termes interdits (lignes des fichiers de code : TIP
+#                         seul) ; CONTRAT.md s'il est dans la plage ;
+#                         puis les tests des modules touchés, comme --rapide, si TIP est HEAD
+#                         (sinon : avertissement, la CI de la branche les joue).
+#                         Taille du diff non rejouée : pre-commit l'a jugée commit par commit.
+#                         BASE : un commit, ou l'arbre vide (branche sans base commune) : tout le
+#                         contenu de TIP, et tous ses commits.
+#                         Branche qui décide du blocage des tests : VERIFIER_BRANCHE, à défaut
+#                         la branche courante.
+#   ./verifier            envoi de la branche principale (pre-push) : tout le dépôt, tous les tests.
 # En CI (variable CI posée, comme sur GitHub Actions) : les tests nommés dans tests/locaux.txt
 # (données locales, secret) sont sautés, et le contrôle des termes interdits l'est si la liste
 # est absente. Ils restent lancés sur le poste. Un outil absent est un échec en CI, où le gabarit
@@ -49,8 +64,22 @@ export PYTHONIOENCODING=utf-8
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
 
 MODE=complet
-case "${1:-}" in --rapide) MODE=rapide ;; --fusion) MODE=fusion ;; "") ;; *) echo "usage : ./verifier [--rapide | --fusion]"; exit 2 ;; esac
+usage() { echo "usage : ./verifier [--rapide | --fusion | --plage BASE TIP]"; exit 2; }
+case "${1:-}" in
+  --rapide) MODE=rapide ;;
+  --fusion) MODE=fusion ;;
+  --plage) MODE=plage
+    # BASE : un commit, ou un arbre ; commits de la plage : BASE..TIP, ou tous ceux de TIP.
+    REVS=commit
+    BASE=$(git rev-parse -q --verify "${2:-}^{commit}" 2>/dev/null) ||
+      { REVS=; BASE=$(git rev-parse -q --verify "${2:-}^{tree}"); } || usage
+    TIP=$(git rev-parse -q --verify "${3:-}^{commit}") || usage
+    REVS=${REVS:+$BASE..}$TIP ;;
+  "") ;;
+  *) usage ;;
+esac
 BRANCHE=$(git symbolic-ref --short -q HEAD || echo "(détachée)")
+if [ "$MODE" = plage ] || [ "$BRANCHE" = "(détachée)" ]; then BRANCHE=${VERIFIER_BRANCHE:-$BRANCHE}; fi
 # Le commit qui conclut une fusion en conflit passe par pre-commit, pas par pre-merge-commit :
 # il reçoit les tests de la fusion, bloquants.
 FUSION_EN_COURS=0
@@ -68,19 +97,44 @@ outil_absent() {
   fi
 }
 
-# Fichiers à contrôler : indexés (rapide) ou suivis par git (fusion, complet).
+# Diff à contrôler, options en arguments : l'index (rapide) ou la plage BASE..TIP (plage).
+diff_controle() {
+  if [ "$MODE" = plage ]; then git diff "$@" "$BASE" "$TIP"; else git diff --cached "$@"; fi
+}
+# Diff dont on lit les lignes ajoutées, fichiers marqués binaires compris (--text) : celui de
+# diff_controle, plus en plage celui de chaque commit, une fusion contre son premier parent.
+diff_ajouts() {
+  local opts="-U0 --text --diff-filter=ACMRT --no-color --no-ext-diff --no-textconv" m
+  diff_controle $opts
+  [ "$MODE" = plage ] || return 0
+  git log -p --root --no-merges --format= $opts "$REVS"
+  for m in $(git rev-list --merges "$REVS"); do git diff $opts "$m^1" "$m"; done
+}
+# Plage : sortie --raw -z des fichiers de chaque commit, chacun précédé de son sha.
+raw_commits() {
+  local raw="-z --raw --no-abbrev --no-renames --diff-filter=ACMRT" m
+  git log --root --no-merges --format=%H $raw "$REVS"
+  for m in $(git rev-list --merges "$REVS"); do printf '%s\0' "$m"; git diff-tree -r $raw "$m^1" "$m"; done
+}
+
+# Fichiers à contrôler : indexés (rapide), ajoutés, modifiés ou changés de type dans la plage
+# (plage), ou suivis par git (fusion, complet).
 fichiers=()
-if [ "$MODE" = rapide ]; then
+if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
   while IFS= read -r -d '' f; do fichiers+=("$f"); done \
-    < <(git diff --cached --name-only -z --diff-filter=ACMR)
+    < <(diff_controle --name-only -z --diff-filter=ACMRT)
 else
   while IFS= read -r -d '' f; do [ -f "$f" ] && fichiers+=("$f"); done \
     < <(git ls-files -z)
 fi
 
-# Contenu tel qu'il sera committé (rapide) ou tel qu'il est sur le disque.
+# Contenu tel qu'il sera committé (rapide), tel qu'il est dans TIP (plage) ou sur le disque.
 contenu() {
-  if [ "$MODE" = rapide ]; then git show ":$1" 2>/dev/null; else cat -- "$1"; fi
+  case $MODE in
+    rapide) git show ":$1" 2>/dev/null ;;
+    plage) git show "$TIP:$1" 2>/dev/null ;;
+    *) cat -- "$1" ;;
+  esac
 }
 
 est_livre() {
@@ -105,22 +159,76 @@ for chemin in sys.argv[2:]:
 PYEOF
 }
 
-etape "Fichiers interdits : secrets, sorties, dépendances, données"
-for f in ${fichiers[@]+"${fichiers[@]}"}; do
-  if [[ "$f" =~ $INTERDITS ]] && ! [[ "$f" =~ $AUTORISES ]]; then
-    echec "$f : secret, sortie ou dépendance, à retirer de git (.gitignore)"
-  elif [[ "$f" =~ $RE_DONNEES ]] && ! est_livre "$f"; then
-    echec "$f : fichier de données. Hors de git, ou déclaré « livre » dans .gitattributes"
+# Déjà-vu rangé en 256 seaux (tableaux indexés : bash 3.2), pour que chaque recherche reste courte
+# sur une longue plage. Seau d'un chemin, dans $seau : sa longueur et son dernier caractère.
+seau_chemin() {
+  local o
+  printf -v o '%d' "'${1: -1}"
+  seau=$(( (${#1} * 31 + o) & 255 ))  # & : jamais négatif, même si un octet ≥ 0x80 l'est
+}
+
+# Plage : fichiers de chaque commit, une fois par (blob, chemin), sauf ceux déjà lus dans TIP :
+# chemin, blob et commit court dans pc_chemin, pc_blob, pc_commit.
+pc_chemin=() pc_blob=() pc_commit=()
+if [ "$MODE" = plage ]; then
+  vus=() quand= meta=
+  while IFS= read -r -d '' jeton; do
+    if [ -z "$meta" ]; then
+      jeton=${jeton#$'\n'}
+      case $jeton in :*) meta=$jeton ;; *) quand=${jeton:0:7} ;; esac
+      continue
+    fi
+    blob=${meta#* * * }; blob=${blob%% *}; meta=
+    case $blob in [0-9a-f][0-9a-f]*) seau=$((16#${blob:0:2})) ;; *) seau=0 ;; esac
+    case ${vus[$seau]-$'\n'} in *$'\n'"$blob $jeton"$'\n'*) continue ;; esac
+    vus[$seau]="${vus[$seau]-$'\n'}$blob $jeton"$'\n'
+    [ "$quand" = TIP ] && continue
+    pc_chemin+=("$jeton"); pc_blob+=("$blob"); pc_commit+=("$quand")
+  done < <(printf 'TIP\0'; git diff --raw -z --no-abbrev --no-renames --diff-filter=ACMRT "$BASE" "$TIP"; raw_commits)
+fi
+
+# Chemin $1 interdit ou de données ; $2 : précision ajoutée au chemin dans le message.
+juger_nom() {
+  if [[ "$1" =~ $INTERDITS ]] && ! [[ "$1" =~ $AUTORISES ]]; then
+    echec "$1$2 : secret, sortie ou dépendance, à retirer de git (.gitignore)"
+  elif [[ "$1" =~ $RE_DONNEES ]] && ! est_livre "$1"; then
+    echec "$1$2 : fichier de données. Hors de git, ou déclaré « livre » dans .gitattributes"
   fi
+}
+# Fichier $1 de $2 octets ; $3 : précision ajoutée au chemin dans le message.
+juger_poids() {
+  if [ "$2" -gt "$PLAFOND_OCTETS" ] && ! est_livre "$1"; then
+    echec "$1$3 : $2 octets. Fichier produit ? Sinon, le déclarer « livre » dans .gitattributes"
+  fi
+}
+
+etape "Fichiers interdits : secrets, sorties, dépendances, données"
+noms=()
+for f in ${fichiers[@]+"${fichiers[@]}"}; do
+  juger_nom "$f" ""; seau_chemin "$f"; noms[$seau]="${noms[$seau]-$'\n'}$f"$'\n'
+done
+i=0
+while [ $i -lt ${#pc_chemin[@]} ]; do
+  f=${pc_chemin[$i]}
+  seau_chemin "$f"
+  case ${noms[$seau]-$'\n'} in
+    *$'\n'"$f"$'\n'*) ;;
+    *) juger_nom "$f" " (commit ${pc_commit[$i]})"; noms[$seau]="${noms[$seau]-$'\n'}$f"$'\n' ;;
+  esac
+  i=$((i + 1))
 done
 
 etape "Poids des fichiers"
 for f in ${fichiers[@]+"${fichiers[@]}"}; do
-  octets=$(contenu "$f" | wc -c | tr -d ' ')
-  if [ "$octets" -gt "$PLAFOND_OCTETS" ] && ! est_livre "$f"; then
-    echec "$f : $octets octets. Fichier produit ? Sinon, le déclarer « livre » dans .gitattributes"
-  fi
+  juger_poids "$f" "$(contenu "$f" | wc -c | tr -d ' ')" ""
 done
+if [ ${#pc_blob[@]} -gt 0 ]; then
+  i=0
+  while read -r octets; do
+    case $octets in ""|*[!0-9]*) ;; *) juger_poids "${pc_chemin[$i]}" "$octets" " (commit ${pc_commit[$i]})" ;; esac
+    i=$((i + 1))
+  done < <(printf '%s\n' "${pc_blob[@]}" | git cat-file --batch-check='%(objectsize)')
+fi
 
 etape "Taille des fichiers de code (plafond $PLAFOND_LIGNES, limite dure $LIMITE_DURE_LIGNES)"
 for f in ${fichiers[@]+"${fichiers[@]}"}; do
@@ -135,8 +243,11 @@ for f in ${fichiers[@]+"${fichiers[@]}"}; do
 done
 
 etape "Secrets en clair"
-if [ "$MODE" = rapide ]; then
-  trouve=$(git diff --cached -U0 --diff-filter=ACMR | grep -E '^\+[^+]' | grep -En "$SECRETS" | head -5)
+if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
+  # Les lignes ajoutées des seuls hunks, même celles dont le contenu commence par « + » (liste,
+  # .patch) ; jamais les en-têtes « +++ b/<chemin> » : un nom de fichier n'est pas un secret.
+  trouve=$(diff_ajouts | awk '/^diff --git /{h=1} /^@@/{h=0; next} !h && /^\+/' |
+    grep -aEn "$SECRETS" | head -5)
   [ -n "$trouve" ] && echec "secret probable dans les lignes ajoutées :" && echo "$trouve" | sed 's/^/         /'
 else
   for f in ${fichiers[@]+"${fichiers[@]}"}; do
@@ -152,13 +263,17 @@ elif [ -n "${CI:-}" ] && [ ! -f "$LISTE_INTERDITS" ]; then
   echo "  sauté en CI : la liste vit hors du dépôt, le contrôle a lieu sur le poste"
 elif [ "$MODE" = rapide ]; then
   "$PY" .githooks/termes_interdits.py "$LISTE_INTERDITS" --index --auteur || echec "terme interdit ou liste absente (voir ci-dessus)"
+elif [ "$MODE" = plage ]; then
+  "$PY" .githooks/termes_interdits.py "$LISTE_INTERDITS" --plage "$BASE" "$TIP" --auteur || echec "terme interdit ou liste absente (voir ci-dessus)"
 else
   "$PY" .githooks/termes_interdits.py "$LISTE_INTERDITS" --disque || echec "terme interdit ou liste absente (voir ci-dessus)"
 fi
 
 etape "CONTRAT.md sous son plafond ($PLAFOND_CONTRAT lignes)"
-if [ "$MODE" = rapide ]; then contrat=$(git show :CONTRAT.md 2>/dev/null); else contrat=$(cat CONTRAT.md 2>/dev/null); fi
-if [ -z "$contrat" ]; then
+contrat=$(contenu CONTRAT.md 2>/dev/null)
+if [ "$MODE" = plage ] && ! printf '%s\n' ${fichiers[@]+"${fichiers[@]}"} | grep -qxF CONTRAT.md; then
+  echo "  hors de la plage : non contrôlé"
+elif [ -z "$contrat" ]; then
   echo "  CONTRAT.md absent : à écrire au jour 0"
 else
   n=$(printf '%s\n' "$contrat" | wc -l | tr -d ' ')
@@ -236,7 +351,7 @@ if [ "$MODE" = rapide ]; then
       fi
     fi
   done < <(git diff --cached --numstat --diff-filter=M)
-else
+elif [ "$MODE" != plage ]; then
   etape "Longueur des fonctions Python (plafond $PLAFOND_FONCTION)"
   py_fichiers=()
   for f in ${fichiers[@]+"${fichiers[@]}"}; do [[ "$f" == *.py ]] && py_fichiers+=("$f"); done
@@ -322,9 +437,12 @@ tester_entree() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant
   fi
 }
 
-if [ "$MODE" = rapide ] && [ "$FUSION_EN_COURS" = 0 ]; then
+if [ "$MODE" = plage ] && [ "$TIP" != "$(git rev-parse -q --verify HEAD)" ]; then
+  etape "Tests des modules touchés ($BRANCHE)"
+  avert "tests non joués sur le poste : TIP n'est pas le commit sorti (HEAD). La CI de la branche les joue"
+elif { [ "$MODE" = rapide ] && [ "$FUSION_EN_COURS" = 0 ]; } || [ "$MODE" = plage ]; then
   bloquant=1
-  case "$BRANCHE" in chantier/*) bloquant=0 ;; esac
+  case "$BRANCHE" in *chantier*) bloquant=0 ;; esac
   etape "Tests des modules touchés ($BRANCHE, $([ $bloquant = 1 ] && echo bloquants || echo non bloquants))"
   tester_entree "$bloquant" "branche $BRANCHE, la fusion les rejouera" < <(tests_modules | hors_ci)
 elif [ "$MODE" = complet ]; then
@@ -334,7 +452,7 @@ else
   etape "Tests de la fusion : tous sauf les lents ($TESTS_LENTS)"
   tester_entree 1 "" < <(tests_sans_lents | hors_ci)
 fi
-if [ "$MODE" != rapide ] && [ -d tests ]; then
+if { [ "$MODE" = complet ] || [ "$MODE" = fusion ]; } && [ -d tests ]; then
   arbitrages=$(grep -rIc 'ARBITRAGE' tests 2>/dev/null | awk -F: '{s+=$2} END {print s+0}')
   echo "  tests marqués ARBITRAGE, en attente d'une décision : $arbitrages"
 fi

@@ -4,7 +4,8 @@
 # Contrôles, pour chaque mode (complet, fusion, rapide, rapide sans fichier indexé) : code 0 ;
 # le test ordinaire tourne ; le test nommé dans tests/locaux.txt, qui échouerait, est sauté ;
 # celui de tests/pixels.txt, qui échoue, avertit en CI et échoue hors CI. Puis des défauts posés
-# exprès, que ./verifier doit refuser.
+# exprès, que ./verifier doit refuser. Enfin --plage BASE TIP : code 0, seuls les tests des
+# modules touchés entre BASE et TIP.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
 bash_teste=${1:-bash}
@@ -86,9 +87,22 @@ verifie "défauts : PASSATION.md au-delà de sa limite" contient defauts "ÉCHEC
 git rm -q --cached "$fiche"; rm "$fiche"
 cp "$tmp/passation.md" PASSATION.md
 
+echo "== Plage, un module touché entre BASE et TIP"
+base=$(git rev-parse HEAD)
+mkdir -p src
+echo "export const ordinaire = 1;" > src/ordinaire.mjs
+git add src/ordinaire.mjs
+git -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm plage
+avant=$(wc -l < "$tmp/node.log" | tr -d ' ')
+lancer plage --plage "$base" HEAD
+verifie "plage : 1 test lancé" contient plage "1 fichier(s) de test"
+tail -n +"$((avant + 1))" "$tmp/node.log" > "$tmp/plage-node.txt"
+verifie "plage : seul ordinaire.test.mjs reçu" \
+  eval 'grep -qF ordinaire.test.mjs "$tmp/plage-node.txt" && ! grep -qE "pixels\.test|local\.test" "$tmp/plage-node.txt"'
+
 echo "== Tests reçus par node"
 verifie "pixels.test.mjs reçu 4 fois (complet, fusion, poste, défauts)" test "$(grep -c 'pixels.test.mjs' "$tmp/node.log")" = 4
-verifie "ordinaire.test.mjs reçu 5 fois" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 5
+verifie "ordinaire.test.mjs reçu 6 fois (dont la plage)" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 6
 verifie "local.test.mjs reçu hors CI seulement" test "$(grep -c 'local.test.mjs' "$tmp/node.log")" = 1
 
 echo "== Résultat : $echecs échec(s)"
