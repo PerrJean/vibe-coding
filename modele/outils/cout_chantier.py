@@ -155,8 +155,8 @@ def compter(etat, idx, objet, message, usage, instant):
     elargir(etat["periode"], instant)
 
 def noter_rendu(fichier, genre, instant, texte):
-    """Un rendu, NE PASSE PAS si sa première ligne non vide le dit."""
-    lignes = [l for l in texte.splitlines() if l.strip()] if isinstance(texte, str) else []
+    """Un rendu, NE PASSE PAS si sa première ligne qui contient PASSE le dit."""
+    lignes = [l for l in texte.splitlines() if "PASSE" in l] if isinstance(texte, str) else []
     fichier["rendus"][genre].append((instant, bool(lignes) and VERDICT in lignes[0]))
 
 def clore_tour(fichier):

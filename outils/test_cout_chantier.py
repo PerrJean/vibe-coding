@@ -2,8 +2,7 @@
 
 Lancement : python -m unittest outils/test_cout_chantier.py. Données fabriquées dans un dossier
 temporaire ; HOME et USERPROFILE sur un faux dossier personnel : aucun test ne lit ~/.claude.
-Une ligne de sortie se trouve par son premier mot (casse et ponctuation de tête ignorées) ; on y
-cherche des milliers, puis le nombre exact entre parenthèses, ou un pourcentage entier suivi de `%`.
+Ligne de sortie trouvée par son premier mot ; on y lit milliers, (nombre exact) ou pourcentage %.
 """
 import ast
 import itertools
@@ -24,8 +23,7 @@ USAGE = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens
 NUMEROS = itertools.count(1)
 MAISON = {}
 
-def t(heure, jour="2026-03-01"):
-    """Instant ISO UTC ; « 10:00 » ou « 10:00:02 » se lisent au 2026-03-01."""
+def t(heure, jour="2026-03-01"):  # instant ISO UTC, « 10:00 » ou « 10:00:02 »
     return "%sT%s%sZ" % (jour, heure, ":00" if heure.count(":") == 1 else "")
 
 def rep(mid, ts, e=0, cc=0, cl=0, so=0, texte=None, uuid=None, branche=BRANCHE, rendu=None):
@@ -311,10 +309,10 @@ class Transcriptions(Aide):
                    (REVUE, tours("09:10 Verdict : NE PASSE PAS.", "09:30 relance", "09:40 PASSE.")),
                    ("Revue bis", tours("09:05 NE PASSE PAS ?", "09:06 outil", "09:07 Rien à signaler."))],
                 7, REVUE, "09:10"),
-               ("NE PASSE PAS hors de la première ligne non vide", [
+               ("NE PASSE PAS hors de la première ligne qui dit PASSE, titre avant le verdict", [
                    ("Revue A", tours("09:10 PASSE.\n\nLe tour 1 disait « NE PASSE PAS ».")),
                    ("Revue B", tours("09:20 >\n\nVerdict : PASSE.\nAvant : NE PASSE PAS.")),
-                   ("Revue C", tours("09:30 >\n  \nVerdict : NE PASSE PAS.\nDétail.", "09:40 Fin."))],
+                   ("Revue C", tours("09:30 >\n# Revue\nVerdict : NE PASSE PAS.\nDétail.", "09:40 Fin."))],
                 7, "Revue C", "09:30"))
         for nom, agents, part, auteur, heure in cas:
             with self.subTest(nom):
@@ -405,11 +403,12 @@ class Branche(Aide):
         s = racine / "projA" / "s-lien.jsonl"  # son dossier subagents : jonction ou lien hors racine
         ecrire(s, [rep("l1", "2026-04-01T09:00:00Z", 1000, texte="x", branche="chantier/0099")])
         sous_agent(dehors, "01", tours("09:10 x", n=50000), "Tests hors racine")
-        s.with_suffix("").mkdir()
+        s.with_suffix("").mkdir()  # et un dossier de projet projB, jonction vers un dossier hors racine
+        ecrire(self.tmp / "ailleurs" / "s.jsonl", [rep("e1", t("09:00"), 7000, branche="chantier/0099")])
         cible, lien = str(dehors.with_suffix("") / "subagents"), str(s.with_suffix("") / "subagents")
         lier = __import__("_winapi").CreateJunction if os.name == "nt" else os.symlink
         try:
-            lier(cible, lien)
+            lier(cible, lien), lier(str(self.tmp / "ailleurs"), str(racine / "projB"))
         except OSError as erreur:
             self.skipTest("jonction ou lien impossible : %s" % erreur)
         _, sortie, _ = lancer("--branche", "chantier/0099", "--racine", racine)

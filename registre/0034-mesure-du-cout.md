@@ -4,9 +4,10 @@
 |---|---|---|---|---|---|
 | `chantier` | `modele` | `en cours` | 1628 | | `claude-opus-5-5` |
 
-Écart médian : ×10,85, sur le seul chantier clos chiffré du registre (0025 : 543 / 50) ; moins de
+Écart médian : ×10,86, sur le seul chantier clos chiffré du registre (0025 : 543 / 50) ; moins de
 cinq, ceux qui existent. Estimation brute 150 (outil et tests 90, convention, skill, guide et
-CHANGELOG 40, recompte 20) ; × 10,85 = 1 628.
+CHANGELOG 40, recompte 20). `cout_estime` posé à 1 628 avec ×10,85, ratio mal arrondi à
+l'ouverture ; avec ×10,86 : 1 629.
 
 But, validé par l'auteur le 2026-12-08 : une méthode commune de mesure du coût des chantiers, où
 chaque mesure sert à améliorer le processus ou à mieux arbitrer, sinon on ne la prend pas.
@@ -145,7 +146,7 @@ Critères d'acceptation :
    des **rendus** : chaque appel d'outil `SubagentHandback` (son texte dans `input.message`) ; un
    fichier qui n'en a aucun rend, à chaque tour, le dernier bloc `text` avant la ligne `user`
    suivante qui porte du texte (pas un `tool_result`), ou avant la fin du fichier. Un rendu est
-   NE PASSE PAS si sa première ligne non vide contient `NE PASSE PAS` en capitales. Coupure :
+   NE PASSE PAS si sa première ligne qui contient `PASSE` contient `NE PASSE PAS` en capitales. Coupure :
    l'instant du premier rendu NE PASSE PAS d'un sous-agent `revue`, tous fichiers confondus. Part de reprise : le coût des réponses strictement
    postérieures à la coupure, tous fichiers, rapporté au total, en pourcentage entier (au plus
    proche, la moitié vers le haut). La sortie nomme le sous-agent et l'instant de la coupure.
@@ -229,6 +230,13 @@ tours suivants dans le même fichier) ; reclassement en `corrections` par fichie
 lus sans garde de racine sous `--branche` ; test UTF-8 sans effet hors Windows ; radical
 `correct` ; raison `sans cout_estime` hors spec ; CHANGELOG en avance sur le recompte. Critères
 3, 4 et 7 précisés en conséquence par la session du chantier, sans changer la méthode validée.
+
+Tour 2 (2026-12-08) : PASSE, avec quatre points non bloquants, corrigés ensuite par la session du
+chantier sans troisième regard neuf : le verdict se lit sur la première ligne qui contient
+`PASSE` (un titre en tête de rapport le cachait : sur 0030, coupure au second tour au lieu du
+premier) ; la phrase « verdict en première ligne » ajoutée à l'étape 10 de la skill est retirée,
+le script tenant le cas ; ratio de l'ouverture rectifié (×10,86) ; garde de racine des dossiers
+de projet couverte par un test. Chaque test ajouté rougit sur le code d'avant (vérifié).
 
 ## Tranché
 
