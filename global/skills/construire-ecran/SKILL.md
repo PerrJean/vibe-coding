@@ -5,7 +5,7 @@ description: Construire ou modifier un écran d'application (web ou PWA) en tena
 
 # Construire un écran
 
-Version 1.2
+Version 1.3
 
 Les règles du projet et les décisions de son registre priment sur cette skill.
 `<skill>` : le dossier de ce fichier. Tout se construit et se mesure sur des données fictives.
@@ -24,7 +24,7 @@ Remplie par l'essai du 2026-12-07 (registre/0022 du dépôt vibe-coding).
 - **Prérequis** : Node 24 ; Playwright et ses navigateurs dans le projet, sinon le navigateur intégré ; l'app servie
   sur données fictives ; `ecrans.json` complet.
 - **Coût** : 1,5 s par mesure ; jusqu'à 42 s la première, à froid. Avec la skill, +56 % de temps.
-- **Preuves** : 38 tests (`evals/`), dont 7 pour F15 à F20, que n'a encore essayées aucun projet (registre/0024) ;
+- **Preuves** : 40 tests (`evals/`), dont 7 pour F15 à F20 et 2 pour l'appel par un lien, que n'a encore essayées aucun projet (registre/0024) ;
   5 erreurs de l'outil trouvées par l'essai, corrigées. Cas « ajouter une carte »
   joué avec et sans la skill : 5/5 contre 4/5 (sans elle, ni plancher ni hauteur utile).
 

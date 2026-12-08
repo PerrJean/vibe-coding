@@ -88,6 +88,7 @@ simplification, règle, ou rien et pourquoi) ; Règle liée.
 | E-67 | ≤ 2026-12-05 | vécu, registre/0024 | À la première recette sur téléphone, un rectangle gris du navigateur au toucher des boutons et un écran qui défilait à vide sous la barre d'adresse. La charte avait les règles, aucun contrôle ne les faisait respecter, et les captures sans affichage ne les montraient pas. | projet A, téléphone | script (construire-ecran F14, F18) ; règle de la skill revue-ecran (essai sur l'appareil) | CE-55 ; F18 ; RE-39 |
 | E-68 | ≤ 2026-12-05 | vécu, registre/0024 | Une interface correcte mais sans profondeur ni finesse : tout ce qui se mesure était tenu, rien ne guidait le reste. | projet A | règle de la skill revue-ecran (axe finesse de la relecture à froid, en repères), hypothèse | RE-20 |
 | E-69 | 2026-12-08 | vécu, registre/0029 ; `JOURNAL_METHODE.md` | Première lecture du projet A : son journal n'avait aucun bloc de vague. La lecture n'a rien compté (0 bloc, 0 constat), les constats restaient dans le récit. | projet A, lecture des journaux | gabarit (`modele/JOURNAL_METHODE.md`, posé à l'ouverture et à la migration, registre/0031) | — |
+| E-70 | 2026-12-08 | vécu, retour du projet A | `budget.mjs` de construire-ecran, appelé par le lien de `~/.claude/skills`, n'affichait rien et sortait en 0 : son test « script lancé » comparait le chemin réel au chemin du lien. `plancher.mjs` avait le même défaut. | projet A, Windows, skill reliée par jonction | script (chemins réels comparés, test par un lien, construire-ecran 1.3) | — |
 
 ## Externes
 
