@@ -4,6 +4,9 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `ouvert` | 90 | | |
 
+Écart médian : ×10,85, sur le seul chantier clos chiffré du registre (0025 : 543 / 50) ; moins de
+cinq, ceux qui existent. `cout_estime` 90 gardé ; estimation corrigée : 90 × 10,85 ≈ 977.
+
 Constat mineur du projet A, transmis le 2026-12-08 : il y a des plafonds (poids compressé par
 écran, lignes par fichier), mais personne ne propose à l'avance comment découper. Le découpage se
 voit après coup.
@@ -49,6 +52,62 @@ code là où c'est le plus simple.
   annoncé par l'avertissement à 80 % au moins un chantier avant) ; aucun découpage fait dans
   l'urgence d'un contrôle rouge.
 - Essai : le projet A, sur commande de cette fiche.
+
+## Lancement (2026-12-08)
+
+Session à part, branche `chantier/0030`, consigne de la session maître. Dans ce chantier : la
+skill `global/skills/architecte/` et son script de carte. Hors du chantier (« Reste ») : l'appel
+depuis `chantier` et `construire-ecran`, l'avertissement à 80 % dans `modele/verifier`. État de
+référence : `python .githooks/garde_publication.py --disque`, code 0 ; le dépôt n'a pas d'autre
+vérification rapide.
+
+## Spec
+
+Fichiers : `global/skills/architecte/SKILL.md` (`Version 1.0`),
+`global/skills/architecte/outils/carte.py` (le script), `global/skills/architecte/evals/test_carte.py`
+(ses tests, `unittest`, projets jetables), une étape de `.github/workflows/controles.yml`,
+`CHANGELOG.md`, `guide/outillage.md`, cette fiche. Python 3, bibliothèque standard seule, 500
+lignes au plus par fichier, 80 par fonction.
+
+Usage : `python carte.py [--racine DIR] [--blocs FICHIER] [--plafond-lignes N] [--seuil P]
+[--json]`. Racine par défaut : le dossier courant. Blocs par défaut : `blocs.json` à la racine,
+s'il existe. Seuil par défaut : 80. Code 0 quand la carte est rendue, quels que soient les
+pourcentages ; 2 pour une erreur d'usage (racine absente, JSON illisible, bloc sans `chemins`).
+
+Fichier des blocs, JSON :
+`{"plafond_lignes": 500, "blocs": [{"nom": "accueil", "role": "…", "chemins": ["app/accueil/**"],
+"lignes": 1500, "octets": 100000, "compression": "gzip", "depend_de": ["commun"]}]}`. Tout champ
+sauf `nom` et `chemins` est facultatif ; `--plafond-lignes` prime sur `plafond_lignes`.
+
+Critères d'acceptation :
+
+1. **Fichiers lus** : ceux de `git ls-files` si la racine est un dépôt git, sinon tous, hors
+   dossiers cachés et `node_modules`. Un fichier va au premier bloc dont un motif le couvre
+   (`*` sans `/`, `**` pour tout sous-dossier, `?`).
+2. **Mesure par bloc** : nombre de fichiers, lignes (somme), octets (somme brute ; avec
+   `"compression": "gzip"`, taille gzip de leur contenu concaténé dans l'ordre des chemins), et
+   pour chaque budget déclaré (`lignes`, `octets`) le pourcentage entier atteint. Le plus gros
+   fichier du bloc, ses lignes, et leur pourcentage de `plafond_lignes` s'il est connu.
+3. **État** : `dépassé` à 100 % ou plus d'un budget, `alerte` au seuil ou plus, sinon `ok` ;
+   `sans budget` quand le bloc n'en déclare aucun.
+4. **Les cinq plus proches** : les cinq mesures (budget d'un bloc, ou fichier face à
+   `plafond_lignes`) au plus fort pourcentage, chacune nommée.
+5. **Hors carte** : les fichiers qu'aucun bloc ne couvre, leur nombre et les cinq plus gros.
+6. **Sans fichier de blocs** : chaque dossier de premier niveau est un bloc, les fichiers de la
+   racine forment le bloc `racine`, tous `sans budget` ; la sortie dit de déclarer les blocs.
+7. **Dépendances** : imports relatifs JS et TS (`import … from`, `import(…)`, `require(…)`,
+   `export … from`), `src` et `href` locaux du HTML, imports Python (`import a.b`, `from a.b
+   import`, relatifs compris) résolus en fichiers du projet, puis en blocs. Un bloc qui déclare
+   `depend_de` et importe un bloc absent de sa liste : ligne « hors du sens déclaré », avec un
+   fichier et sa ligne d'import en exemple.
+8. **Doublons** : deux fichiers distincts qui partagent au moins une fenêtre de six lignes non
+   vides identiques (espaces de tête et de fin retirés, 120 caractères au moins) ; les cinq paires
+   au plus grand nombre de fenêtres communes.
+9. **Une page** : la sortie texte tient en 60 lignes au plus pour vingt blocs, tableau des blocs
+   trié du plus fort pourcentage au plus faible. `--json` rend les mêmes données en JSON.
+10. **Tests** : `python -m unittest discover -s global/skills/architecte/evals` couvre 1 à 9 sur des
+    projets jetables (dossier temporaire, dépôt git compris) en moins de dix secondes, et joue en CI
+    (`controles.yml`).
 
 ## Tranché
 
