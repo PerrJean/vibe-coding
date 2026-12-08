@@ -41,6 +41,7 @@ Les skills :
 | --- | --- |
 | [ouverture-projet](../global/skills/ouverture-projet/SKILL.md) | Ouvre un projet : copie du modèle, ou adoption sans doublon dans un projet déjà commencé, puis la carte des sujets |
 | [chercher-l-existant](../global/skills/chercher-l-existant/SKILL.md) | Avant de coder un composant, cherche ce qui existe déjà et vérifie les candidats |
+| [architecte](../global/skills/architecte/SKILL.md) | Propose la structure du code avant de l'écrire : une carte d'une page, où chaque bloc du projet est mesuré face à son budget de taille et de poids, puis des options chiffrées et une recommandation, relues par un sous-agent neuf |
 | [cadrage-design](../global/skills/cadrage-design/SKILL.md) | Cadre le design d'une application avant le premier écran |
 | [construire-ecran](../global/skills/construire-ecran/SKILL.md) | Construit un écran en tenant un budget d'écran dès le plan |
 | [revue-ecran](../global/skills/revue-ecran/SKILL.md) | Revoit un écran déjà construit avant de le montrer |
