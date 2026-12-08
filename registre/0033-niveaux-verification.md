@@ -232,10 +232,35 @@ Test Flakiness ».
   de 10 s par fichier, réécrits avec de fausses étapes (point 4) ; leur présence dans le fichier
   se mesure à la migration, elle ne se décide pas d'avance.
 
+## Avancement
+
+Partie indépendante de 0018 (a), faite le 2026-12-08 : point 1 et critères V1 à V4, V10, V11.
+- `modele/.githooks/verrou_poste.py` ; tests `outils/test_verrou_poste.py` (V1 à V4, V11) et
+  `outils/test_verrou_poste_contrat.py` (contrat), joués par le job `verrou` de
+  `verifier-depot.yml` (Linux) ; macOS le sera par `controles.yml` après 0018 (a).
+- V10 : 20 tests en 3,6 s sur le poste (`Ran 20 tests in 3.585s`), étape de CI en 2,2 s
+  (run 48049991935, relevé de la revue).
+- Revue : deux tours ; tour 1 NE PASSE PAS (tampon de version absent, CI rouge ; deux cassures
+  invisibles : BOM, `attente_max`), tour 2 PASSE.
+- Coût à ce jour, sous-agents au harnais : tests 163 648, code 161 020, revue 157 653.
+
+Décisions prises hors spec par la session du chantier, à confirmer par l'auteur :
+- Dossier des places par défaut `~/.config/vibe-coding/places` (hors d'AppData), variable
+  `VIBE_PLACES` ; code « place non obtenue » 75 (`EX_TEMPFAIL`), aussi pour un dossier
+  inutilisable.
+- La place suit la commande : sous POSIX, le lanceur cède son processus à la commande
+  (`exec`, descripteur hérité) ; la place reste tenue tant qu'un descendant qui l'a héritée vit.
+  Sous Windows, le lanceur entre dans un job « kill on close » avant de lancer la commande : tué,
+  il emporte la commande et ses descendants. Sans cela, tuer le lanceur libérait la place
+  pendant que la suite tournait encore.
+- Dépôt nommé dans le message d'attente : le dépôt principal d'un worktree
+  (`--git-common-dir`), pas le nom du worktree.
+
 ## Reste
 
-- Tests, code, revue et clôture : après la fusion de 0018 (a) dans la principale, qui modifie
-  les mêmes fichiers. Puis l'essai au projet A à sa migration.
+- Points 2, 3, 5, 6, 7 et critères V5 à V9, T1, K1 à K4, R1 : après la fusion de 0018 (a) dans
+  la principale, qui modifie les mêmes fichiers. Les tests du verrou passent alors dans
+  `controles.yml` (Linux et macOS). Puis l'essai au projet A à sa migration.
 
 ## Tranché
 

@@ -122,6 +122,10 @@ class Occupant(commun.Places):
         second = self.lancer("b", depot="depot-survivant", mode="verification")
         self.attendre_attente("b", second)
         premier.kill()
+        if os.name == "nt":
+            # Le job tue le petit-enfant avec le lanceur, avant tout signal de fin.
+            self.assertTrue(self.fins_de_fichier["a"].wait(timeout=5),
+                            "le petit-enfant du premier vit encore 5 s après sa mort")
         self.finir(commun.PETIT)
         self.attendre_pret("b", second)
         self.assertTrue(self.fins_de_fichier["a"].is_set(),

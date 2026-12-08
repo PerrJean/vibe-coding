@@ -360,7 +360,11 @@ def _lancer_sous_job(place, commande):
 
 
 def main(argv=None, *, environ=None, horloge=time.monotonic, dormir=time.sleep):
-    """Prend une place, lance la commande, rend la place ; rend le code de la commande."""
+    """Prend une place, lance la commande, rend la place ; rend le code de la commande.
+
+    Point d'entrée de la ligne de commande seulement : la place prise, il remplace le processus
+    par la commande (POSIX) ou y entre dans un job qui tue ses membres à sa sortie (Windows).
+    """
     argv = sys.argv[1:] if argv is None else list(argv)
     arguments, commande = _lire_arguments(argv)
     depot = arguments.depot or _depot_par_defaut()
