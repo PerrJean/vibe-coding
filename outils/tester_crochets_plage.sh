@@ -237,8 +237,11 @@ git checkout -q -b travail/c28 origin/main
 mkdir -p docs; printf 'Notes.\n' > "$NOM_C28"; git add "$NOM_C28"
 operation c28-commit git commit -qm "notes au nom en « sk- »"
 accepte "C28 : commit accepté (--rapide)" c28-commit
+commit_c28() { git cat-file -e "HEAD:$NOM_C28" 2>/dev/null; }
+verifie "préalable : $NOM_C28 dans le commit poussé" commit_c28
 operation c28 git push origin travail/c28
 accepte "C28 : poussée acceptée" c28
+git reset -q --hard
 git checkout -q main
 
 echo "== C26 : .env et fichier trop lourd introduits par la résolution d'une fusion, retirés ensuite"
