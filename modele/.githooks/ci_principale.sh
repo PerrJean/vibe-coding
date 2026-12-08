@@ -1,8 +1,9 @@
 # Modèle vibe-coding 4.4
 # Lu par pre-commit, pre-merge-commit et pre-push (source) : la branche principale, la lecture
-# de sa dernière CI terminée, et la reconnaissance d'une fusion de réparation. Rien ne s'y lance
-# à la lecture.
-# La CI se lit par gh, donc sur GitHub seulement : ailleurs (GitLab, par exemple), avertit à chaque fusion.
+# de sa dernière CI terminée, la reconnaissance d'une fusion de réparation, et le jugement d'une
+# fusion dans la principale par la CI du commit fusionné. Rien ne s'y lance à la lecture.
+# La CI se lit par gh, donc sur GitHub seulement : ailleurs (GitLab, par exemple), chaque fusion
+# dans la principale avertit et joue ./verifier --fusion sur le poste.
 
 PRINCIPALE=main                 # branche dont la CI doit être verte avant une fusion
 MOT_REPARATION=reparation       # branche dont le nom le contient : répare un rouge, fusion permise
@@ -59,4 +60,75 @@ fusion_de_reparation() {
     commit_de_reparation "$x" && return 0
   done
   return 1
+}
+
+# Dernière CI (WORKFLOW_CI) du commit $1. Code 0 : verte. Code 1 : rouge, en cours ou absente,
+# refus. Code 2 : non lue (gh absent, réseau, sortie inattendue), avertit.
+ci_commit_fusionne() {
+  local etat statut conclusion id court=${1:0:7}
+  if ! command -v gh >/dev/null; then
+    echo "AVERT : gh absent, CI du commit fusionné ($court) non lue."
+    return 2
+  fi
+  if ! etat=$(gh run list --commit "$1" --workflow "$WORKFLOW_CI" --limit 1 \
+      --json status,conclusion,databaseId -q '.[] | "\(.status) \(.conclusion) \(.databaseId)"' 2>&1); then
+    echo "AVERT : CI du commit fusionné ($court) non lue (réseau, droits ou dépôt sans CI)."
+    echo "  $etat" | head -2
+    return 2
+  fi
+  if [ -z "$etat" ]; then
+    echo "REFUS : aucune CI ($WORKFLOW_CI) du commit fusionné ($court)."
+    echo "  Pousser la branche, attendre la CI de la branche, puis refaire la fusion."
+    return 1
+  fi
+  # « statut conclusion id » ; conclusion vide tant que la CI tourne (« in_progress  132 »).
+  statut=${etat%% *}; conclusion=${etat#"$statut"}; conclusion=${conclusion# }
+  id=${conclusion#*' '}; conclusion=${conclusion%%' '*}
+  case $id in ""|*[!0-9]*) statut=illisible ;; esac
+  case "$statut:$conclusion" in
+    completed:success)
+      echo "  CI du commit fusionné : success $id"
+      return 0 ;;
+    completed:failure|completed:timed_out|completed:startup_failure|completed:cancelled)
+      echo "REFUS : la CI du commit fusionné ($court) est rouge ($conclusion, gh run view $id)."
+      echo "  Réparer sur la branche, attendre sa CI verte, puis refaire la fusion."
+      return 1 ;;
+    queued:|in_progress:|waiting:|requested:|pending:)
+      echo "REFUS : CI du commit fusionné ($court) en cours (gh run view $id) : attendre la CI de la branche,"
+      echo "  puis refaire la fusion."
+      return 1 ;;
+  esac
+  echo "AVERT : CI du commit fusionné ($court) illisible : $etat" | head -2
+  return 2
+}
+
+# Fusion dans la principale des commits nommés en arguments (branche, sha, MERGE_HEAD ; ceux que
+# HEAD contient déjà sont ignorés). Pour chacun : fichiers de la plage fusionnée, sans tests
+# (./verifier --plage, TIP n'est pas HEAD), puis sa dernière CI. Verte : code 0, aucun test.
+# Rouge, en cours ou absente : refus. CI non lue ou commit introuvable : avertit, et
+# ./verifier --fusion décide, sur le poste, sous le verrou.
+fusion_principale() {
+  local x c base commits= non_lue=0
+  for x in "$@"; do
+    c=$(git rev-parse -q --verify "$x^{commit}" 2>/dev/null) || continue
+    git merge-base --is-ancestor "$c" HEAD 2>/dev/null && continue
+    case " $commits " in *" $c "*) continue ;; esac
+    commits="$commits $c"
+  done
+  if [ -z "$commits" ]; then
+    echo "AVERT : commit fusionné introuvable, CI non lue."
+    non_lue=1
+  fi
+  for c in $commits; do
+    base=$(git merge-base HEAD "$c" 2>/dev/null) || base=$(git hash-object -t tree --stdin </dev/null)
+    echo "== Fusion dans $PRINCIPALE : plage ${base:0:7}..${c:0:7}, fichiers sans tests"
+    bash ./verifier --plage "$base" "$c" </dev/null || return 1
+  done
+  for c in $commits; do
+    ci_commit_fusionne "$c"
+    case $? in 0) ;; 2) non_lue=1 ;; *) return 1 ;; esac
+  done
+  [ "$non_lue" = 0 ] && return 0
+  echo "AVERT : ./verifier --fusion sur le poste, à la place de la CI du commit fusionné."
+  bash ./verifier --fusion </dev/null
 }

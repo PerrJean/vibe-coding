@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Modèle vibe-coding 4.4
-# Avant chaque fusion : tout le dépôt, et tous les tests sauf les lents (tests/lents.txt),
-# bloquants. Dix minutes au plus : au-delà, ranger des tests dans tests/lents.txt.
-# Une fusion dans la branche principale est refusée si sa dernière CI terminée est rouge, sauf
-# depuis une branche de réparation : son nom contient MOT_REPARATION, ou une telle branche, locale
-# ou distante, pointe sur le commit fusionné (fusion par sha). Sans gh, sans réseau ou sans CI
-# lisible : avertit, laisse passer.
-# Branche principale, mot de réparation et lecture de la CI : .githooks/ci_principale.sh.
+# Avant chaque fusion qui crée un commit sans conflit.
+# - Hors de la branche principale : ./verifier --fusion, tout le dépôt et tous les tests sauf les
+#   lents (tests/lents.txt), bloquants. Dix minutes au plus : au-delà, ranger des tests dans
+#   tests/lents.txt.
+# - Dans la principale, trois étapes :
+#   1. Sa dernière CI terminée rouge : refus, sauf depuis une branche de réparation (son nom
+#      contient MOT_REPARATION, ou une telle branche, locale ou distante, pointe sur le commit
+#      fusionné). Sans gh, sans réseau ou sans CI lisible : avertit, continue.
+#   2. Les fichiers de la plage fusionnée, sans tests (./verifier --plage).
+#   3. La dernière CI du commit fusionné : verte, accepté sans test ; rouge, refus ; en cours ou
+#      absente, refus : attendre la CI de la branche. Une branche de réparation n'y échappe pas.
+#      Sans gh, sans réseau ou sans CI lisible : avertit, et ./verifier --fusion décide sur le
+#      poste, sous le verrou.
+# Branche principale, mot de réparation, lecture de la CI : .githooks/ci_principale.sh.
 # Git ne l'appelle que pour une fusion qui crée un commit sans conflit : fusionner avec
 # git merge --no-ff (une avance rapide ne joue aucun hook). Une fusion en conflit se conclut
 # par un commit ordinaire, que pre-commit couvre.
@@ -15,11 +22,12 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 . .githooks/ci_principale.sh || exit 1
 
-# Git nomme les branches fusionnées dans GIT_REFLOG_ACTION (« merge <branche ou sha> ») ;
-# MERGE_HEAD, lu s'il existe déjà.
-if [ "$(git symbolic-ref --short -q HEAD)" = "$PRINCIPALE" ] &&
-    ! fusion_de_reparation ${GIT_REFLOG_ACTION#* } MERGE_HEAD; then
+[ "$(git symbolic-ref --short -q HEAD)" = "$PRINCIPALE" ] || exec bash ./verifier --fusion
+
+# Git nomme les commits fusionnés dans GIT_REFLOG_ACTION (« merge <branche ou sha> ») ;
+# MERGE_HEAD n'existe pas encore à ce stade, lu s'il existe.
+fusionnes="${GIT_REFLOG_ACTION#* } MERGE_HEAD"
+if ! fusion_de_reparation $fusionnes; then
   ci_principale || exit 1
 fi
-
-exec bash ./verifier --fusion
+fusion_principale $fusionnes

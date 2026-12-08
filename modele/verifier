@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Modèle vibe-coding 4.4
 # Commande de vérification unique : la même pour l'humain, l'agent et les hooks.
-# Les contrôles sont rangés par durée : un contrôle trop lent pour son moment finit désactivé.
-#   ./verifier --rapide   commit (pre-commit) : les fichiers indexés, puis les tests des
-#                         modules touchés. Tests non bloquants sur une branche dont le nom
-#                         contient « chantier », bloquants ailleurs.
-#   ./verifier --fusion   fusion (pre-merge-commit) : tout le dépôt, tous les tests sauf
-#                         les lents (tests/lents.txt). Dix minutes au plus.
+# Quatre niveaux, chacun son budget de durée (BUDGET_*) : un dépassement avertit sans bloquer.
+#   ./verifier --rapide   niveau commit (pre-commit) : les fichiers indexés, puis les tests des
+#                         modules touchés, sauf les lents. Tests non bloquants sur une branche
+#                         dont le nom contient « chantier », bloquants ailleurs. Pendant une
+#                         fusion en conflit (MERGE_HEAD) : comme --fusion.
+#   ./verifier --fusion   niveau CI (CI à chaque envoi, fusion hors principale) : tout le
+#                         dépôt, tous les tests sauf les lents (tests/lents.txt).
 #   ./verifier --plage BASE TIP
-#                         envoi d'une autre branche que la principale (pre-push) : les fichiers
+#                         niveau envoi (pre-push, principale comprise) : les fichiers
 #                         ajoutés, modifiés ou changés de type entre BASE et TIP, lus dans TIP ;
 #                         ceux de chaque commit de la plage, lus à ce commit, une fusion contre
 #                         son premier parent : chemins interdits, données, poids, secrets des
@@ -21,7 +22,11 @@
 #                         contenu de TIP, et tous ses commits.
 #                         Branche qui décide du blocage des tests : VERIFIER_BRANCHE, à défaut
 #                         la branche courante.
-#   ./verifier            envoi de la branche principale (pre-push) : tout le dépôt, tous les tests.
+#   ./verifier            niveau lents (job de nuit de la CI) : tout le dépôt, tous les tests.
+#   ./verifier --mesures  résumé par mode du journal des mesures (une ligne par passage).
+#   ./verifier --un-test FICHIER   interne : ce seul fichier de test, sans contrôle.
+# Chaque fichier de test tourne seul, avec un délai (BUDGET_FICHIER × FACTEUR_DELAI) ; arrêté,
+# il est rejoué une fois. Hors CI, complet, --fusion et --rapide sous MERGE_HEAD prennent une place.
 # En CI (variable CI posée, comme sur GitHub Actions) : les tests nommés dans tests/locaux.txt
 # (données locales, secret) sont sautés, et le contrôle des termes interdits l'est si la liste
 # est absente. Ils restent lancés sur le poste. Un outil absent est un échec en CI, où le gabarit
@@ -42,12 +47,36 @@ PLAFOND_DIFF=400          # lignes modifiées par fichier existant en un commit 
 PLAFOND_CONTRAT=100       # lignes de CONTRAT.md : au-delà, c'est le projet qui se découpe
 PLAFOND_PASSATION=15000   # octets de PASSATION.md : au-delà, avertissement
 LIMITE_PASSATION=25000    # au-delà : échec. Lu sur le disque, même si PASSATION.md n'est pas suivi
+# Budgets de durée, en secondes, par niveau (commit, envoi, CI, lents) et par fichier de test.
+BUDGET_COMMIT=20 BUDGET_ENVOI=60 BUDGET_CI=600 BUDGET_LENTS=1800
+BUDGET_FICHIER=10 FACTEUR_DELAI=5   # délai d'un fichier de test : BUDGET_FICHIER × FACTEUR_DELAI
 TESTS_LENTS=tests/lents.txt
 TESTS_LOCAUX=tests/locaux.txt   # tests qui demandent des données locales ou un secret : sautés en CI
 TESTS_PIXELS=tests/pixels.txt   # tests mesurés en pixels : non bloquants en CI, bloquants sur le poste
 # Termes refusés dans les fichiers et dans l'auteur des commits (employeur, clients, projets
 # internes). Liste hors du dépôt. Vide ("") : contrôle désactivé, décision à prendre au jour 0.
 LISTE_INTERDITS="$HOME/.config/termes-interdits.txt"
+
+# Python : python sous Windows (python3 y est souvent un raccourci vers le Store), python3 ailleurs.
+export PYTHONIOENCODING=utf-8
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
+
+# --- Tests. À adapter : où sont les tests, et comment les lancer. ---
+# Le test d'un module x s'appelle tests/test_x.py, tests/x_test.py ou tests/x.test.(js|mjs).
+lister_tests() {
+  git ls-files -- 'tests/test_*.py' 'tests/*_test.py' 'tests/*.test.js' 'tests/*.test.mjs'
+}
+lancer_tests() { # $@ : fichiers de test (./verifier lui en passe un à la fois)
+  local py=() js=() t r=0
+  for t in "$@"; do case $t in *.py) py+=("$t") ;; *) js+=("$t") ;; esac; done
+  if [ ${#py[@]} -gt 0 ]; then
+    if [ -f pyproject.toml ] && command -v uv >/dev/null; then uv run pytest -q "${py[@]}" || r=1
+    else "$PY" -m pytest -q "${py[@]}" || r=1
+    fi
+  fi
+  if [ ${#js[@]} -gt 0 ]; then node --test "${js[@]}" || r=1; fi
+  return $r
+}
 
 EXT_CODE='py|js|mjs|cjs|ts|tsx|jsx|vue|svelte|html|htm|css|scss|sql|sh|bash|ps1|psm1|rb|go|rs|java|kt|php|cs|c|h|cpp|hpp|r|R'
 EXT_DONNEES='csv|tsv|xlsx|xls|jsonl|ndjson|parquet|db|sqlite|sqlite3'
@@ -58,14 +87,14 @@ RE_CODE="\.($EXT_CODE)\$"
 RE_SOURCE='\.(py|js|mjs)$'
 RE_FICHE='^registre/[0-9]{4}-.*\.md$'
 SECRETS='(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{20,}|xox[abpr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|(password|passwd|mot_de_passe|secret|token|api_key)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'[:space:]]{8,})'
-
-# Python : python sous Windows (python3 y est souvent un raccourci vers le Store), python3 ailleurs.
-export PYTHONIOENCODING=utf-8
-case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
+LANCEUR=.githooks/lancer_tests.py
+JOURNAL="$(git rev-parse --path-format=absolute --git-common-dir)/vibe-mesures.tsv"   # non suivi
 
 MODE=complet
-usage() { echo "usage : ./verifier [--rapide | --fusion | --plage BASE TIP]"; exit 2; }
+usage() { echo "usage : ./verifier [--rapide | --fusion | --plage BASE TIP | --mesures | --un-test FICHIER]"; exit 2; }
 case "${1:-}" in
+  --un-test) [ $# -eq 2 ] || usage; lancer_tests "$2"; exit ;;
+  --mesures) exec "$PY" "$LANCEUR" mesures --journal "$JOURNAL" ;;
   --rapide) MODE=rapide ;;
   --fusion) MODE=fusion ;;
   --plage) MODE=plage
@@ -78,12 +107,16 @@ case "${1:-}" in
   "") ;;
   *) usage ;;
 esac
+# Le commit qui conclut une fusion en conflit passe par pre-commit (--rapide), pas par
+# pre-merge-commit : il reçoit les tests de la fusion, bloquants, au niveau CI.
+FUSION_EN_COURS=0
+[ "$MODE" = rapide ] && git rev-parse -q --verify MERGE_HEAD >/dev/null && FUSION_EN_COURS=1
+# Complet, --fusion et cette fusion, hors CI et sans place déjà tenue : relancés sous le verrou.
+case $MODE$FUSION_EN_COURS in complet0|fusion0|rapide1) [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ] &&
+  [ -f .githooks/verrou_poste.py ] && exec "$PY" .githooks/verrou_poste.py --mode "$MODE" -- "$BASH" ./verifier "$@" ;; esac
+MESURES=$(mktemp) || exit 2; trap 'rm -f "$MESURES"' EXIT   # durées des tests, lues par le bilan
 BRANCHE=$(git symbolic-ref --short -q HEAD || echo "(détachée)")
 if [ "$MODE" = plage ] || [ "$BRANCHE" = "(détachée)" ]; then BRANCHE=${VERIFIER_BRANCHE:-$BRANCHE}; fi
-# Le commit qui conclut une fusion en conflit passe par pre-commit, pas par pre-merge-commit :
-# il reçoit les tests de la fusion, bloquants.
-FUSION_EN_COURS=0
-git rev-parse -q --verify MERGE_HEAD >/dev/null && FUSION_EN_COURS=1
 
 echecs=0
 avertissements=0
@@ -98,9 +131,7 @@ outil_absent() {
 }
 
 # Diff à contrôler, options en arguments : l'index (rapide) ou la plage BASE..TIP (plage).
-diff_controle() {
-  if [ "$MODE" = plage ]; then git diff "$@" "$BASE" "$TIP"; else git diff --cached "$@"; fi
-}
+diff_controle() { if [ "$MODE" = plage ]; then git diff "$@" "$BASE" "$TIP"; else git diff --cached "$@"; fi; }
 # Diff dont on lit les lignes ajoutées, fichiers marqués binaires compris (--text) : celui de
 # diff_controle, plus en plage celui de chaque commit, une fusion contre son premier parent.
 diff_ajouts() {
@@ -137,9 +168,7 @@ contenu() {
   esac
 }
 
-est_livre() {
-  [ "$(git check-attr livre -- "$1" | sed 's/.*: //')" = set ]
-}
+est_livre() { [ "$(git check-attr livre -- "$1" | sed 's/.*: //')" = set ]; }
 
 # Fonctions Python au-delà du plafond $1, dans les fichiers qui suivent.
 fonctions_longues() {
@@ -363,22 +392,6 @@ elif [ "$MODE" != plage ]; then
   fi
 fi
 
-# --- Tests. À adapter : où sont les tests, et comment les lancer. ---
-# Le test d'un module x s'appelle tests/test_x.py, tests/x_test.py ou tests/x.test.(js|mjs).
-lister_tests() {
-  git ls-files -- 'tests/test_*.py' 'tests/*_test.py' 'tests/*.test.js' 'tests/*.test.mjs'
-}
-lancer_tests() { # $@ : fichiers de test
-  local py=() js=() t r=0
-  for t in "$@"; do case $t in *.py) py+=("$t") ;; *) js+=("$t") ;; esac; done
-  if [ ${#py[@]} -gt 0 ]; then
-    if [ -f pyproject.toml ] && command -v uv >/dev/null; then uv run pytest -q "${py[@]}" || r=1
-    else "$PY" -m pytest -q "${py[@]}" || r=1
-    fi
-  fi
-  if [ ${#js[@]} -gt 0 ]; then node --test "${js[@]}" || r=1; fi
-  return $r
-}
 # Retire de l'entrée les tests que la liste $1 nomme (un chemin par ligne, # pour un commentaire).
 sauf() {
   local motifs=
@@ -386,17 +399,18 @@ sauf() {
   if [ -z "$motifs" ]; then cat; return; fi
   grep -vxF -f <(printf '%s\n' "$motifs") || true
 }
-# En CI, les tests de tests/locaux.txt sont sautés : annoncés, jamais supprimés.
-hors_ci() {
-  if [ -z "${CI:-}" ]; then cat; return; fi
-  local tous restants
-  tous=$(cat); restants=$(printf '%s\n' "$tous" | sauf "$TESTS_LOCAUX")
-  echo "  sautés en CI ($TESTS_LOCAUX) : $(( $(printf '%s\n' "$tous" | grep -c .) - $(printf '%s\n' "$restants" | grep -c .) ))" >&2
+# Retire de l'entrée les tests de la liste $1 ; annonce « $2 : nombre », à 0 seulement si $3.
+retirer() {
+  local tous restants n
+  tous=$(cat); restants=$(printf '%s\n' "$tous" | sauf "$1")
+  n=$(( $(printf '%s\n' "$tous" | grep -c .) - $(printf '%s\n' "$restants" | grep -c .) ))
+  { [ "$n" -gt 0 ] || [ -n "${3:-}" ]; } && echo "  $2 : $n" >&2
   printf '%s\n' "$restants" | grep . || true
 }
-# Tous les tests, sauf ceux que tests/lents.txt nomme.
-tests_sans_lents() { lister_tests | sauf "$TESTS_LENTS"; }
-# Les tests des modules touchés : un test indexé, ou celui qui porte le nom du module.
+# En CI, les tests de tests/locaux.txt sont sautés : annoncés, jamais supprimés.
+hors_ci() { if [ -z "${CI:-}" ]; then cat; else retirer "$TESTS_LOCAUX" "sautés en CI ($TESTS_LOCAUX)" 0; fi; }
+tests_sans_lents() { lister_tests | sauf "$TESTS_LENTS"; }   # tous, sauf ceux de tests/lents.txt
+# Les tests des modules touchés : un test indexé, ou celui au nom du module ; sauf les lents.
 tests_modules() {
   local f nom tous
   tous=$(lister_tests)
@@ -407,13 +421,20 @@ tests_modules() {
     nom=$(basename "${f%.*}")
     printf '%s\n' "$tous" | grep -E "(^|/)(test_${nom}\.py|${nom}_test\.py|${nom}\.test\.m?js)$" \
       || echo "!$f"
-  done | sort -u
+  done | sort -u | retirer "$TESTS_LENTS" "sautés : $TESTS_LENTS (niveau lents seulement)"
 }
+# Chaque fichier passe seul par ./verifier --un-test, avec son délai (lancer_tests.py).
 tester() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant ; ensuite les fichiers de test
-  local bloquant=$1 raison=$2; shift 2
+  local bloquant=$1 raison=$2 sans=() r; shift 2
   if [ $# -eq 0 ]; then echo "  aucun test à lancer"; return 0; fi
   echo "  $# fichier(s) de test"
-  lancer_tests "$@" && return 0
+  command -v "$PY" >/dev/null || { outil_absent "$PY" "lancement des tests"; return 0; }
+  [ "$MODE" = complet ] && sans=(--sans-budget "$TESTS_LENTS")
+  printf '%s\n' "$@" | "$PY" "$LANCEUR" tests --budget-fichier "$BUDGET_FICHIER" --facteur "$FACTEUR_DELAI" \
+    --sortie-mesures "$MESURES" ${sans[@]+"${sans[@]}"} -- "$BASH" ./verifier --un-test
+  r=$?
+  avertissements=$((avertissements + $(awk -F'\t' '$1 == "#compteurs" { n = $4 } END { print n + 0 }' "$MESURES")))
+  [ $r -eq 0 ] && return 0
   if [ "$bloquant" = 1 ]; then echec "tests en échec"
   else avert "tests en échec, NON bloquant : $raison"
   fi
@@ -457,9 +478,23 @@ if { [ "$MODE" = complet ] || [ "$MODE" = fusion ]; } && [ -d tests ]; then
   echo "  tests marqués ARBITRAGE, en attente d'une décision : $arbitrages"
 fi
 
-if [ "$(git config --get core.hooksPath)" != .githooks ]; then
-  avert "hooks inactifs dans ce dépôt : git config core.hooksPath .githooks"
-fi
+[ "$(git config --get core.hooksPath)" != .githooks ] && avert "hooks inactifs dans ce dépôt : git config core.hooksPath .githooks"
+
+# Pyramide « commit,CI,lents » : tests au nom d'un module source suivi, tous sauf les lents, les lents.
+pyramide() {
+  local tous ci noms
+  tous=$(lister_tests); ci=$(printf '%s\n' "$tous" | sauf "$TESTS_LENTS" | grep -c .)
+  noms=$(git ls-files | grep -E "$RE_SOURCE" | grep -v '^tests/' | sed 's#.*/##; s#\.[^.]*$##')
+  echo "$(printf '%s\n' "$tous" | sed 's#.*/##; s#^test_##; s#\.[^.]*$##; s#_test$##; s#\.test$##' |
+    grep -cxF -f <(printf '%s\n' "${noms:-/}")),$ci,$(( $(printf '%s\n' "$tous" | grep -c .) - ci ))"
+}
+# Bilan : durée contre le budget du niveau, ligne du journal ; pyramide en complet et en CI.
+case $MODE$FUSION_EN_COURS in rapide0) niveau=commit budget=$BUDGET_COMMIT ;; plage*) niveau=envoi budget=$BUDGET_ENVOI ;;
+  fusion*|rapide1) niveau=CI budget=$BUDGET_CI ;; *) niveau=lents budget=$BUDGET_LENTS ;; esac
+pyr=(); { [ "$MODE" = complet ] || [ -n "${CI:-}" ]; } && pyr=(--pyramide "$(pyramide)")
+bilan=$("$PY" "$LANCEUR" bilan --niveau "$niveau" --budget-niveau "$budget" --duree "$SECONDS" --mode "$MODE" \
+  --attente "${VERROU_POSTE_ATTENTE:-0}" --branche "$BRANCHE" --journal "$JOURNAL" --mesures-fichiers "$MESURES" ${pyr[@]+"${pyr[@]}"})
+[ -n "$bilan" ] && printf '%s\n' "$bilan"; avertissements=$((avertissements + $(printf '%s\n' "$bilan" | grep -c '^  AVERT  ')))
 
 echo "== Résultat ($MODE, $BRANCHE) : $echecs échec(s), $avertissements avertissement(s)"
 [ "$echecs" -eq 0 ]

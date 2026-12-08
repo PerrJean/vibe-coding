@@ -1,13 +1,26 @@
 #!/usr/bin/env bash
 # Teste global/installer.sh (macOS, Linux, WSL) dans un HOME jetable, jamais dans le vrai ~/.claude.
-#   outils/tester_installateur.sh
+#   outils/tester_installateur.sh [--critere ID]...
+#   (aucune section ne porte d'identifiant de critère : tout --critere est inconnu, code 2)
 # Contrôles : bit exécutable sur le disque ; la simulation n'écrit rien ; skills et hooks sont des
 # liens vers le dépôt ; les hooks sont déclarés avec python3 et se lancent ; un deuxième passage
 # ne change rien ; le contrôle de dérive (skill verification-prealable) retrouve le dépôt depuis le
 # lien de la skill, et chaque fichier de modele/ porte la version du CHANGELOG.
+# Lancé en entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
 depot=$(cd "$(dirname "$0")/.." && pwd)
+for a in ${1+"$@"}; do   # ${1+...} : "$@" vide sous set -u, bash 3.2
+  case $a in
+    --critere) ;;
+    *) echo "critère inconnu : $a (ce banc n'en nomme aucun)"; exit 2 ;;
+  esac
+done
+[ $# = 0 ] || { echo "--critere attend un identifiant (ce banc n'en nomme aucun)"; exit 2; }
+if [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ]; then
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) py=python ;; *) py=python3 ;; esac
+  exec "$py" "$depot/modele/.githooks/verrou_poste.py" --mode banc -- "$BASH" "$0"
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp/home"

@@ -1,22 +1,55 @@
 # Outillage commun des bancs des crochets du modèle (outils/tester_crochets.sh,
-# outils/tester_crochets_plage.sh), sourcé après « bash_teste=${1:-bash} ».
+# outils/tester_crochets_plage.sh), sourcé sans argument après « CRITERES="..." » (identifiants
+# des critères du banc). Arguments du banc : [bash à tester] [--critere ID]... (registre/0033,
+# point 6) : avec --critere, seuls la mise en place commune et les critères nommés tournent
+# (critere_actif ; tout_joue, vrai sans --critere) ; identifiant inconnu : code 2. Lancé en
+# entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Pose un projet jetable tiré de modele/ ($projet), un faux node, en tête du PATH, qui note les
 # tests reçus, un journal par opération, et échoue sur le test nommé dans FAUX_NODE_ECHEC ; un
-# faux gh qui rend la conclusion de CI posée dans FAUX_GH_ETAT (« failure 123 », comme la requête
-# -q de ci_principale). PATH_SANS_GH couvre le cas gh absent. HOME pointe sur un dossier jetable
-# dont la liste des termes interdits tient un terme introuvable et un mot inventé ($TERME) : le
-# contrôle tourne. CI n'est pas posée. Compatible avec le bash 3.2 de macOS.
-bash_chemin=$(command -v "$bash_teste") || { echo "bash introuvable : $bash_teste"; exit 2; }
+# faux gh, qui note ses appels par opération : à une demande « --commit <sha> » (CI du commit
+# fusionné, registre/0033 point 5.2), il rend FAUX_GH_COMMIT (« status conclusion id », comme la
+# requête -q attendue ; « completed success 1 » si elle n'est pas posée) ; à toute autre, la
+# conclusion posée dans FAUX_GH_ETAT (« failure 123 », comme la requête -q de ci_principale).
+# PATH_SANS_GH couvre le cas gh absent. HOME pointe sur un dossier jetable dont la liste des
+# termes interdits tient un terme introuvable et un mot inventé ($TERME) : le contrôle tourne.
+# Places du verrou du poste jetables (VIBE_PLACES), aucune place héritée. CI n'est pas posée.
+# Compatible avec le bash 3.2 de macOS.
 depot=$(cd "$(dirname "$0")/.." && pwd)
+bash_teste=bash; criteres=; attendu=
+for a in ${1+"$@"}; do   # ${1+...} : "$@" vide sous set -u, bash 3.2
+  if [ -n "$attendu" ]; then
+    case " $CRITERES " in
+      *" $a "*) criteres="$criteres $a" ;;
+      *) echo "critère inconnu : $a (connus : $CRITERES)"; exit 2 ;;
+    esac
+    attendu=
+  elif [ "$a" = --critere ]; then attendu=1
+  else bash_teste=$a; fi
+done
+[ -z "$attendu" ] || { echo "--critere attend un identifiant (connus : $CRITERES)"; exit 2; }
+critere_actif() { # vrai sans --critere, ou si l'un des identifiants donnés est demandé
+  local c
+  [ -z "$criteres" ] && return 0
+  for c in "$@"; do case " $criteres " in *" $c "*) return 0 ;; esac; done
+  return 1
+}
+tout_joue() { [ -z "$criteres" ]; }  # sections sans identifiant : banc entier seulement
+if tout_joue && [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ]; then
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) py=python ;; *) py=python3 ;; esac
+  exec "$py" "$depot/modele/.githooks/verrou_poste.py" --mode banc -- "$BASH" "$0" ${1+"$@"}
+fi
+bash_chemin=$(command -v "$bash_teste") || { echo "bash introuvable : $bash_teste"; exit 2; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 projet=$tmp/projet
 cp -R "$depot/modele" "$projet"
-unset CI GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE XDG_CONFIG_HOME FAUX_NODE_ECHEC FAUX_GH_ETAT
+unset CI GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE XDG_CONFIG_HOME FAUX_NODE_ECHEC FAUX_GH_ETAT FAUX_GH_COMMIT
+unset VERROU_POSTE_PLACE VERROU_POSTE_ATTENTE
 export GIT_EDITOR=true
 
 # Faux outils. bin : node, et bash qui mène au bash testé (les crochets appellent « bash »).
-mkdir -p "$tmp/bin" "$tmp/gh" "$tmp/aucun" "$tmp/maison/.config"
+mkdir -p "$tmp/bin" "$tmp/gh" "$tmp/aucun" "$tmp/maison/.config" "$tmp/places"
+export VIBE_PLACES="$tmp/places"
 cat > "$tmp/bin/node" <<FIN
 #!/bin/sh
 echo "\$*" >> "\${FAUX_NODE_JOURNAL:-$tmp/node.log}"
@@ -24,7 +57,14 @@ if [ -n "\${FAUX_NODE_ECHEC:-}" ]; then case "\$*" in *"\$FAUX_NODE_ECHEC"*) exi
 exit 0
 FIN
 printf '#!/bin/sh\necho "$*" >> "%s/bash.log"\nexec "%s" "$@"\n' "$tmp" "$bash_chemin" > "$tmp/bin/bash"
-printf '#!/bin/sh\necho "$*" >> "%s/gh.log"\necho "${FAUX_GH_ETAT:-}"\n' "$tmp" > "$tmp/gh/gh"
+cat > "$tmp/gh/gh" <<FIN
+#!/bin/sh
+echo "\$*" >> "\${FAUX_GH_JOURNAL:-$tmp/gh.log}"
+case "\$*" in
+  *--commit*) echo "\${FAUX_GH_COMMIT-completed success 1}" ;;
+  *) echo "\${FAUX_GH_ETAT:-}" ;;
+esac
+FIN
 chmod +x "$tmp/bin/node" "$tmp/bin/bash" "$tmp/gh/gh"
 
 # PATH d'origine sans gh : un dossier qui tient gh et d'autres outils est remplacé par une ombre
@@ -60,11 +100,11 @@ verifie() { # message, puis la commande
   if "$@"; then ok "$msg"; else ko "$msg"; fi
 }
 # Opération sous crochets, entrée vide : sortie dans <nom>.txt, code dans <nom>.code, tests reçus
-# par node pendant cette seule opération dans <nom>.node.
+# par node pendant cette seule opération dans <nom>.node, appels de gh dans <nom>.gh.
 operation() {
   local nom=$1; shift
-  : > "$tmp/$nom.node"
-  FAUX_NODE_JOURNAL="$tmp/$nom.node" "$@" < /dev/null > "$tmp/$nom.txt" 2>&1
+  : > "$tmp/$nom.node"; : > "$tmp/$nom.gh"
+  FAUX_NODE_JOURNAL="$tmp/$nom.node" FAUX_GH_JOURNAL="$tmp/$nom.gh" "$@" < /dev/null > "$tmp/$nom.txt" 2>&1
   echo $? > "$tmp/$nom.code"
 }
 montrer() { tail -n 20 "$tmp/$1.txt" | sed 's/^/         /'; }
@@ -82,6 +122,10 @@ recu() { grep -qF -- "$2" "$tmp/$1.node"; }      # opération, fichier de test
 non_recu() { ! recu "$1" "$2"; }
 appels() { grep -c . "$tmp/$1.node"; }
 tous_recus() { recu "$1" alpha.test.mjs && recu "$1" beta.test.mjs && recu "$1" gamma.test.mjs; }
+# Chaque appel de node de l'opération reçoit un seul fichier de test (registre/0033, point 2).
+un_par_appel() { awk '{ if (gsub(/\.test\.mjs/, "&") != 1) k = 1 } END { exit k }' "$tmp/$1.node"; }
+# gh interrogé, dans l'opération $1, sur la CI (workflow verifier.yml) du commit $2.
+ci_du_commit() { grep -F -- "--commit $2" "$tmp/$1.gh" | grep -qF -- "--workflow verifier.yml"; }
 dit() { grep -qF -- "$2" "$tmp/$1.txt"; }
 tait() { ! dit "$1" "$2"; }
 # Le refus vient du seul défaut cité : c'est le seul ÉCHEC de la sortie.

@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `ouvert` | 1792 | | `claude-opus-5-5` |
+| `chantier` | `modele` | `en cours` | 1792 | | `claude-opus-5-5` |
 
 Ouverte le 2026-12-08, numéro réservé par la session maître. But tranché par l'auteur le même
 jour : un système de vérification robuste et bien proportionné, pour le modèle et pour ce dépôt.
@@ -31,6 +31,13 @@ nombres, sortie 10.86 et 1792.
 
 État de référence, worktree de cette session sur 519f70b, poste Windows (Git Bash) : garde de
 publication `--disque`, code 0. Aucune suite lancée (poste partagé, spec seulement).
+
+Estimation relue le 2026-12-08 à l'ouverture du code : toujours un seul chantier clos chiffré
+(registre/0025), l'écart ×10,86 et les 1792 restent.
+
+État de référence du code, branche `chantier/0033` sur 5baa673, poste Windows, session à part :
+garde de publication `--disque`, code 0. Aucun test de `outils/` lancé : CI de la branche seule
+juge (registre/0027).
 
 ## Constat
 
@@ -225,10 +232,94 @@ Test Flakiness ».
   de 10 s par fichier, réécrits avec de fausses étapes (point 4) ; leur présence dans le fichier
   se mesure à la migration, elle ne se décide pas d'avance.
 
+## Avancement
+
+Partie indépendante de 0018 (a), faite le 2026-12-08 : point 1 et critères V1 à V4, V10, V11.
+- `modele/.githooks/verrou_poste.py` ; tests `outils/test_verrou_poste.py` (V1 à V4, V11) et
+  `outils/test_verrou_poste_contrat.py` (contrat), joués par le job `verrou` de
+  `verifier-depot.yml` (Linux) ; macOS le sera par `controles.yml` après 0018 (a).
+- V10 : 20 tests en 3,6 s sur le poste (`Ran 20 tests in 3.585s`), étape de CI en 2,2 s
+  (run 48049991935, relevé de la revue).
+- Revue : deux tours ; tour 1 NE PASSE PAS (tampon de version absent, CI rouge ; deux cassures
+  invisibles : BOM, `attente_max`), tour 2 PASSE.
+- Coût à ce jour, sous-agents au harnais : tests 163 648, code 161 020, revue 157 653.
+
+Décisions prises hors spec par la session du chantier, à confirmer par l'auteur :
+- Dossier des places par défaut `~/.config/vibe-coding/places` (hors d'AppData), variable
+  `VIBE_PLACES` ; code « place non obtenue » 75 (`EX_TEMPFAIL`), aussi pour un dossier
+  inutilisable.
+- La place suit la commande : sous POSIX, le lanceur cède son processus à la commande
+  (`exec`, descripteur hérité) ; la place reste tenue tant qu'un descendant qui l'a héritée vit.
+  Sous Windows, le lanceur entre dans un job « kill on close » avant de lancer la commande : tué,
+  il emporte la commande et ses descendants. Sans cela, tuer le lanceur libérait la place
+  pendant que la suite tournait encore.
+- Dépôt nommé dans le message d'attente : le dépôt principal d'un worktree
+  (`--git-common-dir`), pas le nom du worktree.
+
+Après la fusion de 0018 (a) (656a8d4), le 2026-12-08 : points 1.3, 2, 3, 5, 6 et 7.
+- Phase A, `modele/.githooks/lancer_tests.py` (délais, rejeu, budgets, journal, `--mesures`) et
+  `./verifier` (budgets en tête, `--un-test`, relance sous le verrou) : V6 à V9 dans
+  `outils/test_lancer_tests.py` (la spec disait `test_verrou_poste.py` : trois fichiers au lieu
+  d'un, pour la limite de 500 lignes) ; V5 et K4 dans `outils/tester_verifier.sh`.
+- Phase B, crochets et gabarit `verifier.yml` : K1, K2 dans `outils/tester_crochets.sh` ; C4 et
+  C27 révisés, ils figeaient la vérification complète à l'envoi de la principale. Le point 5.1
+  règle le point 6 reçu de 0018.
+- Phase C, bancs : `--critere`, verrou en entier ; tests Python dans `controles.yml` (Linux et
+  macOS) ; crochets sous bash 3.2 dans le job `bash32` (règle le point 5 reçu de 0018).
+- Phase D, règles et doc. R1 (`wc -w modele/CLAUDE.md global/CLAUDE.md`) : avant 813 et 713,
+  après 808 et 695.
+- Mesures en CI, run 48061212454 (20c3c01) vert : `tester_verifier.sh` en 6 à 8 s (T1, sous
+  30 s) ; K3 (`tester_crochets.sh --critere C5`) en 15 s ; étape des tests Python, `Ran 39
+  tests in 4.877s`. Run 48064855926 (8ad9112), après les corrections de la revue finale :
+  `Ran 42 tests in 5.429s`, tests POSIX compris ; `tester_verifier.sh` en 7 s, K3 en 13 s. T1, recherche : aucun
+  `outils/test*.py` ne lance `./verifier`.
+- Revue finale, tour 1 : NE PASSE PAS (tests de `tests/lents.txt` lancés en `--rapide` et
+  `--plage` ; fusion en conflit hors principale sans place ; test orphelin sans place sous
+  POSIX) : corrigés, avec leurs tests (L1, V5 en fusion en conflit, `ArretDuLanceur`) ; tour 2
+  PASSE. Le banc de V5 en conflit a demandé trois envois : crochets du projet jetable, puis
+  identité de git absente en CI.
+- Coût à ce jour, sous-agents au harnais (`subagent_tokens`, phases du verrou comprises) : tests
+  507 136, code 700 332 (corrections de la revue finale comprises), revue 377 344, bancs et doc
+  352 186 ; total 1 936 998, au-delà de l'estimation corrigée (1792 milliers) avant même la
+  session du chantier. `cout_reel` se relève à la clôture par `outils/cout_chantier.py`.
+- Cause de l'écart : défaut évitable par le processus, chantier de cinq mécanismes d'un bloc
+  (verrou, délais, budgets et journal, niveaux des crochets, bancs) ; cas d'essai de
+  registre/0036 (découpe d'un chantier).
+- Écart : un agent seul a écrit tests puis code pour les corrections du tour 1 de la revue
+  finale, au lieu de deux.
+
+Écarts à la spec, pour l'auteur :
+- K3 : `tester_crochets.sh --critere C5` en 118 s sur le poste (plafond 60 s), 15 s en CI. Piste
+  non suivie : les commits préparatoires de `conflit()` sans crochets, contraire à l'en-tête du
+  banc (« Commits et envois passent par git »).
+- `tester_installateur.sh` n'a pas d'identifiants de critère : il refuse tout `--critere`.
+- V10 non tenu en CI : l'étape commune aux trois fichiers de tests Python (verrou, contrat,
+  `lancer_tests.py`) dure 5,4 s pour 5 s ; sur le poste, 6,1 s pour 10 s. Piste : séparer
+  l'étape du verrou.
+- `pre-merge-commit` lit les branches fusionnées dans `GIT_REFLOG_ACTION`, que git ne remplace
+  pas s'il est déjà posé (`git pull`, script) : la fusion retombe alors sur `--fusion` en local.
+- Le budget de 400 mots par CLAUDE.md était déjà dépassé avant ce chantier (808 et 695).
+- M-34 lit la dernière CI de `verifier.yml` sur la principale, job de nuit compris : un test
+  lent rouge la nuit bloque les fusions jusqu'à une réparation.
+- Après un conflit sur la principale, `pre-commit` contrôle la plage de la branche fusionnée,
+  pas l'index résolu ; la résolution est contrôlée au `pre-push` (fusion contre son premier
+  parent).
+- `~/.claude/CLAUDE.md` du poste garde G-20 et l'ancien G-10 tant que le projet A n'a pas
+  migré : à retirer à la main après la migration.
+
 ## Reste
 
-- Tests, code, revue et clôture : après la fusion de 0018 (a) dans la principale, qui modifie
-  les mêmes fichiers. Puis l'essai au projet A à sa migration.
+- L'essai au projet A à sa migration : la mesure confirme ou infirme le point 5.1 (envoi de la
+  principale par `--plage`) avant la clôture ; puis un second projet.
+- `verifier-macos` (indicatif) ne tourne pas sur les branches : `flock`, `killpg` et les bancs
+  sous le vrai macOS se jouent après fusion.
+- Reçus de la troisième revue de 0018 à sa fusion (656a8d4), le 2026-12-08, réglés par les
+  phases C et B (voir « Avancement ») :
+  - les bancs `tester_crochets.sh`, `tester_crochets_plage.sh`, `tester_verifier.sh` n'ont jamais
+    été joués sous bash 3.2 avant fusion ; seul `verifier-macos` le fait, après coup ;
+  - `git push origin b:main` déclenche la vérification complète, qui contrôle le disque (la
+    branche sortie) et non le commit poussé. Le point 5.1 (la principale passe par `--plage` sur
+    le sha envoyé) le règle.
 
 ## Tranché
 

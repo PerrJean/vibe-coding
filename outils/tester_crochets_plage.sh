@@ -4,20 +4,22 @@
 # crochets actifs, avec un dépôt distant nu local (origin). Les autres critères sont dans
 # outils/tester_crochets.sh ; l'outillage commun (faux node, faux gh, projet jetable, aides) dans
 # outils/crochets_commun.sh.
-#   outils/tester_crochets_plage.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
+#   outils/tester_crochets_plage.sh [bash à tester] [--critere ID]...
+#   (bash par défaut ; sous macOS, /bin/bash est le 3.2 ; --critere C12 : mise en place et C12 seuls)
 # Commits et envois passent par git, qui appelle les crochets. S'en passent seulement
 # l'historique de départ et ce qui vient « d'un poste sans crochets » (sans_crochets) : secrets,
 # terme, contrat trop long, fichier interdit ou trop lourd. La branche principale reste propre :
 # un refus n'y vient jamais d'un défaut ancien.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
-bash_teste=${1:-bash}
+CRITERES="C10 C11 C12 C13 C14 C16 C17 C18 C19 C20 C21 C23 C24 C25 C28 C26 C27 C22"
 . "$(dirname "$0")/crochets_commun.sh"
 
 mise_en_place
 brancher_distant main
 verifie "préalable : main sur le distant" sur_distant main
 
+if critere_actif C10; then
 echo "== C10 : lien symbolique devenu fichier, avec un secret"
 git checkout -q -b travail/c10 origin/main
 git update-index --cacheinfo "100644,$(echo "$SECRET_LIGNE" | git hash-object -w --stdin),lien"
@@ -29,7 +31,9 @@ operation c10 git push origin travail/c10
 refuse "C10 : poussée refusée" c10
 verifie "C10 : travail/c10 absente du distant" absent_distant travail/c10
 verifie "C10 : le refus nomme un secret" dit c10 "secret probable"
+fi
 
+if critere_actif C11; then
 echo "== C11 : secret ajouté puis retiré dans la plage"
 git checkout -q -b travail/c11 origin/main
 echo "$SECRET_LIGNE" >> src/alpha.mjs; git add src/alpha.mjs
@@ -40,7 +44,9 @@ operation c11 git push origin travail/c11
 refuse "C11 : poussée refusée" c11
 verifie "C11 : travail/c11 absente du distant" absent_distant travail/c11
 verifie "C11 : le refus nomme un secret" dit c11 "secret probable"
+fi
 
+if critere_actif C12; then
 echo "== C12 : terme interdit dans TIP, puis sur le disque seulement"
 git checkout -q -b travail/c12 origin/main
 echo "// $TERME" >> src/gamma.mjs; git add src/gamma.mjs
@@ -56,7 +62,9 @@ echo "// $TERME" >> src/gamma.mjs               # disque fautif, TIP propre
 operation c12-disque git push origin travail/c12-disque
 accepte "C12 : terme sur le disque seulement : poussée acceptée" c12-disque
 git checkout -q -- src/gamma.mjs
+fi
 
+if critere_actif C13; then
 echo "== C13 : CONTRAT.md trop long dans BASE, plage qui ne le touche pas"
 git checkout -q -b travail/c13 origin/main
 i=0; while [ $i -lt 120 ]; do echo "- clause $i"; i=$((i + 1)); done >> CONTRAT.md
@@ -68,21 +76,30 @@ echo "// c13" >> src/alpha.mjs; git add src/alpha.mjs
 sans_crochets commit -qm "c13"   # pre-commit lit CONTRAT.md dans l'index : il refuserait
 operation c13 git push origin travail/c13
 accepte "C13 : poussée acceptée" c13
+fi
 
-echo "== C14 : poussée d'une branche non sortie, test rouge dans la plage"
+# Envoi de travail/c14 : critère C14, et préalable de C16.
+if critere_actif C14 C16; then
+critere_actif C14 && echo "== C14 : poussée d'une branche non sortie, test rouge dans la plage"
 git checkout -q -b travail/c14 origin/main; modifier src/beta.mjs "// c14"
 git checkout -q main
 operation c14 env FAUX_NODE_ECHEC=beta.test.mjs git push origin travail/c14
+fi
+if critere_actif C14; then
 accepte "C14 : poussée acceptée" c14
 verifie "C14 : avertissement « tests non joués »" dit c14 "tests non joués"
 journal "C14 : beta.test.mjs non lancé sur le poste" c14 non_recu c14 beta.test.mjs
+fi
 
+if critere_actif C16; then
 echo "== C16 : envoi déjà à jour (Git passe un tube vide)"
 operation c16 git push origin travail/c14
 accepte "C16 : envoi déjà à jour accepté" c16
 journal "C16 : aucun test lancé" c16 eval '[ ! -s "$tmp/c16.node" ]'
 verifie "C16 : aucune vérification jouée" tait c16 "ÉCHEC"
+fi
 
+if critere_actif C17; then
 echo "== C17 : fusion de la plage dont la résolution ajoute une ligne, retirée au commit suivant"
 porte() { git show "$1:src/gamma.mjs" | grep -qF -- "$2"; }  # commit, ligne
 dans_fusion_seule() { est_fusion && porte HEAD "$1" && ! porte HEAD^1 "$1" && ! porte HEAD^2 "$1"; }
@@ -105,7 +122,9 @@ fusion_fautive travail/c17-terme "// $TERME"
 operation c17-terme git push origin travail/c17-terme
 refuse "C17 : terme dans la fusion, retiré ensuite : poussée refusée" c17-terme
 verifie "C17 : le refus nomme un terme interdit" dit c17-terme "terme interdit"
+fi
 
+if critere_actif C18; then
 echo "== C18 : terme ajouté puis retiré dans la plage"
 git checkout -q -b travail/c18 origin/main
 echo "// $TERME" >> src/beta.mjs; git add src/beta.mjs
@@ -115,7 +134,9 @@ committer "terme retiré"
 operation c18 git push origin travail/c18
 refuse "C18 : poussée refusée" c18
 verifie "C18 : le refus nomme un terme interdit" dit c18 "terme interdit"
+fi
 
+if critere_actif C19; then
 echo "== C19 : lien devenu fichier, fautif pour une règle jugée sur la liste des fichiers"
 git checkout -q -b travail/c19 origin/main
 git update-index --add --cacheinfo "120000,$(printf alpha.mjs | git hash-object -w --stdin),src/lien.mjs"
@@ -136,7 +157,9 @@ git checkout -q -- lien 2>/dev/null
 operation c19-terme git push origin travail/c19-terme
 refuse "C19 : lien devenu fichier avec un terme (termes_interdits.py) : poussée refusée" c19-terme
 verifie "C19 : le refus nomme lien" dit c19-terme "terme interdit dans lien"
+fi
 
+if critere_actif C20; then
 echo "== C20 : terme dans l'auteur, puis dans le validateur, d'un commit de la plage"
 # Commit sans crochets dont l'identité $1 (variable $2) porte le terme, puis commit propre.
 identite_fautive() {
@@ -152,8 +175,11 @@ identite_fautive() {
 identite_fautive auteur GIT_AUTHOR_NAME "$TERME/essai"
 identite_fautive validateur GIT_COMMITTER_NAME "essai/$TERME"
 git checkout -q main
+fi
 
+if critere_actif C21; then
 echo "== C21 : branche orpheline portant un secret, poussée sans être sortie"
+git checkout -q main
 git checkout -q --orphan travail/c21
 echo "$SECRET_LIGNE" >> src/gamma.mjs; git add src/gamma.mjs
 sans_crochets commit -qm "orpheline avec un secret, poste sans crochets"
@@ -163,7 +189,12 @@ operation c21 git push origin travail/c21
 refuse "C21 : poussée refusée" c21
 verifie "C21 : le refus nomme un secret" dit c21 "secret probable"
 verifie "C21 : travail/c21 absente du distant" absent_distant travail/c21
+fi
 
+# Contenus de C23 et de C26 : un .env, un fichier au-delà de PLAFOND_OCTETS (500000) de ./verifier.
+echo "CLE=valeur-de-test" > "$tmp/env"
+head -c 600000 /dev/zero | tr '\0' a > "$tmp/lourd"
+if critere_actif C23; then
 echo "== C23 : fichier interdit, puis fichier trop lourd, ajouté puis retiré dans la plage"
 # Branche $1 : $2 ajouté sans crochets (contenu copié de $3), puis retiré, crochets actifs.
 ajoute_retire() {
@@ -175,18 +206,17 @@ ajoute_retire() {
   verifie "préalable : $1, $2 absent de TIP, présent dans la plage" \
     eval "! git cat-file -e HEAD:$2 2>/dev/null && git cat-file -e HEAD~1:$2"
 }
-echo "CLE=valeur-de-test" > "$tmp/env"
 ajoute_retire travail/c23-env .env "$tmp/env"
 operation c23-env git push origin travail/c23-env
 refuse "C23 : .env ajouté puis retiré : poussée refusée" c23-env
 verifie "C23 : le refus nomme .env" dit c23-env ".env"
-# Au-delà de PLAFOND_OCTETS (500000) de ./verifier.
-head -c 600000 /dev/zero | tr '\0' a > "$tmp/lourd"
 ajoute_retire travail/c23-lourd lourd.txt "$tmp/lourd"
 operation c23-lourd git push origin travail/c23-lourd
 refuse "C23 : fichier de 600000 octets ajouté puis retiré : poussée refusée" c23-lourd
 verifie "C23 : le refus nomme lourd.txt" dit c23-lourd "lourd.txt"
+fi
 
+if critere_actif C24; then
 echo "== C24 : secret dans un fichier marqué binary par .gitattributes (*.png)"
 git checkout -q -b travail/c24 origin/main
 echo "$SECRET_LIGNE" > src/cle.png; git add src/cle.png
@@ -202,12 +232,15 @@ refuse "C24 : commit refusé (--rapide)" c24-commit
 verifie "C24 : le refus du commit nomme un secret" dit c24-commit "secret probable"
 git reset -q --hard
 git checkout -q main
+fi
 
+# La ligne $1 correspond à SECRETS de ./verifier (C25, C28).
+selon_secrets() { ( eval "$(grep '^SECRETS=' verifier)"; printf '%s\n' "$1" | grep -qE "$SECRETS" ); }
+if critere_actif C25; then
 echo "== C25 : ligne ajoutée dont le contenu commence par « + », avec un secret"
 # Valeurs fictives, construites ici : le littéral n'entre pas dans le dépôt.
 MDP_PLUS=$(printf '+ %s%s = "%s"' pass word abcdefgh12345678)
 GHP_PLUS=$(printf '+%s%s_%s' g hp ABCDEFGHIJabcdefghij0123456789KLMNOP)
-selon_secrets() { ( eval "$(grep '^SECRETS=' verifier)"; printf '%s\n' "$1" | grep -qE "$SECRETS" ); }
 ajout_double_plus() { git diff --cached -U0 --no-color | grep -qxF -- "+$1"; }
 # $2 tenant la ligne $3 : envoi de travail/$1 (commit sans crochets), puis commit crochets actifs.
 secret_plus() {
@@ -229,7 +262,9 @@ secret_plus() {
 secret_plus c25-notes notes.md "$MDP_PLUS"
 secret_plus c25-patch correctif.patch "$GHP_PLUS"
 git checkout -q main
+fi
 
+if critere_actif C28; then
 echo "== C28 : un nom de fichier qui ressemble à un secret, sans secret dans le contenu"
 NOM_C28=docs/task-runner-configuration.md
 verifie "préalable : $NOM_C28, le chemin correspond à SECRETS de ./verifier" selon_secrets "$NOM_C28"
@@ -243,7 +278,9 @@ operation c28 git push origin travail/c28
 accepte "C28 : poussée acceptée" c28
 git reset -q --hard
 git checkout -q main
+fi
 
+if critere_actif C26; then
 echo "== C26 : .env et fichier trop lourd introduits par la résolution d'une fusion, retirés ensuite"
 dans_fusion_seule_f() { # fichier présent dans la fusion HEAD, absent de ses deux parents
   est_fusion && git cat-file -e "HEAD:$1" 2>/dev/null &&
@@ -266,19 +303,30 @@ refuse "C26 : poussée refusée" c26
 verifie "C26 : le refus nomme .env (commit $fusion_c26)" dit c26 ".env (commit $fusion_c26)"
 verifie "C26 : le refus nomme lourd.txt (commit $fusion_c26)" dit c26 "lourd.txt (commit $fusion_c26)"
 git checkout -q main
+fi
 
+if critere_actif C27; then
 echo "== C27 : envoi vers main d'une réf. locale tapée avec des espaces (HEAD@{1 minute ago})"
-# Pre-push appelé comme par Git : la ligne $1 passée par un tube.
+# Pre-push appelé comme par Git : la ligne $1 passée par un tube. main passe par la plage
+# (registre/0033, point 5.1) : un commit non envoyé, sur alpha.
+git checkout -q main
+modifier src/alpha.mjs "// c27, main a un commit à envoyer"
 pre_push_tube() { printf '%s\n' "$1" | bash .githooks/pre-push origin "$tmp/distant.git"; }
+plage_de_main() { # opération : plage de main jouée, alpha.test.mjs seul lancé
+  dit "$1" "== Envoi de main : plage" && recu "$1" alpha.test.mjs &&
+    non_recu "$1" beta.test.mjs && non_recu "$1" gamma.test.mjs
+}
 operation c27-temoin pre_push_tube "refs/heads/main $(git rev-parse main) refs/heads/main $(distant main)"
 accepte "préalable : ligne ordinaire vers main, par un tube : envoi accepté" c27-temoin
-journal "préalable : ligne ordinaire vers main : tous les tests lancés" c27-temoin tous_recus c27-temoin
+journal "préalable : ligne ordinaire vers main : plage jouée, alpha.test.mjs seul lancé" c27-temoin plage_de_main c27-temoin
 operation c27 pre_push_tube "HEAD@{1 minute ago} $(git rev-parse main) refs/heads/main $(distant main)"
 accepte "C27 : envoi accepté" c27
-verifie "C27 : vérification complète jouée" dit c27 "== Résultat (complet"
-journal "C27 : tous les tests lancés" c27 tous_recus c27
-verifie "C27 : aucune plage (ni « minute », ni autre)" tait c27 "== Envoi de"
+journal "C27 : plage de main jouée, alpha.test.mjs seul lancé" c27 plage_de_main c27
+verifie "C27 : la réf. tapée n'entre pas dans la plage (« minute » absent)" tait c27 "minute"
+verifie "C27 : aucune vérification complète" tait c27 "== Résultat (complet"
+fi
 
+if critere_actif C22; then
 # En dernier : tant que le comportement manque, l'envoi est accepté et avance origin/main.
 echo "== C22 : git push origin main b, b portant un secret absent du disque et de main"
 git checkout -q -b travail/c22 origin/main
@@ -292,6 +340,7 @@ operation c22 git push origin main travail/c22
 refuse "C22 : envoi refusé" c22
 verifie "C22 : le refus nomme un secret (celui de travail/c22)" dit c22 "secret probable"
 verifie "C22 : travail/c22 absente du distant" absent_distant travail/c22
+fi
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]

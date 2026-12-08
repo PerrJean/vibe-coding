@@ -2,8 +2,8 @@
 # verifier-macos.yml (macOS) : la garde de publication, le test de l'installateur de global/
 # dans un HOME jetable, le test de la lecture des journaux des projets sur deux dépôts jetables,
 # les tests de la carte de structure de la skill architecte, ceux du relevé du coût des
-# chantiers (registre/0034), puis ./verifier et les crochets du modèle dans un projet jetable,
-# avec le bash du système
+# chantiers (registre/0034), ceux du verrou du poste et de lancer_tests.py (registre/0033), puis
+# ./verifier et les crochets du modèle dans un projet jetable, avec le bash du système
 # (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
 name: controles
 
@@ -50,10 +50,21 @@ jobs:
       - name: Relevé du coût des chantiers, transcriptions fabriquées
         run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_cout_chantier.py
 
+      # Dossier de places jetable, posé par les tests (registre/0033, V10 : l'étape sous 5 s).
+      - name: Tests du verrou du poste et de lancer_tests.py
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_verrou_poste.py outils/test_verrou_poste_contrat.py outils/test_lancer_tests.py
+
+      # T1 (registre/0033) : durée du banc sous 30 s ; au-delà, un avertissement, pas un échec.
       - name: ./verifier du modèle, bash du système
         run: |
           if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
+          debut=$(date +%s)
           "$b" ./outils/tester_verifier.sh "$b"
+          duree=$(( $(date +%s) - debut ))
+          echo "durée du banc : $duree s"
+          if [ "$duree" -gt 30 ]; then
+            echo "::warning::outils/tester_verifier.sh en $duree s, au-delà de 30 s (registre/0033, T1)"
+          fi
 
       # Crochets du modèle (pre-push, pre-commit, pre-merge-commit) joués par git dans un projet
       # jetable, avec un dépôt distant nu local et de faux node et gh.
@@ -61,6 +72,21 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
           "$b" ./outils/tester_crochets.sh "$b"
+
+      # K3 (registre/0033) : --critere C5 ne joue que la mise en place commune et C5. Tout autre
+      # titre « == » que la mise en place, le retrait du défaut ancien, C5 et le résultat : échec.
+      - name: Crochets du modèle, critère C5 seul
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
+          sortie="$RUNNER_TEMP/critere-c5.txt"
+          debut=$(date +%s); code=0
+          "$b" ./outils/tester_crochets.sh "$b" --critere C5 > "$sortie" 2>&1 || code=$?
+          cat "$sortie"
+          echo "durée : $(( $(date +%s) - debut )) s, code $code"
+          [ "$code" = 0 ] || exit 1
+          grep -q '^== C5 :' "$sortie" || { echo "::error::aucun titre C5"; exit 1; }
+          autres=$(grep '^== ' "$sortie" | grep -vE '^== (C5 :|Mise en place,|Défaut ancien retiré|Résultat :)' || true)
+          [ -z "$autres" ] || { echo "::error::titres hors de C5 : $autres"; exit 1; }
 
       # Critères de plage des crochets (second et troisième tour de 0018), même mise en place.
       - name: Crochets du modèle, plage, bash du système

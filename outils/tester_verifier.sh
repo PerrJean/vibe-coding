@@ -1,17 +1,51 @@
 #!/usr/bin/env bash
 # Teste modele/verifier dans un projet jetable tiré de modele/, en CI simulée (CI=true).
-#   outils/tester_verifier.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
+#   outils/tester_verifier.sh [bash à tester] [--critere ID]...
+#   (bash par défaut ; sous macOS, /bin/bash est le 3.2 ; --critere V5 : mise en place et V5 seuls,
+#   les sections sans identifiant ne tournent qu'au banc entier ; identifiant inconnu : code 2)
 # Contrôles, pour chaque mode (complet, fusion, rapide, rapide sans fichier indexé) : code 0 ;
 # le test ordinaire tourne ; le test nommé dans tests/locaux.txt, qui échouerait, est sauté ;
 # celui de tests/pixels.txt, qui échoue, avertit en CI et échoue hors CI. Puis des défauts posés
 # exprès, que ./verifier doit refuser. Enfin --plage BASE TIP : code 0, seuls les tests des
-# modules touchés entre BASE et TIP.
+# modules touchés entre BASE et TIP. Verrou du poste (V5, registre/0033), dossier des places
+# jetable (VIBE_PLACES) : la seule place tenue par un témoin, ./verifier complet hors CI attend,
+# --rapide, --plage et CI=1 --fusion finissent sans attendre ; --rapide pendant une fusion en
+# conflit (MERGE_HEAD) attend, comme --fusion. Journal : --mesures après deux
+# passages en fusion rend 2 pour ce mode. K4 : le gabarit verifier.yml porte un job d'envoi
+# (./verifier --fusion) et un job de nuit et à la main (./verifier complet) ; un test nommé dans
+# tests/lents.txt ne tourne pas en --fusion, il tourne en complet. L1 : touché, il ne tourne ni
+# en --rapide ni en --plage, et y est annoncé sauté.
+# Lancé en entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
-bash_teste=${1:-bash}
+CRITERES="V5 K4 L1"
 depot=$(cd "$(dirname "$0")/.." && pwd)
+bash_teste=bash; criteres=; attendu=
+for a in ${1+"$@"}; do   # ${1+...} : "$@" vide sous set -u, bash 3.2
+  if [ -n "$attendu" ]; then
+    case " $CRITERES " in
+      *" $a "*) criteres="$criteres $a" ;;
+      *) echo "critère inconnu : $a (connus : $CRITERES)"; exit 2 ;;
+    esac
+    attendu=
+  elif [ "$a" = --critere ]; then attendu=1
+  else bash_teste=$a; fi
+done
+[ -z "$attendu" ] || { echo "--critere attend un identifiant (connus : $CRITERES)"; exit 2; }
+critere_actif() { # vrai sans --critere, ou si l'un des identifiants donnés est demandé
+  local c
+  [ -z "$criteres" ] && return 0
+  for c in "$@"; do case " $criteres " in *" $c "*) return 0 ;; esac; done
+  return 1
+}
+tout_joue() { [ -z "$criteres" ]; }  # sections sans identifiant : banc entier seulement
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
+if tout_joue && [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ]; then
+  exec "$PY" "$depot/modele/.githooks/verrou_poste.py" --mode banc -- "$BASH" "$0" ${1+"$@"}
+fi
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+a_arreter=""   # numéros des processus lancés en arrière-plan, arrêtés à la sortie
+trap 'for p in $a_arreter; do kill "$p" 2>/dev/null; done; rm -rf "$tmp"' EXIT
 projet=$tmp/projet
 cp -R "$depot/modele" "$projet"
 cd "$projet" || exit 2
@@ -31,6 +65,10 @@ git init -q -b main
 git add -A
 git -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm essai
 export CI=true
+# Places jetables : aucun ./verifier de ce banc ne touche aux places du poste.
+mkdir -p "$tmp/places"
+export VIBE_PLACES="$tmp/places"
+unset VERROU_POSTE_PLACE VERROU_POSTE_ATTENTE
 "$bash_teste" -c 'echo "bash testé : $BASH_VERSION"'
 
 echecs=0
@@ -46,7 +84,9 @@ lancer() { # nom du mode, puis les arguments de ./verifier
   [ "$code" = 0 ] || sed 's/^/         /' "$tmp/$nom.txt"
 }
 contient() { grep -qF -- "$2" "$tmp/$1.txt"; }
+commit_essai() { git -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm "$1"; }
 
+if tout_joue; then
 echo "== Complet"
 lancer complet
 verifie "complet : 1 test lancé" contient complet "1 fichier(s) de test"
@@ -104,6 +144,158 @@ echo "== Tests reçus par node"
 verifie "pixels.test.mjs reçu 4 fois (complet, fusion, poste, défauts)" test "$(grep -c 'pixels.test.mjs' "$tmp/node.log")" = 4
 verifie "ordinaire.test.mjs reçu 6 fois (dont la plage)" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 6
 verifie "local.test.mjs reçu hors CI seulement" test "$(grep -c 'local.test.mjs' "$tmp/node.log")" = 1
+fi
+
+# Vrai dès que le fichier $1 contient le texte $2 ; faux si le processus $3 finit sans l'écrire,
+# ou après 10 s.
+attendre_texte() {
+  local i=0
+  while [ $i -lt 200 ]; do
+    grep -qF -- "$2" "$1" 2>/dev/null && return 0
+    if ! kill -0 "$3" 2>/dev/null; then grep -qF -- "$2" "$1" 2>/dev/null; return; fi
+    sleep 0.05; i=$((i + 1))
+  done
+  return 1
+}
+# Lance la commande ($2...) en arrière-plan, sortie dans $tmp/$1.txt : vrai si elle finit sans
+# attendre de place. Arrêtée par son numéro dès qu'elle attend, ou après 30 s. Code dans code_fin.
+code_fin=
+fini_sans_attendre() {
+  local nom=$1 pid i=0; shift
+  "$@" > "$tmp/$nom.txt" 2>&1 &
+  pid=$!
+  code_fin=
+  while kill -0 "$pid" 2>/dev/null; do
+    if grep -qF "en attente d'une place" "$tmp/$nom.txt" || [ $i -ge 600 ]; then
+      kill "$pid" 2>/dev/null; { wait "$pid"; } 2>/dev/null
+      return 1
+    fi
+    sleep 0.05; i=$((i + 1))
+  done
+  wait "$pid"; code_fin=$?
+  ! grep -qF "en attente d'une place" "$tmp/$nom.txt"
+}
+
+if critere_actif V5; then
+echo "== Verrou du poste (V5), la seule place tenue par un témoin"
+[ -n "${base:-}" ] || base=$(git rev-parse HEAD)   # posée par la section Plage au banc entier
+"$PY" .githooks/verrou_poste.py --depot temoin --mode temoin -- "$PY" -c '
+import os, sys, time
+limite = time.monotonic() + 60
+while not os.path.exists(sys.argv[1]) and time.monotonic() < limite:
+    time.sleep(0.05)
+' "$tmp/fin-temoin" > "$tmp/temoin.txt" 2>&1 &
+temoin=$!
+a_arreter="$a_arreter $temoin"
+verifie "V5 témoin : place 1/1 obtenue" attendre_texte "$tmp/temoin.txt" "place 1/1 obtenue" "$temoin"
+CI= "$bash_teste" ./verifier > "$tmp/complet-poste.txt" 2>&1 &
+attend=$!
+a_arreter="$a_arreter $attend"
+verifie "V5 complet hors CI : en attente d'une place" \
+  attendre_texte "$tmp/complet-poste.txt" "en attente d'une place" "$attend"
+kill "$attend" 2>/dev/null; { wait "$attend"; } 2>/dev/null
+verifie "V5 --rapide hors CI : fini sans place" fini_sans_attendre rapide-poste env CI= "$bash_teste" ./verifier --rapide
+verifie "V5 --plage hors CI : fini sans place" fini_sans_attendre plage-poste env CI= "$bash_teste" ./verifier --plage "$base" HEAD
+verifie "V5 CI=1 --fusion : fini sans place" fini_sans_attendre fusion-ci env CI=1 "$bash_teste" ./verifier --fusion
+verifie "V5 CI=1 --fusion : code 0" test "$code_fin" = 0
+[ "$code_fin" = 0 ] || sed 's/^/         /' "$tmp/fusion-ci.txt"
+# Fusion en conflit en cours : pre-commit la conclut par --rapide, qui joue les tests de la fusion.
+# Commits de préparation sans crochets : la section « Défauts » laisse sur le disque un
+# PASSATION.md au-delà de sa limite, que pre-commit refuserait. La fusion veut une identité,
+# absente en CI.
+retour=$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)
+depart=$(git rev-parse HEAD)
+mkdir -p "$tmp/sans-crochets"
+prepa() { git -c core.hooksPath="$tmp/sans-crochets" -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm "$1"; }
+git checkout -q -b essai-conflit-a "$depart" && echo a > conflit.txt && git add conflit.txt && prepa a
+git checkout -q -b essai-conflit-b "$depart" && echo b > conflit.txt && git add conflit.txt && prepa b
+git -c user.name=essai -c user.email=essai merge -q essai-conflit-a > "$tmp/fusion-conflit.txt" 2>&1
+verifie "V5 fusion en conflit : MERGE_HEAD posé" eval 'git rev-parse -q --verify MERGE_HEAD > /dev/null'
+git rev-parse -q --verify MERGE_HEAD > /dev/null ||
+  { git log --oneline -3 --all; git status --short; cat "$tmp/fusion-conflit.txt"; } 2>&1 | sed 's/^/         /'
+CI= "$bash_teste" ./verifier --rapide > "$tmp/rapide-fusion.txt" 2>&1 &
+attend=$!
+a_arreter="$a_arreter $attend"
+verifie "V5 --rapide hors CI, fusion en conflit : en attente d'une place" \
+  attendre_texte "$tmp/rapide-fusion.txt" "en attente d'une place" "$attend"
+kill "$attend" 2>/dev/null; { wait "$attend"; } 2>/dev/null
+git merge --abort; git checkout -q "$retour"; git branch -q -D essai-conflit-a essai-conflit-b
+: > "$tmp/fin-temoin"
+{ wait "$temoin"; } 2>/dev/null
+fi
+
+if tout_joue; then
+echo "== Journal des mesures (--mesures)"
+journal="$(git rev-parse --path-format=absolute --git-common-dir)/vibe-mesures.tsv"
+rm -f "$journal"
+"$bash_teste" ./verifier --mesures > "$tmp/mesures-vide.txt" 2>&1
+verifie "--mesures sans journal : code 0" test $? = 0
+lancer mesures-1 --fusion
+lancer mesures-2 --fusion
+verifie "journal dans le dossier commun git" test -f "$journal"
+"$bash_teste" ./verifier --mesures > "$tmp/mesures.txt" 2>&1
+verifie "--mesures : code 0" test $? = 0
+verifie "--mesures : 2 passages en fusion" grep -qE '^[[:space:]]*fusion : 2 passage' "$tmp/mesures.txt"
+"$bash_teste" ./verifier --mesures > "$tmp/mesures-bis.txt" 2>&1
+verifie "--mesures n'ajoute aucun passage" grep -qE '^[[:space:]]*fusion : 2 passage' "$tmp/mesures-bis.txt"
+fi
+
+if critere_actif K4; then
+echo "== K4 : gabarit de CI, job d'envoi et job de nuit (registre/0033, point 5.3)"
+wf="$depot/modele/.github/workflows/verifier.yml"
+# Champs des jobs (indentation de deux espaces) : « job<TAB>clé<TAB>valeur » pour le if et le
+# timeout-minutes du job, et chaque « run: ./verifier... » d'une ligne (« - run: » compris).
+champs=$(awk '
+  /^jobs:/ { dans = 1; next }
+  dans && /^[^ \t#]/ { dans = 0 }
+  !dans { next }
+  /^  [A-Za-z0-9_-]+:[ \t]*$/ { job = $1; sub(/:$/, "", job); next }
+  /^    if:/ { v = $0; sub(/^    if:[ \t]*/, "", v); print job "\tif\t" v; next }
+  /^    timeout-minutes:/ { v = $0; sub(/^    timeout-minutes:[ \t]*/, "", v); print job "\ttimeout\t" v; next }
+  /^[ \t]+(- )?run:[ \t]*\.\/verifier/ { v = $0; sub(/^[ \t]+(- )?run:[ \t]*/, "", v); sub(/[ \t]+$/, "", v); print job "\trun\t" v }
+' "$wf")
+job_de() { printf '%s\n' "$champs" | awk -F'\t' -v r="$1" '$2 == "run" && $3 == r { print $1; exit }'; }
+champ() { printf '%s\n' "$champs" | awk -F'\t' -v j="$1" -v k="$2" '$1 == j && $2 == k { print $3; exit }'; }
+job_envoi=$(job_de "./verifier --fusion")
+job_nuit=$(job_de "./verifier")
+verifie "K4 : déclencheurs push, schedule (cron) et workflow_dispatch" eval \
+  'grep -qE "^  push:" "$wf" && grep -qE "^  schedule:" "$wf" && grep -qE "^    - cron:" "$wf" && grep -qE "^  workflow_dispatch:" "$wf"'
+verifie "K4 : un job joue ./verifier --fusion (envoi)" test -n "$job_envoi"
+verifie "K4 : un autre job joue ./verifier complet (nuit)" eval '[ -n "$job_nuit" ] && [ "$job_nuit" != "$job_envoi" ]'
+verifie "K4 : job d'envoi, timeout-minutes 10" test "$(champ "$job_envoi" timeout)" = 10
+verifie "K4 : job de nuit, timeout-minutes 30" test "$(champ "$job_nuit" timeout)" = 30
+verifie "K4 : job d'envoi réservé à push (if)" eval 'case "$(champ "$job_envoi" if)" in *event_name*push*) true ;; *) false ;; esac'
+verifie "K4 : job de nuit réservé à schedule et workflow_dispatch (if)" eval \
+  'case "$(champ "$job_nuit" if)" in *event_name*schedule*workflow_dispatch*|*event_name*workflow_dispatch*schedule*) true ;; *) false ;; esac'
+
+echo "== K4 : un test de tests/lents.txt ne tourne pas au niveau CI (--fusion)"
+printf "import test from 'node:test';\ntest('lent', () => {});\n" > tests/lent.test.mjs
+printf 'tests/lent.test.mjs\n' > tests/lents.txt
+git add tests/lent.test.mjs tests/lents.txt
+lancer lents-fusion --fusion
+verifie "K4 : --fusion, lent.test.mjs non reçu" test "$(grep -c 'tests/lent\.test\.mjs' "$tmp/node.log")" = 0
+lancer lents-complet
+verifie "K4 : complet, lent.test.mjs reçu une fois" test "$(grep -c 'tests/lent\.test\.mjs' "$tmp/node.log")" = 1
+fi
+
+if critere_actif L1; then
+echo "== L1 : un test de tests/lents.txt touché ne tourne ni en --rapide ni en --plage"
+recus_lent() { cat "$tmp/node.log" 2>/dev/null | grep -c 'tests/lent\.test\.mjs'; }
+printf "import test from 'node:test';\ntest('lent', () => {});\n" > tests/lent.test.mjs
+printf 'tests/lent.test.mjs\n' > tests/lents.txt
+git add tests/lent.test.mjs tests/lents.txt && commit_essai lents
+base_lents=$(git rev-parse HEAD)
+avant=$(recus_lent)
+echo "// touché" >> tests/lent.test.mjs
+git add tests/lent.test.mjs
+lancer lents-rapide --rapide
+verifie "L1 --rapide : lent.test.mjs non reçu" test "$(recus_lent)" = "$avant"
+verifie "L1 --rapide : annoncé sauté" contient lents-rapide "sautés : tests/lents.txt"
+commit_essai lent-touche
+lancer lents-plage --plage "$base_lents" HEAD
+verifie "L1 --plage : lent.test.mjs non reçu" test "$(recus_lent)" = "$avant"
+verifie "L1 --plage : annoncé sauté" contient lents-plage "sautés : tests/lents.txt"
+fi
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]
