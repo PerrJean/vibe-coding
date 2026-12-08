@@ -32,6 +32,13 @@ nombres, sortie 10.86 et 1792.
 État de référence, worktree de cette session sur 519f70b, poste Windows (Git Bash) : garde de
 publication `--disque`, code 0. Aucune suite lancée (poste partagé, spec seulement).
 
+Estimation relue le 2026-12-08 à l'ouverture du code : toujours un seul chantier clos chiffré
+(registre/0025), l'écart ×10,86 et les 1792 restent.
+
+État de référence du code, branche `chantier/0033` sur 5baa673, poste Windows, session à part :
+garde de publication `--disque`, code 0. Aucun test de `outils/` lancé : CI de la branche seule
+juge (registre/0027).
+
 ## Constat
 
 Échecs vécus au registre des échecs : E-24 (même arbre vérifié trois fois), E-25 (fusion en
