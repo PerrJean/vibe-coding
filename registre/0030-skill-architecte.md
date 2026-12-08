@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `clos 2026-12-08` | 90 | 1340 | `claude-opus-5-5` |
+| `chantier` | `global` | `en cours` | 90 | | `claude-opus-5-5` |
 
 Écart médian : ×10,85, sur le seul chantier clos chiffré du registre (0025 : 543 / 50) ; moins de
 cinq, ceux qui existent. `cout_estime` 90 gardé ; estimation corrigée : 90 × 10,85 ≈ 977.
@@ -143,7 +143,7 @@ Critères d'acceptation :
     projets jetables (dossier temporaire, dépôt git compris) en moins de dix secondes, et joue en CI
     (`controles.yml`).
 
-## Clôture (2026-12-08)
+## État au 2026-12-08
 
 Fait : `global/skills/architecte/` : `SKILL.md` (`Version 1.0`), `outils/carte.py` (496 lignes) et
 `outils/imports.py` (131), 50 tests en trois fichiers `evals/test_carte*.py` ; étape de CI dans
@@ -161,11 +161,11 @@ du projet pouvait être lancé (`shutil.which` cherche dans le dossier courant s
 corrigé ensuite par cette session (git pris dans les seules entrées absolues de PATH, hors
 racine), avec un test qui rougit si l'on remet `shutil.which`, sans quatrième regard neuf.
 
-Coût réel 1 340 (milliers de tokens), somme des compteurs `subagent_tokens` du harnais, neuf
-lancements : tests 357 (99 + 120 + 138), code 538 (147 + 186 + 205), revue 445 (152 + 143 + 150).
+Coût mesuré à ce jour 1 340 (milliers de tokens), à compléter à l'essai ; `cout_reel` reste vide
+jusqu'à la clôture. Somme des compteurs `subagent_tokens` du harnais, neuf lancements : tests 357 (99 + 120 + 138), code 538 (147 + 186 + 205), revue 445 (152 + 143 + 150).
 Commande : `python -c "print(sum([99304,119850,137994,146799,186015,205441,151769,142740,150122]))"`,
-1340034. Écart 1 340 / 90 = ×14,89 ; écart médian recalculé sur les chantiers clos chiffrés
-(0025 ×10,85, 0030 ×14,89) : ×12,87. Modèle de plan et d'exécution : le courant, aucune
+1340034. Écart à ce jour 1 340 / 90 = ×14,89 ; l'écart médian ne compte que les chantiers clos :
+il reste ×10,85 (0025 seul). Modèle de plan et d'exécution : le courant, aucune
 remontée.
 
 Décisions prises hors spec : fichier des blocs `blocs.json` à la racine du projet ; un fichier
@@ -176,6 +176,10 @@ sous la racine (liens et jonctions écartés) ; git en erreur dit dans la sortie
 
 ## Reste
 
+- Clôture après l'essai au projet A, mesure relevée (`CLAUDE.md` du dépôt : une modification de
+  `global/skills/` n'est terminée qu'après avoir marché dans un projet) ; `cout_reel` alors posé.
+- La correction du tour 3 (git cherché hors de la racine et du dossier courant) n'a pas eu de
+  regard neuf : à revoir par une revue à froid.
 - Appel de la skill depuis `chantier` et `construire-ecran`, avant le premier fichier (K-11) :
   fiche à venir, après le chantier 0024 qui modifie `construire-ecran`.
 - Avertissement à 80 % d'un plafond dans `modele/verifier`, qui renvoie à la skill (K-12) : après
