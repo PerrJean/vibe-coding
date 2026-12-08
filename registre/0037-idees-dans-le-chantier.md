@@ -2,7 +2,28 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | | | |
+| `chantier` | `global` | `en cours` | 802 | | `claude-opus-5-5` |
+
+Écart médian, `python -I modele/outils/cout_chantier.py --ecart registre` (2026-12-08) :
+
+```
+chantiers clos retenus (cout_estime, cout_reel, réel sur estimé) :
+  0025, clos 2026-12-08 : cout_estime 50, cout_reel 668, ×13,36
+médiane : ×13,36
+moins de cinq chantiers retenus : 1
+chantiers clos écartés :
+  0006, clos 2026-11-27 : non recomptée
+  0018, clos 2026-12-08 : partielle
+```
+
+Un seul chantier clos chiffré : l'écart ne repose que sur lui. Estimation brute 60 (trois
+fichiers de texte, une revue) × 13,36 = 802.
+
+État de référence (session à part, branche `chantier/0037` au départ de 67c9961) :
+`python .githooks/garde_publication.py --disque` sort en 0 sans message ;
+`python outils/controler_versions_skills.py` : « aucune skill modifiée, accepté ».
+
+Idées du backlog : ce dépôt n'en tient pas, rien à relever.
 
 Reçu le 2026-12-08 du projet A (échec E-79). Hypothèse pour la skill chantier, à l'essai jusqu'à
 une mesure dans un projet.

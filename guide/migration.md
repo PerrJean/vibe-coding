@@ -18,6 +18,14 @@ Les skills et les hooks de [global/](../global/) n'ont rien à migrer dans les p
 
 La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
 
+## De 4.5 à la version suivante (à paraître)
+
+| Fichier | Ce qui change | Comment l'adopter |
+| --- | --- | --- |
+| Le backlog du projet, s'il en tient un | La skill chantier 1.6 croise les idées ouvertes avec les fichiers du chantier, par la colonne « touche » de chaque idée. | Ajouter à chaque idée la colonne « touche » : un chemin ou un motif de fichiers, rempli au tri. La skill n'agit que si le `CLAUDE.md` du projet ou sa convention nomme le backlog. Rien pour un projet sans backlog. |
+
+Côté `global/` : la skill chantier 1.6 arrive par le `git pull` du dépôt.
+
 ## De 4.4 à 4.5
 
 | Fichier | Ce qui change | Comment l'adopter |
