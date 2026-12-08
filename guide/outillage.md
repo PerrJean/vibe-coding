@@ -94,7 +94,7 @@ Avant le premier commit : `LISTE_INTERDITS`, en tête de `./verifier`, désigne 
 
 ## Le journal de méthode et son bloc de vague
 
-Chaque projet ouvert avec le modèle a un `JOURNAL_METHODE.md` à sa racine. Il y garde, vague après vague, le récit de sa méthode : ce qui a été fait, les retours, les erreurs et leur correction. La skill passation y ajoute un paragraphe à chaque fin de vague. Le dépôt du modèle lit ces journaux, en lecture seule, pour en tirer ses correctifs : un défaut de méthode vu dans un projet ne s'y corrige pas, il s'y écrit en constat, et le correctif revient au projet par la [migration](migration.md). Aucun projet n'écrit dans les fichiers suivis du dépôt du modèle ; la liste des projets lus, elle, est locale au poste.
+Le modèle pose un `JOURNAL_METHODE.md` à la racine de chaque projet ; un projet ouvert avant le reçoit par la migration. Le projet y garde, vague après vague, le récit de sa méthode : ce qui a été fait, les retours, les erreurs et leur correction. La skill passation y ajoute un paragraphe à chaque fin de vague. Le dépôt du modèle lit ces journaux, en lecture seule, pour en tirer ses correctifs : un défaut de méthode vu dans un projet ne s'y corrige pas, il s'y écrit en constat, et le correctif revient au projet par la [migration](migration.md). Aucun projet n'écrit dans les fichiers suivis du dépôt du modèle ; la liste des projets lus, elle, est locale au poste.
 
 Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit donc par le même bloc, un niveau de titre sous celui de la section, cinq lignes toujours présentes, « aucun » quand l'une est vide :
 

@@ -55,7 +55,10 @@ ouverture-projet et les gabarits de `modele/` qui ne touchent pas à la vérific
 ## Fait (session à part, 2026-12-08)
 
 Chaque point passe la discipline d'entrée (`DISCIPLINE-DES-REGLES.md`) : échec évité, pourquoi pas
-plus léger, public, un seul endroit, forme. `modele/CLAUDE.md` n'est pas touché : il est déjà au-delà
+plus léger, public, un seul endroit, forme. Toutes entrent comme `hypothèse` : leurs échecs viennent
+d'un seul projet, et une règle commune demande deux projets (0032, conflit 1). Elles sont inscrites
+à la demande de l'auteur (en tête de fiche) et montent après l'essai de « À tester » puis un second
+projet. `modele/CLAUDE.md` n'est pas touché : il est déjà au-delà
 de son budget (813 mots pour 400, sortie plus bas), une règle de plus devrait en faire sortir une.
 
 - **Point 1, squelette de bout en bout** (K-13). Échec : E-66, vérification construite incident par
@@ -66,10 +69,13 @@ de son budget (813 mots pour 400, sortie plus bas), une règle de plus devrait e
   (lanceur vérifié avec l'environnement), 2.5 (test du squelette avec le lanceur présent), 3.2
   (adoption, même chose sans remplacer) et 6.2 (envoi accordé, CI lue jusqu'au vert ; sans dépôt
   distant, « À savoir » de `PASSATION.md` le dit). La CI elle-même existe déjà (`verifier.yml`).
+  Le test ne date pas l'événement « premier fichier de code » et ne tranche pas le sujet « langage » ;
+  dans un autre langage, `lister_tests` et `lancer_tests` s'adaptent dans la copie du projet ; la CI
+  n'est dite verte qu'avec au moins un test lancé. Le jour 0 du README, à la main, le dit aussi.
   Public : débutant, au jour 0.
 - **Point 5, carte de structure** (K-17). Échec : E-65 (0030). Lieu : un renvoi, étape 4.3 : colonne
   « où » du sujet « structure du code et contrats » : `skill architecte`, si le dépôt du modèle porte
-  `global/skills/architecte` (écrite par la session 0030, non fusionnée à cette date). Rien de la
+  elle est reliée parmi les skills de l'agent (écrite par la session 0030, non fusionnée à cette date). Rien de la
   skill architecte n'est recopié.
 - **Point 6, outils existants** (K-18). Échec : E-63 (auto-tests lents d'un vérifieur maison). Un
   seul endroit : `modele/CLAUDE.md` dit déjà « Avant d'écrire un utilitaire, cherche une
@@ -91,7 +97,7 @@ de son budget (813 mots pour 400, sortie plus bas), une règle de plus devrait e
   (K-12, avertissement de `./verifier`) ; nouvel utilisateur, voir « Reste ». La seconde moitié (« pas
   de règle avant le deuxième cas réel ») est tranchée par 0032, conflit (1) : rien à ajouter. Dans ce
   dépôt, la révision des règles est la révision mensuelle de la discipline.
-- **Point 9, amélioration continue** (K-21). Échec : E-67, ajouté à `ECHECS.md` (première lecture du
+- **Point 9, amélioration continue** (K-21). Échec : E-69, ajouté à `ECHECS.md` (première lecture du
   projet A : aucun bloc de vague, rien compté). Plus léger : un gabarit, `modele/JOURNAL_METHODE.md`,
   copié à l'ouverture avec les autres fichiers du modèle et fusionné en union (`.gitattributes`). Sa
   forme du bloc est une liste numérotée qui décrit les cinq puces : écrite en puces d'exemple,
@@ -99,14 +105,17 @@ de son budget (813 mots pour 400, sortie plus bas), une règle de plus devrait e
   plus une vague donnent « Blocs de vague ajoutés : 1 ; constats : mineur 1 ». La skill passation,
   qui ajoute un paragraphe au journal « s'il existe », le trouve désormais ; elle n'est pas modifiée.
   Inscription dans la liste des projets lus : étape 6.3 de la skill, proposée, écrite seulement avec
-  accord dans `<dépôt>/outils/projets-lus.json`, locale et ignorée par git. Adoption : un journal
+  accord dans `<dépôt>/outils/projets-lus.json`, locale et ignorée par git, `dernier_commit` posé au
+  dernier commit de l'ouverture (`lire_projets.py` refuse une entrée sans lui ni `--depuis`). Adoption : un journal
   existant reçoit le paragraphe du bloc (étape 3.2).
 - **Liste de contrôle des projets existants** : `guide/migration.md`, section « De 4.4 à la version
   suivante » : trois lignes au tableau (`JOURNAL_METHODE.md`, `.gitattributes`, `SUJETS.md`) et une
   liste de contrôle de quatre puces (test et CI verte, sujet « tests », sujet « structure », journal
   et inscription). Les points 2, 3, 4 et 7 y entreront avec 0033.
 - Autour : `guide/outillage.md` (ligne du journal au tableau de `modele/`, paragraphe du squelette à
-  « Ouvrir un projet », journal posé par le modèle) ; CHANGELOG, deux lignes ; skill en `Version 1.3`.
+  « Ouvrir un projet », journal posé par le modèle) ; README, jour 0, étape 2 ; CHANGELOG, deux
+  lignes ; skill en `Version 2.0`, majeure : les étapes 2 et 6 sont renumérotées et l'ouverture fait
+  un test, un envoi et la lecture de la CI (règle de `outils/controler_versions_skills.py`).
 
 Budget, recompté après les changements :
 
@@ -121,7 +130,7 @@ $ grep -L 'disable-model-invocation: true' global/skills/*/SKILL.md | xargs grep
 ```
 
 Mêmes chiffres qu'avant : aucun mot ajouté aux fichiers toujours chargés ni aux descriptions. Corps
-de la skill : 1 392 mots avant, 1 681 après (`wc -w`), lus seulement quand elle est appelée.
+de la skill : 1 392 mots avant, 1 754 après la revue (`wc -w`), lus seulement quand elle est appelée.
 
 ## Essais (2026-12-08, dossier jetable du scratchpad)
 
@@ -137,12 +146,22 @@ de la skill : 1 392 mots avant, 1 681 après (`wc -w`), lus seulement quand elle
 - Non joué : la CI d'un projet jetable (pas de dépôt distant jetable) ; la skill de bout en bout
   dans une vraie ouverture.
 
+## Revue
+
+Un sous-agent neuf, qui n'a vu que le diff et la fiche d'origine, a rendu NE PASSE PAS au premier
+tour, sept problèmes. Corrigés : test du squelette sans dater « premier fichier de code » ; numéro
+E-67 déjà pris, passé à E-69 ; version 2.0 au lieu de 1.3 ; CI verte seulement avec un test lancé,
+absence de lanceur notée, autre langage traité ; statut `hypothèse` écrit ; skill architecte
+conditionnée à son lien ; doublons du gabarit du journal retirés. Mineures reprises : commande de
+lecture de la CI, `dernier_commit`, niveau sans backticks, libellé du sujet raccourci, jour 0 du
+README, phrase du guide sur les projets anciens. Un tour.
+
 ## À tester
 
 - Attendu : un projet ouvert avec cette méthode n'a, à sa première vague parallèle, aucun envoi
   refusé pour un délai et aucune vérification d'envoi au-delà de son budget.
 - Essai : le prochain projet ouvert.
-- Essai de la skill ouverture-projet 1.3, au prochain projet ouvert (ou à la prochaine adoption).
+- Essai de la skill ouverture-projet 2.0, au prochain projet ouvert (ou à la prochaine adoption).
   Mesures à relever dans cette fiche : le premier commit contient `./verifier`, un test qui passe et
   `JOURNAL_METHODE.md` (`git show --stat` des deux premiers commits) ; numéro et durée de la première
   CI, verte, et délai entre le premier commit et elle (`gh run list`) ; projet inscrit dans la liste
@@ -160,8 +179,7 @@ de la skill : 1 392 mots avant, 1 681 après (`wc -w`), lus seulement quand elle
 - Hors périmètre, vu en route : la skill passation pourrait nommer le bloc de vague quand elle ajoute
   son paragraphe au journal (aujourd'hui le gabarit le dit seul) ; M-18 et CX-02 restent en doublon,
   à fondre au dédoublonnage des `CLAUDE.md` (0032, « Reste »).
-- Numéro E-67 de `ECHECS.md` pris sans réservation : à renuméroter à la fusion si une autre branche
-  l'a pris.
+- Numéro E-69 de `ECHECS.md` pris sans réservation (E-67 et E-68 sont sur `chantier/0024`).
 
 ## Avant d'écrire
 
