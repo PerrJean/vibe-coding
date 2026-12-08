@@ -4,7 +4,7 @@ description: Ouvrir un projet selon le modèle vibe-coding : type de projet, cop
 ---
 # Ouverture de projet
 
-Version 1.2
+Version 2.0
 
 Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec une option recommandée et sa raison ; une question ouverte (chemin, nom, besoin) n'en a pas.
 
@@ -32,11 +32,12 @@ Montrer la liste des sujets « sans objet » : l'utilisateur la corrige avant l'
 
 ## 2. Dossier vide : le jour 0
 Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
-1. Vérifier l'environnement : git, bash et python (les hooks du modèle les appellent), connexion au dépôt distant s'il est connu. Dire ce qui manque, ne rien installer.
+1. Vérifier l'environnement : git, bash et python (les hooks du modèle les appellent), un lanceur de tests que `./verifier` appelle (pytest par python, ou node), connexion au dépôt distant s'il est connu. Dire ce qui manque, ne rien installer.
 2. `git init` si besoin, puis copier chaque fichier de `git -C <dépôt> ls-files modele`, à son chemin relatif.
 3. Liste des termes interdits : `LISTE_INTERDITS`, en tête de `./verifier`, désigne une liste hors du dépôt. Absente, le premier commit est refusé. Demander : la créer (un terme par ligne : employeur, clients, projets internes), ou vider la variable pour désactiver le contrôle. Désactivé : l'écrire dans la section « Réglages touchés » de PASSATION.md.
 4. `git config core.hooksPath .githooks`. Un `core.hooksPath` déjà réglé ailleurs se signale et ne se change pas.
-5. Étape 4.
+5. Test du squelette, si `tests/` n'a aucun test : un test trivial qui passe, dans un format que `lister_tests` et `lancer_tests` de `./verifier` listent et lancent : `tests/test_squelette.py` (pytest) ou `tests/squelette.test.mjs` (node), selon le lanceur présent. Un autre langage choisi : adapter ces deux fonctions dans la copie du projet. Son en-tête dit que le premier vrai test le remplace. Ce test ne date pas l'événement « premier fichier de code » et ne tranche pas le sujet « langage ». Aucun lanceur : le dire, ne rien installer, et l'écrire dans « À savoir » de PASSATION.md.
+6. Étape 4.
 
 ## 3. Projet déjà cadré : adopter sans dupliquer
 1. Lire chaque .md existant. Noter, pour chaque sujet de la carte, le fichier et la section qui le traitent déjà, en tout ou en partie.
@@ -45,9 +46,10 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
    - `CLAUDE.md` existant : fusionné, jamais écrasé. Ses règles restent en tête, telles quelles ; les règles du modèle qui y manquent s'ajoutent après ; une règle du modèle qui contredit une règle existante ne s'ajoute pas et se signale ;
    - `SPEC.md` absent et besoin déjà décrit ailleurs : créé, chaque section renvoie au fichier et à la section existants (`Voir NOTES.md, « Le besoin »`), sans recopier ;
    - `SPEC.md`, `CONTRAT.md`, `PASSATION.md`, `registre/` existants : gardés tels quels ;
+   - `JOURNAL_METHODE.md` existant : gardé ; le paragraphe du gabarit sur le bloc de vague s'ajoute sous son titre s'il manque ;
    - `SUJETS.md` existant : gardé avec ses états ; chaque sujet de la carte du modèle qui y manque s'ajoute à sa place dans la carte, `ouvert` ;
    - `.gitignore`, `.gitattributes` existants : les lignes du modèle qui y manquent s'ajoutent à la fin ;
-   - environnement, hooks, `verifier`, liste des termes interdits : comme à l'étape 2, sans remplacer un fichier existant.
+   - environnement, hooks, `verifier`, liste des termes interdits, test du squelette : comme à l'étape 2, sans remplacer un fichier existant.
 3. Un choix technique déjà écrit (langage, interface, stockage, hébergement) : une fiche d'arbitrage (étape 4.6), avec sa réversibilité.
 4. Montrer la liste de tout ce qui sera écrit, fiches et lignes de CLAUDE.md comprises, une ligne par fichier, en trois groupes : « créé » (fichier nouveau), « modifié » (fichier existant changé), « relié » (fichier nouveau qui renvoie à des fichiers existants). Y nommer chaque choix technique coûteux à défaire : l'accord sur la liste le couvre seulement s'il y est nommé. Attendre l'accord. Rien ne s'écrit avant.
 5. Écrire ce qui est accordé, puis étape 4.
@@ -59,7 +61,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
    - `tranché` : un sujet entièrement traité ailleurs. Colonne « où » : le fichier et sa section, sans recopier la réponse ;
    - `ouvert` : tous les autres. Un sujet traité en partie reste `ouvert`, colonne « où » : le fichier qui en traite une partie ;
    - « structure du code et contrats » : jamais `sans objet`. `tranché` seulement si la structure est écrite, si CONTRAT.md décrit le code à venir et si l'utilisateur a essayé le contrat d'entrée sur une vraie source, date et source notées. Un CONTRAT.md de premier jet ou marqué « à revoir » le laisse `ouvert`, colonne « où » : CONTRAT.md.
-3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`. App avec identité visuelle : de même pour le sujet identité visuelle. Quand l'un d'eux est dû, la proposition est cette skill.
+3. Type autre que personnel : colonne « où » des sujets parcours, moments de vie et moments clés, UI et émotion : `skill cadrage-design`. App avec identité visuelle : de même pour le sujet identité visuelle. Tout type : sujet « tests », `skill chercher-l-existant` (lanceur et outils de contrôle existants avant tout contrôle écrit pour le projet) ; sujet « structure du code et contrats », `skill architecte` si elle est reliée parmi les skills de l'agent, à côté du fichier qui en traite déjà une partie. Quand l'un d'eux est dû, la proposition est la skill nommée.
 4. Déclencheur et butoir restent des événements de la liste du fichier. Jamais « plus tard », « avec l'UI » ni une date seule.
 5. Une réponse donnée pendant l'ouverture va dans la section « Tranché » d'une fiche du registre, au format de `registre/0000-convention.md` : étape `cadrage`, déclarée dans `0000-convention.md` à la place des lignes `<etape-…>` du gabarit (« ouverture du projet et choix tranchés avant le premier fichier de code ») ; statut `clos <date>` ; coûts vides. Le sujet passe à `tranché`, la colonne « où » nomme la fiche.
 6. Un choix technique : fiche de nature `arbitrage`, avec la ligne `Réversibilité : facile | coûteuse` et ce qui la rend facile (format exportable, tests de comportement, logique isolée). La colonne « où » nomme la fiche, qui renvoie au fichier existant. Un choix coûteux à défaire attend l'accord explicite de l'utilisateur, même déjà écrit ailleurs.
@@ -72,5 +74,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
 
 ## 6. Fin
 1. Deux commits. D'abord les scripts seuls : vérifier que l'index est vide, `git add --chmod=+x .githooks/pre-commit .githooks/pre-merge-commit .githooks/pre-push verifier`, `git commit` sans chemin, puis `git ls-files -s` doit afficher 100755 pour chacun. Ensuite les autres fichiers de l'ouverture : `git add` de chacun, nommé, puis `git commit` sans chemin. Un hook qui refuse se corrige ou se signale, jamais `--no-verify`.
-2. Rendre la liste de ce qui a été créé, modifié et relié, et le contenu de SUJETS.md.
-3. Proposer, en fin de réponse, le sujet dû de l'étape 5.2. Un seul.
+2. La CI : dépôt distant connu, proposer l'envoi ; accordé, pousser, puis lire la CI de cet envoi (`gh run list --limit 1`, puis `gh run watch <numéro> --exit-status`, ou sa page). Verte et son journal montre au moins « 1 fichier(s) de test » : le squelette marche de bout en bout. Rouge, ou aucun test lancé : elle se répare avant tout autre fichier. Pas de dépôt distant : le dire, sa création se demande ; sinon, l'écrire dans « À savoir » de PASSATION.md : la CI n'a pas encore joué.
+3. Proposer d'inscrire le projet dans la liste des projets lus par le dépôt du modèle : `<dépôt>/outils/projets-lus.json`, locale et ignorée par git, copiée de `projets-lus.exemple.json` si elle manque. Une entrée au format de l'exemple : la lettre suivante, le dossier principal du projet, sa branche principale, les fichiers lisibles qui existent (journal, registre, passation, idées), `dernier_commit` : le dernier commit de l'ouverture. Rien ne s'y écrit sans accord, rien d'autre ne s'écrit dans le dépôt du modèle.
+4. Rendre la liste de ce qui a été créé, modifié et relié, et le contenu de SUJETS.md.
+5. Proposer, en fin de réponse, le sujet dû de l'étape 5.2. Un seul.
