@@ -268,16 +268,22 @@ verifie "C26 : le refus nomme lourd.txt (commit $fusion_c26)" dit c26 "lourd.txt
 git checkout -q main
 
 echo "== C27 : envoi vers main d'une réf. locale tapée avec des espaces (HEAD@{1 minute ago})"
-# Pre-push appelé comme par Git : la ligne $1 passée par un tube.
+# Pre-push appelé comme par Git : la ligne $1 passée par un tube. main passe par la plage
+# (registre/0033, point 5.1) : un commit non envoyé, sur alpha.
+modifier src/alpha.mjs "// c27, main a un commit à envoyer"
 pre_push_tube() { printf '%s\n' "$1" | bash .githooks/pre-push origin "$tmp/distant.git"; }
+plage_de_main() { # opération : plage de main jouée, alpha.test.mjs seul lancé
+  dit "$1" "== Envoi de main : plage" && recu "$1" alpha.test.mjs &&
+    non_recu "$1" beta.test.mjs && non_recu "$1" gamma.test.mjs
+}
 operation c27-temoin pre_push_tube "refs/heads/main $(git rev-parse main) refs/heads/main $(distant main)"
 accepte "préalable : ligne ordinaire vers main, par un tube : envoi accepté" c27-temoin
-journal "préalable : ligne ordinaire vers main : tous les tests lancés" c27-temoin tous_recus c27-temoin
+journal "préalable : ligne ordinaire vers main : plage jouée, alpha.test.mjs seul lancé" c27-temoin plage_de_main c27-temoin
 operation c27 pre_push_tube "HEAD@{1 minute ago} $(git rev-parse main) refs/heads/main $(distant main)"
 accepte "C27 : envoi accepté" c27
-verifie "C27 : vérification complète jouée" dit c27 "== Résultat (complet"
-journal "C27 : tous les tests lancés" c27 tous_recus c27
-verifie "C27 : aucune plage (ni « minute », ni autre)" tait c27 "== Envoi de"
+journal "C27 : plage de main jouée, alpha.test.mjs seul lancé" c27 plage_de_main c27
+verifie "C27 : la réf. tapée n'entre pas dans la plage (« minute » absent)" tait c27 "minute"
+verifie "C27 : aucune vérification complète" tait c27 "== Résultat (complet"
 
 # En dernier : tant que le comportement manque, l'envoi est accepté et avance origin/main.
 echo "== C22 : git push origin main b, b portant un secret absent du disque et de main"

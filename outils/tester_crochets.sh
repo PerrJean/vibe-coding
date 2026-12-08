@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Teste les crochets de modele/.githooks/ (critères C1 à C6, C8, C9 et C15 de registre/0018, avec
-# les points 2 et 7 de sa spec) dans un projet jetable tiré de modele/, crochets actifs, avec un
-# dépôt distant nu local (origin). Les critères de plage du second et du troisième tour (C10 à
+# les points 2 et 7 de sa spec ; K1 et K2 de registre/0033 : envoi de main par plage, fusion sur
+# main jugée par la CI du commit fusionné) dans un projet jetable tiré de modele/, crochets
+# actifs, avec un dépôt distant nu local (origin). Les critères de plage du second et du troisième tour (C10 à
 # C14, C16 à C24) sont dans outils/tester_crochets_plage.sh ; l'outillage commun (faux node, faux
 # gh, projet jetable, aides) dans outils/crochets_commun.sh.
 #   outils/tester_crochets.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
@@ -121,25 +122,45 @@ operation s2-disque git push origin travail/disque-gros
 accepte "Spec 2 : src/alpha.mjs trop long sur le disque seulement : acceptée" s2-disque
 git checkout -q -- src/alpha.mjs
 
-echo "== C4 : poussée de main, vérification complète"
+echo "== C4, K1 : poussée de main, plage sur le sha envoyé (registre/0033, point 5.1)"
+# main porte un commit non envoyé (alpha, C2) ; le défaut ancien est déjà sur origin/main.
 git checkout -q main
-operation c4 git push origin main
-refuse "C4 : poussée de main refusée" c4
-verifie "C4 : refus dû au seul défaut ancien (src/vieux.mjs, seul ÉCHEC)" cause_vieux c4
-journal "C4 : tous les tests lancés, en un appel" c4 eval '[ "$(appels c4)" = 1 ] && tous_recus c4'
+operation c4 env FAUX_NODE_ECHEC=gamma.test.mjs git push origin main
+accepte "K1 : poussée de main acceptée, test rouge (gamma) et défaut ancien hors de la plage" c4
+verifie "K1 : main à jour sur le distant" sur_distant main
+verifie "C4 : plage de main annoncée" dit c4 "== Envoi de main : plage"
+verifie "C4 : défaut ancien non cité (src/vieux.mjs hors de la plage)" tait c4 vieux.mjs
+journal "C4 : alpha.test.mjs lancé (module de la plage)" c4 recu c4 alpha.test.mjs
+journal "K1 : aucun test hors de la plage lancé (un seul appel de node)" c4 \
+  eval '[ "$(appels c4)" = 1 ] && non_recu c4 beta.test.mjs && non_recu c4 gamma.test.mjs'
 git checkout -q -b travail/c4 origin/main; modifier src/gamma.mjs "// c4"
-git checkout -q main
+git checkout -q main; modifier src/beta.mjs "// c4, main"
 operation c4-deux git push origin main travail/c4
-refuse "C4 : main et une branche dans un envoi : refusé" c4-deux
-verifie "C4 : refus dû au seul défaut ancien (src/vieux.mjs, seul ÉCHEC)" cause_vieux c4-deux
-journal "C4 : une seule vérification, complète" c4-deux eval '[ "$(appels c4-deux)" = 1 ] && tous_recus c4-deux'
-verifie "C4 : travail/c4 absente du distant" absent_distant travail/c4
+accepte "C4 : main et une branche dans un envoi : accepté" c4-deux
+verifie "C4 : main et travail/c4 sur le distant" eval 'sur_distant main && sur_distant travail/c4'
+verifie "C4 : une plage par réf., main comprise" \
+  eval 'dit c4-deux "== Envoi de main : plage" && dit c4-deux "== Envoi de travail/c4 : plage"'
+verifie "C4 : aucune vérification complète" tait c4-deux "== Résultat (complet"
+journal "C4 : beta.test.mjs lancé (main, sortie)" c4-deux recu c4-deux beta.test.mjs
+journal "C4 : gamma.test.mjs (travail/c4, non sortie) et alpha.test.mjs non lancés" c4-deux \
+  eval 'non_recu c4-deux gamma.test.mjs && non_recu c4-deux alpha.test.mjs'
+
+echo "== K1 : secret dans la plage de main"
+echo "$SECRET_LIGNE" >> src/gamma.mjs; git add src/gamma.mjs
+sans_crochets commit -qm "secret sur main, poste sans crochets"
+operation k1-secret git push origin main
+refuse "K1 : poussée de main refusée" k1-secret
+verifie "K1 : le refus nomme un secret" dit k1-secret "secret probable"
+verifie "K1 : main inchangée sur le distant" test "$(distant main)" = "$(git rev-parse main~1)"
+git reset -q --hard HEAD~1
 
 echo "== C15 : pre-push lancé à la main, sans entrée de Git"
 operation c15 bash .githooks/pre-push origin "$tmp/distant.git"
 refuse "C15 : vérification complète : refus" c15
 verifie "C15 : refus dû au seul défaut ancien (src/vieux.mjs, seul ÉCHEC)" cause_vieux c15
 journal "C15 : tous les tests lancés" c15 tous_recus c15
+journal "C15 : un appel de node par fichier de test (trois appels)" c15 \
+  eval '[ "$(appels c15)" = 3 ] && un_par_appel c15'
 
 git checkout -q main
 
@@ -207,6 +228,7 @@ operation c6-rouge env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit tr
 refuse "C6 : CI rouge, fusion refusée" c6-rouge
 verifie "C6 : main inchangée" test "$(git rev-parse HEAD)" = "$avant"
 verifie "C6 : le refus cite le run (gh run view 123)" dit c6-rouge "gh run view 123"
+verifie "C6 : M-34 d'abord, CI du commit fusionné non demandée" eval '! grep -qF -- --commit "$tmp/c6-rouge.gh"'
 echo "== C5 : la fusion refusée par pre-merge-commit, conclue par git commit, CI rouge"
 if en_fusion; then
   operation c5-apres-refus env FAUX_GH_ETAT="failure 123" git commit --no-edit
@@ -248,6 +270,86 @@ conflit claude/autre-c8b main 7
 operation c8-autre-conflit env FAUX_GH_ETAT="failure 123" git commit --no-edit
 refuse "C8 : claude/autre-c8b, fusion en conflit conclue : refusée" c8-autre-conflit
 git merge --abort 2>/dev/null
+git checkout -q main
+
+echo "== K2 : fusion sans conflit sur main, CI du commit fusionné (registre/0033, point 5.2)"
+# CI de main verte (M-34 passe) ; $1 : nom, puis les variables du faux gh. Fusion de travail/$1,
+# tirée de main avec un fichier à elle : son commit dans $fusionne, main d'avant dans $avant.
+k2_sans_conflit() {
+  local nom=$1; shift
+  branche_fichier "travail/$nom" "$nom.txt"
+  avant=$(git rev-parse HEAD); fusionne=$(git rev-parse "travail/$nom")
+  operation "$nom" env FAUX_GH_ETAT="success 124" "$@" git merge --no-ff --no-edit "travail/$nom"
+}
+k2_sans_conflit k2-verte FAUX_GH_COMMIT="completed success 130"
+accepte "K2 : CI du commit fusionné verte, fusion acceptée" k2-verte
+verifie "K2 : travail/k2-verte fusionnée" test "$(git rev-parse -q --verify HEAD^2)" = "$fusionne"
+journal "K2 : CI verte, aucun test lancé" k2-verte test ! -s "$tmp/k2-verte.node"
+verifie "K2 : gh interrogé sur la CI (verifier.yml) du commit fusionné" ci_du_commit k2-verte "$fusionne"
+verifie "K2 : M-34 d'abord (première demande à gh : --branch main)" \
+  eval 'head -n 1 "$tmp/k2-verte.gh" | grep -qF -- "--branch main"'
+verifie "K2 : CI du commit annoncée (success 130)" dit k2-verte "success 130"
+k2_sans_conflit k2-rouge FAUX_GH_COMMIT="completed failure 131"
+refuse "K2 : CI du commit fusionné rouge, fusion refusée" k2-rouge
+verifie "K2 : rouge, main inchangée" test "$(git rev-parse HEAD)" = "$avant"
+verifie "K2 : le refus cite le run (gh run view 131)" dit k2-rouge "gh run view 131"
+verifie "K2 : refus distinct de M-34 (CI de main non dite rouge)" tait k2-rouge "CI de main est rouge"
+git merge --abort 2>/dev/null
+k2_sans_conflit k2-en-cours FAUX_GH_COMMIT="in_progress  132"
+refuse "K2 : CI du commit en cours, fusion refusée" k2-en-cours
+verifie "K2 : en cours, main inchangée" test "$(git rev-parse HEAD)" = "$avant"
+verifie "K2 : en cours, le refus dit « attendre »" dit k2-en-cours "attendre"
+git merge --abort 2>/dev/null
+k2_sans_conflit k2-absente FAUX_GH_COMMIT=
+refuse "K2 : aucune CI du commit, fusion refusée" k2-absente
+verifie "K2 : aucune CI, le refus dit « attendre »" dit k2-absente "attendre"
+git merge --abort 2>/dev/null
+k2_sans_conflit k2-sans-gh PATH="$PATH_SANS_GH"
+accepte "K2 : gh absent, fusion acceptée (./verifier --fusion local)" k2-sans-gh
+verifie "K2 : gh absent, travail/k2-sans-gh fusionnée" test "$(git rev-parse -q --verify HEAD^2)" = "$fusionne"
+journal "K2 : gh absent, tous les tests lancés" k2-sans-gh tous_recus k2-sans-gh
+verifie "K2 : gh absent, sous le verrou (place 1/1 obtenue)" dit k2-sans-gh "place 1/1 obtenue"
+echo "== K2 : secret dans la plage fusionnée, CI verte"
+git checkout -q -b travail/k2-secret main
+echo "$SECRET_LIGNE" >> src/gamma.mjs; git add src/gamma.mjs
+sans_crochets commit -qm "secret, poste sans crochets"
+git checkout -q main
+avant=$(git rev-parse HEAD)
+operation k2-secret env FAUX_GH_ETAT="success 124" FAUX_GH_COMMIT="completed success 133" \
+  git merge --no-ff --no-edit travail/k2-secret
+refuse "K2 : secret dans la plage fusionnée, CI verte : fusion refusée" k2-secret
+verifie "K2 : secret, main inchangée" test "$(git rev-parse HEAD)" = "$avant"
+verifie "K2 : le refus nomme un secret" dit k2-secret "secret probable"
+git merge --abort 2>/dev/null
+git checkout -q main
+
+echo "== K2 : fusion en conflit conclue sur main (pre-commit) : mêmes effets"
+# $1 : nom, $2 : numéro du conflit, puis les variables du faux gh ; MERGE_HEAD dans $fusionne.
+k2_conflit() {
+  local nom=$1 n=$2; shift 2
+  conflit "travail/$nom" main "$n"
+  fusionne=$(git rev-parse -q --verify MERGE_HEAD)
+  operation "$nom" env FAUX_GH_ETAT="success 124" "$@" git commit --no-edit
+}
+k2_conflit k2c-verte 8 FAUX_GH_COMMIT="completed success 140"
+accepte "K2 conflit : CI verte, commit accepté" k2c-verte
+verifie "K2 conflit : commit de fusion créé" est_fusion
+journal "K2 conflit : CI verte, aucun test lancé" k2c-verte test ! -s "$tmp/k2c-verte.node"
+verifie "K2 conflit : gh interrogé sur la CI du commit fusionné" ci_du_commit k2c-verte "$fusionne"
+k2_conflit k2c-rouge 9 FAUX_GH_COMMIT="completed failure 141"
+refuse "K2 conflit : CI rouge, commit refusé" k2c-rouge
+verifie "K2 conflit : rouge, la fusion reste à conclure" en_fusion
+verifie "K2 conflit : le refus cite le run (gh run view 141)" dit k2c-rouge "gh run view 141"
+git merge --abort 2>/dev/null
+k2_conflit k2c-en-cours 10 FAUX_GH_COMMIT="in_progress  142"
+refuse "K2 conflit : CI en cours, commit refusé" k2c-en-cours
+verifie "K2 conflit : en cours, le refus dit « attendre »" dit k2c-en-cours "attendre"
+git merge --abort 2>/dev/null
+k2_conflit k2c-sans-gh 11 PATH="$PATH_SANS_GH"
+accepte "K2 conflit : gh absent, commit accepté" k2c-sans-gh
+verifie "K2 conflit : gh absent, commit de fusion créé" est_fusion
+journal "K2 conflit : gh absent, tous les tests lancés" k2c-sans-gh tous_recus k2c-sans-gh
+verifie "K2 conflit : gh absent, sous le verrou (place 1/1 obtenue)" dit k2c-sans-gh "place 1/1 obtenue"
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]

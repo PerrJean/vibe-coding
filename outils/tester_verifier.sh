@@ -8,7 +8,9 @@
 # modules touchés entre BASE et TIP. Verrou du poste (V5, registre/0033), dossier des places
 # jetable (VIBE_PLACES) : la seule place tenue par un témoin, ./verifier complet hors CI attend,
 # --rapide, --plage et CI=1 --fusion finissent sans attendre. Journal : --mesures après deux
-# passages en fusion rend 2 pour ce mode.
+# passages en fusion rend 2 pour ce mode. K4 : le gabarit verifier.yml porte un job d'envoi
+# (./verifier --fusion) et un job de nuit et à la main (./verifier complet) ; un test nommé dans
+# tests/lents.txt ne tourne pas en --fusion, il tourne en complet.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
 bash_teste=${1:-bash}
@@ -181,6 +183,42 @@ verifie "--mesures : code 0" test $? = 0
 verifie "--mesures : 2 passages en fusion" grep -qE '^[[:space:]]*fusion : 2 passage' "$tmp/mesures.txt"
 "$bash_teste" ./verifier --mesures > "$tmp/mesures-bis.txt" 2>&1
 verifie "--mesures n'ajoute aucun passage" grep -qE '^[[:space:]]*fusion : 2 passage' "$tmp/mesures-bis.txt"
+
+echo "== K4 : gabarit de CI, job d'envoi et job de nuit (registre/0033, point 5.3)"
+wf="$depot/modele/.github/workflows/verifier.yml"
+# Champs des jobs (indentation de deux espaces) : « job<TAB>clé<TAB>valeur » pour le if et le
+# timeout-minutes du job, et chaque « run: ./verifier... » d'une ligne (« - run: » compris).
+champs=$(awk '
+  /^jobs:/ { dans = 1; next }
+  dans && /^[^ \t#]/ { dans = 0 }
+  !dans { next }
+  /^  [A-Za-z0-9_-]+:[ \t]*$/ { job = $1; sub(/:$/, "", job); next }
+  /^    if:/ { v = $0; sub(/^    if:[ \t]*/, "", v); print job "\tif\t" v; next }
+  /^    timeout-minutes:/ { v = $0; sub(/^    timeout-minutes:[ \t]*/, "", v); print job "\ttimeout\t" v; next }
+  /^[ \t]+(- )?run:[ \t]*\.\/verifier/ { v = $0; sub(/^[ \t]+(- )?run:[ \t]*/, "", v); sub(/[ \t]+$/, "", v); print job "\trun\t" v }
+' "$wf")
+job_de() { printf '%s\n' "$champs" | awk -F'\t' -v r="$1" '$2 == "run" && $3 == r { print $1; exit }'; }
+champ() { printf '%s\n' "$champs" | awk -F'\t' -v j="$1" -v k="$2" '$1 == j && $2 == k { print $3; exit }'; }
+job_envoi=$(job_de "./verifier --fusion")
+job_nuit=$(job_de "./verifier")
+verifie "K4 : déclencheurs push, schedule (cron) et workflow_dispatch" eval \
+  'grep -qE "^  push:" "$wf" && grep -qE "^  schedule:" "$wf" && grep -qE "^    - cron:" "$wf" && grep -qE "^  workflow_dispatch:" "$wf"'
+verifie "K4 : un job joue ./verifier --fusion (envoi)" test -n "$job_envoi"
+verifie "K4 : un autre job joue ./verifier complet (nuit)" eval '[ -n "$job_nuit" ] && [ "$job_nuit" != "$job_envoi" ]'
+verifie "K4 : job d'envoi, timeout-minutes 10" test "$(champ "$job_envoi" timeout)" = 10
+verifie "K4 : job de nuit, timeout-minutes 30" test "$(champ "$job_nuit" timeout)" = 30
+verifie "K4 : job d'envoi réservé à push (if)" eval 'case "$(champ "$job_envoi" if)" in *event_name*push*) true ;; *) false ;; esac'
+verifie "K4 : job de nuit réservé à schedule et workflow_dispatch (if)" eval \
+  'case "$(champ "$job_nuit" if)" in *event_name*schedule*workflow_dispatch*|*event_name*workflow_dispatch*schedule*) true ;; *) false ;; esac'
+
+echo "== K4 : un test de tests/lents.txt ne tourne pas au niveau CI (--fusion)"
+printf "import test from 'node:test';\ntest('lent', () => {});\n" > tests/lent.test.mjs
+printf 'tests/lent.test.mjs\n' > tests/lents.txt
+git add tests/lent.test.mjs tests/lents.txt
+lancer lents-fusion --fusion
+verifie "K4 : --fusion, lent.test.mjs non reçu" test "$(grep -c 'tests/lent\.test\.mjs' "$tmp/node.log")" = 0
+lancer lents-complet
+verifie "K4 : complet, lent.test.mjs reçu une fois" test "$(grep -c 'tests/lent\.test\.mjs' "$tmp/node.log")" = 1
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]
