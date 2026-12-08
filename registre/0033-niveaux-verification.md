@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `ouvert` | 1792 | | `claude-opus-5-5` |
+| `chantier` | `modele` | `en cours` | 1792 | | `claude-opus-5-5` |
 
 Ouverte le 2026-12-08, numéro réservé par la session maître. But tranché par l'auteur le même
 jour : un système de vérification robuste et bien proportionné, pour le modèle et pour ce dépôt.
@@ -256,12 +256,53 @@ Décisions prises hors spec par la session du chantier, à confirmer par l'auteu
 - Dépôt nommé dans le message d'attente : le dépôt principal d'un worktree
   (`--git-common-dir`), pas le nom du worktree.
 
+Après la fusion de 0018 (a) (656a8d4), le 2026-12-08 : points 1.3, 2, 3, 5, 6 et 7.
+- Phase A, `modele/.githooks/lancer_tests.py` (délais, rejeu, budgets, journal, `--mesures`) et
+  `./verifier` (budgets en tête, `--un-test`, relance sous le verrou) : V6 à V9 dans
+  `outils/test_lancer_tests.py` (la spec disait `test_verrou_poste.py` : trois fichiers au lieu
+  d'un, pour la limite de 500 lignes) ; V5 et K4 dans `outils/tester_verifier.sh`.
+- Phase B, crochets et gabarit `verifier.yml` : K1, K2 dans `outils/tester_crochets.sh` ; C4 et
+  C27 révisés, ils figeaient la vérification complète à l'envoi de la principale. Le point 5.1
+  règle le point 6 reçu de 0018.
+- Phase C, bancs : `--critere`, verrou en entier ; tests Python dans `controles.yml` (Linux et
+  macOS) ; crochets sous bash 3.2 dans le job `bash32` (règle le point 5 reçu de 0018).
+- Phase D, règles et doc. R1 (`wc -w modele/CLAUDE.md global/CLAUDE.md`) : avant 813 et 713,
+  après 808 et 695.
+- Mesures en CI, run 48061212454 (20c3c01) vert : `tester_verifier.sh` en 6 à 8 s (T1, sous
+  30 s) ; K3 (`tester_crochets.sh --critere C5`) en 15 s ; étape des tests Python, 39 tests en
+  4,7 s (V10 mesuré sur l'étape commune aux trois fichiers, au ras des 5 s). T1, recherche : aucun
+  `outils/test*.py` ne lance `./verifier`.
+- Revue finale, tour 1 : NE PASSE PAS (tests de `tests/lents.txt` lancés en `--rapide` et
+  `--plage` ; fusion en conflit hors principale sans place ; test orphelin sans place sous
+  POSIX) : corrigés au tour 2, avec leurs tests.
+- Coût à ce jour, sous-agents au harnais (`subagent_tokens`, phases du verrou comprises) : tests
+  507 136, code 523 586, revue 353 631, bancs et doc 352 186 ; total 1 736 539, avant le tour 2
+  de la revue finale. `cout_reel` se relève à la clôture par `outils/cout_chantier.py`.
+- Écart : un agent seul a écrit tests puis code pour les corrections du tour 1 de la revue
+  finale, au lieu de deux.
+
+Écarts à la spec, pour l'auteur :
+- K3 : `tester_crochets.sh --critere C5` en 118 s sur le poste (plafond 60 s), 15 s en CI. Piste
+  non suivie : les commits préparatoires de `conflit()` sans crochets, contraire à l'en-tête du
+  banc (« Commits et envois passent par git »).
+- `tester_installateur.sh` n'a pas d'identifiants de critère : il refuse tout `--critere`.
+- Le budget de 400 mots par CLAUDE.md était déjà dépassé avant ce chantier (808 et 695).
+- M-34 lit la dernière CI de `verifier.yml` sur la principale, job de nuit compris : un test
+  lent rouge la nuit bloque les fusions jusqu'à une réparation.
+- Après un conflit sur la principale, `pre-commit` contrôle la plage de la branche fusionnée,
+  pas l'index résolu ; la résolution est contrôlée au `pre-push` (fusion contre son premier
+  parent).
+- `~/.claude/CLAUDE.md` du poste garde G-20 et l'ancien G-10 tant que le projet A n'a pas
+  migré : à retirer à la main après la migration.
+
 ## Reste
 
-- Points 2, 3, 5, 6, 7 et critères V5 à V9, T1, K1 à K4, R1 : après la fusion de 0018 (a) dans
-  la principale, qui modifie les mêmes fichiers. Les tests du verrou passent alors dans
-  `controles.yml` (Linux et macOS). Puis l'essai au projet A à sa migration.
-- Reçus de la troisième revue de 0018 à sa fusion (656a8d4), le 2026-12-08 :
+- L'essai au projet A à sa migration : la mesure confirme ou infirme le point 5.1 (envoi de la
+  principale par `--plage`) avant la clôture ; puis un second projet.
+- `verifier-macos` (indicatif) ne tourne pas sur les branches : `flock`, `killpg` et les bancs
+  sous le vrai macOS se jouent après fusion.
+- Reçus de la troisième revue de 0018 à sa fusion (656a8d4), le 2026-12-08, réglés par les
+  phases C et B (voir « Avancement ») :
   - les bancs `tester_crochets.sh`, `tester_crochets_plage.sh`, `tester_verifier.sh` n'ont jamais
     été joués sous bash 3.2 avant fusion ; seul `verifier-macos` le fait, après coup ;
   - `git push origin b:main` déclenche la vérification complète, qui contrôle le disque (la
