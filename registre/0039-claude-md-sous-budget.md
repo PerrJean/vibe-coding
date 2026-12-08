@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `en cours` | 543 | | `claude-opus-5-5` |
+| `chantier` | `modele` | `clos 2026-12-08` | 543 | 403 | `claude-opus-5-5` |
 
 Ouvert le 2026-12-08 par la session maître : appliquer le dédoublonnage décidé dans registre/0032
 (« Tranché », point « CLAUDE.md » : un seul endroit, 400 mots au plus chacun, le pack « sessions
@@ -162,7 +162,22 @@ de l'index ; `guide/outillage.md` citait encore la section « Modèles » ; `gui
 renvoyait à `registre/`. Remarques reprises : « quand le projet en a une » (G-10), « qui n'en ont
 pas besoin » (G-22), « jamais dans src/ » (M-19), « Fichier de code » (M-11), la forme de la ligne
 des modèles, et le CHANGELOG sur les exemples repris. Non reprises : « Tranché » de M-02, « de
-ligne de commande » de G-19 (même sens, budget).
+ligne de commande » de G-19 (même sens, budget). Second tour, sous-agent neuf : PASSE.
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0039`, relevé avant le
+commit de clôture :
+
+```
+total : 403 (402944 tokens : entrée, création de cache, sortie)
+cache : 9213 (9212729 tokens lus en cache, hors total)
+contexte le plus long : 233 (232995 tokens), session
+rôles :
+  session : 250 (250236)
+  revue : 153 (152708)
+reprise : 18 % après la coupure du 2026-12-08T15:25:59Z, premier rendu NE PASSE PAS d'une revue : revue du diff 0039 contre la spec
+```
+
+Sous l'estimation (×0,74). Deux tours de revue.
 
 ## Reste
 
