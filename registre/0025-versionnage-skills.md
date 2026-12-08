@@ -38,3 +38,57 @@ pas garder une version donnée d'une skill.
 - Attendu : aucune skill modifiée sans numéro changé ni ligne de CHANGELOG, sur les dix fusions
   suivantes.
 - Mesure : nombre de refus du contrôle et de corrections avant fusion.
+
+## Lancement (2026-12-08)
+
+Session à part, branche `chantier/0025`. Estimation : `cout_estime` 50 gardé, aucun chantier clos
+chiffré au registre pour le corriger. État de référence : `python .githooks/garde_publication.py
+--disque`, code 0 ; le dépôt n'a pas d'autre vérification rapide.
+
+## Spec
+
+Fichiers : `outils/controler_versions_skills.py` (le contrôle), `outils/test_controler_versions_skills.py`
+(ses tests, `unittest`, dépôts git jetables), `.github/workflows/verifier-depot.yml` (un job),
+`.githooks/pre-push` (une ligne), les quatre `SKILL.md` à aligner, `CHANGELOG.md`,
+`guide/outillage.md`. Python 3, bibliothèque standard seule, moins de 500 lignes.
+
+Usage : `python outils/controler_versions_skills.py [--base REF] [--tete REF]`. Tête par défaut
+`HEAD`. Base par défaut : `git merge-base <tete> origin/main` ; si elle vaut la tête (CI sur `main`),
+le premier parent de la tête. Tout se lit dans les commits (`git show`), jamais sur le disque. Code
+0 accepté, 1 refusé, 2 erreur d'usage ou de git. La sortie nomme la base retenue.
+
+Critères d'acceptation :
+
+1. **Forme** : dans chaque `global/skills/*/SKILL.md` de la tête, la première ligne non vide après
+   le premier titre `# ` est `Version X.Y` (entiers), seule sur sa ligne. Sinon : refus, skill nommée.
+2. **Montée** : une skill dont un fichier quelconque de son dossier diffère entre base et tête, et
+   qui existe à la tête, porte une version strictement supérieure à celle de la base (comparaison
+   (X, Y)). Skill nouvelle, ou sans ligne `Version` à la base : toute version de forme valide.
+   Skill supprimée : ignorée. Refus : « `<skill>` modifiée, version X.Y inchangée », avec la règle
+   d'incrément (mineure : ajout, précision, correction ; majeure : une session ou un projet doit
+   faire autrement, par exemple une étape retirée ou renumérotée, un fichier produit au format
+   changé).
+3. **CHANGELOG** : pour chacune de ces skills, la section `## À paraître` de `CHANGELOG.md` à la
+   tête (jusqu'au titre `## ` suivant) cite `<skill> X.Y` : nom entre accents graves ou non, suivi
+   d'un espace ou de « , version », puis le numéro exact, sans chiffre ni `.chiffre` après. Section
+   absente : refus.
+4. **Rien à contrôler** : aucune skill modifiée, le contrôle passe et le dit.
+5. **CI** : `verifier-depot` gagne un job `versions` (Ubuntu, historique complet) qui joue les tests
+   puis le contrôle ; `controles.yml` et `verifier-macos` ne changent pas.
+6. **Poste** : `.githooks/pre-push` joue le contrôle pour chaque référence envoyée (sauf une
+   suppression), tête = le commit envoyé ; un refus bloque l'envoi.
+7. **Alignement** : `audit-qualite` et `chercher-l-existant` reçoivent `Version 1.0` ;
+   `construire-ecran` et `revue-ecran` passent à `Version 1.1`, seule sur sa ligne (la phrase qui
+   suivait le numéro passe au paragraphe suivant). Le contrôle joué sur cette branche passe.
+8. **Doc** : `CHANGELOG.md` (À paraître) décrit le contrôle et cite les quatre skills ;
+   `guide/outillage.md` dit la ligne `Version`, la règle d'incrément et où joue le contrôle.
+
+## Tranché
+
+- 2026-12-08, l'auteur du dépôt : la règle d'incrément vit dans le message de refus du contrôle
+  et dans `guide/outillage.md`, pas dans `CLAUDE.md` (point 3 de « À faire » remplacé).
+- 2026-12-08, l'auteur du dépôt : le contrôle joue aussi au `pre-push` du dépôt (accord donné pour
+  modifier `.githooks/pre-push`).
+- 2026-12-08, l'auteur du dépôt : pas de version figée par projet (point 4 écarté) : un poste n'a
+  qu'une version de chaque skill, la ligne `Version` et le CHANGELOG disent ce qui a changé.
+- 2026-12-08, l'auteur du dépôt : tout le dossier d'une skill compte, `evals/` compris.
