@@ -145,14 +145,51 @@ la sortie brute en donne une par groupe.
 
 ## Reste
 
-- Phase 2 : un questionnaire unique, option recommandée et sa raison : sort des 309 règles sans
-  échec (garder, hypothèse, retirer), par lots ; premières bascules en script ; doublons ;
-  plafond de mots toujours chargés pour `global/CLAUDE.md` et `modele/CLAUDE.md` ; socle débutant
-  contre pack avancé (colonne « Public »). Réponses dans « Tranché » ci-dessous.
-- Phases 3 à 5 après la phase 2. Chiffres de clôture attendus : règles, mots toujours chargés,
+- 2026-12-08, fait : phase 2, réponses dans « Tranché ».
+- Phase 3 : la discipline d'entrée et de sortie, sortie pour nuisance comprise.
+- Phase 4 : le registre des échecs, dont les échecs causés par une règle.
+- Phase 5 : la révision mensuelle.
+- Ensuite, une fiche par lot de mise en œuvre, chacune avec son accord : dédoublonnage et
+  plafonds des deux `CLAUDE.md` avec le pack « sessions parallèles » ; les quatre lots de
+  scripts ; les quatre conflits. Rien n'en est appliqué par cette fiche. Chiffres de clôture attendus : règles, mots toujours chargés,
   règles sans échec, règles passées en script, avant et après.
 
 ## Tranché
+
+Questionnaire de la phase 2, 2026-12-08, l'auteur du dépôt. L'auteur n'a pas lu l'inventaire en
+entier (« trop long ») : les questions portaient sur des lots, pas règle par règle.
+
+- **Règles sans échec retrouvé (309).** « Il faut garder comme hypothèse et trouver un moyen de
+  supprimer celles qui produiraient plus de mal que de bien. » Elles passent `hypothèse` dans
+  l'inventaire, sans mot ajouté aux `CLAUDE.md`. Les garde-fous de l'irréversible ou du public
+  (rien de personnel, licences, `--no-verify`, envoi, secrets) restent des règles. La
+  discipline de la phase 3 porte une sortie pour nuisance : une règle citée comme cause d'un
+  échec (blocage, temps perdu, contradiction) se revoit ou sort sans attendre six mois.
+- **Évaluation régulière.** « Il faudra une évaluation régulière des règles » : c'est la
+  révision mensuelle de la phase 5.
+- **CLAUDE.md.** « Un seul endroit, plafonds 400. » Chaque règle vit à un seul endroit : les
+  règles communes dans `global/CLAUDE.md`, celles propres au projet dans `modele/CLAUDE.md` ; les
+  skills renvoient au lieu de répéter. 400 mots au plus pour chacun des deux, contrôlé par un
+  script. Le pack « sessions parallèles » sort dans un fichier lu à la demande ; le socle
+  débutant reste chargé. En plus : « que chaque projet reconnaisse que vibe-coding a une vue
+  d'ensemble des différents documents sources, pour s'assurer qu'il n'y a pas de doublon » :
+  un projet n'ajoute pas de règle de méthode chez lui, il la remonte ici (rejoint la candidate
+  K-01, registre/0029).
+- **Scripts d'abord**, après un tableau avantage, inconvénient et risque : les quatre lots.
+  (1) Hooks d'outil : refus de `--no-verify` et des arrêts par motif ; essai sur copie jetable
+  avant activation, puisqu'un hook de `global/hooks/` agit aussitôt sur tout le poste.
+  (2) `git config merge.ff false`, avec `pull.ff only`, posé par l'installation, la migration et
+  contrôlé par `verification-prealable`. (3) Contrôles de `./verifier` : test hors de `tests/`,
+  numéro de fiche en double, « à revoir » laissé par un choix tranché ; après la fusion de 0018,
+  qui modifie `./verifier`. (4) Contrôles CI du dépôt : ligne « Pour qui », pas de renvoi à
+  `registre/` dans la doc, `py_compile` des hooks, `LICENSE-TEXTES` intact.
+- **Conflits.** « Appliquer les quatre. » (1) Une hypothèse devient règle d'un projet après un
+  essai mesuré dans un projet (registre/0023) ; elle entre dans `global/` ou `modele/`, communs à
+  tous, après deux projets. (2) Une session à part ne joue en local que la vérification rapide
+  et les tests de son chantier ; la CI de sa branche fait foi, et G-10, M-23 le disent. (3) Cibles
+  tactiles : 24 px interdit (norme), 48 px recommandé ; cadrage-design s'aligne sur
+  construire-ecran. (4) M-17 renvoie à la fiche du sujet « vocabulaire » au lieu d'un glossaire
+  que le modèle ne fournit pas.
 
 ## Inventaire
 
