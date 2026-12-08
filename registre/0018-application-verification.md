@@ -155,6 +155,15 @@ Proposition, revue contre la pratique publiée :
 3. **Délais** : un test arrêté par son délai est étiqueté « délai », à part des échecs ; un
    rejeu unique, visible et compté, pour cette seule catégorie ; le compte va dans la ligne
    « Mesures » de la passation de vague. Règle des tests : attendre une condition, pas une durée.
+4. **Budget de durée par test** (constat du projet A, 2026-12-08, registre/0028) : `./verifier`
+   mesure chaque test et avertit au-delà d'un budget (par exemple 10 s pour un test unitaire),
+   avant qu'un délai ne fasse échouer quoi que ce soit ; le test qui dépasse change de niveau.
+5. **Auto-tests de `./verifier` sans `./verifier` réel** : ils vérifient un comportement (le
+   second attend, le verrou est rendu, une erreur de l'interpréteur est un échec) avec de fausses
+   étapes de quelques dixièmes de seconde et une horloge injectée. Au projet A, ceux qui relancent
+   le vrai `./verifier` complet prennent de 301 à 485 s sur le poste, contre 1 à 11 s en CI.
+6. **Une pause n'est plus à demander** : une session qui attend le verrou n'a rien à mettre en
+   pause (registre/0027, troisième incident).
 
 Sources consultées le 2026-12-08 : BashFAQ 045 (Wooledge) ; `lock-and-run.sh` de GCC ;
 documentation de `filelock` et de `fasteners` ; manuel de GNU make, « POSIX Jobserver » ;
