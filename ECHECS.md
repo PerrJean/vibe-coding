@@ -85,6 +85,7 @@ simplification, règle, ou rien et pourquoi) ; Règle liée.
 | E-64 | 2026-12-08 | vécu, registre/0028 | Trois envois identiques avant de lire les durées. | projet A | candidate K-04 (signaux de boucle trop longue) | — |
 | E-65 | 2026-12-05 | vécu, registre/0030 | Un écran à 96 473 octets a fini bloqué à 102 530 pour un plafond de 100 000. Le découpage s'est fait après coup. | projet A | candidates K-11, K-12 (skill architecte) | — |
 | E-66 | 2026-12-08 | vécu, registre/0031 | La vérification a été corrigée incident par incident, chaque correctif l'alourdissant, au lieu d'être revue au passage aux sessions parallèles. | projet A | candidates K-13 à K-21 | — |
+| E-69 | 2026-12-08 | vécu, registre/0029 ; `JOURNAL_METHODE.md` | Première lecture du projet A : son journal n'avait aucun bloc de vague. La lecture n'a rien compté (0 bloc, 0 constat), les constats restaient dans le récit. | projet A, lecture des journaux | gabarit (`modele/JOURNAL_METHODE.md`, posé à l'ouverture et à la migration, registre/0031) | — |
 
 ## Externes
 

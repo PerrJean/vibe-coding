@@ -20,6 +20,7 @@ Deux dossiers, deux rôles. [modele/](../modele/) se copie dans chaque projet, �
 | `SPEC.md`, `CONTRAT.md` | Les gabarits de la spec et du contrat (règles 1 et 2) |
 | `SUJETS.md` | La carte des sujets : chacun avec son déclencheur, son butoir et son état |
 | `PASSATION.md` | La note de passation entre sessions (règle 8) |
+| `JOURNAL_METHODE.md` | Le journal de méthode : le récit de chaque vague, fini par son bloc de vague (voir plus bas) |
 | `registre/0000-convention.md` | La convention du registre du projet : un point par fichier, six champs |
 
 Chaque fichier porte en tête la ligne « Modèle vibe-coding X.Y » : c'est elle qui dit, plus tard, quelle migration appliquer.
@@ -87,11 +88,13 @@ La section Modèles, juste après, est facultative : elle sert à la skill chant
 
 Dans le dossier du projet, demander à l'agent l'ouverture du projet : la skill ouverture-projet copie le modèle dans un dossier vide, ou l'adopte sans doublon dans un projet déjà commencé, puis pose la carte des sujets. À la main, c'est l'étape 2 du jour 0 du [README](../README.md#le-jour-0-en-une-heure).
 
+L'ouverture finit sur un squelette qui marche de bout en bout, avant toute fonction : `./verifier`, un test trivial qui passe, et la CI qui les joue au premier envoi, lue jusqu'au vert. La vérification et la CI existent ainsi avant le premier incident, au lieu de naître de chacun et de s'alourdir à chaque correctif. Le test est écrit avec le lanceur présent sur le poste (pytest, ou node) : `./verifier` refuse le commit d'un test qu'il ne peut pas lancer. Le premier vrai test le remplace. Elle propose enfin d'inscrire le projet dans la liste locale des projets que lit le dépôt du modèle (section suivante) : un réglage du poste, ignoré par git.
+
 Avant le premier commit : `LISTE_INTERDITS`, en tête de `./verifier`, désigne une liste de termes tenue hors du dépôt (par défaut `~/.config/termes-interdits.txt`), un terme par ligne : employeur, clients, projets internes. Liste absente, le premier commit est refusé. On la crée, ou on vide la variable pour désactiver le contrôle.
 
 ## Le journal de méthode et son bloc de vague
 
-Un projet qui tient un `JOURNAL_METHODE.md` à sa racine y garde, vague après vague, le récit de sa méthode : ce qui a été fait, les retours, les erreurs et leur correction. La skill passation y ajoute un paragraphe à chaque fin de vague. Le dépôt du modèle lit ces journaux, en lecture seule, pour en tirer ses correctifs : un défaut de méthode vu dans un projet ne s'y corrige pas, il s'y écrit en constat, et le correctif revient au projet par la [migration](migration.md). Aucun projet n'écrit dans le dépôt du modèle.
+Le modèle pose un `JOURNAL_METHODE.md` à la racine de chaque projet ; un projet ouvert avant le reçoit par la migration. Le projet y garde, vague après vague, le récit de sa méthode : ce qui a été fait, les retours, les erreurs et leur correction. La skill passation y ajoute un paragraphe à chaque fin de vague. Le dépôt du modèle lit ces journaux, en lecture seule, pour en tirer ses correctifs : un défaut de méthode vu dans un projet ne s'y corrige pas, il s'y écrit en constat, et le correctif revient au projet par la [migration](migration.md). Aucun projet n'écrit dans les fichiers suivis du dépôt du modèle ; la liste des projets lus, elle, est locale au poste.
 
 Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit donc par le même bloc, un niveau de titre sous celui de la section, cinq lignes toujours présentes, « aucun » quand l'une est vide :
 
