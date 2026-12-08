@@ -14,6 +14,12 @@ export const REGLES = {
   F8: { statut: 'déconseillé', niveau: 'Avis', profils: 'tous', seuil: 2 },
   F12: { statut: 'repère', niveau: 'Avis', profils: 'tous' },
   F14: { statut: 'déconseillé', niveau: 'Avis', profils: ['telephone'] },
+  F15: { statut: 'interdit', niveau: 'Norme', profils: 'tous' },
+  F16: { statut: 'interdit', niveau: 'Norme', profils: 'tous' },
+  F17: { statut: 'repère', niveau: 'Avis', profils: 'tous' },
+  F18: { statut: 'déconseillé', niveau: 'Observation', profils: ['telephone'] },
+  F19: { statut: 'déconseillé', niveau: 'Norme', profils: 'tous' },
+  F20: { statut: 'déconseillé', niveau: 'Avis', profils: ['telephone'] },
 };
 
 export const STATUTS = ['interdit', 'déconseillé', 'repère'];
@@ -72,6 +78,7 @@ export function analyser(r, { coupe = REGLES.F3.seuil } = {}) {
     decisions: r.decisions ?? [], profondeur: r.profondeur ?? { max: 0, ou: '' },
     poids: { ...(r.poids ?? {}), hauteur: Math.round(fin) },
     stylesVh: r.stylesVh ?? [], deduits: r.deduits ?? [], rognes: r.rognes ?? [],
+    controles: r.controles ?? null,
   };
 }
 
@@ -111,7 +118,27 @@ export function constater(a, { regles = REGLES, profil, longueurVariable = false
   if (!a.verdict) notes.push('phrase-verdict non repérée : F1 à l\'œil, ou déclarer data-ecran-verdict');
   for (const d of a.deduits) notes.push(`déduit, à confirmer : ${d}`);
   for (const r of a.rognes ?? []) notes.push(`contenu rogné sans indice : ${r.nom}, ${r.cache} px cachés par un débordement caché (F2, F9 valeurs longues, œil)`);
+  constaterControles(a.controles, ajouter, notes);
   return { constats, notes };
+}
+
+/** Les constats des contrôles F15 à F20 (releve.js, `controles`) ; un contrôle qui a échoué devient une note. */
+function constaterControles(c, ajouter, notes) {
+  if (!c) return;
+  for (const [nom, v] of Object.entries(c)) if (v?.erreur) notes.push(`${nom} non mesuré : ${v.erreur}`);
+  const ok = (v) => v && !v.erreur;
+  const { texte200: t, focus: f, etatsComposants: e, toucher: s, animations: m, zonesSures: z } = c;
+  if (ok(t) && t.defilement > 0) ajouter('F15', 'défilement horizontal', `texte à 200 % : la page défile de ${t.defilement} px en largeur`);
+  if (ok(t) && t.coupes.length) ajouter('F15', 'texte coupé', `texte à 200 % : ${pluriel(t.coupes.length, 'élément')} qui débordent ou rognent leur texte : ${quelques(t.coupes)}`);
+  if (ok(f) && f.sans.length) ajouter('F16', 'focus invisible', `focus sans changement visible : ${quelques(f.sans)}`);
+  if (ok(f) && f.nonMesures) notes.push(`focus : ${pluriel(f.nonMesures, 'élément')} non mesuré${f.nonMesures > 1 ? 's' : ''}, :focus-visible non déclenché par le script ; essayer au clavier (F16, œil)`);
+  if (ok(e) && e.desactivesSans.length) ajouter('F17', 'désactivé', `désactivé, et pareil qu'actif : ${quelques(e.desactivesSans)}`);
+  if (ok(e) && e.choisisSans.length) ajouter('F17', 'choisi', `choisi, et pareil qu'au repos : ${quelques(e.choisisSans)}`);
+  if (ok(e) && e.appuyesSans.length) ajouter('F17', 'appuyé', `aucun style :active lisible (état appuyé) : ${quelques(e.appuyesSans)} ; un bouton au dessin natif du navigateur a le sien`);
+  if (ok(s) && s.avec.length) ajouter('F18', 'surbrillance au toucher', `surbrillance du navigateur au toucher (${s.couleur}) sur ${quelques(s.avec)} : -webkit-tap-highlight-color: transparent, et un état appuyé à la place (F17)`);
+  if (ok(m) && m.auChargement.length) ajouter('F19', 'animation au chargement', `animation en cours à la mesure : ${quelques(m.auChargement)}`);
+  if (ok(m) && m.mouvement && !m.reduit) ajouter('F19', "moins d'animations", `${pluriel(m.mouvement, 'élément')} en mouvement (animation, transition de position ou de forme) et aucune règle prefers-reduced-motion lisible`);
+  if (ok(z) && z.cover && !z.inset) ajouter('F20', 'zones sûres', "viewport-fit=cover sans env(safe-area-inset-*) dans les styles lisibles : le contenu passe sous l'encoche et la barre de gestes");
 }
 
 /** Le poids des écrans sœurs (F12) : un tableau, l'écart à la médiane de chaque mesure. Le jugement reste à l'œil. */

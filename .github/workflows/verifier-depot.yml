@@ -4,6 +4,7 @@
 # - bash32 : ./verifier du modèle sous bash 3.2, le bash de macOS, dans un conteneur Linux. Les
 #   outils (grep, sed, awk) y restent ceux de GNU ; ceux de macOS sont couverts par
 #   verifier-macos.yml, indicatif.
+# - ecrans : les essais de l'outil de mesure de construire-ecran, Playwright compris (registre/0024).
 # - versions : les tests du contrôle des versions des skills, puis le contrôle lui-même, sur
 #   l'historique complet (registre/0025).
 name: verifier-depot
@@ -32,6 +33,24 @@ jobs:
           docker run --rm -v "$PWD:/depot" -w /depot bash:3.2 sh -c '
             apk add --no-cache -q git python3 grep sed gawk coreutils findutils diffutils &&
             bash ./outils/tester_verifier.sh bash'
+
+  ecrans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      # La skill n'a pas de dépendance : Playwright vient d'un dossier jetable, comme d'un projet qui l'a.
+      - name: Playwright et Chromium dans un dossier jetable
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Essais de l'outil de mesure de construire-ecran
+        run: ECRAN_PLAYWRIGHT="$RUNNER_TEMP/pw" node --test "global/skills/construire-ecran/evals/*.test.mjs"
 
   versions:
     runs-on: ubuntu-latest

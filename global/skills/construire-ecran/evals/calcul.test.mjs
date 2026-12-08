@@ -185,6 +185,34 @@ test('contenu rogné par un débordement caché : une note (retour des essais sk
   assert.match(constater(a).notes.join(' | '), /contenu rogné sans indice : section\.carte, 36 px/);
 });
 
+test('contrôles F15 à F20 (registre/0024) : un constat par défaut, statut du tronc, F18 et F20 au téléphone seulement', () => {
+  const controles = {
+    texte200: { defilement: 96, coupes: ['p.fixe « Boîte fixe »'] },
+    focus: { total: 4, sans: ['button.sans-focus « Sans focus »'], nonMesures: 0 },
+    etatsComposants: { desactivesSans: ['button.plat « Éteint plat »'], choisisSans: ['button.choisi-sans « Choisi sans »'], appuyesSans: ['button.sans-appui « Sans appui »'] },
+    toucher: { avec: ['button.gris « Gris »'], couleur: 'rgba(0, 0, 0, 0.3)' },
+    animations: { auChargement: ['div.tourne (tourner)'], mouvement: 1, reduit: false },
+    zonesSures: { cover: true, inset: false },
+  };
+  const a = analyser(releve([bloc('carte', 0, 300)], { controles }));
+  assert.deepEqual(cles(a, { profil: 'telephone' }), [
+    'interdit F15 défilement horizontal', 'interdit F15 texte coupé', 'interdit F16 focus invisible',
+    'repère F17 désactivé', 'repère F17 choisi', 'repère F17 appuyé', 'déconseillé F18 surbrillance au toucher',
+    'déconseillé F19 animation au chargement', 'déconseillé F19 moins d\'animations', 'déconseillé F20 zones sûres',
+  ]);
+  assert.ok(!cles(a, { profil: 'bureau' }).some((c) => / F(18|20) /.test(c)));
+  const reduit = analyser(releve([bloc('carte', 0, 300)], { controles: { animations: { auChargement: [], mouvement: 3, reduit: true }, zonesSures: { cover: true, inset: true } } }));
+  assert.deepEqual(cles(reduit, { profil: 'telephone' }), []);
+});
+
+test('contrôles : un contrôle en échec ou un focus non déclenché devient une note, jamais un constat', () => {
+  const a = analyser(releve([bloc('carte', 0, 300)], { controles: { toucher: { erreur: 'illisible' }, focus: { total: 2, sans: [], nonMesures: 2 } } }));
+  const { constats, notes } = constater(a, { profil: 'telephone' });
+  assert.deepEqual(constats, []);
+  assert.ok(notes.includes('toucher non mesuré : illisible'));
+  assert.ok(notes.some((n) => n.startsWith('focus : 2 éléments non mesurés')));
+});
+
 test('couche : un état de données se déclare par son adresse (chemin) au lieu de clics', () => {
   const c = { ...lire('../gabarit-ecrans.json'), ecrans: [{ nom: 'A', chemin: '/', etats: [{ nom: 'vide', chemin: '/?jeu=vide' }, { nom: 'rien' }] }] };
   const { erreurs } = controlerCouche(c, { pourMesurer: false });

@@ -186,7 +186,7 @@ function releverEcran(reperes) {
   const b = barre();
   const l = b ? b.el.getBoundingClientRect().top : innerHeight;
   const racine = contenu();
-  return {
+  const mesure = {
     ligne: Math.round(l), fenetre: innerHeight, largeur: innerWidth,
     barre: b ? { nom: decrire(b.el), source: b.source } : null,
     ...blocs(racine, l, b && b.el),
@@ -194,4 +194,183 @@ function releverEcran(reperes) {
     decisions: decisions(), profondeur: profondeur(), poids: poids(racine), stylesVh: stylesVh(), rognes: rognes(racine),
     deduits,
   };
+  // Après le budget : les contrôles F15 à F20 changent la page un instant (focus, états, texte doublé) puis la rendent.
+  mesure.controles = releverControles({ visible, ignore, decrire });
+  return mesure;
+}
+
+// Contrôles F15 à F20 (references/regles.md). Chacun rend { erreur } s'il échoue, sans bloquer le relevé.
+const ACTIFS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), '
+  + '[contenteditable="true"], [contenteditable=""], [role="button"], [role="link"]';
+const APPUYABLES = 'button, [role="button"], input[type="submit"], input[type="button"], input[type="reset"], summary, a[href]';
+const LISTE_MAX = 200;
+const actifs = (o, sel = ACTIFS) => [...document.querySelectorAll(sel)].filter((e) => o.visible(e) && !o.ignore(e)).slice(0, LISTE_MAX);
+
+/** Toutes les règles lisibles des feuilles de style, à plat ; les feuilles d'une autre origine sont sautées. */
+function reglesLisibles() {
+  const out = [];
+  const lire = (regles) => { for (const r of regles) { out.push(r); if (r.cssRules) lire(r.cssRules); } };
+  for (const f of document.styleSheets) { try { lire(f.cssRules); } catch (e) { /* signalé par stylesVh */ } }
+  return out;
+}
+
+/** Ce qui se voit d'un élément : ses styles, ceux de ses pseudo-éléments, de ses premiers enfants, de son voisin
+ *  suivant et de son parent (un état se montre souvent par l'un d'eux). */
+function empreinte(el) {
+  const PROPS = ['color', 'background-color', 'background-image', 'border-top-color', 'border-bottom-color',
+    'border-top-width', 'border-bottom-width', 'outline-style', 'outline-width', 'outline-color', 'box-shadow',
+    'opacity', 'filter', 'text-decoration-line', 'font-weight', 'transform'];
+  const parts = [];
+  const lire = (e, p) => { const cs = getComputedStyle(e, p); parts.push(PROPS.map((k) => cs.getPropertyValue(k)).join('|')); };
+  lire(el); lire(el, '::before'); lire(el, '::after');
+  for (const c of [...el.children].slice(0, 5)) lire(c);
+  if (el.nextElementSibling) lire(el.nextElementSibling);
+  if (el.parentElement) lire(el.parentElement);
+  return parts.join('§');
+}
+
+/** F19 : animations en cours à la mesure, éléments qui bougent (animation, transition de position ou de forme), et
+ *  présence d'une règle prefers-reduced-motion (feuilles lisibles, scripts en ligne). */
+function releverAnimations(o) {
+  const MOUVEMENT = /transform|translate|scale|rotate|^(top|left|right|bottom|inset|all)$|^margin/;
+  const reduit = reglesLisibles().some((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText))
+    || [...document.querySelectorAll('script:not([src])')].some((s) => s.textContent.includes('prefers-reduced-motion'));
+  const auChargement = [];
+  let mouvement = 0;
+  for (const e of document.querySelectorAll('body *')) {
+    if (o.ignore(e) || !o.visible(e)) continue;
+    const cs = getComputedStyle(e);
+    if (cs.animationName && cs.animationName !== 'none') { auChargement.push(`${o.decrire(e)} (${cs.animationName})`); mouvement++; continue; }
+    const durees = cs.transitionDuration.split(',').map(parseFloat);
+    if (cs.transitionProperty.split(',').some((p, i) => (durees[i % durees.length] || 0) > 0 && MOUVEMENT.test(p.trim()))) mouvement++;
+  }
+  for (const a of document.getAnimations ? document.getAnimations() : []) {
+    if (a.playState === 'running' && a.constructor.name === 'Animation') { auChargement.push(`animation par script${a.effect && a.effect.target ? ` sur ${o.decrire(a.effect.target)}` : ''}`); mouvement++; }
+  }
+  return { auChargement: auChargement.slice(0, LISTE_MAX), mouvement, reduit };
+}
+
+/** F20 : viewport-fit=cover déclaré, et env(safe-area-inset-*) présent dans les styles lisibles ou en ligne. */
+function releverZonesSures() {
+  const meta = document.querySelector('meta[name="viewport"]');
+  const cover = !!meta && /viewport-fit\s*=\s*cover/i.test(meta.content);
+  if (!cover) return { cover, inset: false };
+  const inset = reglesLisibles().some((r) => !r.cssRules && (r.cssText || '').includes('safe-area-inset'))
+    || [...document.querySelectorAll('[style]')].some((e) => e.getAttribute('style').includes('safe-area-inset'));
+  return { cover, inset };
+}
+
+/** F18 : éléments actifs dont la surbrillance au toucher du navigateur n'est pas transparente. */
+function releverToucher(o) {
+  const liste = actifs(o);
+  const lire = (e) => getComputedStyle(e).getPropertyValue('-webkit-tap-highlight-color');
+  if (liste.length && !lire(liste[0])) return { erreur: '-webkit-tap-highlight-color illisible (navigateur sans cette propriété)' };
+  const transparente = (c) => { const v = c.match(/[\d.]+/g); return c === 'transparent' || (!!v && v.length >= 4 && Number(v[3]) === 0); };
+  const avec = liste.filter((e) => !transparente(lire(e)));
+  return { avec: avec.map(o.decrire), couleur: avec.length ? lire(avec[0]) : '' };
+}
+
+/** F16 : chaque élément actif reçoit le focus par script ; son apparence est comparée au repos. Si rien ne change et
+ *  que :focus-visible n'est pas déclenché, l'élément est « non mesuré » (focus visible attendu au clavier seulement). */
+function releverFocus(o) {
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const liste = actifs(o).filter((e) => !e.disabled);
+  const repos = liste.map(empreinte);
+  const sans = [];
+  let nonMesures = 0;
+  liste.forEach((e, i) => {
+    e.focus({ preventScroll: true, focusVisible: true });
+    if (document.activeElement !== e || empreinte(e) !== repos[i]) return;
+    if (e.matches(':focus-visible')) sans.push(o.decrire(e)); else nonMesures++;
+  });
+  return { total: liste.length, sans, nonMesures };
+}
+
+/** F17 : désactivé et choisi comparés au même élément remis au repos un instant ; appuyé : une règle :active lisible
+ *  qui vise l'élément. Un choix au dessin natif du navigateur (case, bouton radio visibles) se voit déjà. */
+function releverEtats(o) {
+  const comparer = (e, basculer, retablir) => { const avant = empreinte(e); basculer(); const apres = empreinte(e); retablir(); return avant === apres; };
+  const desactivesSans = actifs(o).filter((e) => e.disabled || e.getAttribute('aria-disabled') === 'true').filter((e) => (e.disabled
+    ? comparer(e, () => { e.disabled = false; }, () => { e.disabled = true; })
+    : comparer(e, () => e.setAttribute('aria-disabled', 'false'), () => e.setAttribute('aria-disabled', 'true')))).map(o.decrire);
+  const choisisSans = [];
+  for (const e of document.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked')) {
+    if (o.ignore(e) || !o.visible(e.closest('label') || e)) continue;
+    if (o.visible(e) && getComputedStyle(e).appearance !== 'none') continue;
+    const groupe = e.type === 'radio' && e.name ? [...document.querySelectorAll(`input[type="radio"][name="${CSS.escape(e.name)}"]`)] : [e];
+    const etat = groupe.map((x) => x.checked);
+    if (comparer(e, () => { e.checked = false; }, () => groupe.forEach((x, i) => { x.checked = etat[i]; }))) choisisSans.push(o.decrire(e.closest('label') || e));
+  }
+  for (const e of actifs(o)) {
+    const a = ['aria-pressed', 'aria-selected', 'aria-checked', 'aria-current'].find((x) => e.getAttribute(x) && e.getAttribute(x) !== 'false');
+    if (!a) continue;
+    const v = e.getAttribute(a);
+    if (comparer(e, () => e.setAttribute(a, 'false'), () => e.setAttribute(a, v))) choisisSans.push(o.decrire(e));
+  }
+  // Le sélecteur de chaque règle :active, coupé après le composé qui porte :active, sans les pseudo-classes d'action.
+  const appui = [];
+  for (const r of reglesLisibles()) {
+    if (!r.selectorText || !r.selectorText.includes(':active')) continue;
+    for (const s of r.selectorText.split(',')) {
+      const i = s.indexOf(':active');
+      if (i < 0) continue;
+      const fin = s.slice(i).search(/[\s>+~]/);
+      const tete = (fin < 0 ? s : s.slice(0, i + fin)).replace(/:(active|hover|focus-visible|focus-within|focus)\b/g, '').trim();
+      appui.push(!tete || /[\s>+~]$/.test(tete) ? `${tete}*` : tete);
+    }
+  }
+  const appuyable = (e) => appui.some((s) => { try { return e.matches(s); } catch (x) { return false; } });
+  const appuyesSans = actifs(o, APPUYABLES).filter((e) => !e.disabled && (e.tagName !== 'A' || getComputedStyle(e).display !== 'inline') && !appuyable(e)).map(o.decrire);
+  return { desactivesSans, choisisSans, appuyesSans };
+}
+
+/** F15 : la taille de chaque texte doublée (hauteur de ligne en px comprise), puis les éléments qui débordent ou rognent
+ *  leur contenu sans l'avoir fait avant, et le défilement horizontal ajouté. Les styles en ligne sont rendus ensuite. */
+function releverTexteDouble(o) {
+  const candidats = [...document.querySelectorAll('body, body *')].filter((e) => !o.ignore(e) && o.visible(e));
+  const deborde = (e) => {
+    const cs = getComputedStyle(e);
+    if (/^(inline|contents)$/.test(cs.display) || /auto|scroll/.test(cs.overflowX + cs.overflowY)) return false;
+    return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1;
+  };
+  const deja = new Set(candidats.filter(deborde));
+  const largeurAvant = Math.max(0, document.documentElement.scrollWidth - innerWidth);
+  const gardes = [document.documentElement, ...document.documentElement.querySelectorAll('body, body *')].filter((e) => e.style).map((e) => {
+    const cs = getComputedStyle(e);
+    return { e, fs: parseFloat(cs.fontSize), lh: cs.lineHeight, ancien: ['font-size', 'line-height'].map((p) => [p, e.style.getPropertyValue(p), e.style.getPropertyPriority(p)]) };
+  });
+  for (const g of gardes) {
+    g.e.style.setProperty('font-size', `${2 * g.fs}px`, 'important');
+    if (g.lh.endsWith('px')) g.e.style.setProperty('line-height', `${2 * parseFloat(g.lh)}px`, 'important');
+  }
+  try {
+    const largeur = Math.max(0, document.documentElement.scrollWidth - innerWidth);
+    const nouveaux = candidats.filter((e) => !deja.has(e) && deborde(e));
+    return {
+      defilement: largeur > largeurAvant ? largeur : 0,
+      coupes: nouveaux.filter((e) => !nouveaux.some((x) => x !== e && e.contains(x))).slice(0, LISTE_MAX).map(o.decrire),
+    };
+  } finally {
+    for (const g of gardes) for (const [p, v, prio] of g.ancien) { if (v) g.e.style.setProperty(p, v, prio); else g.e.style.removeProperty(p); }
+  }
+}
+
+function releverControles(o) {
+  const sur = (f) => { try { return f(); } catch (e) { return { erreur: String((e && e.message) || e).slice(0, 160) }; } };
+  const animations = sur(() => releverAnimations(o));
+  const zonesSures = sur(releverZonesSures);
+  const toucher = sur(() => releverToucher(o));
+  // Sans transitions pendant les essais d'états : un style changé se lit aussitôt, pas au début de sa transition.
+  const neutre = document.createElement('style');
+  neutre.textContent = '*, *::before, *::after { transition: none !important; }';
+  const actif = document.activeElement;
+  document.head.appendChild(neutre);
+  try {
+    return { animations, zonesSures, toucher, focus: sur(() => releverFocus(o)), etatsComposants: sur(() => releverEtats(o)), texte200: sur(() => releverTexteDouble(o)) };
+  } finally {
+    neutre.remove();
+    if (actif && actif !== document.body && actif.focus) actif.focus({ preventScroll: true });
+    else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    scrollTo(0, 0);
+  }
 }

@@ -18,7 +18,7 @@ Chaque écran est vu dans ces états, sur les données fictives, ou leur absence
 |---|---|---|
 | Première utilisation | L'écran dit à quoi il sert et donne l'étape suivante en un bouton | Avis [S9], [31] |
 | Vide | Un titre qui dit pourquoi c'est vide, une phrase, une action au plus ; « rien encore » et « aucun résultat pour ce filtre » diffèrent | Avis [31] |
-| Chargement | Un indicateur, la mise en page stable, jamais « aucun résultat » | Avis [S9] |
+| Chargement | Un indicateur, la mise en page stable, jamais « aucun résultat » ; un composant qui attend le montre sur place | Avis [S9] |
 | Erreur | Voir § 3 | Avis [32] |
 | Hors ligne | La connexion manquante est dite ; ce qui est chargé reste visible | Avis [S9] |
 | Beaucoup de données | La liste reste lisible ; un « Voir plus (n) » au-delà du seuil du projet | Avis [S9] |
@@ -46,7 +46,7 @@ l'interaction pour qu'elle ne puisse plus arriver.
 
 | Point | Statut par défaut | Niveau | Vérification |
 |---|---|---|---|
-| Le retour du téléphone (bouton ou geste) ferme la feuille, sans quitter l'écran | Déconseillé | Observation [10] | Œil, sur un téléphone : Playwright ne simule pas ce retour (Échap n'en est qu'un équivalent de bureau) |
+| Le retour du téléphone (bouton ou geste) ferme la feuille, sans quitter l'écran | Déconseillé | Observation [10] | Œil, à l'essai sur l'appareil (SKILL.md, § 7) : Playwright ne simule pas ce retour (Échap n'en est qu'un équivalent de bureau) |
 | Un bouton de fermeture visible | Déconseillé | Observation [10] | Œil |
 | Jamais de feuilles empilées, jamais une feuille pour seulement consulter | Déconseillé | Observation [10] | Œil |
 
