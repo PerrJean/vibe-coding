@@ -168,7 +168,9 @@ class DepotJetable(unittest.TestCase):
         """Lance le script, vérifie le critère 1 (forme, code 0) et rend les groupes lus."""
         code, sortie, erreur = self.lancer(*args, cwd=cwd)
         self.assertEqual(code, 0, "code %d ; sortie : %s ; erreur : %s" % (code, sortie, erreur))
-        self.assertNotEqual(erreur.strip(), "", "erreur standard vide (base, nombre, raison)")
+        for champ in ("base :", "fichiers :", "raison :"):
+            self.assertIn(champ, erreur, "erreur standard sans %r : %r" % (champ, erreur))
+        self.erreur = erreur
         lignes = sortie.splitlines()
         self.assertEqual(len(lignes), 2, "deux lignes attendues : %r" % sortie)
         self.assertRegex(lignes[0], r"^bancs=(true|false)$")
@@ -219,6 +221,7 @@ class EnvoiSurMain(DepotJetable):
         self.commit("registre/0002.md")
         self.assertEqual(self.sortie("--evenement", "push", "--ref", "refs/heads/main",
                                      "--avant", NUL), TOUT)
+        self.assertIn("::warning::", self.erreur)
 
     def test_avant_inconnu_joue_tout(self):
         self.base()
@@ -273,11 +276,14 @@ class AutresEvenements(DepotJetable):
                          TOUT)
 
     def test_etiquette_joue_tout(self):
-        avant = self.base()
-        self.commit("registre/0002.md")
+        self.base()
+        tete = self.commit("registre/0002.md")
         self.git("tag", "v1")
+        # La principale au commit de l'étiquette : la voie « branche » ne verrait aucun fichier,
+        # seule la règle de l'étiquette rend tout.
+        self.principale(tete)
         self.assertEqual(self.sortie("--evenement", "push", "--ref", "refs/tags/v1",
-                                     "--avant", avant), TOUT)
+                                     "--avant", tete), TOUT)
 
     def test_pull_request_depuis_la_merge_base(self):
         fourche = self.base()
@@ -309,6 +315,18 @@ class AutresEvenements(DepotJetable):
         self.assertEqual(self.sortie("--evenement", "workflow_dispatch",
                                      "--ref", "refs/heads/chantier/x", "--base", base), RIEN)
 
+    def test_a_la_main_compare_a_la_base_meme_hors_ascendance(self):
+        fourche = self.base()
+        # Base sur une branche voisine qui a changé modele/ : le diff base..HEAD le voit,
+        # une merge-base (la fourche) ne le verrait pas.
+        self.git("switch", "-q", "-c", "voisine")
+        voisine = self.commit("modele/a.txt", message="Modèle à côté.")
+        self.git("switch", "-q", "-c", "chantier/x", fourche)
+        self.commit("registre/0002.md")
+        self.assertEqual(self.sortie("--evenement", "workflow_dispatch",
+                                     "--ref", "refs/heads/chantier/x", "--base", voisine),
+                         {"bancs": True, "ecrans": False})
+
     def test_a_la_main_avec_base_inconnue_joue_tout(self):
         self.base()
         self.commit("registre/0002.md")
@@ -338,6 +356,13 @@ class EchecOuvert(DepotJetable):
         self.env["GIT_CEILING_DIRECTORIES"] = os.path.dirname(dossier)
         self.assertEqual(self.sortie("--evenement", "pull_request", "--ref",
                                      "refs/pull/1/merge", "--base", INCONNU, cwd=dossier), TOUT)
+
+    def test_argument_manquant_joue_tout(self):
+        # Sans --evenement, l'analyse des arguments lève : le script rend tout, en code 0,
+        # avec un avertissement.
+        self.base()
+        self.assertEqual(self.sortie("--ref", "refs/heads/main"), TOUT)
+        self.assertIn("::warning::", self.erreur)
 
 
 if __name__ == "__main__":

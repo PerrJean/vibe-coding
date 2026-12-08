@@ -46,9 +46,9 @@ Une session maître coordonne la vague ; cette session mène un chantier à part
 ## Texte seul (à l'essai)
 Un chantier de texte seul ne touche ni script, ni test, ni fichier de configuration exécuté : doc, registre, skill sans script.
 - Le mener dans la session qui le reçoit, session maître comprise, sans session à part : une branche, ses commits, la CI de la branche, la fusion par la voie du projet.
-- Étape 1 : l'estimation est l'estimation brute seule, sans l'écart médian ; l'écrire ainsi dans la fiche.
-- Étapes 5 et 6 : les sauter et l'écrire dans la fiche ; les contrôles que le projet applique au texte (versions des skills, garde) tiennent lieu de tests.
-- Étape 7 : un sous-agent neuf relit ; sa base est le diff et la spec, sans autre lecture, sans cassure tentée.
+- Étapes 1 et 3 : estimer brut, sans l'écart médian, idées intégrées comprises ; l'écrire ainsi dans la fiche.
+- Étapes 5 et 6 : les sauter et l'écrire dans la fiche ; à la place des tests, jouer les contrôles que le projet applique au texte (versions des skills, garde).
+- Étape 7 : faire relire par un sous-agent neuf, sur la base du diff et de la spec, sans autre lecture ni cassure tentée.
 - Un script, un test ou un fichier de configuration exécuté entre en cours de route : reprendre la voie normale à l'étape 4.
 
 ## Modèles (à l'essai)
