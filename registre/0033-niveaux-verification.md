@@ -212,6 +212,19 @@ Jenkins « Throttle Concurrent Builds » ; arXiv 2402.05223 ; étude des tests s
 (TUM) ; GitLab, « Unhealthy tests » ; Google Testing Blog, mai 2016 ; VS Code, « Dealing with
 Test Flakiness ».
 
+## Retour du projet A (2026-12-08)
+
+- Essai d'Ak : quatre envois de la principale de 10 à 11 s ; aucune CI de la principale rouge.
+- E-71 : les auto-tests du vérifieur du projet passent dans `tests/lents.txt`, sautés par
+  `--fusion`, joués par la CI ; fusion de la principale dans une branche en 92 s, de la branche
+  dans la principale en 85 s. E-74 : tests lancés pendant un crochet. Les deux relèvent de
+  cette fiche : fusion jugée par la CI (point 5.2), verrou (point 1), budgets (point 3).
+- Question du projet : `tests/lents.txt` reste-t-il ? Réponse : oui. Il devient le mécanisme du
+  modèle pour les tests au-delà du budget par fichier : sautés au niveau CI, joués par le job de
+  nuit (points 3.2 et 5.3). Les auto-tests du projet le quittent quand ils passent sous le budget
+  de 10 s par fichier, réécrits avec de fausses étapes (point 4) ; leur présence dans le fichier
+  se mesure à la migration, elle ne se décide pas d'avance.
+
 ## Reste
 
 - Tests, code, revue et clôture : après la fusion de 0018 (a) dans la principale, qui modifie
