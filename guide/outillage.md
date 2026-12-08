@@ -13,8 +13,8 @@ Deux dossiers, deux rôles. [modele/](../modele/) se copie dans chaque projet, �
 | Fichier | Rôle |
 | --- | --- |
 | `CLAUDE.md` | Les règles courtes que l'agent lit à chaque session : avant d'agir, git, preuve, fin de session |
-| `verifier` | La commande de vérification unique, la même pour toi, l'agent, les hooks et la CI. Trois niveaux : `--rapide` au commit, `--fusion` à la fusion, complet à l'envoi |
-| `.githooks/` | `pre-commit`, `pre-merge-commit` et `pre-push`, qui lancent `./verifier` ; `termes_interdits.py`, qui refuse un mot d'une liste privée tenue hors du dépôt |
+| `verifier` | La commande de vérification unique, la même pour toi, l'agent, les hooks et la CI. Quatre modes : `--rapide` au commit, `--plage` à l'envoi d'une autre branche que la principale (les fichiers et les commits envoyés, lus dans git), `--fusion` à la fusion, complet à l'envoi de la principale |
+| `.githooks/` | `pre-commit`, `pre-merge-commit` et `pre-push`, qui lancent `./verifier` ; `ci_principale.sh`, leurs réglages communs (branche principale, CI qui compte, mot des branches de réparation) : une fusion sur la principale est refusée quand sa dernière CI est rouge, sauf réparation ; `termes_interdits.py`, qui refuse un mot d'une liste privée tenue hors du dépôt |
 | `.github/workflows/verifier.yml` | La CI : la même vérification, relancée sur GitHub à chaque envoi |
 | `.gitignore`, `.gitattributes` | Secrets et sorties hors de git ; fins de ligne fixées |
 | `SPEC.md`, `CONTRAT.md` | Les gabarits de la spec et du contrat (règles 1 et 2) |
@@ -41,6 +41,7 @@ Les skills :
 | --- | --- |
 | [ouverture-projet](../global/skills/ouverture-projet/SKILL.md) | Ouvre un projet : copie du modèle, ou adoption sans doublon dans un projet déjà commencé, puis la carte des sujets |
 | [chercher-l-existant](../global/skills/chercher-l-existant/SKILL.md) | Avant de coder un composant, cherche ce qui existe déjà et vérifie les candidats |
+| [architecte](../global/skills/architecte/SKILL.md) | Propose la structure du code avant de l'écrire : une carte d'une page, où chaque bloc du projet est mesuré face à son budget de taille et de poids, puis des options chiffrées et une recommandation, relues par un sous-agent neuf |
 | [cadrage-design](../global/skills/cadrage-design/SKILL.md) | Cadre le design d'une application avant le premier écran |
 | [construire-ecran](../global/skills/construire-ecran/SKILL.md) | Construit un écran en tenant un budget d'écran dès le plan |
 | [revue-ecran](../global/skills/revue-ecran/SKILL.md) | Revoit un écran déjà construit avant de le montrer |
