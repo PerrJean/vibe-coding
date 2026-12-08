@@ -14,11 +14,13 @@
 # passages en fusion rend 2 pour ce mode. K4 : le gabarit verifier.yml porte un job d'envoi
 # (./verifier --fusion) et un job de nuit et à la main (./verifier complet) ; un test nommé dans
 # tests/lents.txt ne tourne pas en --fusion, il tourne en complet. L1 : touché, il ne tourne ni
-# en --rapide ni en --plage, et y est annoncé sauté.
+# en --rapide ni en --plage, et y est annoncé sauté. P1 (registre/0040) : un python en tête du PATH
+# qui répond à command -v et échoue à --version est absent : en CI, --fusion le dit pour le contrôle
+# des fonctions Python et pour le lancement des tests.
 # Lancé en entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
-CRITERES="V5 K4 L1"
+CRITERES="V5 K4 L1 P1"
 depot=$(cd "$(dirname "$0")/.." && pwd)
 bash_teste=bash; criteres=; attendu=
 for a in ${1+"$@"}; do   # ${1+...} : "$@" vide sous set -u, bash 3.2
@@ -295,6 +297,23 @@ commit_essai lent-touche
 lancer lents-plage --plage "$base_lents" HEAD
 verifie "L1 --plage : lent.test.mjs non reçu" test "$(recus_lent)" = "$avant"
 verifie "L1 --plage : annoncé sauté" contient lents-plage "sautés : tests/lents.txt"
+fi
+
+if critere_actif P1; then
+echo "== P1 : un python qui répond à command -v mais échoue à --version est absent (registre/0040)"
+# Comme l'alias du Microsoft Store : un exécutable trouvé par command -v, qui n'est pas Python.
+mkdir -p "$tmp/faux-python"
+for n in python python3; do
+  printf '#!/bin/sh\necho "Python est introuvable (alias)" >&2\nexit 49\n' > "$tmp/faux-python/$n"
+  chmod +x "$tmp/faux-python/$n"
+done
+verifie "P1 : le faux python répond à command -v" \
+  env PATH="$tmp/faux-python:$PATH" sh -c 'command -v python >/dev/null && command -v python3 >/dev/null'
+PATH="$tmp/faux-python:$PATH" "$bash_teste" ./verifier --fusion > "$tmp/faux-python.txt" 2>&1
+verifie "P1 : code 1 (outil absent en CI)" test $? = 1
+verifie "P1 : contrôle des fonctions Python dit absent" contient faux-python "absent en CI : contrôle des fonctions Python impossible"
+verifie "P1 : lancement des tests dit absent" contient faux-python "absent en CI : lancement des tests impossible"
+verifie "P1 : pas de « tests en échec »" eval '! contient faux-python "tests en échec"'
 fi
 
 echo "== Résultat : $echecs échec(s)"
