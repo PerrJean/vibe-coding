@@ -82,7 +82,9 @@ Ajouts à la spec, après la revue et le tranché « contient » (fiche 0026, é
 11. **Plage, tests** : si TIP n'est pas le commit sorti (`HEAD`), les tests de la plage ne
     tournent pas sur le poste ; un avertissement le dit, la CI de la branche les joue.
 12. **`pre-push` sans entrée de Git** (lancé à la main, entrée sur un terminal) : vérification
-    complète, comme avant ce chantier.
+    complète, comme avant ce chantier. Git appelle aussi `pre-push` pour un envoi déjà à jour,
+    avec un tube vide : rien à vérifier, le crochet laisse passer (constaté le 2026-12-08, dans
+    un dépôt jetable).
 13. **`termes_interdits.py`** passe BASE et TIP à git après `--end-of-options`.
 14. **CI** : `controles.yml` joue `outils/tester_crochets.sh` avec le bash du système, délai du
     job porté à 25 minutes.
@@ -101,6 +103,7 @@ Critères ajoutés, dans `outils/tester_crochets.sh` ou `outils/tester_verifier.
 - C14. Poussée d'une branche qui n'est pas celle sortie, test rouge dans la plage : acceptée
   avec l'avertissement « tests non joués ».
 - C15. `pre-push` lancé sans entrée de Git : vérification complète.
+- C16. Envoi déjà à jour (tube vide) : accepté, aucun test lancé, aucune vérification jouée.
 - C4 rendu stable : son refus doit venir du défaut ancien qu'il vise, et la liste des tests lancés
   se relève pour la seule poussée de C4.
 

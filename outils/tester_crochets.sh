@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Teste les crochets de modele/.githooks/ (critères C1 à C6 et C8 à C15 de registre/0018) dans un
+# Teste les crochets de modele/.githooks/ (critères C1 à C6 et C8 à C16 de registre/0018) dans un
 # projet jetable tiré de modele/, crochets actifs, avec un dépôt distant nu local (origin).
 #   outils/tester_crochets.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
 # Un faux node, en tête du PATH, note les tests reçus, un journal par opération, et échoue sur le
@@ -312,6 +312,12 @@ operation c15 bash .githooks/pre-push origin "$tmp/distant.git"
 refuse "C15 : vérification complète : refus" c15
 verifie "C15 : refus dû au seul défaut ancien (src/vieux.mjs, seul ÉCHEC)" cause_vieux c15
 journal "C15 : tous les tests lancés" c15 tous_recus c15
+
+echo "== C16 : envoi déjà à jour (Git passe un tube vide)"
+operation c16 git push origin travail/c14
+accepte "C16 : envoi déjà à jour accepté" c16
+journal "C16 : aucun test lancé" c16 eval '[ ! -s "$tmp/c16.node" ]'
+verifie "C16 : aucune vérification jouée" tait c16 "ÉCHEC"
 
 echo "== Défaut ancien retiré de main (les fusions jouent ./verifier --fusion)"
 git rm -q src/vieux.mjs
