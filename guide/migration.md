@@ -32,6 +32,8 @@ La skill [verification-prealable](../global/skills/verification-prealable/SKILL.
 | `.githooks/termes_interdits.py` | Lit aussi une plage de commits, fusions comprises. | Remplacer le fichier. |
 | `JOURNAL_METHODE.md` | Nouveau : le journal de méthode, chaque section de vague finie par son bloc de vague. | Absent : copier le gabarit, sous le nom du projet. Présent : garder le récit, ajouter sous son titre le paragraphe du gabarit sur le bloc de vague, et le bloc à la prochaine section de vague. |
 | `.gitattributes` | `JOURNAL_METHODE.md merge=union`. | Ajouter la ligne si le projet ne l'a pas déjà. |
+| `outils/cout_chantier.py` | Nouveau : le relevé du coût d'un chantier, session et sous-agents, et l'écart médian (`--ecart registre`). | Copier le fichier dans `outils/` du projet. Ses tests restent dans le dépôt du modèle : au commit de la copie, `./verifier` avertit une fois « aucun test à son nom », sans bloquer. |
+| `registre/0000-convention.md` | `cout_reel` relevé par `outils/cout_chantier.py` ; un chantier par session à part ; les marques `Mesure : partielle (session maître)` et `Mesure : non recomptée (<raison>)` ; à la clôture, la sortie de l'outil et, en cas de dépassement, `Cause de l'écart`. La phrase « un chantier mené en session principale n'a aucun coût mesurable » sort. | Reporter les lignes du champ `cout_reel`, des deux puces sous le tableau des champs et de la section « Mesure ». Puis recompter les cinq derniers chantiers clos : `--branche chantier/<id>` pour chacun dont les transcriptions sont encore sur le poste (nouveau `cout_reel`, l'ancien gardé dans le texte) ; les autres reçoivent `Mesure : non recomptée (<raison>)`. |
 | `SUJETS.md` | L'événement « premières sessions parallèles », et le sujet « méthode revue avant le parallèle » (vérification, crochets, CI), ses écarts en constats au journal de méthode. | Ajouter l'événement à sa place dans la liste, et le sujet `ouvert` ; `tranché` si le projet a déjà revu sa méthode en passant au parallèle, la colonne « où » nommant la fiche ou la section du journal. |
 
 Liste de contrôle de la méthode du premier jour, à revoir une fois pendant cette migration ; ce qui manque s'ajoute sur la branche de migration :
@@ -41,7 +43,7 @@ Liste de contrôle de la méthode du premier jour, à revoir une fois pendant ce
 - celle du sujet « structure du code et contrats », ouvert, nomme la skill architecte, si le dépôt la porte et que l'installateur relancé l'a reliée ;
 - le journal de méthode a son bloc de vague, et le projet est inscrit dans la liste locale des projets lus par le dépôt du modèle, sur le poste de lecture.
 
-Côté `global/` : la skill passation 4.8, la skill chantier 1.2 et la skill ouverture-projet 2.0 arrivent par le `git pull` du dépôt. `global/CLAUDE.md` gagne la même section « Commandes longues », avant « Secrets et données » : elle se reporte à la main dans `~/.claude/CLAUDE.md` (l'installateur pose le modèle à côté, sous `CLAUDE.vibe-coding.md`, si le fichier existe déjà).
+Côté `global/` : la skill passation 4.8, la skill chantier 1.3 et la skill ouverture-projet 2.0 arrivent par le `git pull` du dépôt. `global/CLAUDE.md` gagne la même section « Commandes longues », avant « Secrets et données » : elle se reporte à la main dans `~/.claude/CLAUDE.md` (l'installateur pose le modèle à côté, sous `CLAUDE.vibe-coding.md`, si le fichier existe déjà).
 
 ## De 4.3 à 4.4
 
