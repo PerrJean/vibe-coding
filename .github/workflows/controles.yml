@@ -49,3 +49,9 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
           "$b" ./outils/tester_crochets.sh "$b"
+
+      # Critères de plage des crochets (second et troisième tour de 0018), même mise en place.
+      - name: Crochets du modèle, plage, bash du système
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
+          "$b" ./outils/tester_crochets_plage.sh "$b"
