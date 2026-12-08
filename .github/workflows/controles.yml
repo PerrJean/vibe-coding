@@ -5,6 +5,8 @@
 # chantiers (registre/0034), ceux du verrou du poste et de lancer_tests.py (registre/0033), puis
 # ./verifier et les crochets du modèle dans un projet jetable, avec le bash du système
 # (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
+# L'entrée bancs, vraie par défaut, saute ./verifier et les crochets du modèle quand
+# verifier-depot.yml voit qu'aucun de leurs chemins n'a changé (registre/0038).
 name: controles
 
 on:
@@ -13,6 +15,10 @@ on:
       os:
         required: true
         type: string
+      bancs:
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -56,6 +62,7 @@ jobs:
 
       # T1 (registre/0033) : durée du banc sous 30 s ; au-delà, un avertissement, pas un échec.
       - name: ./verifier du modèle, bash du système
+        if: inputs.bancs
         run: |
           if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
           debut=$(date +%s)
@@ -69,6 +76,7 @@ jobs:
       # Crochets du modèle (pre-push, pre-commit, pre-merge-commit) joués par git dans un projet
       # jetable, avec un dépôt distant nu local et de faux node et gh.
       - name: Crochets du modèle, bash du système
+        if: inputs.bancs
         run: |
           if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
           "$b" ./outils/tester_crochets.sh "$b"
@@ -76,6 +84,7 @@ jobs:
       # K3 (registre/0033) : --critere C5 ne joue que la mise en place commune et C5. Tout autre
       # titre « == » que la mise en place, le retrait du défaut ancien, C5 et le résultat : échec.
       - name: Crochets du modèle, critère C5 seul
+        if: inputs.bancs
         run: |
           if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
           sortie="$RUNNER_TEMP/critere-c5.txt"
@@ -90,6 +99,7 @@ jobs:
 
       # Critères de plage des crochets (second et troisième tour de 0018), même mise en place.
       - name: Crochets du modèle, plage, bash du système
+        if: inputs.bancs
         run: |
           if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
           "$b" ./outils/tester_crochets_plage.sh "$b"

@@ -1,31 +1,77 @@
 # La CI qui décide de la fusion (CLAUDE.md, « Envoi ») : Linux seulement, où une machine est
 # toujours libre.
-# - linux : les contrôles de controles.yml sous Ubuntu.
+# - chemins : dit, d'après les fichiers changés, quels groupes de contrôles jouer
+#   (outils/chemins_ci.py, registre/0038).
+# - linux : les contrôles de controles.yml sous Ubuntu ; ./verifier et les crochets du modèle
+#   seulement si le groupe bancs joue.
 # - bash32 : les bancs de ./verifier et des crochets du modèle sous bash 3.2, le bash de macOS,
 #   dans un conteneur Linux, avant fusion (troisième revue de 0018). Les outils (grep, sed, awk)
 #   y restent ceux de GNU ; ceux de macOS sont couverts par verifier-macos.yml, indicatif.
+#   Seulement si le groupe bancs joue.
 # - ecrans : les essais de l'outil de mesure de construire-ecran, Playwright compris (registre/0024).
+#   Seulement si le groupe ecrans joue.
 # - versions : les tests du contrôle des versions des skills, puis le contrôle lui-même, sur
-#   l'historique complet (registre/0025).
+#   l'historique complet (registre/0025) ; les tests du filtre de chemins.
 # Les tests du verrou du poste et de lancer_tests.py tournent dans controles.yml (registre/0033).
+# Jouent toujours : la garde, l'installateur, les tests Python, versions. Se filtrent : les bancs
+# (modele/, .githooks/, bancs de outils/) et les écrans (global/skills/construire-ecran/).
+# Base comparée : sur une branche, tout son diff depuis main ; sur main, l'avant et l'après de
+# l'envoi ; en pull_request, depuis la base commune. Tout joue si .github/ ou le filtre change,
+# chaque nuit, à la main sans base, et quand la base est introuvable ; une sortie vide joue.
+# Un job sauté compte comme réussi.
 name: verifier-depot
 
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "30 3 * * *"
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Vide : tout joue. Un commit : seuls les jobs dont les chemins ont changé depuis lui."
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
+  # Les valeurs de GitHub passent par env:, jamais dans le texte du script (injection).
+  chemins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      bancs: ${{ steps.filtre.outputs.bancs }}
+      ecrans: ${{ steps.filtre.outputs.ecrans }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Groupes de contrôles à jouer
+        id: filtre
+        env:
+          PYTHONIOENCODING: utf-8
+          EVENEMENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          AVANT: ${{ github.event.before }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || inputs.base }}
+        run: |
+          python3 outils/chemins_ci.py --evenement "$EVENEMENT" --ref "$REF" \
+            --avant "$AVANT" --base "$BASE" >> "$GITHUB_OUTPUT"
+
   linux:
+    needs: chemins
     uses: ./.github/workflows/controles.yml
     with:
       os: ubuntu-latest
+      bancs: ${{ needs.chemins.outputs.bancs != 'false' }}
 
   # CI passée au conteneur (-e CI) : les bancs ne prennent pas de place du verrou du poste.
   bash32:
+    needs: chemins
+    if: needs.chemins.outputs.bancs != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -39,6 +85,8 @@ jobs:
             bash ./outils/tester_crochets_plage.sh bash'
 
   ecrans:
+    needs: chemins
+    if: needs.chemins.outputs.ecrans != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -67,3 +115,6 @@ jobs:
         run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_controler_versions_skills.py
       - name: Versions des skills
         run: PYTHONIOENCODING=utf-8 python3 outils/controler_versions_skills.py
+      # Dépôts git jetables : les tests fixent eux-mêmes l'auteur et le validateur.
+      - name: Tests du filtre de chemins
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_chemins_ci.py
