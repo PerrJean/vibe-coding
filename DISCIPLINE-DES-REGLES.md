@@ -1,0 +1,54 @@
+# Discipline des règles
+
+*Pour qui : qui propose, modifie ou retire une règle de `modele/`, de `global/` ou du `CLAUDE.md` de ce dépôt. Avant : l'échec que la règle doit éviter.*
+
+Chaque règle de plus affaiblit l'attention portée aux autres. Une règle n'existe donc que pour
+éviter un échec documenté, et sort quand elle ne sert plus ou quand elle nuit. Décidé dans
+registre/0032.
+
+## Entrer
+
+Une règle n'entre qu'avec ces cinq réponses, écrites dans sa fiche :
+
+1. **L'échec évité.** Vécu : la fiche ou l'incident. Externe : le lien. Sans échec, elle
+   n'entre que comme hypothèse.
+2. **Pourquoi pas plus léger**, dans cet ordre : un script ou un réglage qui l'applique seul ;
+   sinon une simplification qui rend l'échec impossible ; sinon seulement, une règle écrite.
+3. **Pour qui, dans quel contexte** : débutant, avancé, sessions parallèles ou sans
+   surveillance. Le contexte décide du lieu : socle toujours chargé, fichier lu à la demande,
+   skill.
+4. **Un seul endroit.** Chercher la règle proche dans l'inventaire (registre/0032) et la
+   compléter plutôt que d'en écrire une seconde. Une skill renvoie à un `CLAUDE.md`, elle ne le
+   répète pas.
+5. **La forme** : à l'impératif, en consigne positive quand c'est possible (« fais X » plutôt
+   que « ne fais pas Y »).
+
+Budget : 400 mots au plus pour `global/CLAUDE.md` et pour `modele/CLAUDE.md`. Une règle qui
+entre au-delà en fait sortir une autre.
+
+## Monter : hypothèse, règle de projet, règle commune
+
+- **Hypothèse** : une pratique sans échec vécu, ou née d'un échec externe. Un échec externe
+  n'est jamais une règle directe : il se vérifie d'abord sur un petit cas.
+- **Règle d'un projet** : après un essai mesuré dans un projet (registre/0023).
+- **Règle commune** (`modele/`, `global/`) : après avoir marché dans deux projets, mesure
+  relevée dans chacun.
+
+Les projets ne gardent pas de règle de méthode à eux : ils remontent le constat ici, où l'on
+voit l'ensemble des documents et leurs doublons.
+
+## Sortir
+
+- **Jamais déclenchée en six mois** : la situation qu'elle vise ne s'est présentée dans aucun
+  journal, passation, fiche ou refus de script. Elle sort, ou repasse en hypothèse.
+- **Nuisible** : citée comme cause d'un échec au registre des échecs (blocage, temps perdu,
+  contradiction avec une autre règle). Elle se revoit ou sort à la révision suivante, sans
+  attendre six mois.
+- **Remplacée** par un script ou un réglage : la phrase sort du `CLAUDE.md` le jour où le
+  script la tient.
+- Les garde-fous de l'irréversible ou du public (rien de personnel, licences, `--no-verify`,
+  envoi, secrets) ne sortent pas faute de déclenchement : ils sortent seulement quand un script
+  les tient, ou par décision de l'auteur.
+
+Chaque entrée, changement de niveau et sortie se décide dans une fiche, et se relève à la
+révision mensuelle.

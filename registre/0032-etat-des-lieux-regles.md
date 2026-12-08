@@ -146,7 +146,10 @@ la sortie brute en donne une par groupe.
 ## Reste
 
 - 2026-12-08, fait : phase 2, réponses dans « Tranché ».
-- Phase 3 : la discipline d'entrée et de sortie, sortie pour nuisance comprise.
+- 2026-12-08, fait : phase 3, `DISCIPLINE-DES-REGLES.md` à la racine, renvoyé par une ligne du
+  `CLAUDE.md` du dépôt (« Contenu ») et ajouté à la phrase de licence des textes du README. À la
+  racine plutôt que dans le registre, qui ne range que des fiches numérotées, ou dans `guide/`,
+  qui ne renvoie pas au registre.
 - Phase 4 : le registre des échecs, dont les échecs causés par une règle.
 - Phase 5 : la révision mensuelle.
 - Ensuite, une fiche par lot de mise en œuvre, chacune avec son accord : dédoublonnage et
