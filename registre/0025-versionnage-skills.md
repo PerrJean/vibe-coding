@@ -62,8 +62,10 @@ Critères d'acceptation :
 1. **Forme** : dans chaque `global/skills/*/SKILL.md` de la tête, la première ligne non vide après
    le premier titre `# ` est `Version X.Y` (entiers), seule sur sa ligne. Sinon : refus, skill nommée.
 2. **Montée** : une skill dont un fichier quelconque de son dossier diffère entre base et tête, et
-   qui existe à la tête, porte une version strictement supérieure à celle de la base (comparaison
-   (X, Y)). Skill nouvelle, ou sans ligne `Version` à la base : toute version de forme valide.
+   qui existe à la tête, porte une version montée d'un pas depuis la base : mineure, X.Y vers
+   X.(Y+1), ou majeure, X.Y vers (X+1).0 ; la sortie dit « mineure » ou « majeure ». Tout autre
+   numéro (inchangé, en baisse, saut de plus d'un pas) est refusé. Skill nouvelle, ou sans ligne
+   `Version` à la base : toute version de forme valide.
    Skill supprimée : ignorée. Refus : « `<skill>` modifiée, version X.Y inchangée », avec la règle
    d'incrément (mineure : ajout, précision, correction ; majeure : une session ou un projet doit
    faire autrement, par exemple une étape retirée ou renumérotée, un fichier produit au format
@@ -92,3 +94,5 @@ Critères d'acceptation :
 - 2026-12-08, l'auteur du dépôt : pas de version figée par projet (point 4 écarté) : un poste n'a
   qu'une version de chaque skill, la ligne `Version` et le CHANGELOG disent ce qui a changé.
 - 2026-12-08, l'auteur du dépôt : tout le dossier d'une skill compte, `evals/` compris.
+- 2026-12-08, l'auteur du dépôt, spec validée : « il faut distinguer évolution majeure et
+  mineure ». Le contrôle n'accepte qu'un pas mineur ou un pas majeur, et dit lequel (critère 2).
