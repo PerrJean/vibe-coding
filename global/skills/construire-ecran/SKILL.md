@@ -24,7 +24,7 @@ Remplie par l'essai du 2026-12-07 (registre/0022 du dépôt vibe-coding).
 - **Prérequis** : Node 24 ; Playwright et ses navigateurs dans le projet, sinon le navigateur intégré ; l'app servie
   sur données fictives ; `ecrans.json` complet.
 - **Coût** : 1,5 s par mesure ; jusqu'à 42 s la première, à froid. Avec la skill, +56 % de temps.
-- **Preuves** : 35 tests (`evals/`), dont 4 pour F15 à F20, que n'a encore essayées aucun projet (registre/0024) ;
+- **Preuves** : 38 tests (`evals/`), dont 7 pour F15 à F20, que n'a encore essayées aucun projet (registre/0024) ;
   5 erreurs de l'outil trouvées par l'essai, corrigées. Cas « ajouter une carte »
   joué avec et sans la skill : 5/5 contre 4/5 (sans elle, ni plancher ni hauteur utile).
 
@@ -87,6 +87,7 @@ Dans le navigateur intégré, avec l'accord de l'utilisateur sur le site local :
 fictives, fenêtre réglée à celle de `--plancher` ; exécuter dans la page `<skill>/outils/releve.js` puis
 `releverEcran(<reperes>)` ; écrire le résultat dans `<scratchpad>/releve.json` ;
 `node <skill>/outils/budget.mjs --releve <scratchpad>/releve.json --ecran <nom> [--etat <nom>] [--avant …]`.
+Recharger ensuite la page : les contrôles F15 à F20 y ont posé le focus et changé des états un instant.
 
 ## 5. Ce que l'outil mesure, ce qui reste à l'œil
 

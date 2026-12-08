@@ -46,9 +46,9 @@ Vérification « script » : `outils/budget.mjs` ; « œil » : la session, puis
 | F14 | Jamais de hauteur en `vh` pour remplir l'écran | Téléphone | Avis, fondé sur la spécification CSS [17] et la documentation de Chrome [16] | Déconseillé | Script : `height`, `min-height`, `max-height` en `vh` dans les styles lisibles |
 | F15 | Le texte agrandi à 200 % ne se coupe pas et n'ajoute pas de défilement horizontal | Tous | Norme (WCAG 2.2, 1.4.4, AA) [33] | Interdit | Script : chaque taille de texte doublée, hauteur de ligne en px comprise ; éléments qui débordent ou rognent leur texte, défilement horizontal ajouté |
 | F16 | Chaque élément actif montre son focus | Tous | Norme (WCAG 2.2, 2.4.7, AA) [34] | Interdit | Script : focus posé par script, apparence comparée au repos ; sans `:focus-visible` déclenché, « non mesuré », à essayer au clavier |
-| F17 | Les états appuyé, désactivé et choisi se distinguent du repos | Tous | Avis [35] | Repère | Script : désactivé et choisi comparés au même élément remis au repos ; appuyé : une règle `:active` lisible qui le vise |
+| F17 | Les états appuyé, désactivé et choisi se distinguent du repos | Tous | Avis [35] | Repère | Script : désactivé et case choisie comparés au même élément remis au repos ; choisi par ARIA comparé à ses voisins ; appuyé : une règle `:active` lisible qui le vise |
 | F18 | Pas de surbrillance du navigateur au toucher ; un état appuyé (F17) à la place | Téléphone | Observation : recette du projet A (registre/0024 du dépôt) ; propriété décrite par [36] | Déconseillé | Script : `-webkit-tap-highlight-color` non transparente sur un élément actif |
-| F19 | Rien ne s'anime au chargement ; ce qui bouge respecte « moins d'animations » (`prefers-reduced-motion`) | Tous | Norme AAA (WCAG 2.2, 2.3.3) [37] ; Avis pour le chargement [38] | Déconseillé | Script : animations en cours à la mesure ; mouvement sans règle `prefers-reduced-motion` lisible |
+| F19 | Rien ne s'anime au chargement ; ce qui bouge respecte « moins d'animations » (`prefers-reduced-motion`) | Tous | Norme AAA (WCAG 2.2, 2.3.3) [37] ; Avis pour le chargement [38] | Déconseillé | Script : animations (images clés CSS ou script) déclarées à l'ouverture ; animations sans règle `prefers-reduced-motion` lisible |
 | F20 | Une page qui occupe tout l'écran (`viewport-fit=cover`) tient compte des zones sûres | Téléphone | Avis [39] | Déconseillé | Script : `viewport-fit=cover` sans `env(safe-area-inset-*)` dans les styles lisibles |
 
 ## Ce que les règles ne disent pas
@@ -60,7 +60,12 @@ Vérification « script » : `outils/budget.mjs` ; « œil » : la session, puis
   Le doublement touche les tailles de texte, pas les requêtes de média en `em` : un zoom du navigateur peut faire plus.
 - F16 et F17 comparent l'élément, ses pseudo-éléments, ses premiers enfants, son voisin suivant et son parent : un
   état montré ailleurs passe pour absent. L'état appuyé ne se déclenche pas par script : seule une règle `:active` se
-  lit, et le dessin natif d'un bouton du navigateur n'est pas vu.
+  lit, et le dessin natif d'un bouton du navigateur n'est pas vu. F16 mesure les 200 premiers éléments actifs.
+- Le focus posé par script déclenche les gestionnaires de l'app (validation à la sortie d'un champ, liste qui
+  s'ouvre) : dans le navigateur intégré, recharger la page après le relevé. Après un clic, Chromium ne déclenche pas
+  `:focus-visible` par script : dans un état atteint par des clics, le focus est souvent « non mesuré ».
+- F19 ne compte pas les transitions, et ne voit pas une réduction des animations faite dans un script chargé à part
+  (bibliothèque d'animation) : la raison du déconseillé gardé le dit.
 - L'état « chargement » d'un composant (bouton qui envoie, liste qui se recharge) reste à l'œil : `etats.md`.
 
 ## Sources

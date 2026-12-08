@@ -191,7 +191,7 @@ test('contrôles F15 à F20 (registre/0024) : un constat par défaut, statut du 
     focus: { total: 4, sans: ['button.sans-focus « Sans focus »'], nonMesures: 0 },
     etatsComposants: { desactivesSans: ['button.plat « Éteint plat »'], choisisSans: ['button.choisi-sans « Choisi sans »'], appuyesSans: ['button.sans-appui « Sans appui »'] },
     toucher: { avec: ['button.gris « Gris »'], couleur: 'rgba(0, 0, 0, 0.3)' },
-    animations: { auChargement: ['div.tourne (tourner)'], mouvement: 1, reduit: false },
+    animations: { animees: ['div.tourne (tourner)'], reduit: false },
     zonesSures: { cover: true, inset: false },
   };
   const a = analyser(releve([bloc('carte', 0, 300)], { controles }));
@@ -201,16 +201,31 @@ test('contrôles F15 à F20 (registre/0024) : un constat par défaut, statut du 
     'déconseillé F19 animation au chargement', 'déconseillé F19 moins d\'animations', 'déconseillé F20 zones sûres',
   ]);
   assert.ok(!cles(a, { profil: 'bureau' }).some((c) => / F(18|20) /.test(c)));
-  const reduit = analyser(releve([bloc('carte', 0, 300)], { controles: { animations: { auChargement: [], mouvement: 3, reduit: true }, zonesSures: { cover: true, inset: true } } }));
-  assert.deepEqual(cles(reduit, { profil: 'telephone' }), []);
+  assert.deepEqual(cles(a, { profil: 'telephone', ouverture: false }).filter((k) => / F19 /.test(k)), ['déconseillé F19 moins d\'animations']);
+});
+
+test('contrôles : leurs pendants corrects ne donnent aucun constat (erreurs trouvées par la revue)', () => {
+  const correct = {
+    texte200: { defilement: 0, coupes: [] }, focus: { total: 3, mesures: 3, sans: [], nonMesures: 0 },
+    etatsComposants: { desactivesSans: [], choisisSans: [], appuyesSans: [] }, toucher: { avec: [], couleur: '' },
+    animations: { animees: [], reduit: false }, zonesSures: { cover: false, inset: false },
+  };
+  const bilan = constater(analyser(releve([bloc('carte', 0, 300)], { controles: correct })), { profil: 'telephone' });
+  assert.deepEqual(bilan.constats, []);
+  assert.deepEqual(bilan.notes.filter((n) => /focus|non mesuré/.test(n)), []);
+  const reduit = { animations: { animees: ['div.tourne (tourner)'], reduit: true }, zonesSures: { cover: true, inset: true } };
+  assert.deepEqual(cles(analyser(releve([bloc('carte', 0, 300)], { controles: reduit })), { profil: 'telephone', ouverture: false }), []);
+  const un = analyser(releve([bloc('carte', 0, 300)], { controles: { texte200: { defilement: 0, coupes: ['p.fixe'] } } }));
+  assert.match(constater(un).constats[0].message, /1 élément qui déborde ou rogne son texte/);
 });
 
 test('contrôles : un contrôle en échec ou un focus non déclenché devient une note, jamais un constat', () => {
-  const a = analyser(releve([bloc('carte', 0, 300)], { controles: { toucher: { erreur: 'illisible' }, focus: { total: 2, sans: [], nonMesures: 2 } } }));
+  const a = analyser(releve([bloc('carte', 0, 300)], { controles: { toucher: { erreur: 'illisible' }, focus: { total: 250, mesures: 200, sans: [], nonMesures: 2 } } }));
   const { constats, notes } = constater(a, { profil: 'telephone' });
   assert.deepEqual(constats, []);
   assert.ok(notes.includes('toucher non mesuré : illisible'));
   assert.ok(notes.some((n) => n.startsWith('focus : 2 éléments non mesurés')));
+  assert.ok(notes.includes('focus : 200 éléments actifs mesurés sur 250 (F16, le reste à l\'œil)'));
 });
 
 test('couche : un état de données se déclare par son adresse (chemin) au lieu de clics', () => {

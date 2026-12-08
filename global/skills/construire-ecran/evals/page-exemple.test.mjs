@@ -153,7 +153,7 @@ test('contrôles F15 à F20 sur page-controles.html : chaque défaut voulu est v
     desactivesSans: ['button.plat « Éteint plat »'], choisisSans: ['button.choisi-sans « Choisi sans »'], appuyesSans: ['button.sans-appui « Sans appui »'],
   });
   assert.deepEqual(c.toucher.avec, ['button.gris « Gris »']);
-  assert.deepEqual(c.animations.auChargement.map((n) => n.split(' ')[0]), ['div.tourne']);
+  assert.deepEqual(c.animations.animees.map((n) => n.split(' ')[0]), ['div.tourne']);
   assert.equal(c.animations.reduit, false);
   assert.deepEqual(c.zonesSures, { cover: true, inset: false });
   const statuts = cles(analyser(r)).filter((k) => / F(1[5-9]|20) /.test(k));
@@ -162,6 +162,19 @@ test('contrôles F15 à F20 sur page-controles.html : chaque défaut voulu est v
     'repère F17 désactivé', 'repère F17 choisi', 'repère F17 appuyé', 'déconseillé F18 surbrillance au toucher',
     'déconseillé F19 animation au chargement', 'déconseillé F19 moins d\'animations', 'déconseillé F20 zones sûres',
   ]);
+});
+
+test('contrôles : prefers-reduced-motion et env(safe-area-inset-*) dans une feuille de style sont vus (?correct)', { skip: sauter }, async () => {
+  const c = (await relever('page-controles.html?correct')).controles;
+  assert.equal(c.animations.reduit, true);
+  assert.deepEqual(c.zonesSures, { cover: true, inset: true });
+});
+
+test('contrôles : page-exemple sans viewport-fit=cover ni animation, aucun constat F19 ni F20', { skip: sauter }, async () => {
+  const c = (await relever('page-exemple.html')).controles;
+  assert.deepEqual(c.zonesSures, { cover: false, inset: false });
+  assert.deepEqual(c.animations.animees, []);
+  assert.equal(c.texte200.erreur, undefined);
 });
 
 test('contrôles : la page est rendue telle qu\'elle était (texte, focus, états)', { skip: sauter }, async () => {

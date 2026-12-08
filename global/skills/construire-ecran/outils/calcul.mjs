@@ -118,26 +118,30 @@ export function constater(a, { regles = REGLES, profil, longueurVariable = false
   if (!a.verdict) notes.push('phrase-verdict non repérée : F1 à l\'œil, ou déclarer data-ecran-verdict');
   for (const d of a.deduits) notes.push(`déduit, à confirmer : ${d}`);
   for (const r of a.rognes ?? []) notes.push(`contenu rogné sans indice : ${r.nom}, ${r.cache} px cachés par un débordement caché (F2, F9 valeurs longues, œil)`);
-  constaterControles(a.controles, ajouter, notes);
+  constaterControles(a.controles, ajouter, notes, ouverture);
   return { constats, notes };
 }
 
-/** Les constats des contrôles F15 à F20 (releve.js, `controles`) ; un contrôle qui a échoué devient une note. */
-function constaterControles(c, ajouter, notes) {
+/** Les constats des contrôles F15 à F20 (releve.js, `controles`) ; un contrôle qui a échoué devient une note. Une
+ *  animation n'est « au chargement » qu'à l'ouverture ; dans un état atteint par des clics, seul « moins d'animations »
+ *  compte. */
+function constaterControles(c, ajouter, notes, ouverture) {
   if (!c) return;
   for (const [nom, v] of Object.entries(c)) if (v?.erreur) notes.push(`${nom} non mesuré : ${v.erreur}`);
   const ok = (v) => v && !v.erreur;
   const { texte200: t, focus: f, etatsComposants: e, toucher: s, animations: m, zonesSures: z } = c;
   if (ok(t) && t.defilement > 0) ajouter('F15', 'défilement horizontal', `texte à 200 % : la page défile de ${t.defilement} px en largeur`);
-  if (ok(t) && t.coupes.length) ajouter('F15', 'texte coupé', `texte à 200 % : ${pluriel(t.coupes.length, 'élément')} qui débordent ou rognent leur texte : ${quelques(t.coupes)}`);
+  const n = ok(t) ? t.coupes.length : 0;
+  if (n) ajouter('F15', 'texte coupé', `texte à 200 % : ${pluriel(n, 'élément')} qui ${n > 1 ? 'débordent ou rognent leur' : 'déborde ou rogne son'} texte : ${quelques(t.coupes)}`);
   if (ok(f) && f.sans.length) ajouter('F16', 'focus invisible', `focus sans changement visible : ${quelques(f.sans)}`);
+  if (ok(f) && f.total > f.mesures) notes.push(`focus : ${f.mesures} éléments actifs mesurés sur ${f.total} (F16, le reste à l'œil)`);
   if (ok(f) && f.nonMesures) notes.push(`focus : ${pluriel(f.nonMesures, 'élément')} non mesuré${f.nonMesures > 1 ? 's' : ''}, :focus-visible non déclenché par le script ; essayer au clavier (F16, œil)`);
   if (ok(e) && e.desactivesSans.length) ajouter('F17', 'désactivé', `désactivé, et pareil qu'actif : ${quelques(e.desactivesSans)}`);
   if (ok(e) && e.choisisSans.length) ajouter('F17', 'choisi', `choisi, et pareil qu'au repos : ${quelques(e.choisisSans)}`);
   if (ok(e) && e.appuyesSans.length) ajouter('F17', 'appuyé', `aucun style :active lisible (état appuyé) : ${quelques(e.appuyesSans)} ; un bouton au dessin natif du navigateur a le sien`);
   if (ok(s) && s.avec.length) ajouter('F18', 'surbrillance au toucher', `surbrillance du navigateur au toucher (${s.couleur}) sur ${quelques(s.avec)} : -webkit-tap-highlight-color: transparent, et un état appuyé à la place (F17)`);
-  if (ok(m) && m.auChargement.length) ajouter('F19', 'animation au chargement', `animation en cours à la mesure : ${quelques(m.auChargement)}`);
-  if (ok(m) && m.mouvement && !m.reduit) ajouter('F19', "moins d'animations", `${pluriel(m.mouvement, 'élément')} en mouvement (animation, transition de position ou de forme) et aucune règle prefers-reduced-motion lisible`);
+  if (ok(m) && ouverture && m.animees.length) ajouter('F19', 'animation au chargement', `animation déclarée à l'ouverture : ${quelques(m.animees)}`);
+  if (ok(m) && m.animees.length && !m.reduit) ajouter('F19', "moins d'animations", `${pluriel(m.animees.length, 'animation')} et aucune règle prefers-reduced-motion lisible (feuilles, scripts en ligne) : ${quelques(m.animees)}`);
   if (ok(z) && z.cover && !z.inset) ajouter('F20', 'zones sûres', "viewport-fit=cover sans env(safe-area-inset-*) dans les styles lisibles : le contenu passe sous l'encoche et la barre de gestes");
 }
 

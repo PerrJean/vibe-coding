@@ -7,7 +7,14 @@
 <!-- Écran fictif pour evals/page-exemple.test.mjs : un défaut voulu par contrôle, à côté de son pendant correct.
      F15 : p.fixe (hauteur fixe) et div.long (sans coupure) ; F16 : .sans-focus ; F17 : .plat (désactivé),
      .choisi-sans (aria-pressed), .sans-appui (pas de :active) ; F18 : .gris ; F19 : .tourne ; F20 : viewport-fit=cover
-     sans zone sûre. -->
+     sans zone sûre. « ?correct » ajoute le pendant correct de F19 (prefers-reduced-motion) et de F20 (env() dans
+     une feuille de style). -->
+<script>
+  if (location.search.includes('correct')) {
+    document.write('<style>@media (prefers-reduced-motion: reduce) { .tourne { animation: none; } }'
+      + ' main { padding-bottom: env(safe-area-inset-bottom); }</style>');
+  }
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font: 16px/20px sans-serif; -webkit-tap-highlight-color: transparent; }
