@@ -74,8 +74,12 @@ Budget par fichier de test : 10 s. Délai d'un fichier : 5 × son budget, 50 s.
    processus, ni `flock` en ligne de commande (absent de Git Bash et de macOS).
 2. Les places vivent dans un dossier du compte, commun à tous les dépôts et à toutes les copies
    d'essai du poste ; une variable d'environnement le remplace, pour les tests.
-3. Une place (Q2), nombre réglé en tête de `./verifier`. Prennent une place : `./verifier`
-   complet et `--fusion`, les bancs de `outils/` lancés en entier. N'en prennent pas : `--rapide`
+3. Une place (Q2). Le nombre de places est un réglage du poste, pas d'un dépôt : il se lit dans
+   un fichier `places` du dossier des places, un entier seul ; absent, 1 ; illisible, 1 et un
+   avertissement. Il s'écrit à la main sur un poste qui en a besoin, après une mesure. Aucun
+   nombre calculé d'après la mémoire ou les processeurs : un seul poste a connu un échec de
+   mémoire (E-25), aucun n'a encore eu besoin d'une autre valeur que 1. Prennent une place :
+   `./verifier` complet et `--fusion`, les bancs de `outils/` lancés en entier. N'en prennent pas : `--rapide`
    et `--plage`, et `./verifier` en CI (variable `CI` posée).
 4. Sans place libre, la commande attend : un message dit qui tient chaque place (dépôt, mode,
    heure de départ) et se répète toutes les 30 s. Au-delà de 30 minutes d'attente (Q2), elle rend
@@ -165,6 +169,9 @@ de crochets (K), sur un projet jetable. Joués en CI par `verifier-depot`.
 - V2. Le premier tué (`kill -9`, `TerminateProcess`) : le second obtient la place en moins
   d'une seconde, sans nettoyage.
 - V3. Avec N = 2 : deux tiennent une place, le troisième attend.
+- V11. Fichier `places` absent : une place. À 2 : deux processus lancés depuis deux dépôts
+  jetables différents tiennent chacun une place, le troisième attend. Contenu illisible : une
+  place et un avertissement qui nomme le fichier.
 - V4. Attente maximale dépassée (horloge injectée) : code « place non obtenue », distinct du
   code d'échec.
 - V5. `--rapide`, `--plage` et la variable `CI` ne prennent aucune place (T).
@@ -226,3 +233,7 @@ Test Flakiness ».
     `--fusion` en local sous le verrou.
 - 2026-12-08, l'auteur du dépôt : spec « Validée ». La question annonçait 19 critères ; le
   compte (`grep -c -E '^- [VTKR][0-9]+\.'`) en donne 16 : V1 à V10, T1, K1 à K4, R1.
+- 2026-12-08, l'auteur du dépôt, sur la capacité des postes : « Oui, inscris-le ». Le nombre de
+  places, commun au poste, ne se règle plus en tête de `./verifier` de chaque projet (deux
+  projets pourraient en déclarer deux différents pour les mêmes places) : il se lit dans le
+  dossier des places, 1 par défaut, modifiable à la main. Point 1.3 et critère V11.
