@@ -2,10 +2,11 @@
 """Verrou du poste : une suite lourde à la fois, pour tous les dépôts du poste.
 
 Prend une place dans le dossier des places du compte (verrou du système sur place-<i>.verrou),
-lance la commande, rend la place. Le système relâche la place si le processus meurt.
-La place suit la commande : sous Linux et macOS, le processus est remplacé par la commande (exec),
-qui tient le verrou et le rend en mourant ; sous Windows, la commande tourne dans un job object
-que le système ferme à la mort du lanceur, ce qui l'arrête avec ses descendants.
+lance la commande, rend la place. Le système relâche le verrou à la mort de qui le tient.
+Sous Linux et macOS, le processus est remplacé par la commande (exec) : la place est tenue par la
+commande et par ses descendants qui héritent du descripteur ; elle se libère quand le dernier meurt.
+Sous Windows, le lanceur entre dans un job object avant de lancer la commande, qui y naît avec ses
+descendants ; à la mort du lanceur, le système ferme le job, les tue, et relâche la place.
 Nombre de places : fichier « places » du dossier (un entier ; absent : 1).
 Dossier : variable VIBE_PLACES, sinon ~/.config/vibe-coding/places.
 
@@ -19,6 +20,7 @@ import signal
 import subprocess
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 try:
@@ -127,8 +129,14 @@ def _chemin(dossier, numero, extension):
     return Path(dossier) / ("place-%d.%s" % (numero, extension))
 
 
+def _assainir(texte):
+    """Chaque caractère de contrôle (catégorie Unicode C*, tabulation comprise) devient « ? »."""
+    return "".join("?" if unicodedata.category(c).startswith("C") else c for c in texte)
+
+
 def _ecrire_qui(dossier, numero, depot, mode, sortie):
-    ligne = SEPARATEUR_QUI.join((depot, mode, time.strftime("%H:%M:%S"), str(os.getpid())))
+    ligne = SEPARATEUR_QUI.join((_assainir(depot), _assainir(mode), time.strftime("%H:%M:%S"),
+                                 str(os.getpid())))
     try:
         with open(_chemin(dossier, numero, "qui"), "w", encoding="utf-8") as f:
             f.write(ligne + "\n")
@@ -195,15 +203,30 @@ def prendre_place(dossier, depot, mode, *, horloge=time.monotonic, dormir=time.s
     return Place(numero, total, descripteurs[numero])
 
 
-def _depot_par_defaut():
-    """Nom du dossier racine du dépôt git courant, à défaut du répertoire courant."""
+def _sortie_git(*arguments):
+    """Ligne unique d'une commande git réussie ; None sans git, hors dépôt ou si git, trop
+    ancien, renvoie l'option inconnue telle quelle (deux lignes)."""
     try:
-        resultat = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
-                                  text=True, encoding="utf-8", errors="replace")
+        resultat = subprocess.run(["git"] + list(arguments), capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace")
     except OSError:
-        resultat = None
-    if resultat is not None and resultat.returncode == 0 and resultat.stdout.strip():
-        return Path(resultat.stdout.strip()).name
+        return None
+    lignes = resultat.stdout.splitlines()
+    if resultat.returncode != 0 or len(lignes) != 1 or not lignes[0].strip():
+        return None
+    return lignes[0].strip()
+
+
+def _depot_par_defaut():
+    """Nom du dépôt principal (un worktree est nommé par lui), à défaut du dossier racine du
+    dépôt, à défaut du répertoire courant."""
+    commun = _sortie_git("rev-parse", "--path-format=absolute", "--git-common-dir")
+    if commun is not None and os.path.isabs(commun):
+        chemin = Path(commun)
+        return chemin.parent.name if chemin.name == ".git" else chemin.name  # sinon : dépôt nu
+    racine = _sortie_git("rev-parse", "--show-toplevel")
+    if racine is not None:
+        return Path(racine).name
     return Path.cwd().name
 
 
@@ -275,12 +298,13 @@ def _structure_limites():
     return LimitesEtendues
 
 
-def _job_tueur(pid):
-    """Windows : met le processus dans un job object qui tue ses membres quand sa poignée se ferme.
+def _entrer_dans_un_job():
+    """Windows : met le lanceur dans un job object qui tue ses membres quand sa poignée se ferme.
 
-    Le lanceur garde la poignée ; tué, le système la ferme et arrête la commande et ses
-    descendants : une place libre veut dire qu'aucune suite ne tourne. Rend (noyau, job) ;
-    OSError si la création ou l'assignation échoue."""
+    Appelé avant de lancer la commande : elle et ses descendants naissent dans le job, sans
+    fenêtre où ils lui échapperaient. La poignée n'est jamais fermée ici (la fermer tuerait le
+    lanceur) : le système la ferme à la sortie ou à la mort du lanceur, et tue ce qui reste.
+    Une place libre veut ainsi dire qu'aucune suite ne tourne. OSError en cas d'échec."""
     import ctypes
     from ctypes import wintypes
     noyau = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -288,70 +312,51 @@ def _job_tueur(pid):
     noyau.CreateJobObjectW.argtypes = (wintypes.LPVOID, wintypes.LPCWSTR)
     noyau.SetInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID,
                                               wintypes.DWORD)
-    noyau.OpenProcess.restype = wintypes.HANDLE
-    noyau.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    noyau.GetCurrentProcess.restype = wintypes.HANDLE
     noyau.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
     noyau.CloseHandle.argtypes = (wintypes.HANDLE,)
 
     job = noyau.CreateJobObjectW(None, None)
     if not job:
         raise ctypes.WinError(ctypes.get_last_error())
-    processus = None
-    try:
-        limites = _structure_limites()()
-        limites.BasicLimitInformation.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-        if not noyau.SetInformationJobObject(job, 9,  # JobObjectExtendedLimitInformation
-                                             ctypes.byref(limites), ctypes.sizeof(limites)):
-            raise ctypes.WinError(ctypes.get_last_error())
-        processus = noyau.OpenProcess(0x0101, False, pid)  # PROCESS_SET_QUOTA | PROCESS_TERMINATE
-        if not processus or not noyau.AssignProcessToJobObject(job, processus):
-            raise ctypes.WinError(ctypes.get_last_error())
-    except OSError:
-        noyau.CloseHandle(job)
-        raise
-    finally:
-        if processus:
-            noyau.CloseHandle(processus)
-    return noyau, job
-
-
-def _attendre(processus):
-    """Attend la fin de la commande ; Ctrl+C (reçu aussi par elle) : attend encore, puis 130."""
-    interrompu = False
-    while True:
-        try:
-            code = processus.wait()
-            break
-        except KeyboardInterrupt:
-            interrompu = True
-    if interrompu:
-        _ecrire(sys.stderr, PREFIXE + "interrompu")
-        return CODE_INTERRUPTION
-    return code
+    limites = _structure_limites()()
+    limites.BasicLimitInformation.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    if not (noyau.SetInformationJobObject(job, 9,  # JobObjectExtendedLimitInformation
+                                          ctypes.byref(limites), ctypes.sizeof(limites))
+            and noyau.AssignProcessToJobObject(job, noyau.GetCurrentProcess())):
+        erreur = ctypes.WinError(ctypes.get_last_error())
+        noyau.CloseHandle(job)  # job encore vide : sa fermeture ne tue personne
+        raise erreur
 
 
 def _lancer_sous_job(place, commande):
-    """Windows : lance la commande dans un job tueur, attend sa fin, ferme le job, rend la place."""
+    """Windows : entre dans le job, lance la commande, attend sa fin, rend la place.
+
+    Ctrl+C, reçu aussi par la commande, est noté sans interrompre l'attente : « interrompu »
+    et la place rendue ne viennent qu'après la fin de la commande."""
+    interruptions = []
+    try:
+        ancien = signal.signal(signal.SIGINT, lambda *_: interruptions.append(True))
+    except ValueError:  # hors du fil principal : Ctrl+C garde son effet par défaut
+        ancien = None
     try:
         try:
-            processus = subprocess.Popen(commande)
+            _entrer_dans_un_job()
+        except OSError as erreur:
+            _ecrire(sys.stderr, PREFIXE + "job object indisponible (%s) : la commande ne "
+                    "s'arrêtera pas avec ce lanceur" % erreur)
+        try:
+            code = subprocess.call(commande)
         except OSError as erreur:
             return _commande_impossible(erreur)
-        job = None
-        try:
-            job = _job_tueur(processus.pid)
-        except OSError as erreur:
-            if processus.poll() is None:  # une commande déjà finie n'a pas besoin du job
-                _ecrire(sys.stderr, PREFIXE + "job object indisponible (%s) : la commande ne "
-                        "s'arrêtera pas avec ce lanceur" % erreur)
-        try:
-            return _attendre(processus)
-        finally:
-            if job is not None:
-                noyau, poignee = job
-                noyau.CloseHandle(poignee)  # arrête aussi les descendants restés en vie
     finally:
         place.rendre()
+        if ancien is not None:
+            signal.signal(signal.SIGINT, ancien)
+    if interruptions:
+        _ecrire(sys.stderr, PREFIXE + "interrompu")
+        return CODE_INTERRUPTION
+    return code
 
 
 def main(argv=None, *, environ=None, horloge=time.monotonic, dormir=time.sleep):
@@ -359,12 +364,16 @@ def main(argv=None, *, environ=None, horloge=time.monotonic, dormir=time.sleep):
     argv = sys.argv[1:] if argv is None else list(argv)
     arguments, commande = _lire_arguments(argv)
     depot = arguments.depot or _depot_par_defaut()
+    dossier = dossier_places(environ)
     try:
         try:
-            place = prendre_place(dossier_places(environ), depot, arguments.mode,
-                                  horloge=horloge, dormir=dormir)
+            place = prendre_place(dossier, depot, arguments.mode, horloge=horloge, dormir=dormir)
         except PlaceNonObtenue:
             _ecrire(sys.stderr, PREFIXE + "place non obtenue après %d min" % (ATTENTE_MAX // 60))
+            return CODE_PLACE_NON_OBTENUE
+        except OSError as erreur:
+            _ecrire(sys.stderr, PREFIXE + "place non obtenue, dossier des places inutilisable : "
+                    "%s (%s)" % (dossier, erreur))
             return CODE_PLACE_NON_OBTENUE
         _ecrire(sys.stderr, PREFIXE + "place %d/%d obtenue" % (place.numero, place.total))
         if fcntl is not None:
