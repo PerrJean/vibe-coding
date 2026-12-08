@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Audit qualité d'un dépôt
 
+Version 1.0
+
 But : dire, chiffres à l'appui, si le code est gonflé ou mal conçu. Des faits mesurés, pas une opinion.
 
 ## Règles
