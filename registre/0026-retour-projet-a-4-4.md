@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `arbitrage` | `guide` | `ouvert` | 20 | | `claude-opus-5-5` |
+| `arbitrage` | `guide` | `en cours` | 20 | | `claude-opus-5-5` |
 
 Reçu le 2026-12-07 du projet A, après sa migration de 4.3 à 4.4 et le branchement de
 `construire-ecran` (sa fiche 0048). Cette fiche range chaque point : renvoi vers une fiche
@@ -39,6 +39,28 @@ point.
 | construire-ecran 3 : une surcharge exige une fiche, la grille de charte du projet n'en a pas | 0022 | Au « Reste » de 0022 |
 | construire-ecran 4 : deux mesures quand le projet a son propre outil | 0022 | Au « Reste » de 0022 : dire laquelle fait foi |
 
+## Reste
+
+- Difficulté 2, après la fusion de 0018 : `./verifier` du modèle tient Python pour présent
+  seulement si `$PY --version` répond, pas sur le seul `command -v`. Échec : au projet A, l'alias
+  du Microsoft Store répondait à `command -v`, et les contrôles Python se taisaient. Ligne de
+  migration et CHANGELOG avec le correctif.
+- Difficulté 3, candidat pour la tour de contrôle des règles : dans `modele/CLAUDE.md`, jamais de
+  tube sur la sortie d'un commit, d'une fusion ou d'un envoi, et aucune commande qui attend une
+  entrée au clavier. Échec : au projet A, un refus de crochet masqué par un tube, et une commande
+  restée bloquée sur une entrée. La skill chantier 1.2 porte déjà l'interdit du tube ; une session
+  hors de cette skill ne le voit pas.
+- Difficulté 5, candidat pour la tour de contrôle des règles : un sujet de `modele/SUJETS.md`,
+  « données réelles jamais lues par l'agent, tests sur données fictives seulement ». Échec : le
+  projet A n'a trouvé aucun projet de référence où l'agent ne lit jamais le réel, et a dû poser
+  cette frontière seul.
+- Difficulté 4 : attend l'essai Ak (0028), puis 0018 Aa et Ab.
+- 2026-12-08, fait : écart 2, guide partie C (la variable `CI` pour un test lancé par un autre
+  outil que `./verifier`) ; difficulté 6, guide partie D ; difficulté 7, `guide/migration.md`
+  (marche à suivre, section 4.3 → 4.4) et `guide/outillage.md` (mise à jour) ; difficulté 8,
+  `guide/outillage.md` (installation) ; écart 3 au Reste de 0017, écart 2 à celui de 0019,
+  construire-ecran 1 à 4 à celui de 0022.
+
 ## Tranché
 
 - 2026-12-07, l'auteur du dépôt : le retour s'inscrit dans une fiche de tri, rien n'est appliqué
@@ -46,3 +68,12 @@ point.
 - 2026-12-07, l'auteur du dépôt, écart 1 : « contient ». Une branche de réparation est une
   branche dont le nom contient `reparation`, une branche de chantier une branche dont le nom
   contient `chantier`, avec ou sans préfixe `claude/`. Appliqué dans 0018 (a).
+- 2026-12-08, l'auteur du dépôt, au questionnaire des points restants : « Tout recommandé ».
+  - Écart 2 : le guide, partie C, nomme la variable `CI` comme seconde voie, pour un test lancé
+    par un autre outil que `./verifier` ; `tests/pixels.txt` reste la voie des tests qu'il lance.
+  - Écart 3 : au Reste de 0017, comparé au contrôle du modèle à la mesure de 0017. Écart 4 :
+    rien. Difficulté 1 : déjà faite. Difficulté 4 : attend l'essai Ak (0028).
+  - Difficulté 2 : acceptée, appliquée au modèle après la fusion de 0018.
+  - Difficultés 3 et 5 : acceptées comme candidats, tranchés par la tour de contrôle des règles.
+  - Difficultés 6, 7 et 8 : une ligne au guide chacune.
+  - construire-ecran 1 à 4 : au Reste de 0022, tranchés quand 0022 reprend.

@@ -45,6 +45,10 @@ ceux qu'il fournit lui-même.
 - 2026-12-07, fait au modèle : `PASSATION.md merge=union` dans `.gitattributes`, avec un
   exemple commenté ; `./verifier` échoue sur un titre en double sous le même parent, hors
   blocs de code, dans tout fichier en union.
+- Écart 3 du retour du projet A (0026) : le projet nomme ses fichiers en union et contrôle aussi
+  la ligne « Prochain sujet dû ». À la mesure, comparer son contrôle à celui du modèle (titres en
+  double dans tout fichier que `.gitattributes` met en union) : un doublon que l'un attrape et
+  l'autre non décide lequel garder.
 
 ## Tranché
 
