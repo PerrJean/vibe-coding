@@ -1,0 +1,15 @@
+{
+  "projets": {
+    "A": {
+      "dossier": "~/<projet>",
+      "branche": "main",
+      "fichiers": {
+        "journal": ["JOURNAL_METHODE.md"],
+        "registre": ["registre/"],
+        "passation": ["PASSATION.md"],
+        "idees": ["IDEES.md"]
+      },
+      "dernier_commit": ""
+    }
+  }
+}

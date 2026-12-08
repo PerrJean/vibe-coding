@@ -46,6 +46,15 @@ Au projet A, jusqu'à la migration qui apporte 0018 :
 - Le résultat revient ici, puis à registre/0018 : s'il est bon, la partie (a) de 0018 l'étend au
   modèle (envoi de la principale compris) avant sa clôture.
 
+## Fait
+
+- 2026-12-08, projet A : essai en place (sa fiche 0047, « Essai d'Ak ») ; la principale est
+  poussée, l'envoi a pris 10 s en vérification rapide seule ; les deux CI de la principale qui
+  ont suivi sont vertes. Les mesures de « À tester » viennent à sa prochaine passation de vague.
+- Constat du même jour, projet A : le commit qui met l'essai en place a pris 109 s, au-delà du
+  plafond de 60 s, à cause des mêmes auto-tests lents du vérifieur, joués par `pre-commit`. Même
+  défaut que le constat de cette fiche ; correctif dans registre/0018, partie (b), point 5.
+
 ## Tranché
 
 - 2026-12-08, l'auteur du dépôt, à la question « comment le projet A pousse-t-il main en
