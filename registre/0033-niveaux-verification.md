@@ -279,8 +279,12 @@ Après la fusion de 0018 (a) (656a8d4), le 2026-12-08 : points 1.3, 2, 3, 5, 6 e
   PASSE. Le banc de V5 en conflit a demandé trois envois : crochets du projet jetable, puis
   identité de git absente en CI.
 - Coût à ce jour, sous-agents au harnais (`subagent_tokens`, phases du verrou comprises) : tests
-  507 136, code 523 586, revue 353 631, bancs et doc 352 186 ; total 1 736 539, avant le tour 2
-  de la revue finale. `cout_reel` se relève à la clôture par `outils/cout_chantier.py`.
+  507 136, code 700 332 (corrections de la revue finale comprises), revue 377 344, bancs et doc
+  352 186 ; total 1 936 998, au-delà de l'estimation corrigée (1792 milliers) avant même la
+  session du chantier. `cout_reel` se relève à la clôture par `outils/cout_chantier.py`.
+- Cause de l'écart : défaut évitable par le processus, chantier de cinq mécanismes d'un bloc
+  (verrou, délais, budgets et journal, niveaux des crochets, bancs) ; cas d'essai de
+  registre/0036 (découpe d'un chantier).
 - Écart : un agent seul a écrit tests puis code pour les corrections du tour 1 de la revue
   finale, au lieu de deux.
 
