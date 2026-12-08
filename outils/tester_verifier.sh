@@ -9,14 +9,16 @@
 # exprès, que ./verifier doit refuser. Enfin --plage BASE TIP : code 0, seuls les tests des
 # modules touchés entre BASE et TIP. Verrou du poste (V5, registre/0033), dossier des places
 # jetable (VIBE_PLACES) : la seule place tenue par un témoin, ./verifier complet hors CI attend,
-# --rapide, --plage et CI=1 --fusion finissent sans attendre. Journal : --mesures après deux
+# --rapide, --plage et CI=1 --fusion finissent sans attendre ; --rapide pendant une fusion en
+# conflit (MERGE_HEAD) attend, comme --fusion. Journal : --mesures après deux
 # passages en fusion rend 2 pour ce mode. K4 : le gabarit verifier.yml porte un job d'envoi
 # (./verifier --fusion) et un job de nuit et à la main (./verifier complet) ; un test nommé dans
-# tests/lents.txt ne tourne pas en --fusion, il tourne en complet.
+# tests/lents.txt ne tourne pas en --fusion, il tourne en complet. L1 : touché, il ne tourne ni
+# en --rapide ni en --plage, et y est annoncé sauté.
 # Lancé en entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
-CRITERES="V5 K4"
+CRITERES="V5 K4 L1"
 depot=$(cd "$(dirname "$0")/.." && pwd)
 bash_teste=bash; criteres=; attendu=
 for a in ${1+"$@"}; do   # ${1+...} : "$@" vide sous set -u, bash 3.2
@@ -82,6 +84,7 @@ lancer() { # nom du mode, puis les arguments de ./verifier
   [ "$code" = 0 ] || sed 's/^/         /' "$tmp/$nom.txt"
 }
 contient() { grep -qF -- "$2" "$tmp/$1.txt"; }
+commit_essai() { git -c user.name=essai -c user.email=essai -c commit.gpgsign=false commit -qm "$1"; }
 
 if tout_joue; then
 echo "== Complet"
@@ -196,6 +199,19 @@ verifie "V5 --plage hors CI : fini sans place" fini_sans_attendre plage-poste en
 verifie "V5 CI=1 --fusion : fini sans place" fini_sans_attendre fusion-ci env CI=1 "$bash_teste" ./verifier --fusion
 verifie "V5 CI=1 --fusion : code 0" test "$code_fin" = 0
 [ "$code_fin" = 0 ] || sed 's/^/         /' "$tmp/fusion-ci.txt"
+# Fusion en conflit en cours : pre-commit la conclut par --rapide, qui joue les tests de la fusion.
+principale=$(git symbolic-ref --short HEAD)
+git checkout -q -b essai-conflit-a && echo a > conflit.txt && git add conflit.txt && commit_essai a
+git checkout -q -b essai-conflit-b "$principale" && echo b > conflit.txt && git add conflit.txt && commit_essai b
+git merge -q essai-conflit-a > /dev/null 2>&1
+verifie "V5 fusion en conflit : MERGE_HEAD posé" eval 'git rev-parse -q --verify MERGE_HEAD > /dev/null'
+CI= "$bash_teste" ./verifier --rapide > "$tmp/rapide-fusion.txt" 2>&1 &
+attend=$!
+a_arreter="$a_arreter $attend"
+verifie "V5 --rapide hors CI, fusion en conflit : en attente d'une place" \
+  attendre_texte "$tmp/rapide-fusion.txt" "en attente d'une place" "$attend"
+kill "$attend" 2>/dev/null; { wait "$attend"; } 2>/dev/null
+git merge --abort; git checkout -q "$principale"; git branch -q -D essai-conflit-a essai-conflit-b
 : > "$tmp/fin-temoin"
 { wait "$temoin"; } 2>/dev/null
 fi
@@ -252,6 +268,25 @@ lancer lents-fusion --fusion
 verifie "K4 : --fusion, lent.test.mjs non reçu" test "$(grep -c 'tests/lent\.test\.mjs' "$tmp/node.log")" = 0
 lancer lents-complet
 verifie "K4 : complet, lent.test.mjs reçu une fois" test "$(grep -c 'tests/lent\.test\.mjs' "$tmp/node.log")" = 1
+fi
+
+if critere_actif L1; then
+echo "== L1 : un test de tests/lents.txt touché ne tourne ni en --rapide ni en --plage"
+recus_lent() { cat "$tmp/node.log" 2>/dev/null | grep -c 'tests/lent\.test\.mjs'; }
+printf "import test from 'node:test';\ntest('lent', () => {});\n" > tests/lent.test.mjs
+printf 'tests/lent.test.mjs\n' > tests/lents.txt
+git add tests/lent.test.mjs tests/lents.txt && commit_essai lents
+base_lents=$(git rev-parse HEAD)
+avant=$(recus_lent)
+echo "// touché" >> tests/lent.test.mjs
+git add tests/lent.test.mjs
+lancer lents-rapide --rapide
+verifie "L1 --rapide : lent.test.mjs non reçu" test "$(recus_lent)" = "$avant"
+verifie "L1 --rapide : annoncé sauté" contient lents-rapide "sautés : tests/lents.txt"
+commit_essai lent-touche
+lancer lents-plage --plage "$base_lents" HEAD
+verifie "L1 --plage : lent.test.mjs non reçu" test "$(recus_lent)" = "$avant"
+verifie "L1 --plage : annoncé sauté" contient lents-plage "sautés : tests/lents.txt"
 fi
 
 echo "== Résultat : $echecs échec(s)"

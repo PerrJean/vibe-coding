@@ -1,4 +1,6 @@
-"""Tests de modele/.githooks/lancer_tests.py (registre/0033, points 2 et 3, critères V6 à V9).
+"""Tests de modele/.githooks/lancer_tests.py (registre/0033, points 2 et 3, critères V6 à V9 ;
+arrêt du lanceur sous POSIX : SIGTERM et SIGHUP tuent l'arbre du test, un test orphelin tient
+la place du verrou).
 
 Délais, rejeu, budgets : horloge et exécuteur injectés, sauf les tests marqués « réel », qui
 lancent de fausses étapes de quelques dixièmes de seconde. Une étape arrêtée par son délai attend
@@ -9,6 +11,7 @@ import contextlib
 import datetime
 import io
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -66,6 +69,22 @@ open(os.path.join(signaux, "pret-petit"), "w").close()
 limite = time.monotonic() + 60
 while not os.path.exists(os.path.join(signaux, "fin")) and time.monotonic() < limite:
     time.sleep(0.02)
+'''
+# Étape lancée par le lanceur (stdout hérité, donc le tube du test). argv : signaux, nom, « petit »
+# ou « - », fichier. Avec « petit », lance d'abord un petit-enfant (même groupe, stdout hérité)
+# qui crée pret-petit-<nom> ; crée pret-<nom> ; tous deux attendent fin-<nom>.
+ETAPE_TUBE = '''import os, subprocess, sys, time
+ATTENDRE = """import os, sys, time
+signaux, nom, quoi = sys.argv[1:4]
+open(os.path.join(signaux, quoi + nom), "w").close()
+limite = time.monotonic() + 60
+while not os.path.exists(os.path.join(signaux, "fin-" + nom)) and time.monotonic() < limite:
+    time.sleep(0.02)
+"""
+signaux, nom, petit = sys.argv[1:4]
+if petit == "petit":
+    subprocess.Popen([sys.executable, "-c", ATTENDRE, signaux, nom, "pret-petit-"])
+subprocess.run([sys.executable, "-c", ATTENDRE, signaux, nom, "pret-"])
 '''
 
 
@@ -403,6 +422,71 @@ class Journal(Base):
         code, sortie = self.principal(["mesures", "--journal", journal])
         self.assertEqual(code, 0, sortie)
         self.assertIn("complet : 1 passage(s)", sortie)
+
+
+@unittest.skipIf(os.name == "nt", "POSIX : sous Windows, le job object du verrou tue l'arbre")
+class ArretDuLanceur(commun.Places):
+    """Lanceur arrêté (SIGTERM, SIGHUP) ou tué (SIGKILL) : aucun test orphelin hors du verrou."""
+
+    def lancer_lanceur(self, nom, petit=False, sous_verrou=False):
+        """Ligne de commande réelle du lanceur, un fichier de test (l'étape) ; stdout en tube,
+        hérité par l'étape et son petit-enfant : sa fin de fichier dit qu'ils sont tous morts."""
+        etape = self.ecrire_script("etape-tube.py", ETAPE_TUBE)
+        liste = self.ecrire_script("liste-" + nom, "tests/test_%s.py\n" % nom)
+        commande = [sys.executable, SCRIPT, "tests", "--budget-fichier", "10", "--facteur", "5",
+                    "--sortie-mesures", os.path.join(self.signaux, "mesures-" + nom), "--",
+                    sys.executable, etape, self.signaux, nom, "petit" if petit else "-"]
+        if sous_verrou:
+            commande = [sys.executable, commun.SCRIPT, "--depot", "depot-" + nom,
+                        "--mode", "verification", "--"] + commande
+        with open(liste, "rb") as entree, open(self.chemin_erreur(nom), "wb") as erreur:
+            processus = subprocess.Popen(commande, env=self.env, stdin=entree,
+                                         stdout=subprocess.PIPE, stderr=erreur)
+        self.lances.append((nom, processus))
+        self.lire_jusqu_a_la_fin(nom, processus)
+        return processus
+
+    def ecrire_script(self, nom, contenu):
+        chemin = os.path.join(self.signaux, nom)
+        with open(chemin, "w", encoding="utf-8") as f:
+            f.write(contenu)
+        return chemin
+
+    def existe(self, nom):
+        return os.path.exists(os.path.join(self.signaux, nom))
+
+    def arreter_par_signal(self, nom, numero, code):
+        lanceur = self.lancer_lanceur(nom, petit=True)
+        self.attendre(lambda: self.existe("pret-" + nom) and self.existe("pret-petit-" + nom),
+                      "étape et petit-enfant lancés", nom, lanceur)
+        lanceur.send_signal(numero)
+        self.assertTrue(self.fins_de_fichier[nom].wait(timeout=commun.ECHEANCE),
+                        "le test ou son petit-enfant vit encore %s s après le signal (tube ouvert) ;"
+                        " stderr :\n%s" % (commun.ECHEANCE, self.erreur(nom)))
+        self.attendre_fin(nom, lanceur, code)
+
+    def test_sigterm_tue_l_arbre_du_test_en_cours_code_143(self):
+        self.arreter_par_signal("term", signal.SIGTERM, 128 + signal.SIGTERM)
+
+    def test_sighup_tue_l_arbre_du_test_en_cours_code_129(self):
+        self.arreter_par_signal("hup", signal.SIGHUP, 128 + signal.SIGHUP)
+
+    def test_lanceur_tue_par_sigkill_le_test_orphelin_tient_la_place(self):
+        # Le test hérite du descripteur du verrou de son lanceur (close_fds=False) : tant qu'il
+        # vit, la place reste tenue, même lanceur mort.
+        lanceur = self.lancer_lanceur("etape", sous_verrou=True)
+        self.attendre_pret("etape", lanceur)
+        lanceur.kill()
+        lanceur.wait(timeout=commun.ECHEANCE)
+        second = self.lancer("b", depot="depot-second", mode="verification")
+        self.attendre(lambda: "tenue par" in self.erreur("b") or self.pret("b"),
+                      "b en attente", "b", second)
+        self.assertFalse(self.pret("b"), "place obtenue par b alors que le test orphelin vit")
+        self.assertFalse(self.fins_de_fichier["etape"].is_set(), "le test orphelin est mort tôt")
+        self.finir("etape")
+        self.assertTrue(self.fins_de_fichier["etape"].wait(timeout=commun.ECHEANCE),
+                        "le test orphelin ne finit pas après fin-etape")
+        self.attendre_pret("b", second)
 
 
 if __name__ == "__main__":

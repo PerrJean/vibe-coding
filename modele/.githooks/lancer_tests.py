@@ -8,7 +8,8 @@ Sous-commandes :
         chacun, avec un délai de S × F secondes ; LISTE : fichier qui nomme les tests sans budget
         par fichier (tests/lents.txt). Ajoute à FICHIER (TSV) une ligne par fichier (chemin,
         durée, statut, rejeu 0/1), puis « #compteurs<TAB>délais<TAB>rejeux<TAB>avertissements ».
-        Code 0 si tout passe, 1 sinon.
+        Code 0 si tout passe, 1 sinon. POSIX : SIGTERM ou SIGHUP tue l'arbre du test en cours,
+        puis sort (code 143 ou 129).
     <python> .githooks/lancer_tests.py bilan --niveau NOM --budget-niveau S --duree S
         --attente S --mode M --branche B --journal J --mesures-fichiers FICHIER [--pyramide C,CI,L]
         Avertit si la durée dépasse le budget du niveau ; ajoute une ligne au journal J. Code 0.
@@ -19,10 +20,11 @@ Sous-commandes :
 API (horloge et exécuteur injectables) :
     demarrer(argv) -> subprocess.Popen
         Lance argv dans son propre arbre (POSIX : nouvelle session ; Windows : nouveau groupe),
-        stdout et stderr hérités, stdin vide.
-    tuer_arbre(processus)
+        stdout et stderr hérités, stdin vide ; POSIX : descripteurs hérités (close_fds=False),
+        dont le verrou du poste : le test tient la place tant qu'il vit.
+    tuer_arbre(processus, attendre=True)
         Tue le processus et tous ses descendants (POSIX : os.killpg SIGKILL ; Windows :
-        taskkill /T /F /PID), puis attend sa fin.
+        taskkill /T /F /PID), puis attend sa fin si attendre.
     executer_fichier(commande, fichier, delai) -> (code, en_delai)
         demarrer(commande + [fichier]) ; au délai, tuer_arbre : code vaut alors None et
         en_delai True.
@@ -102,11 +104,14 @@ def demarrer(argv):
     if os.name == "nt":
         return subprocess.Popen(argv, stdin=subprocess.DEVNULL,
                                 creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
-    return subprocess.Popen(argv, stdin=subprocess.DEVNULL, start_new_session=True)
+    # close_fds=False : le test hérite du descripteur du verrou du poste, et tient la place
+    # tant qu'il vit, même si son lanceur meurt.
+    return subprocess.Popen(argv, stdin=subprocess.DEVNULL, start_new_session=True,
+                            close_fds=False)
 
 
-def tuer_arbre(processus):
-    """Tue le processus et ses descendants, puis attend sa fin."""
+def tuer_arbre(processus, attendre=True):
+    """Tue le processus et ses descendants, puis attend sa fin (si attendre)."""
     if os.name == "nt":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(processus.pid)],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -118,24 +123,40 @@ def tuer_arbre(processus):
             os.killpg(processus.pid, signal.SIGKILL)
         except (ProcessLookupError, PermissionError):
             pass  # groupe déjà vide
-    processus.wait()
+    if attendre:
+        processus.wait()
+
+
+_test_en_cours = None   # Popen du fichier de test qui tourne, tué par _arreter
+
+
+def _arreter(numero, _cadre):
+    """SIGTERM, SIGHUP : tue l'arbre du test en cours, sans l'attendre (executer_fichier
+    l'attend), puis sort (code 128 + numéro)."""
+    if _test_en_cours is not None:
+        tuer_arbre(_test_en_cours, attendre=False)
+    raise SystemExit(128 + numero)
 
 
 def executer_fichier(commande, fichier, delai):
     """Lance commande + [fichier] ; au délai, tue l'arbre. Rend (code, en_delai)."""
+    global _test_en_cours
     try:
         processus = demarrer(list(commande) + [fichier])
     except OSError as erreur:
         _ecrire(sys.stderr, "  commande de test impossible à lancer : %s" % erreur)
         return CODE_COMMANDE_INTROUVABLE, False
+    _test_en_cours = processus
     try:
         return processus.wait(timeout=delai), False
     except subprocess.TimeoutExpired:
         tuer_arbre(processus)
         return None, True
-    except BaseException:  # Ctrl+C : l'arbre, hors du groupe du terminal, ne le reçoit pas
+    except BaseException:  # Ctrl+C, SIGTERM, SIGHUP : l'arbre, hors du groupe, ne les reçoit pas
         tuer_arbre(processus)
         raise
+    finally:
+        _test_en_cours = None
 
 
 def lancer_fichiers(fichiers, commande, *, budget_fichier, facteur, sans_budget=(),
@@ -296,9 +317,17 @@ def _lire_mesures(chemin):
 
 def _commande_tests(arguments, commande):
     fichiers = [ligne.strip() for ligne in sys.stdin.read().splitlines() if ligne.strip()]
-    resultat = lancer_fichiers(fichiers, commande, budget_fichier=arguments.budget_fichier,
-                               facteur=arguments.facteur,
-                               sans_budget=_lire_liste(arguments.sans_budget))
+    anciens = {}
+    if os.name != "nt":  # Windows : le job object du verrou tue l'arbre avec le lanceur
+        for numero in (signal.SIGTERM, signal.SIGHUP):
+            anciens[numero] = signal.signal(numero, _arreter)
+    try:
+        resultat = lancer_fichiers(fichiers, commande, budget_fichier=arguments.budget_fichier,
+                                   facteur=arguments.facteur,
+                                   sans_budget=_lire_liste(arguments.sans_budget))
+    finally:
+        for numero, ancien in anciens.items():
+            signal.signal(numero, ancien)
     with open(arguments.sortie_mesures, "a", encoding="utf-8", newline="\n") as f:
         for chemin, duree, statut, rejeu in resultat.fichiers:
             f.write("%s\t%s\t%s\t%d\n" % (chemin, _nombre(duree, 2), statut, rejeu))

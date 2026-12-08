@@ -3,8 +3,9 @@
 # Commande de vérification unique : la même pour l'humain, l'agent et les hooks.
 # Quatre niveaux, chacun son budget de durée (BUDGET_*) : un dépassement avertit sans bloquer.
 #   ./verifier --rapide   niveau commit (pre-commit) : les fichiers indexés, puis les tests des
-#                         modules touchés. Tests non bloquants sur une branche dont le nom
-#                         contient « chantier », bloquants ailleurs.
+#                         modules touchés, sauf les lents. Tests non bloquants sur une branche
+#                         dont le nom contient « chantier », bloquants ailleurs. Pendant une
+#                         fusion en conflit (MERGE_HEAD) : comme --fusion.
 #   ./verifier --fusion   niveau CI (CI à chaque envoi, fusion hors principale) : tout le
 #                         dépôt, tous les tests sauf les lents (tests/lents.txt).
 #   ./verifier --plage BASE TIP
@@ -25,7 +26,7 @@
 #   ./verifier --mesures  résumé par mode du journal des mesures (une ligne par passage).
 #   ./verifier --un-test FICHIER   interne : ce seul fichier de test, sans contrôle.
 # Chaque fichier de test tourne seul, avec un délai (BUDGET_FICHIER × FACTEUR_DELAI) ; arrêté,
-# il est rejoué une fois. Complet et --fusion, hors CI, prennent une place du verrou du poste.
+# il est rejoué une fois. Hors CI, complet, --fusion et --rapide sous MERGE_HEAD prennent une place.
 # En CI (variable CI posée, comme sur GitHub Actions) : les tests nommés dans tests/locaux.txt
 # (données locales, secret) sont sautés, et le contrôle des termes interdits l'est si la liste
 # est absente. Ils restent lancés sur le poste. Un outil absent est un échec en CI, où le gabarit
@@ -106,16 +107,16 @@ case "${1:-}" in
   "") ;;
   *) usage ;;
 esac
-# Complet et --fusion, hors CI et sans place déjà tenue : relancés sous le verrou du poste.
-{ [ "$MODE" = complet ] || [ "$MODE" = fusion ]; } && [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ] &&
-  [ -f .githooks/verrou_poste.py ] && exec "$PY" .githooks/verrou_poste.py --mode "$MODE" -- "$BASH" ./verifier "$@"
+# Le commit qui conclut une fusion en conflit passe par pre-commit (--rapide), pas par
+# pre-merge-commit : il reçoit les tests de la fusion, bloquants, au niveau CI.
+FUSION_EN_COURS=0
+[ "$MODE" = rapide ] && git rev-parse -q --verify MERGE_HEAD >/dev/null && FUSION_EN_COURS=1
+# Complet, --fusion et cette fusion, hors CI et sans place déjà tenue : relancés sous le verrou.
+case $MODE$FUSION_EN_COURS in complet0|fusion0|rapide1) [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ] &&
+  [ -f .githooks/verrou_poste.py ] && exec "$PY" .githooks/verrou_poste.py --mode "$MODE" -- "$BASH" ./verifier "$@" ;; esac
 MESURES=$(mktemp) || exit 2; trap 'rm -f "$MESURES"' EXIT   # durées des tests, lues par le bilan
 BRANCHE=$(git symbolic-ref --short -q HEAD || echo "(détachée)")
 if [ "$MODE" = plage ] || [ "$BRANCHE" = "(détachée)" ]; then BRANCHE=${VERIFIER_BRANCHE:-$BRANCHE}; fi
-# Le commit qui conclut une fusion en conflit passe par pre-commit, pas par pre-merge-commit :
-# il reçoit les tests de la fusion, bloquants.
-FUSION_EN_COURS=0
-git rev-parse -q --verify MERGE_HEAD >/dev/null && FUSION_EN_COURS=1
 
 echecs=0
 avertissements=0
@@ -398,17 +399,18 @@ sauf() {
   if [ -z "$motifs" ]; then cat; return; fi
   grep -vxF -f <(printf '%s\n' "$motifs") || true
 }
-# En CI, les tests de tests/locaux.txt sont sautés : annoncés, jamais supprimés.
-hors_ci() {
-  if [ -z "${CI:-}" ]; then cat; return; fi
-  local tous restants
-  tous=$(cat); restants=$(printf '%s\n' "$tous" | sauf "$TESTS_LOCAUX")
-  echo "  sautés en CI ($TESTS_LOCAUX) : $(( $(printf '%s\n' "$tous" | grep -c .) - $(printf '%s\n' "$restants" | grep -c .) ))" >&2
+# Retire de l'entrée les tests de la liste $1 ; annonce « $2 : nombre », à 0 seulement si $3.
+retirer() {
+  local tous restants n
+  tous=$(cat); restants=$(printf '%s\n' "$tous" | sauf "$1")
+  n=$(( $(printf '%s\n' "$tous" | grep -c .) - $(printf '%s\n' "$restants" | grep -c .) ))
+  { [ "$n" -gt 0 ] || [ -n "${3:-}" ]; } && echo "  $2 : $n" >&2
   printf '%s\n' "$restants" | grep . || true
 }
-# Tous les tests, sauf ceux que tests/lents.txt nomme.
-tests_sans_lents() { lister_tests | sauf "$TESTS_LENTS"; }
-# Les tests des modules touchés : un test indexé, ou celui qui porte le nom du module.
+# En CI, les tests de tests/locaux.txt sont sautés : annoncés, jamais supprimés.
+hors_ci() { if [ -z "${CI:-}" ]; then cat; else retirer "$TESTS_LOCAUX" "sautés en CI ($TESTS_LOCAUX)" 0; fi; }
+tests_sans_lents() { lister_tests | sauf "$TESTS_LENTS"; }   # tous, sauf ceux de tests/lents.txt
+# Les tests des modules touchés : un test indexé, ou celui au nom du module ; sauf les lents.
 tests_modules() {
   local f nom tous
   tous=$(lister_tests)
@@ -419,7 +421,7 @@ tests_modules() {
     nom=$(basename "${f%.*}")
     printf '%s\n' "$tous" | grep -E "(^|/)(test_${nom}\.py|${nom}_test\.py|${nom}\.test\.m?js)$" \
       || echo "!$f"
-  done | sort -u
+  done | sort -u | retirer "$TESTS_LENTS" "sautés : $TESTS_LENTS (niveau lents seulement)"
 }
 # Chaque fichier passe seul par ./verifier --un-test, avec son délai (lancer_tests.py).
 tester() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant ; ensuite les fichiers de test
@@ -487,8 +489,8 @@ pyramide() {
     grep -cxF -f <(printf '%s\n' "${noms:-/}")),$ci,$(( $(printf '%s\n' "$tous" | grep -c .) - ci ))"
 }
 # Bilan : durée contre le budget du niveau, ligne du journal ; pyramide en complet et en CI.
-case $MODE in rapide) niveau=commit budget=$BUDGET_COMMIT ;; plage) niveau=envoi budget=$BUDGET_ENVOI ;;
-  fusion) niveau=CI budget=$BUDGET_CI ;; *) niveau=lents budget=$BUDGET_LENTS ;; esac
+case $MODE$FUSION_EN_COURS in rapide0) niveau=commit budget=$BUDGET_COMMIT ;; plage*) niveau=envoi budget=$BUDGET_ENVOI ;;
+  fusion*|rapide1) niveau=CI budget=$BUDGET_CI ;; *) niveau=lents budget=$BUDGET_LENTS ;; esac
 pyr=(); { [ "$MODE" = complet ] || [ -n "${CI:-}" ]; } && pyr=(--pyramide "$(pyramide)")
 bilan=$("$PY" "$LANCEUR" bilan --niveau "$niveau" --budget-niveau "$budget" --duree "$SECONDS" --mode "$MODE" \
   --attente "${VERROU_POSTE_ATTENTE:-0}" --branche "$BRANCHE" --journal "$JOURNAL" --mesures-fichiers "$MESURES" ${pyr[@]+"${pyr[@]}"})
