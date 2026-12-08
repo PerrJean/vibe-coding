@@ -43,6 +43,9 @@ sessions parallèles le 2026-12-03 ; verrou, faux Python et cinq auto-tests du v
 Les projets existants rattrapent la méthode à leur prochaine migration, avec une liste de
 contrôle des points 1 à 9.
 
+Les points 2, 3, 4 et 7 sont passés à registre/0033 (niveaux de vérification), le 2026-12-08,
+par décision de l'auteur : ils s'y spécifient et s'y codent ; cette fiche garde les autres.
+
 ## Partage avec 0033
 
 Le 2026-12-08, l'auteur a accepté de regrouper la partie vérification dans une fiche à part : les
