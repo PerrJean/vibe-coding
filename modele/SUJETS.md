@@ -15,7 +15,7 @@ Un événement par ligne, daté, ajouté le jour où il se produit.
 
 - ouverture : <AAAA-MM-JJ>
 
-Événements reconnus, dans leur ordre habituel : ouverture, destination connue, SPEC validée, modèle de données esquissé, parcours écrit, première donnée réelle lue, premier fichier de code, premier écran codé, mise en usage, premier utilisateur autre que l'auteur, mise en ligne.
+Événements reconnus, dans leur ordre habituel : ouverture, destination connue, SPEC validée, modèle de données esquissé, parcours écrit, première donnée réelle lue, premier fichier de code, premier écran codé, premières sessions parallèles, mise en usage, premier utilisateur autre que l'auteur, mise en ligne.
 
 ## Carte
 
@@ -40,6 +40,7 @@ Un événement par ligne, daté, ajouté le jour où il se produit.
 | volumétrie | première donnée réelle lue | mise en usage | ouvert | |
 | sauvegarde | première donnée réelle lue | mise en usage | ouvert | |
 | journaux et alertes | premier fichier de code | mise en usage | ouvert | |
+| méthode revue avant le parallèle (vérification, crochets, CI ; écarts en constats au journal de méthode) | premier fichier de code | premières sessions parallèles | ouvert | |
 | sécurité | SPEC validée | premier utilisateur autre que l'auteur | ouvert | |
 | juridique | SPEC validée | premier utilisateur autre que l'auteur | ouvert | |
 | adoption | premier écran codé | premier utilisateur autre que l'auteur | ouvert | |

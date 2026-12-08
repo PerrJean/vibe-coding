@@ -2,12 +2,17 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | 300 | | `claude-opus-5-5` |
+| `chantier` | `global` | `en cours` | 300 | | `claude-opus-5-5` |
 
 Inscrit le 2026-12-05, sans être lancé, à la demande de l'auteur du dépôt. Reporté le 2026-12-07
 sous le numéro 0024, le 0010 ayant été pris entre-temps ; renvois mis à jour à cette date.
 Recadrée le même jour (voir « Recadrage » et « Tranché ») : premier temps estimé à 150 brut,
 écart médian non calculable (aucun chantier clos chiffré au registre).
+
+Estimation du premier temps, reprise le 2026-12-08 : un seul chantier clos chiffré au registre,
+registre/0025, 543 / 50 = ×10,85 (moins de cinq : on prend ce qui existe). 150 brut × 10,85 = 1 628
+milliers de tokens de sous-agents, unité de 0025. Commande : `grep -h -A2 '^| nature' registre/0*.md`, lignes de nature
+`chantier`.
 
 ## Demande
 
@@ -92,6 +97,116 @@ détail des interactions) dans la relecture à froid, en repères seulement (poi
 (point 6).
 
 La recette du projet A mesure à la fois 0022 et ce premier temps.
+
+## Premier temps : entrée des contrôles (2026-12-08)
+
+Session à part, branche `chantier/0024`. Chaque contrôle passe la discipline d'entrée
+(`DISCIPLINE-DES-REGLES.md`) ; l'inventaire (registre/0032) a été lu, lignes CE- et RE-, pour
+compléter une règle proche avant d'en écrire une.
+
+| Contrôle | Échec évité | Plus léger ? | Pour qui | Un seul endroit | Entre comme |
+|---|---|---|---|---|---|
+| F15 texte à 200 % | externe : WCAG 1.4.4 (AA) | script : `releve.js` double chaque taille de texte, `calcul.mjs` constate | tous, téléphone surtout | règle neuve au tronc ; remplace la phrase « la tenue à 200 % est une règle à part » de `regles.md` | hypothèse (échec externe) |
+| F16 focus visible | externe : WCAG 2.4.7 (AA) | script : focus posé, apparence comparée au repos | tous | règle neuve ; aucune ligne CE- ni RE- ne la couvrait | hypothèse |
+| F17 appuyé, désactivé, choisi | aucun vécu ; Avis (Material 3) | script : état remis au repos un instant ; règle `:active` lue | tous | règle neuve ; F9 (CE-50) ne vise que les états de données | hypothèse |
+| Chargement d'un composant | aucun vécu ; Avis | ni script ni simplification : un état transitoire ne se fige pas sans le projet | tous | complète CE-29 (`etats.md`) et la ligne « Chargement » de `erreurs-et-etats.md`, sans règle neuve | hypothèse |
+| F18 surbrillance au toucher | vécu, E-67 | script : `-webkit-tap-highlight-color` lue sur chaque élément actif | téléphone | règle neuve | hypothèse jusqu'à la recette du projet A (un seul projet, 0023) |
+| F19 animations | externe : WCAG 2.3.3 (AAA) ; Avis NN/g | script : animations en cours, mouvement sans `prefers-reduced-motion` | tous | règle neuve | hypothèse |
+| F20 zones sûres | aucun vécu ; Avis (WebKit) | script : `viewport-fit=cover` sans `env(safe-area-inset-*)` | téléphone | règle neuve ; complète la remarque de `telephone.md` | hypothèse |
+| Essai sur l'appareil (revue-ecran) | vécu, E-67 : les captures sans affichage ne montraient ni le gris ni le défilement | ni script ni simplification : l'outil ne voit ni la barre d'adresse mobile ni le vrai toucher | tous | complète RE-29 (§ 7, inventaire) ; RE-39 y renvoie au lieu de répéter | hypothèse |
+| Axe finesse (revue-ecran) | vécu, E-68 | une mesure du rythme des espacements attend les jetons de départ (point 6, second temps) | tous | complète RE-20 (§ 5, relecture à froid), en repères | hypothèse |
+
+Forme : chaque règle dit ce qu'il faut voir (« chaque élément actif montre son focus »), sauf
+F18 et F19, qui nomment ce qu'il ne faut pas voir et ce qui le remplace.
+
+### Écrit
+
+- `construire-ecran` 1.2 : `outils/releve.js` (relevé des six contrôles après la mesure du budget,
+  puis la page rendue : styles en ligne, focus, états), `outils/calcul.mjs` (règles F15 à F20,
+  constats), `references/regles.md` (six lignes, sources [33] à [39], limites), `references/etats.md`
+  (chargement d'un composant), `SKILL.md` (tableau script / œil, fiche de contexte, rechargement de
+  la page après un relevé dans le navigateur intégré).
+- `revue-ecran` 1.2 : `SKILL.md` (§ 5 finesse, § 7 essai sur l'appareil),
+  `references/erreurs-et-etats.md` (renvoi de F13 à l'essai sur l'appareil).
+- Essais : `evals/page-controles.html`, un défaut voulu par contrôle et ses pendants corrects
+  (`?correct` pour F19 et F20) ; 7 tests de plus (38 au total). Les tests qui demandent un
+  navigateur ne tournent pas sur le poste : le job `ecrans`, ajouté à
+  `.github/workflows/verifier-depot.yml`, les joue ; aucune CI ne les jouait.
+- `ECHECS.md` : E-67, E-68.
+
+### État de référence et vérification
+
+- Avant : `node --test "global/skills/construire-ecran/evals/*.test.mjs"`, 31 tests, 25 passent,
+  6 sautés (Playwright absent du poste), 0 échec.
+- Après, sur le poste : même commande, 38 tests, 28 passent, 10 sautés, 0 échec.
+- Après, en CI (job `ecrans`, Playwright) : run 48037342997, 35 tests, 2 échecs (défilement
+  horizontal jamais vu, `style=""` laissé) ; run 48039378224, 38 tests, 2 échecs (règle
+  prefers-reduced-motion lue dans un script de la page d'essai, `style=""` encore laissé) ;
+  run 48039932487, 38 tests, 38 passent ; run 48040268803, 38 tests, 38 passent, tous les jobs verts.
+
+### Revue
+
+Deux tours, sous-agents neufs.
+- Tour 1, NE PASSE PAS : 3 bloquants (`style=""` laissé, défilement horizontal comparé à
+  `innerWidth`, F20 aveugle aux règles imbriquées) et 8 points de faux positifs ou de limites.
+  Deux cassures de `calcul.mjs` invisibles aux tests (F20 sans `cover`, F15 à `defilement >= 0`).
+- Tour 2, NE PASSE PAS : un bloquant introduit par le correctif (transitions des pseudo-éléments),
+  déjà levé par le commit suivant (feuille construite), et 8 mineurs.
+- Tout est corrigé, sauf ce qui est noté dans `regles.md`, « Ce que les règles ne disent pas » :
+  focus par script qui déclenche les gestionnaires de l'app, élément créé pendant le relevé,
+  `:focus-visible` non déclenché après un clic, transitions non comptées par F19, réduction des
+  animations faite par script. Les deux cassures sont maintenant vues (rejouées sur une copie :
+  1 échec chacune).
+- Constat de Chromium, réglé dans `rendreStyle` : un style en ligne changé par le CSSOM revient à
+  vide (`style=""`) à la lecture suivante, même après `removeAttribute`.
+
+### Décisions prises hors du recadrage
+
+- F19 porte le niveau Norme (2.3.3, AAA) au statut déconseillé : un projet qui l'assouplit le voit
+  signalé. Le chargement sans animation n'a qu'un Avis. F19 compte les animations, pas les
+  transitions (trop de faux positifs : `transition: all`, classes utilitaires).
+- F17 « appuyé » ne voit pas le dessin natif d'un bouton du navigateur : repère, le message le dit.
+  « Choisi » par un attribut ARIA se compare aux voisins du même genre, pas à l'attribut basculé.
+- F16 sans `:focus-visible` déclenché par le script : « non mesuré », jamais un interdit.
+- F15 reste interdit, comme le recadrage l'a tranché ; la revue y voit un risque de blocage (un
+  bouton à hauteur fixe en px déborde à texte doublé). L'essai au projet A le mesure : nombre de
+  constats F15 et faux positifs.
+- La spec, les tests et le code de ce premier temps ont été faits par la session, sans sous-agent ;
+  la revue par deux sous-agents neufs.
+
+### Coût
+
+Sous-agents, relevé au harnais (`subagent_tokens`) : sources 59 877, revue 1 174 215, revue 2
+102 517 ; `python -c "print(sum([59877,174215,102517]))"`, 336 609, soit 337 milliers pour une
+estimation corrigée de 1 628. La session a écrit tests et code elle-même : ce coût-là n'est pas
+dans le compte, qui n'est donc pas comparable à celui de 0025. La fiche reste `en cours` (second
+temps et essai) : pas de clôture, pas d'écart recalculé.
+
+## Essai au projet A : commande
+
+Au projet A, sur ses données fictives, après la mise à jour de la branche principale de ce dépôt
+(les skills reliées suivent) :
+
+1. `node <skill>/outils/budget.mjs` sans `--ecran` : chaque écran et chaque état déclarés.
+2. Pour chaque constat F15 à F20 : confirmé ou faux positif, vu sur le téléphone de l'utilisateur ;
+   les focus « non mesurés » essayés au clavier.
+3. À la recette suivante, l'essai sur l'appareil de `revue-ecran` (§ 7) noté dans l'inventaire, et
+   la relecture à froid avec l'axe finesse.
+
+Mesure attendue, relevée par le projet A à la passation de sa recette :
+- constats par règle (F15 à F20), dont faux positifs ; temps de la mesure de tous les écrans, à
+  comparer aux 11,8 s de registre/0022 ;
+- à la recette : aucun rectangle gris au toucher ni défilement à vide (E-67) ; défauts relevés
+  avant et après, comme pour 0022 ; remarques de finesse retenues, reportées, écartées.
+
+Le résultat revient ici ; F18 et l'essai sur l'appareil montent alors de l'hypothèse à la règle
+d'un projet (0023), et les autres contrôles restent des hypothèses jusqu'à un deuxième projet.
+
+## Reste
+
+- L'essai au projet A ci-dessus, puis sa mesure.
+- Le second temps, gelé jusqu'à la recette du projet A : points 1, 3 et 6.
+- Clore la fiche après le second temps.
 
 ## Tranché
 

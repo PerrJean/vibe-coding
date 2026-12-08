@@ -3,8 +3,14 @@
 // barres système retirées ; navigateur : fenêtre mesurée, lue dans ecrans.json). Les données vivent dans
 // ../donnees/ecrans-<appareil>-<région>-<mois>.json : un fichier plus récent déplace le plancher sans toucher au code.
 // Usage : node plancher.mjs [--donnees <fichier.json> | --tailles <fr-2026-11>]
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
+/** Vrai si le module `url` est le script lancé, même par un lien (jonction de ~/.claude/skills) : chemins réels comparés. */
+export function estLance(url) {
+  if (!process.argv[1]) return false;
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(url)); } catch { return false; }
+}
 
 const DONNEES = fileURLToPath(new URL('../donnees/', import.meta.url));
 const lireJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -58,7 +64,7 @@ export function fenetreDuProfil(profil, sources = {}) {
     origine: `écran moins les barres système (${mode.barre_etat} + ${mode.barre_navigation} px)` };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (estLance(import.meta.url)) {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
   const fichier = opt('--donnees') ?? fichierTailles(opt('--tailles') ?? 'fr-2026-11');

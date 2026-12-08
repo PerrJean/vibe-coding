@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page d'essai des contrôles F15 à F20</title>
+<!-- Écran fictif pour evals/page-exemple.test.mjs : un défaut voulu par contrôle, à côté de son pendant correct.
+     F15 : p.fixe (hauteur fixe) et div.long (sans coupure) ; F16 : .sans-focus ; F17 : .plat (désactivé),
+     .choisi-sans (aria-pressed), .sans-appui (pas de :active) ; F18 : .gris ; F19 : .tourne ; F20 : viewport-fit=cover
+     sans zone sûre. « ?correct » ajoute le pendant correct de F19 (prefers-reduced-motion) et de F20 (env() dans
+     une feuille de style). .imbrique, .active:fond, .presse et le lien choisi sont des pendants corrects de F17 :
+     aucun ne doit être signalé. -->
+<script>
+  if (location.search.includes('correct')) {
+    document.write('<style>@media (prefers-reduced-motion: reduce) { .tourne { animation: none; } }'
+      + ' main { padding-bottom: env(safe-area-inset-bottom); }</style>');
+  }
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 16px/20px sans-serif; -webkit-tap-highlight-color: transparent; }
+  main { padding: 8px; }
+  .fixe { height: 20px; overflow: hidden; }
+  .long { white-space: nowrap; }
+  button { margin: 4px; padding: 4px 8px; }
+  .btn:active { background: #ccd; }
+  .sans-focus:focus, .sans-focus:focus-visible { outline: none; }
+  .gris { -webkit-tap-highlight-color: rgba(0, 0, 0, 0.3); }
+  .plat { color: #000; background: #eee; border: 1px solid #888; opacity: 1; }
+  .onglet[aria-pressed="true"] { background: #335; color: #fff; }
+  .carte-choix { display: block; border: 2px solid #ccc; padding: 4px; }
+  .carte-choix:has(:checked) { border-color: #335; }
+  .cache { appearance: none; position: absolute; opacity: 0; }
+  .tourne { display: inline-block; animation: tourner 1s linear infinite; }
+  @keyframes tourner { to { transform: rotate(1turn); } }
+  /* Pendants corrects de F17 que la revue a demandés : :active imbriqué, classe échappée, :is(), lien choisi par classe. */
+  .imbrique { & span { display: inline; } &:active { background: #ccd; } }
+  .active\:fond:active { background: #ccd; }
+  .presse:is(:active, .tenu) { background: #ccd; }
+  .lien.choisi { font-weight: 700; }
+</style>
+</head>
+<body>
+<main data-ecran-contenu>
+  <h1>Contrôles</h1>
+  <p class="fixe">Boîte fixe</p>
+  <p>Texte libre qui revient à la ligne.</p>
+  <div class="long">Unmotsanscoupurequidepasseunpeu</div>
+  <button class="btn" type="button">Valider</button>
+  <button class="sans-focus btn" type="button">Sans focus</button>
+  <button class="sans-appui" type="button">Sans appui</button>
+  <button class="gris btn" type="button">Gris</button>
+  <button class="btn" type="button" disabled>Éteint</button>
+  <button class="plat" type="button" disabled>Éteint plat</button>
+  <button class="onglet btn" type="button" aria-pressed="true">Onglet</button>
+  <button class="choisi-sans btn" type="button" aria-pressed="true">Choisi sans</button>
+  <label class="carte-choix"><input class="cache" type="radio" name="r" checked> Option</label>
+  <div class="tourne">o</div>
+  <button class="imbrique" type="button"><span>Imbriqué</span></button>
+  <button class="active:fond" type="button">Échappé</button>
+  <button class="presse" type="button">Pressé</button>
+  <nav><a class="lien choisi" href="#a" aria-current="page">Accueil</a> <a class="lien" href="#b">Suite</a></nav>
+</main>
+</body>
+</html>

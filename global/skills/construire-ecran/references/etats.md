@@ -19,7 +19,8 @@ D'après `ui-states` (UXKIN, MIT, https://github.com/uxkin/agent), § 1 :
 Ce que chaque état demande (même source, § 2, adapté) :
 - **première utilisation et vide** : dire à quoi sert l'endroit et donner l'étape suivante en un bouton, pas
   « aucune donnée » ; un vide dû à un filtre le dit et propose de l'enlever ;
-- **chargement** : garder la mise en page stable ; jamais « aucun résultat » pendant un chargement ;
+- **chargement** : garder la mise en page stable ; jamais « aucun résultat » pendant un chargement ; un composant qui
+  attend (bouton qui envoie, liste qui se recharge) le montre sur place (registre/0024 du dépôt vibe-coding) ;
 - **erreur** : dire en mots simples ce qui n'a pas marché, ce qu'on peut faire, et offrir l'action ; garder ce qui
   a été saisi ; jamais de code d'erreur brut ;
 - **hors ligne** : dire que la connexion manque, garder visible ce qui est déjà chargé ;
