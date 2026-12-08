@@ -2,6 +2,9 @@
 
 Prend une place dans le dossier des places du compte (verrou du système sur place-<i>.verrou),
 lance la commande, rend la place. Le système relâche la place si le processus meurt.
+La place suit la commande : sous Linux et macOS, le processus est remplacé par la commande (exec),
+qui tient le verrou et le rend en mourant ; sous Windows, la commande tourne dans un job object
+que le système ferme à la mort du lanceur, ce qui l'arrête avec ses descendants.
 Nombre de places : fichier « places » du dossier (un entier ; absent : 1).
 Dossier : variable VIBE_PLACES, sinon ~/.config/vibe-coding/places.
 
@@ -11,6 +14,7 @@ Usage :
 import argparse
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -45,6 +49,10 @@ class Place:
         self.numero = numero
         self.total = total
         self._descripteur = descripteur
+
+    def rendre_heritable(self):
+        """Laisse le descripteur à la commande lancée par exec : elle tient alors la place."""
+        os.set_inheritable(self._descripteur, True)
 
     def rendre(self):
         """Relâche le verrou et ferme le fichier ; sans effet au deuxième appel."""
@@ -217,12 +225,130 @@ def _lire_arguments(argv):
     return arguments, commande
 
 
-def _lancer(place, commande):
+def _commande_impossible(erreur):
+    _ecrire(sys.stderr, PREFIXE + "commande impossible à lancer : %s" % erreur)
+    return CODE_COMMANDE_INTROUVABLE
+
+
+def _executer(place, commande):
+    """POSIX : remplace ce processus par la commande (même pid), qui hérite du verrou.
+
+    Ainsi la place reste tenue tant que la commande vit, et se libère à sa mort, même tuée."""
+    place.rendre_heritable()
+    for nom in ("SIGPIPE", "SIGXFSZ"):  # ignorés par Python ; la commande les veut par défaut
+        if hasattr(signal, nom):
+            signal.signal(getattr(signal, nom), signal.SIG_DFL)
+    sys.stdout.flush()
+    sys.stderr.flush()
     try:
-        return subprocess.call(commande)
+        os.execvp(commande[0], commande)
     except OSError as erreur:
-        _ecrire(sys.stderr, PREFIXE + "commande impossible à lancer : %s" % erreur)
-        return CODE_COMMANDE_INTROUVABLE
+        place.rendre()
+        return _commande_impossible(erreur)
+
+
+def _structure_limites():
+    """JOBOBJECT_EXTENDED_LIMIT_INFORMATION de l'API Windows."""
+    import ctypes
+    from ctypes import wintypes
+
+    class LimitesDeBase(ctypes.Structure):
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64),
+                    ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", wintypes.DWORD),
+                    ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t),
+                    ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t),
+                    ("PriorityClass", wintypes.DWORD),
+                    ("SchedulingClass", wintypes.DWORD)]
+
+    class LimitesEtendues(ctypes.Structure):
+        _fields_ = [("BasicLimitInformation", LimitesDeBase),
+                    ("IoInfo", ctypes.c_uint64 * 6),
+                    ("ProcessMemoryLimit", ctypes.c_size_t),
+                    ("JobMemoryLimit", ctypes.c_size_t),
+                    ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                    ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+    return LimitesEtendues
+
+
+def _job_tueur(pid):
+    """Windows : met le processus dans un job object qui tue ses membres quand sa poignée se ferme.
+
+    Le lanceur garde la poignée ; tué, le système la ferme et arrête la commande et ses
+    descendants : une place libre veut dire qu'aucune suite ne tourne. Rend (noyau, job) ;
+    OSError si la création ou l'assignation échoue."""
+    import ctypes
+    from ctypes import wintypes
+    noyau = ctypes.WinDLL("kernel32", use_last_error=True)
+    noyau.CreateJobObjectW.restype = wintypes.HANDLE
+    noyau.CreateJobObjectW.argtypes = (wintypes.LPVOID, wintypes.LPCWSTR)
+    noyau.SetInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID,
+                                              wintypes.DWORD)
+    noyau.OpenProcess.restype = wintypes.HANDLE
+    noyau.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    noyau.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+    noyau.CloseHandle.argtypes = (wintypes.HANDLE,)
+
+    job = noyau.CreateJobObjectW(None, None)
+    if not job:
+        raise ctypes.WinError(ctypes.get_last_error())
+    processus = None
+    try:
+        limites = _structure_limites()()
+        limites.BasicLimitInformation.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if not noyau.SetInformationJobObject(job, 9,  # JobObjectExtendedLimitInformation
+                                             ctypes.byref(limites), ctypes.sizeof(limites)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        processus = noyau.OpenProcess(0x0101, False, pid)  # PROCESS_SET_QUOTA | PROCESS_TERMINATE
+        if not processus or not noyau.AssignProcessToJobObject(job, processus):
+            raise ctypes.WinError(ctypes.get_last_error())
+    except OSError:
+        noyau.CloseHandle(job)
+        raise
+    finally:
+        if processus:
+            noyau.CloseHandle(processus)
+    return noyau, job
+
+
+def _attendre(processus):
+    """Attend la fin de la commande ; Ctrl+C (reçu aussi par elle) : attend encore, puis 130."""
+    interrompu = False
+    while True:
+        try:
+            code = processus.wait()
+            break
+        except KeyboardInterrupt:
+            interrompu = True
+    if interrompu:
+        _ecrire(sys.stderr, PREFIXE + "interrompu")
+        return CODE_INTERRUPTION
+    return code
+
+
+def _lancer_sous_job(place, commande):
+    """Windows : lance la commande dans un job tueur, attend sa fin, ferme le job, rend la place."""
+    try:
+        try:
+            processus = subprocess.Popen(commande)
+        except OSError as erreur:
+            return _commande_impossible(erreur)
+        job = None
+        try:
+            job = _job_tueur(processus.pid)
+        except OSError as erreur:
+            if processus.poll() is None:  # une commande déjà finie n'a pas besoin du job
+                _ecrire(sys.stderr, PREFIXE + "job object indisponible (%s) : la commande ne "
+                        "s'arrêtera pas avec ce lanceur" % erreur)
+        try:
+            return _attendre(processus)
+        finally:
+            if job is not None:
+                noyau, poignee = job
+                noyau.CloseHandle(poignee)  # arrête aussi les descendants restés en vie
     finally:
         place.rendre()
 
@@ -240,7 +366,9 @@ def main(argv=None, *, environ=None, horloge=time.monotonic, dormir=time.sleep):
             _ecrire(sys.stderr, PREFIXE + "place non obtenue après %d min" % (ATTENTE_MAX // 60))
             return CODE_PLACE_NON_OBTENUE
         _ecrire(sys.stderr, PREFIXE + "place %d/%d obtenue" % (place.numero, place.total))
-        return _lancer(place, commande)
+        if fcntl is not None:
+            return _executer(place, commande)
+        return _lancer_sous_job(place, commande)
     except KeyboardInterrupt:
         _ecrire(sys.stderr, PREFIXE + "interrompu")
         return CODE_INTERRUPTION
