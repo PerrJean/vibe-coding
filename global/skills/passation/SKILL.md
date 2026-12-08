@@ -4,7 +4,7 @@ description: Fin de session dans n'importe quel projet : committer les seuls fic
 ---
 # Passation de session
 
-Version 4.7
+Version 4.8
 
 ## 0. Lire les règles du projet courant
 - Son `CLAUDE.md` : le registre des points s'il en nomme un, la section des fichiers à ne jamais committer, sa règle de commit et de push. Une règle absente se dit à l'utilisateur, elle ne s'invente pas.
@@ -45,7 +45,7 @@ Une section `## À décider` en tête, avant toute section de session : une lign
 En fin de vague, avant d'écrire sa section, dans cet ordre :
 1. Poser toutes les questions de « À décider » à l'humain en un questionnaire (l'outil de questions à choix ; au-delà de sa limite, des appels successifs sans travail entre eux). Inscrire chaque réponse dans sa fiche, la retirer de « À décider ». Une question laissée sans réponse y reste.
 2. Retirer la section de chaque session dont la branche est fusionnée : le dernier hash de son « Fait » est dans la branche principale locale, fusions de la vague comprises (`git merge-base --is-ancestor <hash> <principale>`, code 0). Son « Reste » non vide va d'abord dans la fiche du point, ou dans le « Reste » de la section de vague s'il n'a pas de fiche.
-3. Pousser la branche principale si la section « Envoi » du projet le permet ; sinon, demander la validation. Puis relever le numéro de chaque CI lancée sur ce commit (avec gh : `gh run list --commit <hash>`), celle qui compte d'abord. Ne pas attendre leur résultat. Push refusé ou en attente : « Main rendue : non », avec la raison. Projet sans CI : « CI : aucune ».
+3. Pousser la branche principale si la section « Envoi » du projet le permet ; sinon, demander la validation. L'envoi se lance en arrière-plan, sa sortie dans un fichier ; un délai d'outil dépassé n'est pas un refus : relire `origin/<principale>` et chercher l'envoi encore vivant avant toute relance. Puis relever le numéro de chaque CI lancée sur ce commit (avec gh : `gh run list --commit <hash>`), celle qui compte d'abord. Ne pas attendre leur résultat. Push refusé ou en attente : « Main rendue : non », avec la raison. Projet sans CI : « CI : aucune ».
 4. Le projet a un `JOURNAL_METHODE.md` : y ajouter un paragraphe sur la vague, tiré des messages « prêt » et des retours de l'humain. Absent : ne pas le créer.
 
 La section de la session maître ajoute deux lignes après « Fait » :

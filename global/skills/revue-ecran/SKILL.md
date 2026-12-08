@@ -5,7 +5,9 @@ description: Revoir un écran d'application déjà construit avant de le montrer
 
 # Revue d'écran
 
-Version 1.0. Les règles du projet et les décisions de son registre priment sur cette skill.
+Version 1.1
+
+Les règles du projet et les décisions de son registre priment sur cette skill.
 But : peu d'allers-retours, parce que tout ce qui se voit seul est vu avant de montrer.
 Le tronc commun (règles, profils, outil de mesure, couche de projet) vit dans la skill `construire-ecran` :
 `<tronc>` désigne son dossier. Tout se mesure et se montre sur des données fictives.

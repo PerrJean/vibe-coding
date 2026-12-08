@@ -102,11 +102,16 @@ par configuration.
 
 ## Reste
 
-- Tessl, si l'auteur accepte l'installation du CLI et l'envoi des deux skills.
-- Fusion par la session maître.
 - Le branchement du projet A sur les skills générales, dans le projet A (prompt 3), avec sa couche `ecrans.json`.
 - La mesure de « À tester » à la prochaine recette d'un écran du projet A ; puis clore.
 - Le profil bureau, le jour où un écran l'utilise.
+- Remarques du projet A au branchement (0026), à trancher quand 0022 reprend :
+  1. une action qui conclut une liste d'un écran à longueur variable tombe sous F1 dès que la
+     liste s'allonge : la règle doit dire avec quelle longueur de liste on mesure ;
+  2. une seule commande `servir` : un état servi par un autre jeu de données fictives ne se
+     mesure pas ;
+  3. une surcharge exige une fiche du registre, et la grille de charte du projet n'en a pas ;
+  4. deux mesures quand le projet a son propre outil : dire laquelle fait foi.
 
 ## Tranché
 
@@ -134,3 +139,4 @@ par configuration.
   servent tous les appareils ; l'appareil est un profil déclaré dans `ecrans.json`, avec un
   fichier de référence par profil, une colonne « Profils » dans les règles et un budget par
   profil dans le plan d'écran. Le profil bureau s'écrit le jour où un écran l'utilise.
+- 2026-12-07, l'auteur du dépôt, à l'entretien du registre : pas de Tessl.

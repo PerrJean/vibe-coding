@@ -6,6 +6,8 @@
 
 Inscrit le 2026-12-05, sans être lancé, à la demande de l'auteur du dépôt. Reporté le 2026-12-07
 sous le numéro 0024, le 0010 ayant été pris entre-temps ; renvois mis à jour à cette date.
+Recadrée le même jour (voir « Recadrage » et « Tranché ») : premier temps estimé à 150 brut,
+écart médian non calculable (aucun chantier clos chiffré au registre).
 
 ## Demande
 
@@ -61,3 +63,41 @@ dessus si le besoin des utilisateurs le justifie.
 
 Une modification de `global/skills/` n'est terminée qu'après avoir marché dans un projet, sa
 mesure relevée (CLAUDE.md, « Code » ; fiche 0023).
+
+## Recadrage (2026-12-07)
+
+Évaluation des points d'« À faire » contre `construire-ecran` (règles F1 à F14) et `revue-ecran` 1.0.
+
+**Premier temps : les skills d'écran.** Chaque exigence entre au tronc commun de `construire-ecran`
+(`references/regles.md`, nouvelles règles après F14), avec son niveau de preuve, son statut par
+défaut et un contrôle par script (`outils/budget.mjs` et le relevé, ou Playwright quand il est
+dans le projet) :
+
+| exigence | niveau | statut par défaut | vérification |
+|---|---|---|---|
+| texte à 200 % sans coupure ni défilement horizontal | Norme (WCAG 1.4.4) | Interdit | script : remesure à texte doublé |
+| focus visible sur chaque élément actif | Norme (WCAG 2.4.7) | Interdit | script : focus posé, style comparé au repos |
+| états appuyé, désactivé, choisi distincts du repos | Avis | Repère | script : style de chaque état comparé au repos |
+| état « chargement » d'un composant | Avis | Repère | œil, sur les données fictives |
+| ni rectangle gris au toucher, un état appuyé à la place | Observation (recette du projet A) | Déconseillé, profil téléphone | script : styles lisibles |
+| pas d'animation au chargement ; « moins d'animations » respecté | Norme AAA (2.3.3) et Avis | Déconseillé | script : styles lisibles |
+| zones de sécurité quand la page occupe tout l'écran | Avis | Déconseillé, profil téléphone | script : `viewport-fit=cover` sans `env(safe-area-inset-*)` |
+
+Dans `revue-ecran` : un essai sur l'appareil de l'utilisateur avant de clore un écran (point 4),
+noté dans l'inventaire ; un axe « finesse » (hiérarchie, profondeur, rythme des espacements,
+détail des interactions) dans la relecture à froid, en repères seulement (point 5).
+
+**Second temps, gelé jusqu'à la recette du projet A** : le rôle de designer accompagnateur dans
+`cadrage-design` (point 1), la règle du gabarit de charte (point 3), les jetons de départ
+(point 6).
+
+La recette du projet A mesure à la fois 0022 et ce premier temps.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt : « évaluer s'il faut ajouter des règles à partir de 0024 aux
+  skills construits », puis, sur l'évaluation ci-dessus : « Je suis pour ajouter ces éléments en
+  contrôle ». Contrôle par script partout où il est possible ; l'œil seulement pour l'état
+  « chargement » et la grille finesse.
+- 2026-12-07 : la question du lancement (tronc de `construire-ecran` ou `modele/`) est tranchée
+  par ce recadrage : le tronc de `construire-ecran`.

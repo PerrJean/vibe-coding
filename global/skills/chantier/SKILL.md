@@ -6,7 +6,7 @@ argument-hint: <identifiant du chantier>
 
 # Chantier $ARGUMENTS
 
-Version 1.1
+Version 1.2
 
 Les règles du projet priment sur cette skill. Avant tout, repérer dans le `CLAUDE.md` du projet, et dans `PASSATION.md` s'il existe :
 - le **registre** : où vivent les fiches ouvertes et closes (parfois une archive figée en plus du registre vivant : lire les deux), et la forme d'une fiche, `registre/0000-convention.md` s'il existe ;
@@ -31,7 +31,7 @@ Ce qui manque se demande à l'utilisateur, rien ne s'invente. Un format se recop
    - tests : le diff du rattachement des nouveaux tests ne nomme que les modules du chantier ; un test révisé l'est pour ce qui change ;
    - vert sur le poste seul : quelle police, quelle taille d'écran ? Un test de mise en page mesure les boîtes fixées par la CSS, jamais la hauteur des lettres.
 8. **Vérifier** : jouer la commande de vérification complète (session à part : la rapide et les tests du chantier, la complète est la CI de la branche) et la comparer à l'état de référence de l'étape 1 bis, pour savoir quels rouges sont les siens. Tout chiffre donné (tests, verdicts, lignes, coût) sort d'une commande ou du harnais, et la commande l'accompagne. Chantier qui touche un écran : le voir avec les serveurs que le projet déclare ; il n'en déclare aucun : l'écrire dans la fiche et le dire à l'utilisateur.
-9. **Committer** sur la branche les seuls fichiers du chantier (`git add <fichiers>`, jamais `-A` ; un nouveau script suit la règle du bit exécutable du `CLAUDE.md`), contrôler `git diff --cached --stat` avant, l'identifiant dans le message. Jamais de tube sur la sortie d'un commit ou d'une fusion : lire le refus d'un crochet en entier. Après toute fusion, `git rev-parse -q --verify MERGE_HEAD` ne rend rien ; sinon, finir la fusion ou le dire. Pas de branche de vague : la branche du chantier va dans la branche principale par la voie normale.
+9. **Committer** sur la branche les seuls fichiers du chantier (`git add <fichiers>`, jamais `-A` ; un nouveau script suit la règle du bit exécutable du `CLAUDE.md`), contrôler `git diff --cached --stat` avant, l'identifiant dans le message. Jamais de tube sur la sortie d'un commit, d'une fusion ou d'un envoi : lire le refus d'un crochet en entier. Un envoi ou une vérification complète se lance en arrière-plan, sa sortie dans un fichier, et un délai d'outil dépassé se vérifie (processus, branche distante) avant toute relance. Après toute fusion, `git rev-parse -q --verify MERGE_HEAD` ne rend rien ; sinon, finir la fusion ou le dire. Pas de branche de vague : la branche du chantier va dans la branche principale par la voie normale.
    - Session à part : ne jamais fusionner dans la branche principale ; clore d'abord la fiche sur la branche (étape 10), puis suivre « Session à part (à l'essai) ».
    - Sinon : jouer la vérification complète dans le worktree. Un rouge absent de l'état de référence : ne pas fusionner, retour à l'étape 6. Vert : `git merge --no-ff chantier/<id>` dans la branche principale, pour que les hooks jouent, puis `git worktree remove <chemin>` et `git branch -d chantier/<id>`. Pousser selon la règle du projet ; si l'authentification échoue, donner la commande exacte (`git push origin <branche>`) sans réessayer.
 10. **Clore** par la voie du projet, selon `registre/0000-convention.md` s'il existe : `statut` à `clos AAAA-MM-JJ`, coût réel relevé au harnais, nature, étape, modèle. Sous le tableau : le coût par rôle (tests, code, revue) et l'écart médian recalculé sur les cinq derniers chantiers clos, celui-ci compris. Montrer à l'utilisateur la fiche close et le commit, avec le nombre de tests, le nombre de tours de revue, le coût par rôle et toute décision prise hors spec. La section du chantier dans `PASSATION.md` se retire à sa fusion, la fiche en garde le contenu. Session à part : rien dans `PASSATION.md`, le reste va dans la section « Reste » de la fiche, et « prêt » tient lieu de passation. Sinon : retirer la section, puis lancer la skill `passation`.
@@ -52,7 +52,7 @@ Le CLAUDE.md global déclare un modèle de plan et un modèle d'exécution. S'il
 - À la clôture, le champ modele liste les modèles utilisés, et la fiche note le nombre de remontées.
 
 ## Garde-fous
-- Avant chaque sous-agent : committer un point d'étape sur la branche du chantier ; nommer dans son prompt les fichiers qu'il ne touche pas ; interdire `git stash`, `checkout`, `reset`. Ne jamais utiliser `--no-verify`.
+- Avant chaque sous-agent : committer un point d'étape sur la branche du chantier ; nommer dans son prompt les fichiers qu'il ne touche pas ; interdire `git stash`, `checkout`, `reset`. Ne jamais utiliser `--no-verify`. Le prompt dit aussi : une suite lourde à la fois sur le poste, jamais en parallèle sans l'accord de l'utilisateur.
 - Au-delà de 80 % de contexte : committer un point d'étape sur la branche, lancer `passation` en nommant l'étape où reprendre, et s'arrêter.
 - Chaque prompt nomme la base sur laquelle mesurer, la plus petite qui suffise à la décision.
 - Le coût d'un sous-agent se relève au harnais dès qu'il rend, jamais en le lui demandant ; la clôture en fait la somme.

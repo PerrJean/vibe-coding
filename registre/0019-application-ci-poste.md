@@ -40,3 +40,13 @@ et le test, qui mesurait les glyphes, changeait de résultat.
 - 2026-12-07, fait : ligne de revue de la leçon 4, skill chantier 1.1, étape 7 (fusion c9c553c). `.claude/launch.json` retiré du modèle par l'audit (fusion bbbef0a).
 - 2026-12-07, réparé : le saut des `.json` du contrôle de dérive de `outils/tester_installateur.sh`
   cassait l'analyse sous bash 3.2 (`verifier-macos` rouge) ; motif `(*.json)`, voir 0001.
+- 2026-12-07, fait : Af écrit comme règle dans `guide/plus-loin.md`, partie C. Reste la mesure.
+- 2026-12-08, fait (écart 2 de 0026) : `tests/pixels.txt` ne vaut que pour les tests que lance
+  `./verifier` ; au projet A, les parcours Playwright s'adoucissaient en CI par `process.env.CI`.
+  Le guide, partie C, nomme cette seconde voie ; `./verifier` ne change pas.
+
+## Tranché
+
+- 2026-12-07, l'auteur du dépôt, à l'entretien du registre : Af s'écrit comme règle dans
+  `guide/plus-loin.md`, pas comme pratique à tester (tranché 7a de 0009). Ensuite, 0019 n'attend
+  plus que sa mesure.

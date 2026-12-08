@@ -5,7 +5,9 @@ description: Construire ou modifier un écran d'application (web ou PWA) en tena
 
 # Construire un écran
 
-Version 1.0. Les règles du projet et les décisions de son registre priment sur cette skill.
+Version 1.1
+
+Les règles du projet et les décisions de son registre priment sur cette skill.
 `<skill>` : le dossier de ce fichier. Tout se construit et se mesure sur des données fictives.
 
 ## Fiche de contexte

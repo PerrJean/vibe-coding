@@ -40,12 +40,11 @@ sur une autre forge garde la règle écrite seule.
 
 ## Reste
 
-- Nom des branches de réparation : `reparation/` par défaut, en variable en tête du crochet, à
-  confirmer.
 - 2026-12-07, fait au modèle : `pre-merge-commit` lit la dernière CI terminée de `main`
   (`gh run list --workflow verifier.yml --status completed`), refuse sur `failure`, `timed_out`
-  ou `startup_failure` hors branche de réparation, avertit sans `gh` ou sans réseau. Reste la
-  ligne de `modele/CLAUDE.md`, hors de cette session.
+  ou `startup_failure` hors branche de réparation, avertit sans `gh` ou sans réseau.
+- 2026-12-07, entretien du registre : la ligne est dans `modele/CLAUDE.md`, section « Git ». Reste la mesure ; le
+  trou des fusions en conflit est traité par 0018 (a).
 
 ## Tranché
 

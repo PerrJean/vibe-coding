@@ -30,9 +30,9 @@ Chaque fichier porte en tête la ligne « Modèle vibe-coding X.Y » : c'est ell
 | --- | --- |
 | `CLAUDE.md` | Les règles communes à tous les projets, avec une section Environnement à remplir. Copié dans `~/.claude/` |
 | `skills/` | Les enchaînements que l'agent charge quand la tâche le demande. Reliées à `~/.claude/skills/` |
-| `hooks/` | `garde-diff-avant.py` et `garde-diff-apres.py` : alertent quand l'agent réécrit un fichier entier ou en change les fins de ligne, au lieu de le modifier. Reliés à `~/.claude/hooks/` |
+| `hooks/` | `garde-diff-avant.py` et `garde-diff-apres.py` : alertent quand l'agent réécrit un fichier entier ou en change les fins de ligne, au lieu de le modifier. `maj-main.py` : au démarrage d'une session, met à jour la branche principale locale, ou dit qu'elle est en retard (voir « Mise à jour »). Reliés à `~/.claude/hooks/` |
 | `installer.ps1`, `installer.sh` | L'installation, sous Windows et sous macOS, Linux ou WSL |
-| `declarer_hooks.py` | Déclare les deux hooks dans `~/.claude/settings.json`, appelé par l'installateur |
+| `declarer_hooks.py` | Déclare les trois hooks dans `~/.claude/settings.json`, appelé par l'installateur |
 
 Les skills :
 
@@ -48,6 +48,8 @@ Les skills :
 | [audit-qualite](../global/skills/audit-qualite/SKILL.md) | Audite en lecture seule la qualité d'un dépôt, en dix mesures chiffrées |
 | [passation](../global/skills/passation/SKILL.md) | Clôt une session : commit de ses seuls fichiers, puis la note de passation |
 
+Chaque skill porte sous son titre une ligne « Version X.Y ». Elle monte d'un pas à chaque modification d'un fichier de son dossier : la mineure, de X.Y à X.(Y+1), pour un ajout, une précision ou une correction ; la majeure, de X.Y à (X+1).0, quand une session ou un projet doit faire autrement, par exemple une étape retirée ou renumérotée, ou un fichier produit dont le format change. Le [CHANGELOG](../CHANGELOG.md), section « À paraître », cite la skill avec son nouveau numéro. Un contrôle du dépôt le vérifie avant chaque envoi et dans la CI : une skill modifiée sans pas de version, ou sans sa ligne au CHANGELOG, est refusée. Un poste n'a qu'une version de chaque skill, celle de la branche principale du dépôt (voir « Mise à jour ») : le numéro dit laquelle tourne.
+
 ## Prérequis
 
 - **Claude Code**, en ligne de commande ou dans une application.
@@ -60,7 +62,7 @@ Les skills :
 
 1. **Cloner le dépôt** dans un dossier qui ne bougera plus, par exemple `~/vibe-coding`. Les skills et les hooks restent reliés à ce dossier : le déplacer casse les liens, et il faut relancer l'installateur.
 2. **Simuler** depuis le dossier du dépôt, pour voir ce qui serait fait sans rien écrire :
-   - Windows : `.\global\installer.ps1 -Simulation`
+   - Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File .\global\installer.ps1 -Simulation`. Windows bloque par défaut les scripts `.ps1` ; cette commande lève le blocage pour ce seul lancement, sans changer le réglage de la machine.
    - macOS, Linux, WSL : `./global/installer.sh --simulation`
 3. **Installer** : la même commande, sans l'option.
 
@@ -87,16 +89,41 @@ Dans le dossier du projet, demander à l'agent l'ouverture du projet : la skill 
 
 Avant le premier commit : `LISTE_INTERDITS`, en tête de `./verifier`, désigne une liste de termes tenue hors du dépôt (par défaut `~/.config/termes-interdits.txt`), un terme par ligne : employeur, clients, projets internes. Liste absente, le premier commit est refusé. On la crée, ou on vide la variable pour désactiver le contrôle.
 
+## Le journal de méthode et son bloc de vague
+
+Un projet qui tient un `JOURNAL_METHODE.md` à sa racine y garde, vague après vague, le récit de sa méthode : ce qui a été fait, les retours, les erreurs et leur correction. La skill passation y ajoute un paragraphe à chaque fin de vague. Le dépôt du modèle lit ces journaux, en lecture seule, pour en tirer ses correctifs : un défaut de méthode vu dans un projet ne s'y corrige pas, il s'y écrit en constat, et le correctif revient au projet par la [migration](migration.md). Aucun projet n'écrit dans le dépôt du modèle.
+
+Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit donc par le même bloc, un niveau de titre sous celui de la section, cinq lignes toujours présentes, « aucun » quand l'une est vide :
+
+```markdown
+#### Bloc de vague
+- Constats :
+  - majeur | envoi | main bloquée 40 min (git log --format=%ci) | auto-tests lents à l'envoi | n'envoyer que la vérification rapide, dans le modèle | envoi à la main, poste calme
+- Fiches closes : 0047 estimé 120, réel 150 (×1,25)
+- Vérification : rapide 12 s, fusion 95 s, complète 473 s ; CI 6 min (n° 123)
+- Allers-retours avec l'auteur : nom des écrans ×3
+- Signaux atteints : même envoi relancé trois fois
+```
+
+- **Un constat** tient sur une sous-ligne de six champs séparés par `|` : le niveau, la famille, le fait et sa mesure avec la commande qui la donne, la cause supposée, le correctif proposé et où il irait, ce que le projet a fait en attendant. `majeur` quand il bloque : envoi ou fusion refusés pour une raison de méthode, verrou, règles qui se contredisent, session arrêtée faute de règle. `mineur` sinon : boucle d'itération trop longue même si elle aboutit, décision prise après coup qui pouvait l'être avant.
+- **Les fiches closes** pendant la vague, avec leur coût estimé, leur coût réel relevé dans les compteurs de l'outil, et l'écart.
+- **Les durées** de vérification et de CI sortent d'une commande ou de la CI, avec son numéro.
+- **Les allers-retours** comptent, par sujet, les fois où il a fallu revenir vers l'auteur sur un même point.
+- **Les signaux** d'une boucle trop longue, encore à l'essai : la même commande ou le même test relancé une troisième fois pour le même sujet, un troisième aller-retour sur un même point, un coût réel au-delà du double de l'estimé, une étape au-delà du double de sa durée attendue, une question dont la réponse était dans un fichier du projet, un plafond atteint sans avertissement.
+
+Le bloc ne porte aucune donnée réelle de personne : ce que le dépôt du modèle en retient est anonymisé, les projets y sont désignés par une lettre.
+
 ## Mise à jour
 
-- **Skills et hooks** : `git pull` dans le dossier du dépôt. Ils sont reliés, pas copiés : la nouvelle version vaut aussitôt dans tous les projets.
+- **Skills et hooks** : ils sont reliés au dossier du dépôt, pas copiés : sa branche principale à jour, la nouvelle version vaut aussitôt dans tous les projets. Le hook `maj-main.py` s'en charge au démarrage de chaque session (voir plus bas) ; sans lui, `git pull` dans le dossier du dépôt. Une skill nouvelle n'a pas encore de lien, et un hook nouveau pas de déclaration : relancer l'installateur quand le CHANGELOG en annonce un.
+- **Le hook `maj-main.py`**, au démarrage ou à la reprise d'une session, regarde deux dépôts : celui qui porte les skills reliées, et celui du projet de la session. Pour chacun, il relit la branche principale sur `origin`, en six secondes au plus, sans rien bloquer hors ligne. Il ne touche que le dossier principal du dépôt, jamais un worktree. Si ce dossier est en retard, sur la branche principale, sans modification ni opération en cours, et sans commit local non envoyé, il l'avance (`git merge --ff-only`) et le dit. Sinon, il dit à la session « en retard de N commits » et pourquoi il n'a rien fait. Constat qui l'a fait naître : une branche principale locale en retard de 20 commits, où une session a lu un dernier commit périmé, et toutes les sessions du poste ont tourné avec d'anciennes skills. Pour qu'un dépôt ne soit jamais avancé, par exemple parce qu'un serveur de développement tourne dans son dossier principal : `git config vibe.majauto false` dans ce dépôt ; il reçoit alors la seule alerte.
 - **`~/.claude/CLAUDE.md`** : copié, il ne suit pas. Les lignes nouvelles de `global/CLAUDE.md`, que nomme le [CHANGELOG](../CHANGELOG.md), s'y reportent à la main.
 - **Le modèle dans un projet** : la copie du projet ne suit pas non plus. La [migration](migration.md) dit, version par version, ce qui change et comment l'adopter sans écraser les adaptations du projet.
 
 ## Retrait
 
 1. Dans `~/.claude/skills/`, retirer le lien de chaque skill du dépôt, et le lien `~/.claude/hooks`. Retirer le lien seul : sous Windows, `cmd /c rmdir "<chemin>"` ; sous bash, `rm <chemin>` sans `/` final. Une suppression récursive viderait le dossier du dépôt qu'il vise.
-2. Dans `~/.claude/settings.json`, retirer les deux déclarations `garde-diff`, ou remettre `settings.json.avant-vibe-coding` si rien d'autre n'a changé depuis.
+2. Dans `~/.claude/settings.json`, retirer les deux déclarations `garde-diff` et celle de `maj-main`, ou remettre `settings.json.avant-vibe-coding` si rien d'autre n'a changé depuis.
 3. Remettre l'ancien `CLAUDE.md` depuis `~/.claude/sauvegardes/`, ou garder celui-ci.
 4. Dans un projet ouvert avec le modèle, `git config --unset core.hooksPath` coupe ses hooks. Ses fichiers lui appartiennent : il les garde ou les retire comme les siens.
 
@@ -106,5 +133,5 @@ Le contenu se reprend, pas les formats :
 
 - **Les règles** de `modele/CLAUDE.md` et `global/CLAUDE.md` vont dans le fichier de règles que lit l'agent, AGENTS.md pour plusieurs d'entre eux.
 - **Les skills** sont du texte : chacune devient une règle chargée à la demande, une commande ou un prompt enregistré, selon ce que l'agent propose.
-- **Les hooks de `global/`** dépendent des événements de Claude Code (avant et après une modification de fichier). Ailleurs, on garde l'idée, alerter quand un fichier est réécrit en entier, avec les hooks que l'agent offre.
+- **Les hooks de `global/`** dépendent des événements de Claude Code (avant et après une modification de fichier, début de session). Ailleurs, on garde l'idée, alerter quand un fichier est réécrit en entier et mettre la branche principale à jour avant de travailler, avec les hooks que l'agent offre, ou une règle : `git fetch` et comparaison avant de lire le dernier commit.
 - **Le reste du modèle** ne dépend d'aucun agent : `./verifier`, les hooks git, la CI, les gabarits et le registre marchent tels quels.

@@ -1,4 +1,4 @@
-"""Déclare les hooks garde-diff dans le settings.json de l'agent.
+"""Déclare les hooks de global/hooks dans le settings.json de l'agent.
 
 Appelé par installer.ps1 (Windows) et installer.sh (macOS, Linux), qui lui passent
 la commande Python du système : python sous Windows, python3 ailleurs.
@@ -14,11 +14,12 @@ import shutil
 import sys
 from pathlib import Path
 
-HOOKS = (  # événement, script, délai en secondes
-    ("PreToolUse", "garde-diff-avant.py", 15),
-    ("PostToolUse", "garde-diff-apres.py", 30),
+FICHIERS = "Write|Edit|MultiEdit"
+HOOKS = (  # événement, filtre, script, délai en secondes
+    ("PreToolUse", FICHIERS, "garde-diff-avant.py", 15),
+    ("PostToolUse", FICHIERS, "garde-diff-apres.py", 30),
+    ("SessionStart", "startup|resume", "maj-main.py", 30),
 )
-FILTRE = "Write|Edit|MultiEdit"
 
 
 def commande(python, dossier, script):
@@ -30,17 +31,18 @@ def declarer(reglages, python, dossier):
     """Ajoute ou met à jour chaque hook. Rend la liste des changements faits."""
     changements = []
     tous = reglages.setdefault("hooks", {})
-    for evenement, script, delai in HOOKS:
+    for evenement, filtre, script, delai in HOOKS:
         voulu = {"type": "command", "command": commande(python, dossier, script), "timeout": delai}
         groupes = tous.setdefault(evenement, [])
-        existant = next((h for g in groupes for h in g.get("hooks", [])
-                         if script in str(h.get("command", ""))), None)
+        groupe, existant = next(((g, h) for g in groupes for h in g.get("hooks", [])
+                                 if script in str(h.get("command", ""))), (None, None))
         if existant is None:
-            groupes.append({"matcher": FILTRE, "hooks": [voulu]})
+            groupes.append({"matcher": filtre, "hooks": [voulu]})
             changements.append(f"{evenement} : {script} déclaré")
-        elif existant != voulu:
+        elif existant != voulu or groupe.get("matcher") != filtre:
             existant.clear()
             existant.update(voulu)
+            groupe["matcher"] = filtre
             changements.append(f"{evenement} : {script} mis à jour")
     return changements
 

@@ -51,7 +51,9 @@ ils restent des valeurs par défaut, réglables.
 - 2026-12-07, fait au modèle, point 3 : `PLAFOND_PASSATION=15000` (avertissement) et
   `LIMITE_PASSATION=25000` (échec) en tête de `./verifier`, taille lue sur le disque.
 - 2026-12-07, fait : point 1, skill passation 4.7 (fusion 088fcea) ; point 2, skill chantier 1.1, étape 10 (fusion c9c553c).
-- Le gabarit `modele/PASSATION.md` dit encore « une section par session » : à aligner sur la règle de la session maître (session du modèle à lancer).
+- 2026-12-07, fait : le gabarit `modele/PASSATION.md` dit que la session maître seule écrit le fichier
+  quand elle coordonne, et porte les lignes « Main rendue » et « Mesures » de la passation de vague.
+  Reste la mesure.
 
 ## Tranché
 

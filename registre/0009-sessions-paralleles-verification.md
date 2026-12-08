@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `modele` | `en cours` | 80 | | `claude-opus-5-5` |
+| `defaut` | `modele` | `clos 2026-12-07` | 80 | | `claude-opus-5-5` |
 
 Cette fiche rassemble la matière ; elle ne modifie ni `modele/` ni `global/`. Les correctifs
 s'appliquent dans quatre fiches, une par famille, qui renvoient à celle-ci (voir « Tranché »). Le
@@ -496,3 +496,5 @@ Une question par choix ouvert ; l'option recommandée vient en premier.
 - Une skill modifiée n'est terminée qu'après avoir marché dans un projet, sa mesure relevée
   (registre/0023) : les fiches qui touchent `global/skills/` restent `en cours` jusque-là.
 - Clore cette fiche quand les quatre fiches d'application sont ouvertes.
+- 2026-12-07, entretien du registre : close. Les quatre fiches d'application sont ouvertes (0012, 0018, 0019, 0021) ;
+  la suite de chaque leçon vit dans sa fiche. Coût réel non relevé : fiche de leçons, sans compteur.

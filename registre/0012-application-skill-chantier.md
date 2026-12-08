@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | 120 | | `claude-opus-5-5` |
+| `chantier` | `global` | `en cours` | 120 | | `claude-opus-5-5` |
 
 Groupe : skill `chantier`. Fiche d'application de registre/0009, section 3 (déjà en attente
 avant la note du projet A du 2026-12-07). A12, A13 et B8 passent à la fiche 0010.
