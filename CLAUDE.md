@@ -28,6 +28,7 @@ Ce dépôt est public. Tout ce qui y entre devient public, et reste dans l'histo
 - Demande toujours avant : push --force ou réécriture d'historique, suppression d'une branche distante non fusionnée dans main, modification de .githooks/ ou des listes de vibe.listes, LICENSE*, et tout doute sur une donnée personnelle.
 
 ## Contenu
+- Une règle de modele/, de global/ ou de ce fichier n'entre, ne monte et ne sort que selon DISCIPLINE-DES-REGLES.md.
 - Textes (README, guide/, CHANGELOG, recherche/) sous CC BY 4.0 ; code (modele/, global/, outils/) sous MIT. Un nouveau dossier de code s'ajoute à la phrase de licence du README.
 - La doc à réutiliser vit dans README.md et guide/ ; l'outillage dans modele/ et global/, décrit par guide/outillage.md. Une nouvelle page de doc va dans guide/, et s'ajoute au tableau « Par où commencer » du README.
 - Chaque page de guide/ commence par sa ligne « Pour qui, avant quoi ». La doc (README, guide/) ne renvoie jamais à registre/ ni à outils/ ; le CHANGELOG le peut.
