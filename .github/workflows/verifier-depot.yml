@@ -7,6 +7,8 @@
 # - ecrans : les essais de l'outil de mesure de construire-ecran, Playwright compris (registre/0024).
 # - versions : les tests du contrôle des versions des skills, puis le contrôle lui-même, sur
 #   l'historique complet (registre/0025).
+# - verrou : les tests du verrou du poste, dossier de places jetable (registre/0033, V10 : l'étape
+#   sous 5 s).
 name: verifier-depot
 
 on:
@@ -63,3 +65,11 @@ jobs:
         run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_controler_versions_skills.py
       - name: Versions des skills
         run: PYTHONIOENCODING=utf-8 python3 outils/controler_versions_skills.py
+
+  verrou:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tests du verrou du poste
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest -v outils/test_verrou_poste.py
