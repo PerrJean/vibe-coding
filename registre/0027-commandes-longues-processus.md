@@ -46,6 +46,31 @@ complet : 15 tests arrêtés chacun vers 480 s par leur délai, envoi refusé. L
   échecs. Délais proportionnels ou relevés sous charge : à trancher avec Ab.
 - Le banc qui lance N suites en parallèle doit se limiter et prévenir avant de démarrer.
 
+### Troisième incident, nuit du 2026-12-07 au 2026-12-08 : la pause sans effet
+
+Constat majeur du projet A, transmis le 2026-12-08 : l'auteur a demandé trois fois à ce dépôt
+de mettre en pause ses suites pour laisser l'envoi de main du projet A finir ; selon le projet
+A, elles ont repris vers 00 h 20, pendant son envoi de 00 h 24, refusé (registre/0028).
+
+Ce que montre la session de ce dépôt :
+
+- À 00 h 11, la session a arrêté par son numéro la suite en cours (`tester_crochets.sh`), mais
+  pas l'agent qui l'avait lancée. Cet agent, toujours vivant, a ensuite lancé une autre suite
+  (`tester_verifier.sh`, d'après son rapport) : la pause ne tenait pas.
+- La reprise était programmée à heure fixe (00 h 43), avec pour seule condition un poste calme
+  (charge du processeur relevée à 4 %), sans demander au projet A s'il avait fini.
+
+Causes : une pause qui arrête les processus et pas les agents qui les lancent ; une reprise à
+l'heure plutôt qu'à la fin de l'autre travail ; une coordination entre sessions par messages
+relayés à la main, que rien ne fait respecter.
+
+- Correctif de mécanisme : le verrou par poste de registre/0018, partie (b) ; une session qui
+  attend le verrou n'a pas besoin qu'on lui demande une pause.
+- En attendant : mettre en pause, c'est arrêter les agents en cours, pas seulement leurs
+  processus ; reprendre, c'est d'abord demander à l'autre session (ou à l'auteur) si elle a
+  fini. Candidat à la discipline d'entrée des règles (session « tour de contrôle ») avant
+  d'entrer dans un `CLAUDE.md`.
+
 ## Règles proches
 
 - Skill `chantier`, étape 9 : « Jamais de tube sur la sortie d'un commit ou d'une fusion ». À
