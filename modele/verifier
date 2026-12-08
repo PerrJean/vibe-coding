@@ -164,7 +164,7 @@ PYEOF
 seau_chemin() {
   local o
   printf -v o '%d' "'${1: -1}"
-  seau=$(( (${#1} * 31 + o) % 256 ))
+  seau=$(( (${#1} * 31 + o) & 255 ))  # & : jamais négatif, même si un octet ≥ 0x80 l'est
 }
 
 # Plage : fichiers de chaque commit, une fois par (blob, chemin), sauf ceux déjà lus dans TIP :
@@ -244,9 +244,10 @@ done
 
 etape "Secrets en clair"
 if [ "$MODE" = rapide ] || [ "$MODE" = plage ]; then
-  # Toute ligne ajoutée, même celle dont le contenu commence par « + » (liste, .patch) : un
-  # en-tête « +++ b/<chemin> » ne correspond pas au motif des secrets.
-  trouve=$(diff_ajouts | grep -aE '^\+' | grep -aEn "$SECRETS" | head -5)
+  # Les lignes ajoutées des seuls hunks, même celles dont le contenu commence par « + » (liste,
+  # .patch) ; jamais les en-têtes « +++ b/<chemin> » : un nom de fichier n'est pas un secret.
+  trouve=$(diff_ajouts | awk '/^diff --git /{h=1} /^@@/{h=0; next} !h && /^\+/' |
+    grep -aEn "$SECRETS" | head -5)
   [ -n "$trouve" ] && echec "secret probable dans les lignes ajoutées :" && echo "$trouve" | sed 's/^/         /'
 else
   for f in ${fichiers[@]+"${fichiers[@]}"}; do

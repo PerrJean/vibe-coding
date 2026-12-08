@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Teste les crochets de modele/.githooks/ sur les critères de plage du second au quatrième
-# tour de registre/0018 : C10 à C14 et C16 à C27, dans un projet jetable tiré de modele/,
+# tour de registre/0018 : C10 à C14 et C16 à C28, dans un projet jetable tiré de modele/,
 # crochets actifs, avec un dépôt distant nu local (origin). Les autres critères sont dans
 # outils/tester_crochets.sh ; l'outillage commun (faux node, faux gh, projet jetable, aides) dans
 # outils/crochets_commun.sh.
@@ -228,6 +228,17 @@ secret_plus() {
 }
 secret_plus c25-notes notes.md "$MDP_PLUS"
 secret_plus c25-patch correctif.patch "$GHP_PLUS"
+git checkout -q main
+
+echo "== C28 : un nom de fichier qui ressemble à un secret, sans secret dans le contenu"
+NOM_C28=docs/task-runner-configuration.md
+verifie "préalable : $NOM_C28, le chemin correspond à SECRETS de ./verifier" selon_secrets "$NOM_C28"
+git checkout -q -b travail/c28 origin/main
+mkdir -p docs; printf 'Notes.\n' > "$NOM_C28"; git add "$NOM_C28"
+operation c28-commit git commit -qm "notes au nom en « sk- »"
+accepte "C28 : commit accepté (--rapide)" c28-commit
+operation c28 git push origin travail/c28
+accepte "C28 : poussée acceptée" c28
 git checkout -q main
 
 echo "== C26 : .env et fichier trop lourd introduits par la résolution d'une fusion, retirés ensuite"

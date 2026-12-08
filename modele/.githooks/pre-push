@@ -30,7 +30,8 @@ complet=0
 plages=
 lignes=0
 # Les trois derniers champs : la réf. locale est passée telle que tapée, espaces compris
-# (HEAD@{1 minute ago}).
+# (HEAD@{1 minute ago}). Git envoie toujours quatre champs ; une ligne d'un seul champ est
+# sautée, une ligne de deux ou trois champs donne un sha inconnu à ./verifier, qui refuse.
 while IFS= read -r ligne; do
   [ -n "$ligne" ] || continue
   lignes=$((lignes + 1))
