@@ -1,5 +1,9 @@
 # Outillage commun des bancs des crochets du modèle (outils/tester_crochets.sh,
-# outils/tester_crochets_plage.sh), sourcé après « bash_teste=${1:-bash} ».
+# outils/tester_crochets_plage.sh), sourcé sans argument après « CRITERES="..." » (identifiants
+# des critères du banc). Arguments du banc : [bash à tester] [--critere ID]... (registre/0033,
+# point 6) : avec --critere, seuls la mise en place commune et les critères nommés tournent
+# (critere_actif ; tout_joue, vrai sans --critere) ; identifiant inconnu : code 2. Lancé en
+# entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Pose un projet jetable tiré de modele/ ($projet), un faux node, en tête du PATH, qui note les
 # tests reçus, un journal par opération, et échoue sur le test nommé dans FAUX_NODE_ECHEC ; un
 # faux gh, qui note ses appels par opération : à une demande « --commit <sha> » (CI du commit
@@ -10,8 +14,31 @@
 # termes interdits tient un terme introuvable et un mot inventé ($TERME) : le contrôle tourne.
 # Places du verrou du poste jetables (VIBE_PLACES), aucune place héritée. CI n'est pas posée.
 # Compatible avec le bash 3.2 de macOS.
-bash_chemin=$(command -v "$bash_teste") || { echo "bash introuvable : $bash_teste"; exit 2; }
 depot=$(cd "$(dirname "$0")/.." && pwd)
+bash_teste=bash; criteres=; attendu=
+for a in ${1+"$@"}; do   # ${1+...} : "$@" vide sous set -u, bash 3.2
+  if [ -n "$attendu" ]; then
+    case " $CRITERES " in
+      *" $a "*) criteres="$criteres $a" ;;
+      *) echo "critère inconnu : $a (connus : $CRITERES)"; exit 2 ;;
+    esac
+    attendu=
+  elif [ "$a" = --critere ]; then attendu=1
+  else bash_teste=$a; fi
+done
+[ -z "$attendu" ] || { echo "--critere attend un identifiant (connus : $CRITERES)"; exit 2; }
+critere_actif() { # vrai sans --critere, ou si l'un des identifiants donnés est demandé
+  local c
+  [ -z "$criteres" ] && return 0
+  for c in "$@"; do case " $criteres " in *" $c "*) return 0 ;; esac; done
+  return 1
+}
+tout_joue() { [ -z "$criteres" ]; }  # sections sans identifiant : banc entier seulement
+if tout_joue && [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ]; then
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) py=python ;; *) py=python3 ;; esac
+  exec "$py" "$depot/modele/.githooks/verrou_poste.py" --mode banc -- "$BASH" "$0" ${1+"$@"}
+fi
+bash_chemin=$(command -v "$bash_teste") || { echo "bash introuvable : $bash_teste"; exit 2; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 projet=$tmp/projet

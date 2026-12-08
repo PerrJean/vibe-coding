@@ -5,13 +5,14 @@
 # actifs, avec un dépôt distant nu local (origin). Les critères de plage du second et du troisième tour (C10 à
 # C14, C16 à C24) sont dans outils/tester_crochets_plage.sh ; l'outillage commun (faux node, faux
 # gh, projet jetable, aides) dans outils/crochets_commun.sh.
-#   outils/tester_crochets.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
+#   outils/tester_crochets.sh [bash à tester] [--critere ID]...
+#   (bash par défaut ; sous macOS, /bin/bash est le 3.2 ; --critere C5 : mise en place et C5 seuls)
 # Commits et envois passent par git, qui appelle les crochets. S'en passent seulement
 # l'historique de départ (un défaut ancien, src/vieux.mjs, au-delà de la limite dure) et ce qui
 # vient « d'un poste sans crochets » (sans_crochets).
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
-bash_teste=${1:-bash}
+CRITERES="C1 C2 C3 C9 C4 K1 C15 C5 C6 C8 K2"
 . "$(dirname "$0")/crochets_commun.sh"
 cause_vieux() { seul_echec "$1" "src/vieux.mjs : 900 lignes"; }
 
@@ -27,6 +28,7 @@ verifie "préalable : travail/c1 et travail/a-supprimer sur le distant" \
 verifie "préalable : gh introuvable dans le PATH sans gh" \
   test -z "$(env PATH="$PATH_SANS_GH" "$bash_chemin" -c 'command -v gh')"
 
+if critere_actif C1; then
 echo "== C1 : poussée d'une branche déjà sur le distant"
 git checkout -q travail/c1
 modifier src/alpha.mjs "// c1"
@@ -55,12 +57,16 @@ operation c1-suppr git push origin --delete travail/a-supprimer
 accepte "C1 : suppression acceptée" c1-suppr
 verifie "C1 : travail/a-supprimer retirée du distant" absent_distant travail/a-supprimer
 journal "C1 : aucun test lancé" c1-suppr test ! -s "$tmp/c1-suppr.node"
+fi
 
+# main local a un commit non envoyé (alpha) : il fait partie de la plage de C2, car la base est
+# la base commune avec origin/main, pas avec main ; C4 et K1 l'envoient.
+if critere_actif C2 C4 K1; then
+  git checkout -q main
+  modifier src/alpha.mjs "// main, pas encore envoyé"
+fi
+if critere_actif C2; then
 echo "== C2 : première poussée, base sur origin/main"
-# main local a un commit non envoyé (alpha) : il fait partie de la plage, car la base est la
-# base commune avec origin/main, pas avec main.
-git checkout -q main
-modifier src/alpha.mjs "// main, pas encore envoyé"
 git checkout -q -b travail/c2
 modifier src/beta.mjs "// c2"
 operation c2 git push -u origin travail/c2
@@ -69,7 +75,9 @@ verifie "C2 : travail/c2 sur le distant" sur_distant travail/c2
 journal "C2 : beta.test.mjs lancé (commit de la branche)" c2 recu c2 beta.test.mjs
 journal "C2 : alpha.test.mjs lancé (commit de main absent d'origin/main)" c2 recu c2 alpha.test.mjs
 journal "C2 : gamma.test.mjs non lancé (hors plage)" c2 non_recu c2 gamma.test.mjs
+fi
 
+if critere_actif C3; then
 echo "== C3 : secret ajouté dans la plage"
 git checkout -q -b travail/c3 origin/main
 echo "$SECRET_LIGNE" >> src/gamma.mjs; git add src/gamma.mjs
@@ -79,7 +87,9 @@ refuse "C3 : poussée refusée" c3
 verifie "C3 : travail/c3 absente du distant" absent_distant travail/c3
 verifie "C3 : le refus nomme un secret" dit c3 "secret probable"
 verifie "C3 : le refus ne vient pas du défaut ancien (src/vieux.mjs non cité)" tait c3 vieux.mjs
+fi
 
+if critere_actif C9; then
 echo "== C9 : branche dont le nom contient « chantier », test de la plage en échec"
 git checkout -q -b claude/chantier-x origin/main; modifier src/beta.mjs "// c9 x"
 operation c9-chantier env FAUX_NODE_ECHEC=beta.test.mjs git push origin claude/chantier-x
@@ -97,7 +107,9 @@ operation c9-autre env FAUX_NODE_ECHEC=beta.test.mjs git push origin claude/autr
 refuse "C9 : claude/autre-c9, poussée refusée" c9-autre
 verifie "C9 : claude/autre-c9, refus dû aux tests" dit c9-autre "tests en échec"
 verifie "C9 : claude/autre-c9 absente du distant" absent_distant claude/autre-c9
+fi
 
+if tout_joue; then
 echo "== Spec 7 : commit sur claude/chantier-rapide, test en échec"
 git checkout -q -b claude/chantier-rapide origin/main
 echo "// rapide" >> src/beta.mjs; git add src/beta.mjs
@@ -121,7 +133,9 @@ gros >> src/alpha.mjs                           # disque trop long, TIP court
 operation s2-disque git push origin travail/disque-gros
 accepte "Spec 2 : src/alpha.mjs trop long sur le disque seulement : acceptée" s2-disque
 git checkout -q -- src/alpha.mjs
+fi
 
+if critere_actif C4 K1; then
 echo "== C4, K1 : poussée de main, plage sur le sha envoyé (registre/0033, point 5.1)"
 # main porte un commit non envoyé (alpha, C2) ; le défaut ancien est déjà sur origin/main.
 git checkout -q main
@@ -153,7 +167,10 @@ refuse "K1 : poussée de main refusée" k1-secret
 verifie "K1 : le refus nomme un secret" dit k1-secret "secret probable"
 verifie "K1 : main inchangée sur le distant" test "$(distant main)" = "$(git rev-parse main~1)"
 git reset -q --hard HEAD~1
+fi
 
+if critere_actif C15; then
+git checkout -q main
 echo "== C15 : pre-push lancé à la main, sans entrée de Git"
 operation c15 bash .githooks/pre-push origin "$tmp/distant.git"
 refuse "C15 : vérification complète : refus" c15
@@ -161,13 +178,16 @@ verifie "C15 : refus dû au seul défaut ancien (src/vieux.mjs, seul ÉCHEC)" ca
 journal "C15 : tous les tests lancés" c15 tous_recus c15
 journal "C15 : un appel de node par fichier de test (trois appels)" c15 \
   eval '[ "$(appels c15)" = 3 ] && un_par_appel c15'
+fi
 
 git checkout -q main
 
+if critere_actif C5 C6 C8 K2; then
 echo "== Défaut ancien retiré de main (les fusions jouent ./verifier --fusion)"
 git rm -q src/vieux.mjs
 committer "retrait du défaut ancien"
 git branch travail/cible main
+fi
 
 # Fusion de $1 dans $2 arrêtée en conflit sur conflit.txt, puis résolue et indexée : le commit
 # qui la conclut reste à faire.
@@ -186,6 +206,7 @@ branche_fichier() {
   git checkout -q -b "$1" main; echo "$1" > "$2"; git add "$2"; committer "$1"; git checkout -q main
 }
 
+if critere_actif C5; then
 echo "== C5 : fusion en conflit conclue sur main, CI rouge"
 conflit travail/c5a main 1
 operation c5-rouge env FAUX_GH_ETAT="failure 123" git commit --no-edit
@@ -219,16 +240,23 @@ operation c5-sans-gh env PATH="$PATH_SANS_GH" FAUX_GH_ETAT="failure 123" git com
 accepte "C5 : gh absent, commit accepté" c5-sans-gh
 verifie "C5 : gh absent, averti" dit c5-sans-gh "gh absent"
 verifie "C5 : commit de fusion créé" est_fusion
+fi
 
-echo "== C6 : fusion sans conflit sur main, CI rouge"
+# Fusion de travail/c6 refusée : critère C6, et préalable du C5 qui suit.
+if critere_actif C5 C6; then
+critere_actif C6 && echo "== C6 : fusion sans conflit sur main, CI rouge"
 git checkout -q main
 branche_fichier travail/c6 c6.txt
 avant=$(git rev-parse HEAD)
 operation c6-rouge env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit travail/c6
+fi
+if critere_actif C6; then
 refuse "C6 : CI rouge, fusion refusée" c6-rouge
 verifie "C6 : main inchangée" test "$(git rev-parse HEAD)" = "$avant"
 verifie "C6 : le refus cite le run (gh run view 123)" dit c6-rouge "gh run view 123"
 verifie "C6 : M-34 d'abord, CI du commit fusionné non demandée" eval '! grep -qF -- --commit "$tmp/c6-rouge.gh"'
+fi
+if critere_actif C5; then
 echo "== C5 : la fusion refusée par pre-merge-commit, conclue par git commit, CI rouge"
 if en_fusion; then
   operation c5-apres-refus env FAUX_GH_ETAT="failure 123" git commit --no-edit
@@ -236,14 +264,18 @@ if en_fusion; then
 else
   ko "préalable : pas de MERGE_HEAD après le refus de pre-merge-commit"
 fi
+fi
 git merge --abort 2>/dev/null
 
+if critere_actif C6; then
 echo "== C6 : depuis reparation/c6, CI rouge"
 branche_fichier reparation/c6 c6b.txt
 operation c6-reparation env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit reparation/c6
 accepte "C6 : réparation, fusion acceptée" c6-reparation
 verifie "C6 : reparation/c6 fusionnée dans main" test "$(git rev-parse -q --verify HEAD^2)" = "$(git rev-parse reparation/c6)"
+fi
 
+if critere_actif C8; then
 echo "== C8 : réparation reconnue au mot « reparation », CI rouge"
 branche_fichier claude/reparation-x c8x.txt
 operation c8-x env FAUX_GH_ETAT="failure 123" git merge --no-ff --no-edit claude/reparation-x
@@ -270,8 +302,10 @@ conflit claude/autre-c8b main 7
 operation c8-autre-conflit env FAUX_GH_ETAT="failure 123" git commit --no-edit
 refuse "C8 : claude/autre-c8b, fusion en conflit conclue : refusée" c8-autre-conflit
 git merge --abort 2>/dev/null
+fi
 git checkout -q main
 
+if critere_actif K2; then
 echo "== K2 : fusion sans conflit sur main, CI du commit fusionné (registre/0033, point 5.2)"
 # CI de main verte (M-34 passe) ; $1 : nom, puis les variables du faux gh. Fusion de travail/$1,
 # tirée de main avec un fichier à elle : son commit dans $fusionne, main d'avant dans $avant.
@@ -350,6 +384,7 @@ accepte "K2 conflit : gh absent, commit accepté" k2c-sans-gh
 verifie "K2 conflit : gh absent, commit de fusion créé" est_fusion
 journal "K2 conflit : gh absent, tous les tests lancés" k2c-sans-gh tous_recus k2c-sans-gh
 verifie "K2 conflit : gh absent, sous le verrou (place 1/1 obtenue)" dit k2c-sans-gh "place 1/1 obtenue"
+fi
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]

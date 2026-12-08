@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Teste modele/verifier dans un projet jetable tiré de modele/, en CI simulée (CI=true).
-#   outils/tester_verifier.sh [bash à tester]   (défaut : bash ; sous macOS, /bin/bash est le 3.2)
+#   outils/tester_verifier.sh [bash à tester] [--critere ID]...
+#   (bash par défaut ; sous macOS, /bin/bash est le 3.2 ; --critere V5 : mise en place et V5 seuls,
+#   les sections sans identifiant ne tournent qu'au banc entier ; identifiant inconnu : code 2)
 # Contrôles, pour chaque mode (complet, fusion, rapide, rapide sans fichier indexé) : code 0 ;
 # le test ordinaire tourne ; le test nommé dans tests/locaux.txt, qui échouerait, est sauté ;
 # celui de tests/pixels.txt, qui échoue, avertit en CI et échoue hors CI. Puis des défauts posés
@@ -11,10 +13,34 @@
 # passages en fusion rend 2 pour ce mode. K4 : le gabarit verifier.yml porte un job d'envoi
 # (./verifier --fusion) et un job de nuit et à la main (./verifier complet) ; un test nommé dans
 # tests/lents.txt ne tourne pas en --fusion, il tourne en complet.
+# Lancé en entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
-bash_teste=${1:-bash}
+CRITERES="V5 K4"
 depot=$(cd "$(dirname "$0")/.." && pwd)
+bash_teste=bash; criteres=; attendu=
+for a in ${1+"$@"}; do   # ${1+...} : "$@" vide sous set -u, bash 3.2
+  if [ -n "$attendu" ]; then
+    case " $CRITERES " in
+      *" $a "*) criteres="$criteres $a" ;;
+      *) echo "critère inconnu : $a (connus : $CRITERES)"; exit 2 ;;
+    esac
+    attendu=
+  elif [ "$a" = --critere ]; then attendu=1
+  else bash_teste=$a; fi
+done
+[ -z "$attendu" ] || { echo "--critere attend un identifiant (connus : $CRITERES)"; exit 2; }
+critere_actif() { # vrai sans --critere, ou si l'un des identifiants donnés est demandé
+  local c
+  [ -z "$criteres" ] && return 0
+  for c in "$@"; do case " $criteres " in *" $c "*) return 0 ;; esac; done
+  return 1
+}
+tout_joue() { [ -z "$criteres" ]; }  # sections sans identifiant : banc entier seulement
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
+if tout_joue && [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ]; then
+  exec "$PY" "$depot/modele/.githooks/verrou_poste.py" --mode banc -- "$BASH" "$0" ${1+"$@"}
+fi
 tmp=$(mktemp -d)
 a_arreter=""   # numéros des processus lancés en arrière-plan, arrêtés à la sortie
 trap 'for p in $a_arreter; do kill "$p" 2>/dev/null; done; rm -rf "$tmp"' EXIT
@@ -41,7 +67,6 @@ export CI=true
 mkdir -p "$tmp/places"
 export VIBE_PLACES="$tmp/places"
 unset VERROU_POSTE_PLACE VERROU_POSTE_ATTENTE
-case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
 "$bash_teste" -c 'echo "bash testé : $BASH_VERSION"'
 
 echecs=0
@@ -58,6 +83,7 @@ lancer() { # nom du mode, puis les arguments de ./verifier
 }
 contient() { grep -qF -- "$2" "$tmp/$1.txt"; }
 
+if tout_joue; then
 echo "== Complet"
 lancer complet
 verifie "complet : 1 test lancé" contient complet "1 fichier(s) de test"
@@ -115,6 +141,7 @@ echo "== Tests reçus par node"
 verifie "pixels.test.mjs reçu 4 fois (complet, fusion, poste, défauts)" test "$(grep -c 'pixels.test.mjs' "$tmp/node.log")" = 4
 verifie "ordinaire.test.mjs reçu 6 fois (dont la plage)" test "$(grep -c 'ordinaire.test.mjs' "$tmp/node.log")" = 6
 verifie "local.test.mjs reçu hors CI seulement" test "$(grep -c 'local.test.mjs' "$tmp/node.log")" = 1
+fi
 
 # Vrai dès que le fichier $1 contient le texte $2 ; faux si le processus $3 finit sans l'écrire,
 # ou après 10 s.
@@ -146,7 +173,9 @@ fini_sans_attendre() {
   ! grep -qF "en attente d'une place" "$tmp/$nom.txt"
 }
 
+if critere_actif V5; then
 echo "== Verrou du poste (V5), la seule place tenue par un témoin"
+[ -n "${base:-}" ] || base=$(git rev-parse HEAD)   # posée par la section Plage au banc entier
 "$PY" .githooks/verrou_poste.py --depot temoin --mode temoin -- "$PY" -c '
 import os, sys, time
 limite = time.monotonic() + 60
@@ -169,7 +198,9 @@ verifie "V5 CI=1 --fusion : code 0" test "$code_fin" = 0
 [ "$code_fin" = 0 ] || sed 's/^/         /' "$tmp/fusion-ci.txt"
 : > "$tmp/fin-temoin"
 { wait "$temoin"; } 2>/dev/null
+fi
 
+if tout_joue; then
 echo "== Journal des mesures (--mesures)"
 journal="$(git rev-parse --path-format=absolute --git-common-dir)/vibe-mesures.tsv"
 rm -f "$journal"
@@ -183,7 +214,9 @@ verifie "--mesures : code 0" test $? = 0
 verifie "--mesures : 2 passages en fusion" grep -qE '^[[:space:]]*fusion : 2 passage' "$tmp/mesures.txt"
 "$bash_teste" ./verifier --mesures > "$tmp/mesures-bis.txt" 2>&1
 verifie "--mesures n'ajoute aucun passage" grep -qE '^[[:space:]]*fusion : 2 passage' "$tmp/mesures-bis.txt"
+fi
 
+if critere_actif K4; then
 echo "== K4 : gabarit de CI, job d'envoi et job de nuit (registre/0033, point 5.3)"
 wf="$depot/modele/.github/workflows/verifier.yml"
 # Champs des jobs (indentation de deux espaces) : « job<TAB>clé<TAB>valeur » pour le if et le
@@ -219,6 +252,7 @@ lancer lents-fusion --fusion
 verifie "K4 : --fusion, lent.test.mjs non reçu" test "$(grep -c 'tests/lent\.test\.mjs' "$tmp/node.log")" = 0
 lancer lents-complet
 verifie "K4 : complet, lent.test.mjs reçu une fois" test "$(grep -c 'tests/lent\.test\.mjs' "$tmp/node.log")" = 1
+fi
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]
