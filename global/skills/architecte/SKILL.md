@@ -16,7 +16,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 - **Marche mal quand** : imports calculés, alias de chemins, paquets Python sous `src/`, langage autre que JS, TS,
   HTML et Python : ces dépendances manquent à la carte. Hors dépôt git, le disque ne suit pas `.gitignore`.
 - **Prérequis** : Python 3, bibliothèque standard seule ; git facultatif.
-- **Coût** : la carte se calcule en une commande ; le regard neuf, un sous-agent par décision groupée.
+- **Coût** : la carte se calcule en une commande ; sa mémoire croît avec le nombre de lignes du projet. Le regard
+  neuf, un sous-agent par décision groupée.
 - **Preuves** : tests du script (`evals/`). Hypothèse : pas encore essayée dans un projet ; essai au projet A sur
   commande de la fiche 0030 du dépôt vibe-coding.
 
@@ -42,7 +43,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 ## 2. Mesurer
 
 1. `<python> <skill>/outils/carte.py --racine <projet>` ; `--json` pour la passer à un autre outil.
-2. Chaque fichier « hors carte » reçoit un bloc dans `blocs.json`, dans le commit qui le crée.
+2. Chaque fichier « hors carte » reçoit un bloc dans `blocs.json`, dans le commit qui le crée. Dans un dépôt git, la
+   carte ne voit que les fichiers ajoutés à l'index.
 3. Une ligne « hors du sens déclaré » se corrige, ou change `depend_de` par une décision inscrite au registre.
 
 ## 3. Prévoir, pour un chantier
@@ -58,8 +60,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
   part, réduction, budget relevé.
 - Une option qui crée une interface commune suit la règle d'abstraction du projet.
 - Poser une question à l'utilisateur pour ce qui se voit : une partie d'écran qui devient une page, un temps de
-  chargement, une fonction retirée, un budget relevé ; et quand les chiffres ne départagent pas les options. Sinon,
-  la recommandation chiffrée tranche et s'inscrit au registre, dans la fiche du chantier.
+  chargement, une fonction retirée, un budget relevé. Le reste, la recommandation chiffrée le tranche et
+  s'inscrit au registre, dans la fiche du chantier.
 
 ## 5. Le regard neuf
 

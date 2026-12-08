@@ -91,8 +91,9 @@ Statut : **hypothèse**. Elle devient règle de projet après l'essai mesuré au
 ## Spec
 
 Fichiers : `global/skills/architecte/SKILL.md` (`Version 1.0`),
-`global/skills/architecte/outils/carte.py` (le script), `global/skills/architecte/evals/test_carte.py`
-(ses tests, `unittest`, projets jetables), une étape de `.github/workflows/controles.yml`,
+`global/skills/architecte/outils/carte.py` (le script) et `outils/imports.py` (ses analyseurs
+d'imports, sortis à la revue), `global/skills/architecte/evals/test_carte*.py` (ses tests,
+`unittest`, projets jetables), une étape de `.github/workflows/controles.yml`,
 `CHANGELOG.md`, `guide/outillage.md`, cette fiche. Python 3, bibliothèque standard seule, 500
 lignes au plus par fichier, 80 par fonction.
 
