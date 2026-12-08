@@ -89,6 +89,19 @@ Ajouts à la spec, après la revue et le tranché « contient » (fiche 0026, é
 14. **CI** : `controles.yml` joue `outils/tester_crochets.sh` avec le bash du système, délai du
     job porté à 25 minutes.
 
+Troisième tour (revue du 2026-12-08 : NE PASSE PAS ; tranché du même jour) :
+
+15. **Plage sans base** : aucune base commune trouvée, la base est l'arbre vide ; tout le contenu
+    de TIP est contrôlé, lu dans TIP, jamais sur le disque. Remplace « aucune base trouvée :
+    vérification complète » du point 1.
+16. **Envoi mixte** : un envoi qui vise la principale et d'autres branches joue la complète pour
+    la principale et la plage de chacune des autres ; refus si l'une échoue.
+17. **Plage, commit par commit** : fichiers interdits, données et poids sont jugés aussi sur les
+    fichiers de chaque commit de la plage, lus à ce commit (fusions comprises, contre leur
+    premier parent) ; les secrets et les termes des fusions aussi (C17).
+18. **Secrets, fichiers marqués binaires** : le diff des lignes ajoutées passe `--text`, en
+    rapide comme en plage.
+
 Critères ajoutés, dans `outils/tester_crochets.sh` ou `outils/tester_verifier.sh` :
 
 - C8. Branche `claude/reparation-x` fusionnée sur la principale rouge : acceptée, sans conflit
@@ -104,6 +117,15 @@ Critères ajoutés, dans `outils/tester_crochets.sh` ou `outils/tester_verifier.
   avec l'avertissement « tests non joués ».
 - C15. `pre-push` lancé sans entrée de Git : vérification complète.
 - C16. Envoi déjà à jour (tube vide) : accepté, aucun test lancé, aucune vérification jouée.
+- C17. Secret, ou terme, ajouté par la résolution d'une fusion de la plage puis retiré : refusée.
+- C18. Terme interdit ajouté puis retiré dans deux commits de la plage : poussée refusée.
+- C19. Lien devenu fichier, trop long ou portant un terme (règles sur la liste des fichiers) : refusée.
+- C20. Terme dans l'auteur, ou le validateur, d'un commit de la plage autre que TIP : refusée.
+- C21. Branche orpheline portant un secret, poussée sans être sortie : refusée.
+- C22. `git push origin main b`, b portant un secret absent du disque : refusé.
+- C23. `.env` ajouté puis retiré dans la plage : refusée ; de même un fichier trop lourd.
+- C24. Secret dans un fichier marqué `binary` par `.gitattributes`, dans la plage : refusée ; et
+  au commit (`--rapide`) : refusé.
 - C4 rendu stable : son refus doit venir du défaut ancien qu'il vise, et la liste des tests lancés
   se relève pour la seule poussée de C4.
 
@@ -186,3 +208,6 @@ de la vérification partagée (1 s et 4 s contre 333,5 s) ; rien sur le verrou n
   complète.
 - 2026-12-08, l'auteur du dépôt : « oui, inscris-le en partie (b) de 0018 », la proposition
   corrigée après la revue de la pratique publiée ; à lancer après la partie (a).
+- 2026-12-08, l'auteur du dépôt, après la revue du second tour : branche sans base, « Arbre vide
+  comme base » ; envoi mixte, « Plage de b2 en plus » ; fichiers interdits, poids et données,
+  « Oui, commit par commit » ; secrets des fichiers marqués binaires, « Oui, partout » (`--text`).
