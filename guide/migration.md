@@ -18,6 +18,12 @@ Les skills et les hooks de [global/](../global/) n'ont rien à migrer dans les p
 
 La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
 
+## De 4.6 à la version suivante (à paraître)
+
+| Fichier | Ce qui change | Comment l'adopter |
+| --- | --- | --- |
+| `verifier` | Python n'est tenu pour présent que si `"$PY" --version` répond en code 0. Un exécutable qui répond à `command -v` sans être Python, comme l'alias du Microsoft Store sous Windows, est dit absent au contrôle des fonctions Python et au lancement des tests : avertissement sur le poste, échec en CI. | Fichier non adapté : le remplacer. Adapté : reporter le test dans ses deux contrôles de présence de Python, `command -v "$PY" >/dev/null` devenant `"$PY" --version >/dev/null 2>&1`. |
+
 ## De 4.5 à 4.6
 
 | Fichier | Ce qui change | Comment l'adopter |
