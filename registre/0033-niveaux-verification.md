@@ -54,15 +54,17 @@ et M-34 (CI verte, crochet de la principale rouge), candidates K-14, K-15, K-16,
 ## Spec
 
 Quatre niveaux de vérification, chacun avec son budget de durée écrit en tête de `./verifier`
-et mesuré à chaque passage. Un dépassement avertit, il ne bloque jamais : le test ou l'étape
+(Q1) et mesuré à chaque passage. Un dépassement avertit, il ne bloque jamais : le test ou l'étape
 qui dépasse change de niveau.
 
 | niveau | quand | ce qui tourne | budget |
 |---|---|---|---|
-| commit | `pre-commit`, `./verifier --rapide` | fichiers indexés, tests des modules touchés | à trancher, Q1 |
-| envoi | `pre-push`, `./verifier --plage` | fichiers de la plage, tests des modules touchés | à trancher, Q1 |
-| CI | chaque envoi, sur la machine de CI | tous les tests sauf `tests/lents.txt` : seule juge | à trancher, Q1 |
-| lents | CI de nuit et à la demande | les tests de `tests/lents.txt` | à trancher, Q1 |
+| commit | `pre-commit`, `./verifier --rapide` | fichiers indexés, tests des modules touchés | 20 s |
+| envoi | `pre-push`, `./verifier --plage`, principale comprise | fichiers de la plage, tests des modules touchés | 60 s |
+| CI | chaque envoi, sur la machine de CI | tous les tests sauf `tests/lents.txt` : seule juge | 10 min |
+| lents | CI de nuit et à la demande | `./verifier` complet, `tests/lents.txt` compris | 30 min |
+
+Budget par fichier de test : 10 s. Délai d'un fichier : 5 × son budget, 50 s.
 
 ### 1. Verrou par poste (0018 (b), points 1, 2, 6 ; 0031, point 7)
 
@@ -72,18 +74,18 @@ qui dépasse change de niveau.
    processus, ni `flock` en ligne de commande (absent de Git Bash et de macOS).
 2. Les places vivent dans un dossier du compte, commun à tous les dépôts et à toutes les copies
    d'essai du poste ; une variable d'environnement le remplace, pour les tests.
-3. N places, nombre réglé en tête de `./verifier` (Q2). Prennent une place : `./verifier`
+3. Une place (Q2), nombre réglé en tête de `./verifier`. Prennent une place : `./verifier`
    complet et `--fusion`, les bancs de `outils/` lancés en entier. N'en prennent pas : `--rapide`
    et `--plage`, et `./verifier` en CI (variable `CI` posée).
 4. Sans place libre, la commande attend : un message dit qui tient chaque place (dépôt, mode,
-   heure de départ) et se répète toutes les 30 s. Au-delà de l'attente maximale (Q2), elle rend
+   heure de départ) et se répète toutes les 30 s. Au-delà de 30 minutes d'attente (Q2), elle rend
    un code distinct d'un échec, avec le message « place non obtenue ».
 5. Une session qui attend n'a rien à mettre en pause : la candidate K-22 devient sans objet.
 
 ### 2. Délais (0018 (b), point 3)
 
 1. `./verifier` lance chaque fichier de test avec un délai : le budget par fichier du niveau,
-   multiplié par un facteur réglé en tête (Q1).
+   multiplié par un facteur réglé en tête : 5 (Q1).
 2. Un fichier arrêté par son délai est étiqueté « délai », compté à part des échecs. Il est
    rejoué une fois, après les autres ; le rejeu est affiché et compté. Rejeu vert : le niveau
    passe, l'avertissement reste. Rejeu de nouveau en délai : échec « délai ».
@@ -113,8 +115,16 @@ qui dépasse change de niveau.
 
 ### 5. Niveaux des crochets et de la CI (0031, points 2 et 4 ; extension d'Ak, 0028)
 
-1. Envoi de la principale : selon Q3.
-2. Fusion sur la principale (`pre-merge-commit`) : selon Q4.
+1. Envoi de la principale (Q3) : `pre-push` joue `./verifier --plage`, comme pour toute autre
+   branche, base le sha distant de la principale ; la CI de la principale joue la suite. La
+   vérification complète ne tourne plus sur le poste à l'envoi. La mesure de l'essai du projet A
+   (registre/0028) confirme ou infirme le point avant la clôture de cette fiche.
+2. Fusion sur la principale (Q4), `pre-merge-commit`, et `pre-commit` quand il conclut une
+   fusion en conflit : contrôles de fichiers de la plage fusionnée, sans tests ; puis la
+   dernière CI (`WORKFLOW_CI`) du commit fusionné, lue par `gh` : verte, accepté ; rouge,
+   refusé ; en cours ou absente, refusé avec « attendre la CI de la branche ». `gh` absent,
+   réseau ou CI illisible : `./verifier --fusion` en local, sous le verrou, et un avertissement.
+   La garde de la principale rouge (M-34, 0018 (a)) reste en premier.
 3. Gabarit `modele/.github/workflows/verifier.yml` : à chaque envoi, `./verifier --fusion`
    (tous les tests sauf `tests/lents.txt`), délai du job réglé sur le budget du niveau CI ; un
    second job, chaque nuit et à la main (`workflow_dispatch`), joue `./verifier` complet, lents
@@ -168,8 +178,11 @@ de crochets (K), sur un projet jetable. Joués en CI par `verifier-depot`.
   l'étape de CI).
 - T1. Aucun test de `outils/` ne lance `./verifier` complet d'un projet réel : recherche dans
   les sources, et durée de `tester_verifier.sh` en CI sous 30 s.
-- K1. Envoi de la principale : comportement de Q3 (banc de crochets).
-- K2. Fusion sur la principale : comportement de Q4 (banc de crochets).
+- K1. Envoi de la principale avec un test rouge hors de la plage : accepté, aucun test hors de
+  la plage lancé ; secret dans la plage : refusé (banc de crochets).
+- K2. Fusion sur la principale, faux `gh` : commit fusionné à CI verte, acceptée sans test
+  lancé ; rouge, refusée ; en cours, refusée avec « attendre » ; `gh` absent, `--fusion` local
+  joué, sous le verrou. Après conflit (`pre-commit`) : mêmes effets.
 - K3. `outils/tester_crochets.sh --critere C5` ne joue que C5 ; sous 60 s sur le poste.
 - K4. Gabarit de CI : `verifier.yml` porte le job de nuit des tests lents (lecture du fichier
   par le banc) ; un test nommé dans `tests/lents.txt` ne tourne pas au niveau CI.
@@ -194,7 +207,7 @@ Test Flakiness ».
 
 ## Reste
 
-- Questionnaire Q1 à Q4, puis validation de la spec par l'auteur.
+- Validation de la spec par l'auteur.
 - Code après la fusion de 0018 (a) dans la principale.
 
 ## Tranché
@@ -203,3 +216,11 @@ Test Flakiness ».
   modèle et pour ce dépôt ; regrouper 0018 (b), les points 2, 3, 4 et 7 de 0031 et l'extension
   d'Ak dans cette fiche ; les bancs de ce dépôt tournent en CI, avec en local un passage ciblé
   sur un critère.
+- 2026-12-08, l'auteur du dépôt, questionnaire de la spec :
+  - Q1, budgets : « Proposés » : commit 20 s ; envoi 60 s ; CI 10 min ; lents 30 min ;
+    fichier de test 10 s ; délai d'un fichier, 5 × son budget.
+  - Q2, verrou : « 1 place, 30 min » d'attente au plus avant « place non obtenue ».
+  - Q3, envoi de la principale : « Plage, CI seule juge », écrit maintenant ; la mesure du
+    projet A le confirme avant la clôture.
+  - Q4, fusion sur la principale : « CI verte de la tête » fusionnée ; `gh` absent ou réseau,
+    `--fusion` en local sous le verrou.
