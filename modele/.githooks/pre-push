@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Modèle vibe-coding 4.4
+# Modèle vibe-coding 4.5
 # Avant chaque envoi. Git passe sur l'entrée une ligne par réf. envoyée.
 # Chaque réf., branche principale comprise : ./verifier --plage <base> <sha envoyé>, les fichiers
 # de la plage et les tests des modules qu'elle touche ; la CI joue la suite. Base : le sha

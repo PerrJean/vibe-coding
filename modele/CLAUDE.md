@@ -1,6 +1,6 @@
 # Règles du projet
 
-Modèle vibe-coding 4.4
+Modèle vibe-coding 4.5
 
 ## Avant d'agir
 - Lis PASSATION.md et le dernier commit. Rien d'autre sans raison.
