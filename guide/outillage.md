@@ -13,8 +13,8 @@ Deux dossiers, deux rôles. [modele/](../modele/) se copie dans chaque projet, �
 | Fichier | Rôle |
 | --- | --- |
 | `CLAUDE.md` | Les règles courtes que l'agent lit à chaque session : avant d'agir, git, preuve, fin de session |
-| `verifier` | La commande de vérification unique, la même pour toi, l'agent, les hooks et la CI. Trois niveaux : `--rapide` au commit, `--fusion` à la fusion, complet à l'envoi |
-| `.githooks/` | `pre-commit`, `pre-merge-commit` et `pre-push`, qui lancent `./verifier` ; `termes_interdits.py`, qui refuse un mot d'une liste privée tenue hors du dépôt |
+| `verifier` | La commande de vérification unique, la même pour toi, l'agent, les hooks et la CI. Quatre modes : `--rapide` au commit, `--plage` à l'envoi d'une autre branche que la principale (les fichiers et les commits envoyés, lus dans git), `--fusion` à la fusion, complet à l'envoi de la principale |
+| `.githooks/` | `pre-commit`, `pre-merge-commit` et `pre-push`, qui lancent `./verifier` ; `ci_principale.sh`, leurs réglages communs (branche principale, CI qui compte, mot des branches de réparation) : une fusion sur la principale est refusée quand sa dernière CI est rouge, sauf réparation ; `termes_interdits.py`, qui refuse un mot d'une liste privée tenue hors du dépôt |
 | `.github/workflows/verifier.yml` | La CI : la même vérification, relancée sur GitHub à chaque envoi |
 | `.gitignore`, `.gitattributes` | Secrets et sorties hors de git ; fins de ligne fixées |
 | `SPEC.md`, `CONTRAT.md` | Les gabarits de la spec et du contrat (règles 1 et 2) |
