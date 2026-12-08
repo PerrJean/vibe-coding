@@ -137,6 +137,49 @@ la session : global 387, modele 333.
 4. Aucune règle propre au projet dans `global/`, aucune règle commune répétée dans `modele/`.
 5. `python .githooks/garde_publication.py --disque` sort en 0.
 
+## Après
+
+`wc -w global/CLAUDE.md modele/CLAUDE.md`, sur la branche `chantier/0039` :
+
+```
+ 387 global/CLAUDE.md
+ 349 modele/CLAUDE.md
+ 736 total
+```
+
+Hors budget : `modele/SESSIONS_PARALLELES.md` 136 mots, lu à la demande. Le `CLAUDE.md` du dépôt
+passe de 862 à 901 mots avec G-24 et G-25 (`wc -w`), sans budget fixé ; dans ce dépôt, ces deux
+règles étaient déjà chargées par le `CLAUDE.md` global. Mots toujours chargés dans un projet du
+modèle, les deux fichiers : 1 503 avant, 736 après. Marge : 13 mots pour `global/CLAUDE.md`, 51
+pour `modele/CLAUDE.md` ; une règle qui entre en fait sortir une autre.
+
+L'inventaire de 0032 n'est pas réécrit ligne à ligne : il reste le relevé de `95a32fa`, et son
+« Reste » renvoie à cette fiche, qui donne la destination de chaque règle G et M.
+
 ## Reste
 
+- Difficulté 3 de 0026 : à ajouter au lot 1 de 0032 (hooks d'outil) : refuser un tube après
+  `git commit`, `git merge` ou `git push`, et une commande qui attend le clavier si un motif sûr
+  existe. Fiche à ouvrir, numéro à réserver.
+- Difficulté 5 de 0026 : le sujet « données » de `modele/SUJETS.md` et le questionnaire de la
+  skill ouverture-projet demandent si l'agent lit les données réelles ; la réponse décide des
+  données de test (M-20 y renvoie déjà). Fiche à ouvrir.
+- Skill chantier (hors périmètre, chantier 0038 en cours) : son étape 9 et ses lignes « côté
+  session maître » répètent M-32 et M-33 ; elles peuvent renvoyer au `SESSIONS_PARALLELES.md` du
+  projet quand il existe.
+- Lot 2 de 0032 (`git config merge.ff false`) : M-31 sortira de `modele/CLAUDE.md` ce jour-là.
+- `~/.claude/CLAUDE.md` du poste : non modifié par ce chantier ; ce qui peut y changer est dit à
+  la session maître et dans `guide/migration.md`.
+
 ## Tranché
+
+2026-12-08, l'utilisateur, au questionnaire de la spec : les quatre réponses recommandées.
+
+- Spec validée telle qu'écrite ci-dessus.
+- Pack « sessions parallèles » : nouveau fichier `modele/SESSIONS_PARALLELES.md`, renvoyé par une
+  ligne de `modele/CLAUDE.md`, et une ligne au tableau de `modele/` dans `guide/outillage.md`.
+- G-24 et G-25 vont au `CLAUDE.md` du dépôt, section « Contenu » ; G-23 sort, `hypothèse` à
+  l'inventaire.
+- Candidates de 0026 : la difficulté 3 n'entre pas dans un `CLAUDE.md`, elle va au lot 1 de 0032
+  (hook d'outil) ; la difficulté 5 passe par M-20 reformulée, la question du sujet « données » au
+  « Reste ».
