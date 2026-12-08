@@ -19,7 +19,7 @@ import unicodedata
 USAGE = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 ROLES = ("session", "spec", "tests", "code", "revue", "corrections", "autre")
 MOTS_CLES = (("revue", "revue"), ("relecture", "revue"), ("corrig", "corrections"),
-             ("correction", "corrections"), ("spec", "spec"), ("test", "tests"), ("cod", "code"))
+             ("correct", "corrections"), ("spec", "spec"), ("test", "tests"), ("cod", "code"))
 VERDICT = "NE PASSE PAS"
 FORMES = ("%Y-%m-%dT%H:%M:%S.%f%z", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M%z")
 JOUR = re.compile(r"(\d{4})-(\d\d)-(\d\d)$")
@@ -72,14 +72,11 @@ def montrer(instant):
     return instant.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 def nom_fichier(chemin):
-    base = os.path.basename(chemin)
-    return base[:-len(".jsonl")] if base.endswith(".jsonl") else base
+    return re.sub(r"\.jsonl$", "", os.path.basename(chemin))
 
 def role_de(description):
     """Premier mot de la description qui commence par un radical connu, sinon « autre »."""
-    if not description:
-        return "autre"
-    decompose = unicodedata.normalize("NFD", description.lower())
+    decompose = unicodedata.normalize("NFD", (description or "").lower())
     norme = "".join(c for c in decompose if not unicodedata.combining(c))
     for mot in re.findall(r"\w+", norme):
         for radical, role in MOTS_CLES:
@@ -87,8 +84,10 @@ def role_de(description):
                 return role
     return "autre"
 
-def lire_description(chemin):
+def lire_description(chemin, reelle):
     meta = os.path.join(os.path.dirname(chemin), nom_fichier(chemin) + ".meta.json")
+    if not dans_racine(meta, reelle):
+        return None
     try:
         with open(meta, encoding="utf-8", errors="replace") as flux:
             donnees = json.load(flux)
@@ -97,19 +96,19 @@ def lire_description(chemin):
     description = donnees.get("description") if isinstance(donnees, dict) else None
     return description if isinstance(description, str) and description.strip() else None
 
-def fiche_fichier(chemin, session, groupe):
-    description = None if session else lire_description(chemin)
+def fiche_fichier(chemin, session, groupe, reelle):
+    description = None if session else lire_description(chemin, reelle)
     return {"chemin": chemin, "session": session, "groupe": groupe,
             "nom": "session" if session else description or nom_fichier(chemin),
             "role": "session" if session else role_de(description),
-            "verdict": False, "cles": [], "vues": set()}
+            "rendus": {"handback": [], "texte": []}, "attente": None}
 
-def sous_agents_de(chemin):
+def sous_agents_de(chemin, reelle):
     dossier = os.path.join(os.path.dirname(chemin), nom_fichier(chemin), "subagents")
     chemins = [os.path.join(dossier, n) for n in lister(dossier) if n.endswith(".jsonl")]
-    return [c for c in chemins if os.path.isfile(c)]
+    return [c for c in chemins if os.path.isfile(c) and dans_racine(c, reelle)]
 
-def rassembler(chemins):
+def rassembler(chemins, reelle):
     """Ordre de lecture : chaque session suivie de ses sous-agents ; chaque fichier une fois."""
     fichiers, groupes, vus = [], [], set()
     for chemin in chemins:
@@ -118,25 +117,23 @@ def rassembler(chemins):
             continue
         session = os.path.basename(os.path.dirname(os.path.abspath(chemin))) != "subagents"
         groupes.append({"id": nom_fichier(chemin), "span": [None, None], "branches": [], "cout": 0})
-        agents = sous_agents_de(chemin) if session else []
+        agents = sous_agents_de(chemin, reelle) if session else []
         lot = [(chemin, session)] + [(a, False) for a in agents]
         for fichier, est_session in lot:
             cle = os.path.normcase(os.path.abspath(fichier))
             if cle not in vus:
                 vus.add(cle)
-                fichiers.append(fiche_fichier(fichier, est_session, len(groupes) - 1))
+                fichiers.append(fiche_fichier(fichier, est_session, len(groupes) - 1, reelle))
     return fichiers, groupes
 
 def entier(valeur):
     return valeur if isinstance(valeur, int) and not isinstance(valeur, bool) and valeur > 0 else 0
 
-def texte_de(message):
+def porte_texte(message):
+    """Contenu chaîne, ou au moins un bloc text (pas seulement des tool_result)."""
     contenu = message.get("content")
-    if isinstance(contenu, str):
-        return contenu
-    textes = [b["text"] for b in (contenu if isinstance(contenu, list) else [])
-              if isinstance(b, dict) and b.get("type") == "text" and isinstance(b.get("text"), str)]
-    return "\n".join(textes) if textes else None
+    return isinstance(contenu, str) or isinstance(contenu, list) and any(
+        isinstance(b, dict) and b.get("type") == "text" for b in contenu)
 
 def cle_reponse(etat, objet, message):
     """message.id, sinon l'uuid de la ligne, sinon la ligne seule."""
@@ -153,11 +150,30 @@ def compter(etat, idx, objet, message, usage, instant):
     reponse = etat["reponses"].get(cle)
     if reponse is None:
         etat["reponses"][cle] = {"n": valeurs, "t": instant, "f": idx}
-        etat["fichiers"][idx]["cles"].append(cle)
     else:
         reponse["n"] = [max(a, b) for a, b in zip(reponse["n"], valeurs)]
-    etat["fichiers"][idx]["vues"].add(cle)
     elargir(etat["periode"], instant)
+
+def noter_rendu(fichier, genre, instant, texte):
+    """Un rendu, NE PASSE PAS si sa première ligne non vide le dit."""
+    lignes = [l for l in texte.splitlines() if l.strip()] if isinstance(texte, str) else []
+    fichier["rendus"][genre].append((instant, bool(lignes) and VERDICT in lignes[0]))
+
+def clore_tour(fichier):
+    if fichier["attente"]:
+        noter_rendu(fichier, "texte", *fichier["attente"])
+        fichier["attente"] = None
+
+def lire_rendus(fichier, message, instant):
+    """Chaque SubagentHandback est un rendu ; le dernier bloc text du tour attend sa fin."""
+    contenu = message.get("content")
+    blocs = contenu if isinstance(contenu, list) else [{"type": "text", "text": contenu}]
+    for bloc in (b for b in blocs if isinstance(b, dict)):
+        if bloc.get("type") == "tool_use" and bloc.get("name") == "SubagentHandback":
+            entree = bloc.get("input") if isinstance(bloc.get("input"), dict) else {}
+            noter_rendu(fichier, "handback", instant, entree.get("message"))
+        elif bloc.get("type") == "text" and isinstance(bloc.get("text"), str):
+            fichier["attente"] = (instant, bloc["text"])
 
 def traiter_ligne(etat, idx, objet):
     instant = lire_instant(objet.get("timestamp"))
@@ -170,11 +186,13 @@ def traiter_ligne(etat, idx, objet):
     if isinstance(branche, str) and branche and branche not in groupe["branches"]:
         groupe["branches"].append(branche)
     message = objet.get("message")
-    if objet.get("type") != "assistant" or not isinstance(message, dict):
+    if not isinstance(message, dict):
         return
-    texte = texte_de(message)
-    if texte is not None:
-        fichier["verdict"] = VERDICT in texte
+    if objet.get("type") == "user" and porte_texte(message):
+        clore_tour(fichier)
+    if objet.get("type") != "assistant":
+        return
+    lire_rendus(fichier, message, instant)
     usage = message.get("usage")
     if isinstance(usage, dict):
         compter(etat, idx, objet, message, usage, instant)
@@ -196,27 +214,16 @@ def lire_transcription(etat, idx):
                     etat["illisibles"] += 1
     except OSError as erreur:
         raise ErreurUsage("lecture impossible de %s : %s" % (chemin, erreur))
-
-def fin_de(etat, fichier):
-    instants = [t for t in (etat["reponses"][c]["t"] for c in fichier["vues"]) if t is not None]
-    return max(instants) if instants else None
+    clore_tour(etat["fichiers"][idx])
 
 def trouver_coupure(etat, forcee):
-    """Fin de la première revue NE PASSE PAS, par instant de fin, ou la coupure forcée."""
+    """Premier rendu NE PASSE PAS d'une revue (handbacks, sinon fins de tour), ou coupure forcée."""
     if forcee is not None:
         return forcee, None
-    revues = [(fin_de(etat, f), i, f["nom"]) for i, f in enumerate(etat["fichiers"])
-              if f["role"] == "revue" and f["verdict"]]
-    revues = [r for r in revues if r[0] is not None]
+    revues = [(instant, i, f["nom"]) for i, f in enumerate(etat["fichiers"]) if f["role"] == "revue"
+              for instant, refus in f["rendus"]["handback"] or f["rendus"]["texte"]
+              if refus and instant is not None]
     return (min(revues)[0], min(revues)[2]) if revues else (None, None)
-
-def reclasser(etat, coupure):
-    """Un sous-agent tests ou code commencé après la coupure passe en corrections."""
-    for fichier in etat["fichiers"]:
-        debut = etat["reponses"][fichier["cles"][0]]["t"] if fichier["cles"] else None
-        tardif = None not in (debut, coupure) and debut > coupure
-        if fichier["role"] in ("tests", "code") and tardif:
-            fichier["role"] = "corrections"
 
 def agreger(etat, coupure):
     bilan = dict(total=0, cache=0, reprise=0, contexte=None, roles=dict.fromkeys(ROLES, 0))
@@ -224,11 +231,13 @@ def agreger(etat, coupure):
         entree, creation, lecture, sortie = reponse["n"]
         cout = entree + creation + sortie
         fichier = etat["fichiers"][reponse["f"]]
+        apres = None not in (coupure, reponse["t"]) and reponse["t"] > coupure
+        role = "corrections" if apres and fichier["role"] in ("tests", "code") else fichier["role"]
         bilan["total"] += cout
         bilan["cache"] += lecture
-        bilan["roles"][fichier["role"]] += cout
+        bilan["roles"][role] += cout
         etat["groupes"][fichier["groupe"]]["cout"] += cout
-        if coupure is not None and reponse["t"] is not None and reponse["t"] > coupure:
+        if apres:
             bilan["reprise"] += cout
         contexte = entree + creation + lecture
         if bilan["contexte"] is None or contexte > bilan["contexte"][0]:
@@ -262,7 +271,7 @@ def ligne_reprise(bilan, coupure, auteur, forcee):
             part, montrer(forcee))
     if coupure is None:
         return "reprise : 0 %, aucune revue NE PASSE PAS"
-    return "reprise : %d %% après la coupure du %s, fin de la première revue NE PASSE PAS : %s" % (
+    return "reprise : %d %% après la coupure du %s, premier rendu NE PASSE PAS d'une revue : %s" % (
         part, montrer(coupure), auteur)
 
 def lignes_releve(etat, bilan, coupure, auteur, forcee):
@@ -275,10 +284,8 @@ def lignes_releve(etat, bilan, coupure, auteur, forcee):
     lignes.append("contexte le plus long : aucune réponse comptée" if taille is None else
                   "contexte le plus long : %d (%d tokens), %s" % (milliers(taille), taille, nom))
     lignes.append("rôles :")
-    for role in ROLES:
-        n = bilan["roles"][role]
-        if n:
-            lignes.append("  %s : %d (%d)" % (role, milliers(n), n))
+    lignes += ["  %s : %d (%d)" % (role, milliers(n), n)
+               for role, n in ((r, bilan["roles"][r]) for r in ROLES) if n]
     lignes.append(ligne_reprise(bilan, coupure, auteur, forcee))
     return lignes
 
@@ -292,22 +299,21 @@ def lignes_branche(branche, groupes):
             milliers(groupe["cout"]), groupe["cout"]))
     return lignes
 
-def releve(chemins, bornes, forcee, branche=None):
-    fichiers, groupes = rassembler(chemins)
+def releve(chemins, bornes, forcee, branche=None, reelle=None):
+    fichiers, groupes = rassembler(chemins, reelle)
     etat = {"fichiers": fichiers, "groupes": groupes, "bornes": bornes, "reponses": {},
             "illisibles": 0, "anonymes": 0, "periode": [None, None]}
     for idx in range(len(fichiers)):
         lire_transcription(etat, idx)
     coupure, auteur = trouver_coupure(etat, forcee)
-    reclasser(etat, coupure)
     bilan = agreger(etat, coupure)
     lignes = lignes_branche(branche, groupes) if branche is not None else []
     return lignes + lignes_releve(etat, bilan, coupure, auteur, forcee)
 
 def dans_racine(chemin, reelle):
     try:
-        cible = os.path.normcase(os.path.realpath(chemin))
-        return os.path.commonpath([cible, reelle]) == reelle
+        cible = os.path.normcase(os.path.realpath(chemin)) if reelle else None
+        return reelle is None or os.path.commonpath([cible, reelle]) == reelle
     except ValueError:
         return False
 
@@ -348,7 +354,7 @@ def sessions_de_branche(racine, branche):
                          and porte_branche(c, branche)]
     if not trouvees:
         raise ErreurUsage("aucune session de la branche %s sous %s" % (branche, racine))
-    return trouvees
+    return trouvees, reelle
 
 def cellules(ligne):
     return [c.strip().strip("`").strip() for c in ligne.strip().strip("|").split("|")]
@@ -474,7 +480,8 @@ def executer(args):
     if args.branche is None:
         return releve(args.transcriptions, bornes, forcee)
     racine = args.racine or os.path.join(os.path.expanduser("~"), ".claude", "projects")
-    return releve(sessions_de_branche(racine, args.branche), bornes, forcee, args.branche)
+    sessions, reelle = sessions_de_branche(racine, args.branche)
+    return releve(sessions, bornes, forcee, args.branche, reelle)
 
 def main(argv=None):
     for flux in (sys.stdout, sys.stderr):
