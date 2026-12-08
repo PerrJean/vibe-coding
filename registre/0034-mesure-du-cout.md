@@ -240,7 +240,9 @@ de projet couverte par un test. Chaque test ajouté rougit sur le code d'avant (
 
 ## Recompte (2026-12-08)
 
-Chantiers clos du registre : 0006 et 0025 (les autres fiches closes sont des `defaut`). 0025
+Chantiers clos du registre : 0006, 0018 et 0025 (les autres fiches closes sont des `defaut`).
+0018, clos par la session maître pendant ce chantier, se disait déjà « coût réel partiel, hors
+écart médian » : il reçoit la ligne `Mesure : partielle (session maître)` que l'outil lit. 0025
 recompté par `--branche chantier/0025` : 668 au lieu de 543 (sous-agents seuls), sortie dans sa
 fiche. 0006 n'a plus de transcription sur le poste (les plus anciennes datent du 2026-12-07) :
 `Mesure : non recomptée`. Commande : `python -I modele/outils/cout_chantier.py --ecart registre`,
@@ -253,6 +255,7 @@ médiane : ×13,36
 moins de cinq chantiers retenus : 1
 chantiers clos écartés :
   0006, clos 2026-11-27 : non recomptée
+  0018, clos 2026-12-08 : partielle
 ```
 
 Lu en passant, pour les fiches en cours (rien n'y est écrit) : `--branche chantier/0030` rend 1 581
