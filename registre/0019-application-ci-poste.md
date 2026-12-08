@@ -41,6 +41,9 @@ et le test, qui mesurait les glyphes, changeait de résultat.
 - 2026-12-07, réparé : le saut des `.json` du contrôle de dérive de `outils/tester_installateur.sh`
   cassait l'analyse sous bash 3.2 (`verifier-macos` rouge) ; motif `(*.json)`, voir 0001.
 - 2026-12-07, fait : Af écrit comme règle dans `guide/plus-loin.md`, partie C. Reste la mesure.
+- 2026-12-08, fait (écart 2 de 0026) : `tests/pixels.txt` ne vaut que pour les tests que lance
+  `./verifier` ; au projet A, les parcours Playwright s'adoucissaient en CI par `process.env.CI`.
+  Le guide, partie C, nomme cette seconde voie ; `./verifier` ne change pas.
 
 ## Tranché
 

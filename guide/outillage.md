@@ -60,7 +60,7 @@ Les skills :
 
 1. **Cloner le dépôt** dans un dossier qui ne bougera plus, par exemple `~/vibe-coding`. Les skills et les hooks restent reliés à ce dossier : le déplacer casse les liens, et il faut relancer l'installateur.
 2. **Simuler** depuis le dossier du dépôt, pour voir ce qui serait fait sans rien écrire :
-   - Windows : `.\global\installer.ps1 -Simulation`
+   - Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File .\global\installer.ps1 -Simulation`. Windows bloque par défaut les scripts `.ps1` ; cette commande lève le blocage pour ce seul lancement, sans changer le réglage de la machine.
    - macOS, Linux, WSL : `./global/installer.sh --simulation`
 3. **Installer** : la même commande, sans l'option.
 
@@ -89,7 +89,7 @@ Avant le premier commit : `LISTE_INTERDITS`, en tête de `./verifier`, désigne 
 
 ## Mise à jour
 
-- **Skills et hooks** : ils sont reliés au dossier du dépôt, pas copiés : sa branche principale à jour, la nouvelle version vaut aussitôt dans tous les projets. Le hook `maj-main.py` s'en charge au démarrage de chaque session (voir plus bas) ; sans lui, `git pull` dans le dossier du dépôt.
+- **Skills et hooks** : ils sont reliés au dossier du dépôt, pas copiés : sa branche principale à jour, la nouvelle version vaut aussitôt dans tous les projets. Le hook `maj-main.py` s'en charge au démarrage de chaque session (voir plus bas) ; sans lui, `git pull` dans le dossier du dépôt. Une skill nouvelle n'a pas encore de lien, et un hook nouveau pas de déclaration : relancer l'installateur quand le CHANGELOG en annonce un.
 - **Le hook `maj-main.py`**, au démarrage ou à la reprise d'une session, regarde deux dépôts : celui qui porte les skills reliées, et celui du projet de la session. Pour chacun, il relit la branche principale sur `origin`, en six secondes au plus, sans rien bloquer hors ligne. Il ne touche que le dossier principal du dépôt, jamais un worktree. Si ce dossier est en retard, sur la branche principale, sans modification ni opération en cours, et sans commit local non envoyé, il l'avance (`git merge --ff-only`) et le dit. Sinon, il dit à la session « en retard de N commits » et pourquoi il n'a rien fait. Constat qui l'a fait naître : une branche principale locale en retard de 20 commits, où une session a lu un dernier commit périmé, et toutes les sessions du poste ont tourné avec d'anciennes skills. Pour qu'un dépôt ne soit jamais avancé, par exemple parce qu'un serveur de développement tourne dans son dossier principal : `git config vibe.majauto false` dans ce dépôt ; il reçoit alors la seule alerte.
 - **`~/.claude/CLAUDE.md`** : copié, il ne suit pas. Les lignes nouvelles de `global/CLAUDE.md`, que nomme le [CHANGELOG](../CHANGELOG.md), s'y reportent à la main.
 - **Le modèle dans un projet** : la copie du projet ne suit pas non plus. La [migration](migration.md) dit, version par version, ce qui change et comment l'adopter sans écraser les adaptations du projet.
