@@ -309,3 +309,5 @@ Critères d'acceptation, texte (lecture du fichier) :
   - découpe de `carte.py` : « Je ne connais pas ces fichiers ». Rien de visible pour l'auteur :
     tranché par la recommandation chiffrée (skill architecte, « Décider »), option B, quatre
     modules.
+- 2026-12-09, l'auteur du dépôt, à la validation de la spec : « Tout tel quel » : spec validée,
+  fenêtre de 90 jours, au plus un regard neuf par audit, pour les seules lignes « maintenant ».
