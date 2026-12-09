@@ -22,9 +22,9 @@ Six temps, toujours les mêmes :
 1. **Constat.** Le projet écrit le défaut de méthode dans le bloc de vague de son journal : une ligne de six champs, du niveau au contournement (voir [l'outillage](outillage.md#le-journal-de-méthode-et-son-bloc-de-vague)). Majeur quand il bloque, mineur sinon. Un constat écrit seulement dans un message ne parvient pas à ce dépôt.
 2. **Fiche.** Ce dépôt lit le journal et trie chaque constat : un correctif, un renvoi à une fiche existante, ou un refus motivé. Un constat majeur se traite avant la vague suivante du projet qui l'a remonté.
 3. **Version.** Le correctif paraît dans une version du modèle. Le CHANGELOG cite le constat qui l'a fait naître, le projet désigné par sa lettre.
-4. **Relais.** Les skills et les hooks suivent par le `git pull` du dépôt. Les fichiers copiés dans le projet suivent par la [migration](migration.md), qu'une session du projet applique.
+4. **Relais.** Les skills et les hooks suivent par le `git pull` du dépôt. Les fichiers copiés dans le projet, et les actions qui n'en touchent aucun, suivent par la [migration](migration.md), qu'une session du projet applique : chaque action y porte un identifiant (`M48-1`), que le projet note dans son journal, puce « Migrations appliquées » du bloc de vague.
 5. **Mesure.** Chaque correctif dit l'effet attendu et comment le mesurer. Le projet le mesure à sa vague suivante.
-6. **Retour.** La mesure revient par le même journal, sous la puce « Mesures pour le modèle » du bloc de vague. Un correctif sans effet mesuré se revoit.
+6. **Retour.** La mesure revient par le même journal, sous la puce « Mesures pour le modèle » du bloc de vague, l'identifiant de son action en tête. Un correctif sans effet mesuré se revoit.
 
 ## Repris et reste
 
