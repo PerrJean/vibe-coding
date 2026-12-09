@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 555 | | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-09` | 555 | 1613 | `claude-opus-5-5` |
 
 Ouverte le 2026-12-09 par une session à part, sur consigne de la session maître, au tri de
 registre/0050 (« Chantiers »). Reprend les points 2 et 3 de registre/0047, remplacée. Échecs :
@@ -290,6 +290,85 @@ Critères d'acceptation, texte (lecture du fichier) :
     expressions régulières littérales ; `import()` compté servi d'emblée ; regard neuf par
     décision en audit (E-88). Coût : un sous-agent par décision groupée en chantier, au plus un
     par audit. Impératif, sans justification ; `SKILL.md` d'architecte : 140 lignes au plus.
+
+## État au 2026-12-09
+
+Fait : skill architecte 1.1 (`SKILL.md`, 131 lignes) ; `outils/` découpé en six modules,
+`wc -l` : `carte.py` 400, `imports.py` 255, `fichiers.py` 150, `rendu.py` 135, `poids.py` 61,
+`doublons.py` 53 ; plus longue fonction, par `ast` (`feature_version=(3, 8)`) :
+`construire_carte`, 34 lignes. Skill construire-ecran 1.4. CHANGELOG, `guide/migration.md`,
+registre/0030 (« À tester »).
+
+Tests : `python -m unittest discover -s global/skills/architecte/evals` : `Ran 120 tests in
+6.870s`, `OK (skipped=3)` (liens symboliques refusés sans privilège sur ce poste) ; 50 anciens,
+dont `test_compression_gzip` révisé pour la compression fichier par fichier, et 70 nouveaux
+(64 écrits avant le code, 6 après la revue). `python outils/controler_versions_skills.py
+--base main` : architecte 1.0 → 1.1, construire-ecran 1.3 → 1.4, accepté.
+`python .githooks/garde_publication.py --disque` : code 0.
+
+Revue, deux tours, sur CI verte (verifier-depot 48307807460, puis 48309410731) :
+
+- tour 1, NE PASSE PAS : une import map JSON trop profonde levait `RecursionError` (code 1)
+  au lieu d'être ignorée ; même défaut, antérieur, sur `blocs.json` ; deux protections git de
+  `--depuis` (git par `trouver_git`, variables `GIT_` retirées) sans test qui rougit. Corrigé,
+  un test chacun ; chaque cassure des protections git fait rougir son test (copie jetable) ;
+- tour 2, PASSE, sept remarques non bloquantes ; reprises : import de type compté après un
+  `export { … }` sans `from` (critère 17), date en chiffres non ASCII acceptée par `--depuis`,
+  « fichiers les plus modifiés » remplacé par « hotspots (commits × lignes actuelles) », deux
+  tests de garde (départage des lourds par chemin, échappement dans une chaîne JS). Ces reprises
+  n'ont pas eu de troisième regard neuf.
+
+Décisions prises hors spec : « plus gros fichier » départagé par pourcentage, lignes, octets,
+puis chemin (les octets gardent le résultat de 1.0) ; `taille_servie` dans `poids.py`, qui
+importe `fichiers.py` ; `--depuis` sans dépôt git lu : ni champ ni colonne `commits` ; une
+entrée de carte d'import à cible invalide ne réserve pas sa clé ; `git log` avec `--no-renames`
+et `--relative` ; un champ `entree` ou `doublons` à null vaut absent. Le premier lancement du
+codeur s'est arrêté sur la limite d'API, sans rien écrire ; relancé par message.
+
+Modèle de plan et d'exécution : le courant, aucune remontée.
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0049`, relevé avant le
+commit de clôture (l'intégration de main, l'envoi et « prêt » n'y sont pas) :
+
+```
+total : 1613 (1612541 tokens : entrée, création de cache, sortie)
+cache : 38229 (38229384 tokens lus en cache, hors total)
+contexte le plus long : 277 (277077 tokens), session
+rôles :
+  session : 425 (424740)
+  spec : 154 (154492)
+  tests : 226 (225933)
+  code : 329 (329110)
+  revue : 344 (343997)
+  autre : 134 (134269)
+reprise : 15 % après la coupure du 2026-12-09T13:09:07Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0049, tour 1
+```
+
+« autre » : la recherche de l'existant (sous-agent « recherche »). Au-dessus de l'estimation
+(1613 / 555 = ×2,91, `python -c "print(round(1613/555,2))"`). Cause de l'écart : aucune des
+quatre valeurs de la convention ne convient : l'estimation brute omettait la session (425) et
+la spec (154), et sous-comptait la revue (344 pour 150, deux tours) et le code (329 pour 250,
+six modules et un lancement perdu sur la limite d'API).
+
+Écart médian recalculé, `python -I modele/outils/cout_chantier.py --ecart registre`, 0049
+comprise (retenus : 0038 ×0,54, 0039 ×0,74, 0046 ×2,08, 0048 ×1,21, 0049 ×2,91) : ×1,21,
+contre ×0,74 à l'ouverture.
+
+## Reste
+
+- Mesure au projet A (registre/0030, « À tester ») : un audit 1.1 sur la même grille, son coût
+  face à 166 milliers de tokens et ses écarts face aux cinq ; le poids servi d'un écran, `entree`
+  déclarée, face au contrôle du projet (94,3 %). La skill reste hypothèse jusque-là.
+- `carte.py` est à 400 lignes, la limite de la spec (80 % du plafond) : le prochain ajout sort
+  une autre partie (par exemple la validation des blocs) dans un module à part.
+- Revue du tour 2, non repris : clés d'extension en double ne différant que par la casse (la
+  dernière l'emporte sans le dire) ; aucun test ne voit `--paires 0` calculer quand même les
+  fenêtres ; motif de type seul et `.HTML` en majuscules, hors spec.
+- Les reprises du tour 2 n'ont pas eu de regard neuf : à revoir par une revue à froid.
+- `guide/outillage.md` décrit la skill architecte 1.0 en une ligne : hors périmètre de ce
+  chantier, à relire à la prochaine fiche qui touche le guide.
+- Le CHANGELOG et le guide de migration sont partagés avec les chantiers de la vague : à
+  résoudre à la fusion.
 
 ## Tranché
 
