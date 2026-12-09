@@ -15,8 +15,11 @@ Lecture seule stricte :
   du CLAUDE.md (prudent : refuse plus que nécessaire).
 - --marquer écrit le commit lu dans la liste locale, et nulle part ailleurs.
 
+--jusqua REV lit jusqu'à ce commit au lieu de la tête de la branche ; REV doit en être un
+ancêtre, et un seul --projet est lu.
+
 Usage : python outils/lire_projets.py [--liste F] [--projet A] [--depuis REV | --depuis-date D]
-                                      [--max-lignes N] [--marquer]
+                                      [--jusqua REV] [--max-lignes N] [--marquer]
 Sortie 0 : lu ; 1 : erreur de liste ou de dépôt ; 2 : au moins un chemin refusé.
 """
 import argparse
@@ -252,21 +255,27 @@ def fiche_changee(dossier, depuis, jusqu, nom):
 
 
 def compter_blocs(lignes):
-    """Blocs de vague ajoutés et constats par niveau."""
-    blocs, niveaux, dans_constats = 0, {}, False
+    """Blocs de vague ajoutés, constats par niveau et mesures pour le modèle."""
+    blocs, niveaux, mesures, liste = 0, {}, 0, None
     for texte in lignes:
         bas = texte.strip().lower()
         if re.match(TITRE_BLOC, bas):
             blocs += 1
         if re.match(r"^-\s*constats\s*:", bas):
-            dans_constats = True
+            liste = "constats"
             continue
-        if dans_constats and re.match(r"^\s+-\s", texte):
+        if re.match(r"^-\s*mesures pour le modèle\s*:", bas):
+            liste = "mesures"
+            continue
+        if liste and re.match(r"^\s+-\s", texte):
+            if liste == "mesures":
+                mesures += 1
+                continue
             niveau = bas.lstrip("- ").split("|")[0].strip() or "?"
             niveaux[niveau] = niveaux.get(niveau, 0) + 1
         elif not texte.startswith(" "):
-            dans_constats = False
-    return blocs, niveaux
+            liste = None
+    return blocs, niveaux, mesures
 
 
 # --- Rendu d'un projet ----------------------------------------------------------------------
@@ -288,8 +297,9 @@ def rendre_fichier(ctx, sorte, nom):
         items = a_savoir(contenu, ajouts)
         return [f"{nom} : {len(items)} « À savoir » nouveaux ou modifiés", *items]
     if sorte == "journal":
-        blocs, niveaux = compter_blocs([t for _, t in ajouts])
+        blocs, niveaux, mesures = compter_blocs([t for _, t in ajouts])
         ctx["blocs"] += blocs
+        ctx["mesures"] += mesures
         for niveau, n in niveaux.items():
             ctx["constats"][niveau] = ctx["constats"].get(niveau, 0) + n
     corps = tronquer(avec_titres(contenu, ajouts), ctx["max"])
@@ -341,14 +351,30 @@ def resoudre_depuis(dossier, jusqu, projet, args):
     return rev
 
 
+def resoudre_jusqua(dossier, branche, jusqua):
+    """Le commit lu : la tête de la branche, ou REV s'il en est un ancêtre (ou elle-même)."""
+    tete = git(dossier, "rev-parse", "--verify", f"{branche}^{{commit}}").strip()
+    if not jusqua:
+        return tete
+    try:
+        rev = git(dossier, "rev-parse", "--verify", "--quiet", f"{jusqua}^{{commit}}").strip()
+    except Erreur:
+        raise Erreur(f"commit d'arrivée introuvable : {jusqua}")
+    try:
+        git(dossier, "merge-base", "--is-ancestor", rev, tete)
+    except Erreur:
+        raise Erreur(f"{jusqua} n'est pas un ancêtre de la branche lue {branche}")
+    return rev
+
+
 def lire_projet(lettre, projet, args):
     """Rend le texte de ce qui a changé, le commit lu et le nombre de refus."""
     dossier = dossier_du_projet(projet)
     branche = projet.get("branche", "main")
-    jusqu = git(dossier, "rev-parse", "--verify", f"{branche}^{{commit}}").strip()
+    jusqu = resoudre_jusqua(dossier, branche, args.jusqua)
     depuis = resoudre_depuis(dossier, jusqu, projet, args)
     ctx = {"dossier": dossier, "depuis": depuis, "jusqu": jusqu, "max": args.max_lignes,
-           "regles": interdits(dossier, jusqu), "blocs": 0, "constats": {}}
+           "regles": interdits(dossier, jusqu), "blocs": 0, "constats": {}, "mesures": 0}
     log = git(dossier, "log", "--no-decorate", "--no-color", "--format=%h %as %s",
               f"{depuis}..{jusqu}")
     log = [l for l in log.split("\n") if l]
@@ -362,7 +388,8 @@ def lire_projet(lettre, projet, args):
             if sortie:
                 lignes += ["", f"## {sorte}", *sortie]
     constats = ", ".join(f"{k} {v}" for k, v in sorted(ctx["constats"].items())) or "aucun"
-    lignes += ["", f"## Blocs de vague ajoutés : {ctx['blocs']} ; constats : {constats}"]
+    lignes += ["", f"## Blocs de vague ajoutés : {ctx['blocs']} ; constats : {constats} ; "
+                   f"mesures pour le modèle : {ctx['mesures']}"]
     if refus:
         lignes += ["", "## Refusés (non lus)", *(f"- {r}" for r in refus)]
     return "\n".join(lignes), jusqu, len(refus)
@@ -417,6 +444,8 @@ def principal(argv=None):
     depuis = p.add_mutually_exclusive_group()
     depuis.add_argument("--depuis", help="commit de départ, à la place du dernier commit lu")
     depuis.add_argument("--depuis-date", help="départ : dernier commit avant cette date")
+    p.add_argument("--jusqua", help="commit d'arrivée, ancêtre de la branche lue, à la place "
+                   "de sa tête (un seul --projet)")
     p.add_argument("--max-lignes", type=int, default=400, help="lignes au plus par fichier")
     p.add_argument("--marquer", action="store_true",
                    help="écrire le commit lu comme dernier commit lu, dans la liste locale")
@@ -425,6 +454,8 @@ def principal(argv=None):
         chemin = args.liste or chemin_liste_defaut()
         liste = charger_liste(chemin)
         lettres = args.projet or sorted(liste.get("projets", {}))
+        if args.jusqua and len(args.projet or []) != 1:
+            raise Erreur("--jusqua demande un seul --projet")
         lus, refus = {}, 0
         for lettre in lettres:
             if lettre not in liste.get("projets", {}):
