@@ -106,7 +106,7 @@ def lire_arguments(argv):
             raise ErreurUsage("--doublons-blocs : une liste de noms de blocs est attendue")
     if options.depuis is not None:
         try:
-            if not re.match(r"\d{4}-\d{2}-\d{2}\Z", options.depuis):
+            if not re.match(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z", options.depuis):
                 raise ValueError
             datetime.date(*[int(x) for x in options.depuis.split("-")])
         except ValueError:

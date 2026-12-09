@@ -183,7 +183,8 @@ class DepuisSansGit(BaseEnProcessus):
     def test_date_invalide(self):
         self.projet()
         self.verifier_code(0, "--depuis", "2026-03-01")
-        for date in ("2026-02-30", "2026-3-1", "hier", "2026-03-01T00:00", "01/03/2026"):
+        for date in ("2026-02-30", "2026-3-1", "hier", "2026-03-01T00:00", "01/03/2026",
+                     "２０２６-０３-０１"):
             with self.subTest(date=date):
                 self.verifier_code(2, "--depuis", date)
 

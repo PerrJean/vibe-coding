@@ -194,5 +194,19 @@ class PoidsServi(BaseEnProcessus):
         self.assertIn("0 %", lignes[titres[0] + 1])
 
 
+class LourdsAEgalite(BaseEnProcessus):
+    """Revue 0049, critère 15 : deux fichiers servis de même taille se départagent par chemin."""
+
+    def test_departage_par_chemin(self):
+        self.ecrire("e/index.html", "<script src=\"b.js\"></script>\n<script src=\"a.js\">"
+                                    "</script>\n")
+        for nom in ("b.js", "a.js"):
+            self.ecrire("e/" + nom, "x" * 200 + "\n")
+        self.declarer([{"nom": "e", "chemins": ["e/**"], "entree": "e/index.html",
+                        "octets": 100000}])
+        bloc = [b for b in self.carte()["blocs"] if b["nom"] == "e"][0]
+        self.assertEqual([l["chemin"] for l in bloc["servi"]["lourds"]][:2], ["e/a.js", "e/b.js"])
+
+
 if __name__ == "__main__":
     unittest.main()

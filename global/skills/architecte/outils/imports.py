@@ -45,7 +45,8 @@ EXT_CIBLES = (".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".js
               ".svelte", ".css")
 SUFFIXES_JS = ("",) + EXT_CIBLES + tuple("/index" + e for e in EXT_CIBLES[:5])
 JS_IMPORTS = [
-    re.compile(r"\b(?:import|export)\b[\w\s{},*$]*?\bfrom\s*(['\"])([^'\"\n]+)\1"),
+    re.compile(r"\b(?:import|export)\b(?:(?!\b(?:import|export)\b)[\w\s{},*$])*?\bfrom\s*"
+               r"(['\"])([^'\"\n]+)\1"),
     re.compile(r"\bimport\s*(['\"])([^'\"\n]+)\1"),
     re.compile(r"\b(?:import|require)\s*\(\s*(['\"])([^'\"\n]+)\1"),
 ]

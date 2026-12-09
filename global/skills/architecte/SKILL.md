@@ -53,8 +53,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 ## 2. Mesurer
 
 1. `<python> <skill>/outils/carte.py --racine <projet>` ; `--json` pour la passer à un autre outil ; `--depuis
-   <AAAA-MM-JJ>` pour les commits par bloc et les fichiers les plus modifiés ; `--paires N` et `--doublons-blocs
-   <a,b>` pour régler les doublons.
+   <AAAA-MM-JJ>` pour les commits par bloc et les hotspots (commits × lignes actuelles) ; `--paires N` et
+   `--doublons-blocs <a,b>` pour régler les doublons.
 2. Lancer chaque contrôle du projet relevé en 1 et citer sa sortie : son chiffre fait foi. Un écart avec la carte
    s'écrit, les deux chiffres et leurs commandes.
 3. La taille des fonctions vient du seul contrôle du projet ; sans contrôle, écrire « non mesurée ».
@@ -98,7 +98,7 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
    4. dépendances implicites : horloge, hasard, réseau, état global ;
    5. code présent pour les seuls tests (option, branche, export) ;
    6. taille des fonctions ;
-   7. hotspots : fichiers les plus modifiés sur 90 jours.
+   7. hotspots : commits × lignes actuelles, sur 90 jours.
 3. Rendre une idée par ligne et par fichier ou motif :
 
    | Idée | Touche | Critère | Mesure (commande) | Force | Coût (lignes) | Arbitrage |

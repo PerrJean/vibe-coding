@@ -187,14 +187,17 @@ class CommentairesEtTypesJs(BaseEnProcessus):
         "s_chaine/a.js": "const u = \"https://x.example/\"; import { z } from \"../t/z.js\";\n"
                          "const s = '/*'; import { y } from \"../t/y.js\"; "
                          "// import \"../t/w.js\";\n"
-                         "const g = `*/ //`; import { q } from \"../t/q.js\";\n",
+                         "const g = `*/ //`; import { q } from \"../t/q.js\";\n"
+                         "const e = \"a\\\"//b\"; import { e2 } from \"../t/e2.js\";\n",
         "s_type/a.ts": "import type { T } from \"../t/type\";\n"
                        "export type { U } from \"../t/etype\";\n"
                        "import { type A } from \"../t/ta\";\n"
                        "import { type B, c } from \"../t/tb\";\n",
+        "s_type2/a.ts": "export { a, b }\n"
+                        "import type { T2 } from \"../t/type2\";\n",
     }
     CIBLES = ("ligne.js", "bloc.js", "bloc2.js", "jsdoc.js", "jsdocimp.js", "vrai.js", "z.js",
-              "y.js", "w.js", "q.js", "type.ts", "etype.ts", "ta.ts", "tb.ts")
+              "y.js", "w.js", "q.js", "type.ts", "etype.ts", "ta.ts", "tb.ts", "e2.js", "type2.ts")
 
     def setUp(self):
         super().setUp()
@@ -214,10 +217,14 @@ class CommentairesEtTypesJs(BaseEnProcessus):
         self.assertEqual(self.de("s_com"), {"vrai": 8})
 
     def test_chaines_n_ouvrent_aucun_commentaire(self):
-        self.assertEqual(self.de("s_chaine"), {"z": 1, "y": 2, "q": 3})
+        self.assertEqual(self.de("s_chaine"), {"z": 1, "y": 2, "q": 3, "e2": 4})
 
     def test_imports_de_types(self):
         self.assertEqual(self.de("s_type"), {"ta": 3, "tb": 4})
+
+    def test_type_seul_apres_un_export_sans_from(self):
+        """Revue 0049 : « export { a, b } » ne fait pas compter l'import de type qui suit."""
+        self.assertEqual(self.de("s_type2"), {})
 
     def test_limite_ecrite_dans_l_entete(self):
         chemin = OUTILS / "imports.py"
