@@ -13,6 +13,7 @@ Il vient de la pratique : le retour d'expérience d'un premier projet vibe codé
 | Débutant | Ce README, le [lexique](guide/lexique.md) quand un mot bloque | Le [jour 0](#le-jour-0-en-une-heure) |
 | Initié, avec un projet qui grossit, dure ou doit être repris | [Pour aller plus loin](guide/plus-loin.md), l'[annexe](guide/annexe.md) pour les chiffres | Les pratiques [à tester](guide/a-tester.md) |
 | Utilisateur de Claude Code qui veut l'outillage | [L'outillage](guide/outillage.md) : installer `modele/` et `global/` | La [migration](guide/migration.md), à chaque nouvelle version |
+| Qui mène plusieurs projets avec le modèle | [La tour de contrôle](guide/tour-de-controle.md) : qui possède quoi, le contrat d'échange | Dire « prends en compte projet A » dans une session de ce dépôt |
 | Contributeur de ce dépôt | Le [CLAUDE.md](CLAUDE.md) du dépôt | Le [CHANGELOG](CHANGELOG.md) |
 
 Le dossier [guide/](guide/) porte les textes à lire, les dossiers [modele/](modele/) et [global/](global/) l'outillage que lit l'agent. Le pourquoi sert l'humain et coûte du contexte à l'agent : il reste donc dans les textes, pas dans les fichiers que l'agent lit.
@@ -101,4 +102,4 @@ Deux non sur quatre : le projet a changé de régime. Découper, ou le faire aud
 
 Les versions précédentes et ce qui a changé sont dans [CHANGELOG.md](CHANGELOG.md).
 
-Les textes (ce README, les pages du dossier `guide/`, le CHANGELOG, le journal de méthode `JOURNAL_METHODE.md`, la discipline des règles, le registre des échecs, les recherches de `recherche/`) sont sous licence [CC BY 4.0](LICENSE-TEXTES) : tu peux les reprendre et les adapter, y compris en entreprise, en citant l'auteur. Le code (les dossiers `modele/`, `global/` et `outils/` : hooks, scripts, skills) est sous licence [MIT](LICENSE).
+Les textes (ce README, les pages du dossier `guide/`, le CHANGELOG, le journal de méthode `JOURNAL_METHODE.md`, la discipline des règles, le registre des échecs, les recherches de `recherche/`) sont sous licence [CC BY 4.0](LICENSE-TEXTES) : tu peux les reprendre et les adapter, y compris en entreprise, en citant l'auteur. Le code (les dossiers `modele/`, `global/`, `outils/` et `.claude/skills/` : hooks, scripts, skills) est sous licence [MIT](LICENSE).
