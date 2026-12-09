@@ -52,7 +52,24 @@ sous-agent de spec.
 - B3 : `python outils/controler_versions_skills.py` accepte ; `python .githooks/garde_publication.py
   --disque` sort en 0.
 
+Après : `python outils/controler_versions_skills.py --base chantier/0042` : « `chantier` : 1.8 →
+1.9, mineure ; accepté » ; `python .githooks/garde_publication.py --disque` sort en 0. Contre
+main (base 7d5084b), le même contrôle refuse « 1.7 → 1.9 : un seul pas » : la CI de cette branche
+rougit tant que `chantier/0042` n'est pas fusionnée dans main (voir « Reste »).
+
+Revue (sous-agent neuf, diff contre la spec) : un tour, PASSE. Remarques reprises : la voie du
+texte seul attend aussi la CI verte (rouge : corriger le texte) ; « la CI qui compte » quand
+plusieurs tournent ; la liste relue tant que la CI n'apparaît pas ; le rouge de la principale lu
+sur sa dernière CI ; l'envoi en arrière-plan, et la vérification complète si l'utilisateur refuse
+l'envoi.
+
 ## Reste
+
+- Aucune borne aux rouges successifs de CI avant la revue : un rouge compte-t-il comme un tour ?
+  Question pour l'utilisateur, au premier cas réel.
+- Versions empilées : la CI de `chantier/0043` refuse 1.7 → 1.9 tant que `chantier/0042` n'est
+  pas dans main ; une fois 0042 fusionnée, relancer la CI de cette branche (la base devient la
+  tête de 0042, 1.8 → 1.9).
 
 ## Tranché
 
