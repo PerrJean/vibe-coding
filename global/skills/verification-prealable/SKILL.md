@@ -4,7 +4,7 @@ description: Contrôler l'environnement avant une passe longue ou sans surveilla
 ---
 # Vérification préalable
 
-Version 1.1
+Version 1.2
 
 Lecture seule, sauf les tests du contrôle 6 : ni `fetch`, ni `stash`, ni `commit`, ni verrou retiré.
 Un point bloquant arrête la skill : dire à l'utilisateur quoi faire, ne pas réparer.
@@ -33,6 +33,7 @@ Un point bloquant arrête la skill : dire à l'utilisateur quoi faire, ne pas r�
     - Version du modèle : le premier titre `## X.Y` de `git -C <dépôt> show HEAD:CHANGELOG.md`, à côté de la version portée par chaque fichier.
     - Les gabarits remplis par le projet (`SPEC.md`, `CONTRAT.md`, `PASSATION.md`, les étapes du registre, les seuils de `verifier`) s'écartent par nature : écart attendu, à signaler sans le juger. Un écart sur un hook ou une règle (`.githooks/`, `CLAUDE.md`, `.gitignore`) se signale comme dérive.
     - Les fichiers de `modele/` absents du projet : leur nombre et leurs noms, sur une ligne.
+12. Carte (à l'essai), jamais bloquant : le projet suit des fichiers de code (`git ls-files`) et n'a pas de `blocs.json` à la racine. L'inscrire, avec le renvoi à la skill architecte, section « Les conventions du projet » : la skill chantier l'appellera au premier chantier qui écrit du code.
 
 ## 2. Le tableau
 | Contrôle | Résultat | Bloquant |

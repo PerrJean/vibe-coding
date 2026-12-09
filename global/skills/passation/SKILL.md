@@ -4,7 +4,7 @@ description: Fin de session dans n'importe quel projet : committer les seuls fic
 ---
 # Passation de session
 
-Version 4.8
+Version 4.9
 
 ## 0. Lire les règles du projet courant
 - Son `CLAUDE.md` : le registre des points s'il en nomme un, la section des fichiers à ne jamais committer, sa règle de commit et de push. Une règle absente se dit à l'utilisateur, elle ne s'invente pas.
@@ -53,7 +53,11 @@ La section de la session maître ajoute deux lignes après « Fait » :
     - Main rendue : <principale> à <hash court> (git log -1 --format=%h origin/<principale>), CI <numéro> en cours (<commande>). La session suivante lit ce résultat et répare un rouge avant toute fusion.
     - Mesures : pour chaque mesure promise par une fiche `ouvert` ou `en cours` (section « À tester », ligne « Mesure »), `<id> <mesure> : <valeur> (<commande>)`, ou `<id> <mesure> : non relevée, <raison>`. Aucune fiche ouverte ne promet de mesure : « Mesures : aucune promise ».
 
-Sa prochaine commande est la lecture de la CI qui compte (avec gh : `gh run view <numéro> --exit-status`) ; sans CI, elle vient du « Reste ». Pas de session maître : ni « Main rendue », ni « Mesures ».
+Le projet a un `blocs.json` (à l'essai) : une troisième ligne, après « Mesures », tirée de la carte de la skill architecte relancée pendant cette passation ; sans `blocs.json`, ligne omise :
+
+    - Architecte : <les cinq mesures les plus proches de leur budget, bloc ou fichier et pourcentage>, <n> doublons, <n> dépendances hors du sens déclaré (<commande de la carte>).
+
+Sa prochaine commande est la lecture de la CI qui compte (avec gh : `gh run view <numéro> --exit-status`) ; sans CI, elle vient du « Reste ». Pas de session maître : ni « Main rendue », ni « Mesures », ni « Architecte ».
 Le projet a un `SUJETS.md` : une seule ligne `Prochain sujet dû : <sujet>, butoir <événement>` en tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding » s'il y en a une, remplacée à chaque passation, calculée sur SUJETS.md relu à ce moment. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur figure dans « Événements atteints » ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte. Aucun : `Prochain sujet dû : aucun, prochain déclencheur <événement>`.
 La prochaine commande ne se recopie pas d'une passation précédente : jouer `git fetch` puis `git log '@{u}..HEAD' --oneline` (en PowerShell, `@{u}` entre guillemets) juste avant d'écrire. Des commits non poussés : la commande est le push, à valider par l'utilisateur. Aucun : la suivante vient du « Reste ». Une seconde fois après le commit de l'étape 3 : si la ligne écrite ne vaut plus, la corriger.
 

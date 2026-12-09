@@ -18,6 +18,10 @@ Les skills et les hooks de [global/](../global/) n'ont rien à migrer dans les p
 
 La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
 
+## De 4.7 à la version suivante (à paraître)
+
+Aucun fichier copié ne change. Côté `global/`, par le `git pull` du dépôt : la skill chantier 1.8 lance la carte de la skill [architecte](../global/skills/architecte/SKILL.md) au début de chaque chantier qui écrit du code, et l'appelle quand le projet n'a pas de `blocs.json`. Un projet de code ouvert avant la 4.5, ou dont le sujet « structure » était déjà tranché, n'en a pas : l'écrire avant le prochain chantier de code, par la skill architecte (« Les conventions du projet »), évite qu'il le soit en plein chantier. La skill verification-prealable 1.2 signale ce manque.
+
 ## De 4.6 à 4.7
 
 | Fichier | Ce qui change | Comment l'adopter |
