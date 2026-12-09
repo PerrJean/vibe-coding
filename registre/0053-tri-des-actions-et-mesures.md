@@ -161,6 +161,33 @@ Table que la skill 1.1 en tire, à l'étape 3 :
 | `M48-1` | non notée | non revenue | rien : le signal la rappelle |
 | `M51-1` | appliquée | sans objet | rien |
 
+CI de la branche, verifier-depot 48318132841, sur `4ce1087` (fusion des corrections de 0052) :
+verte ; l'étape nouvelle « ✓ Section Migrations de la lecture des projets » y a joué.
+
+Revue 1 (sous-agent neuf, deux diffs, avec cassures) : NE PASSE PAS. Le commit de refacto
+`bf22a98` ne touche que ses deux fichiers et aucun test ; cinq cassures, toutes rouges
+(`controler()` retiré, « aucune » non reconnue, lecture à la tête, identifiant cherché hors du
+premier champ, guide absent qui lève). Un bloquant : la section ne disait rien des entrées
+journal refusées, absentes ou dossiers. Remarques : la puce des mesures lue sous une seule
+forme ; « aucune » ponctuée non reconnue ; un identifiant en double compté deux fois ; la skill
+muette sur un statut inconnu et sur une action notée hors de `JOURNAL_METHODE.md`, que le
+signal ne lit pas.
+
+Corrections (sous-agent, rôle corrections) : tests `72c3432` (rouges avant : « Ran 27 tests,
+FAILED (failures=12) »), code `48a3127`. `PYTHONIOENCODING=utf-8 python -m unittest
+outils/test_lire_projets_migrations.py outils/test_migrations.py outils/test_maj_main.py` :
+« Ran 86 tests », OK ; `tester_lire_projets.py` : « 0 échec(s) ». `wc -l` : `lire_projets.py`
+421, `migrations.py` 224, test 434. La skill reprise par la session (statut inconnu, journal
+autre que `JOURNAL_METHODE.md`, entrées non lues dites sous la table).
+
+Écarts à la spec, retenus : l'en-tête garde un format fixe (« 1 mesures non revenues »), plus sûr
+à lire par un script ; les lignes des entrées non lues nomment l'entrée entre backticks
+(`` - `ABSENT.md` : absente au commit lu ``), pour ne pas se confondre avec les lignes de la
+section « Refusés » ; un test existant (`test_aucun_journal_lisible_au_commit_lu`) rendu plus
+strict, sans assertion retirée (`git diff -U0 72c3432^ 72c3432` : une ligne retirée, deux
+ajoutées) ; `lire_projets.py` ne réexporte que les noms de `lecture_projet.py` qu'il emploie
+(aucun appelant des autres, `grep` vide).
+
 ## Tranché
 
 - 2026-12-09, l'auteur du dépôt : les trois fiches ouvertes, « Tout tel quel » ; le projet note les actions appliquées dans son journal de méthode, puce du bloc de vague ; le type de ligne « refacto » transmis tout de suite au projet A par un message.
