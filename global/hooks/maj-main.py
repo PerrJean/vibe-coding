@@ -18,7 +18,8 @@ Dépôt du modèle : dossier principal de celui qui porte ce hook, même sans or
 Lancé par python -B, sortie dans un fichier temporaire, s'il reste au moins 12 s sur
 MAJ_MAIN_DELAI_TOTAL (30 s par défaut) ; sinon « signal non calculé (délai) ». En erreur :
 « signal impossible », journalisé.
-Hors ligne ou en erreur : rien de bloquant. Sort toujours en 0.
+Hors ligne ou en erreur : rien de bloquant. Une erreur de l'examen d'un dépôt, journalisée,
+n'empêche pas le signal, ni l'inverse. Sort toujours en 0.
 """
 import concurrent.futures
 import datetime
@@ -195,7 +196,7 @@ def lancer_signal(script, arguments, delai):
 
 
 def signal(modele, session, debut, total):
-    """Les lignes du signal au démarrage (registre/0052), jamais d'exception."""
+    """Les lignes du signal au démarrage, jamais d'exception."""
     try:
         arguments = arguments_du_signal(modele, session)
         if arguments is None:
@@ -215,6 +216,37 @@ def signal(modele, session, debut, total):
         return [f"vibe-coding : signal impossible ({court(erreur)})."]
 
 
+def examen(modele, session):
+    """(contexte, écran) des dépôts en retard ; une erreur est journalisée, jamais levée."""
+    contexte, ecran = [], []
+    try:
+        depots = []
+        for d in (modele, session):
+            if d and d not in depots and git(d, "remote", "get-url", "origin")[0] == 0:
+                depots.append(d)
+        if not depots:
+            return contexte, ecran
+        with concurrent.futures.ThreadPoolExecutor(len(depots)) as pool:
+            futurs = [pool.submit(fetch, d) for d in depots]
+        for depot, futur in zip(depots, futurs):
+            try:
+                fetch_ok = futur.result()
+            except Exception as erreur:
+                journaliser(f"fetch {depot} : {erreur!r}")
+                fetch_ok = False
+            try:
+                ligne, message = examiner(depot, fetch_ok)
+            except Exception as erreur:
+                journaliser(f"examen {depot} : {erreur!r}")
+                continue
+            if ligne:
+                contexte.append(ligne)
+                ecran.append(message)
+    except Exception as erreur:
+        journaliser(f"examen : {erreur!r}")
+    return contexte, ecran
+
+
 def main():
     debut, total = time.monotonic(), delai_total()
     try:
@@ -223,19 +255,7 @@ def main():
         entree = {}
     modele = dossier_principal(os.path.dirname(os.path.realpath(__file__)))
     session = dossier_principal(str(entree.get("cwd") or ""))
-    depots = []
-    for d in (modele, session):
-        if d and d not in depots and git(d, "remote", "get-url", "origin")[0] == 0:
-            depots.append(d)
-    contexte, ecran = [], []
-    if depots:
-        with concurrent.futures.ThreadPoolExecutor(len(depots)) as pool:
-            fetchs = list(pool.map(fetch, depots))
-        for depot, fetch_ok in zip(depots, fetchs):
-            ligne, message = examiner(depot, fetch_ok)
-            if ligne:
-                contexte.append(ligne)
-                ecran.append(message)
+    contexte, ecran = examen(modele, session)
     lignes = signal(modele, session, debut, total)
     contexte += lignes
     ecran += lignes

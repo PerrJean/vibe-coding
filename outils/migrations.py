@@ -11,7 +11,11 @@ TAMPON = re.compile(rf"^(?:#\s+)?Modèle vibe-coding ({NUMERO})(?!\d)")
 TITRE_VERSION = re.compile(rf"^##\s+({NUMERO})(?!\.?\d)")
 TITRE_SECTION = re.compile(r"^##\s+(.*)$")
 DE_X_A_Y = re.compile(rf"^De\s+\S+\s+à\s+({NUMERO})(?!\d)")
-PUCE_APPLIQUEES = re.compile(r"^(\s*)[-*]\s+Migrations appliquées\s*:")
+PUCE_APPLIQUEES = re.compile(r"^\s*[-*]\s+[`*]*\s*migrations appliqu[eé]es\s*[`*]*\s*:",
+                             re.IGNORECASE)
+RETIREE = re.compile(r"^`?\(retir[eé]e\)", re.IGNORECASE)
+ID_EN_TETE = re.compile(r"^`?(M\d+-\d+)`?(?![\w-])")
+SEPARATEURS = " \t`*:—–-,;"
 PUCE = re.compile(r"^(\s*)[-*]\s+(.*)$")
 COMPRISES = re.compile(r"^\s*(?:[-*]\s+)?Migrations comprises à la copie\s*:(.*)$")
 ACCENTS = {"appliquee": "appliquée", "ecartee": "écartée", "adaptee": "adaptée"}
@@ -75,7 +79,7 @@ def actions(guide):
         if len(cases) < 2 or not IDENTIFIANT.fullmatch(cases[0].strip().strip("`")):
             continue
         faire = cases[1]
-        if faire.strip().lower().startswith("(retirée)"):
+        if RETIREE.match(faire.strip()):
             continue
         resultat.append({"id": cases[0].strip().strip("`"), "cible": cible, "faire": faire,
                          "mesure": cases[2] if len(cases) > 2 else ""})
@@ -86,13 +90,31 @@ def indentation(ligne):
     return len(ligne.expandtabs(4)) - len(ligne.expandtabs(4).lstrip())
 
 
+def statut_de(texte):
+    """Le statut lu en tête du texte : un statut connu normalisé, sinon le texte en minuscules."""
+    bas = texte.strip().lower()
+    mot = re.match(r"\w+", bas)
+    if mot and mot.group(0) in ACCENTS:
+        return ACCENTS[mot.group(0)]
+    if mot and mot.group(0) in ACCENTS.values():
+        return mot.group(0)
+    return bas
+
+
 def note_de(texte):
-    """(identifiant, statut) d'une sous-puce de migration, ou None."""
-    champs = [c.strip().strip("`").strip() for c in BARRE.split(texte)]
-    if not champs or not IDENTIFIANT.fullmatch(champs[0]):
+    """(identifiant, statut) d'une sous-puce de migration, ou None.
+
+    L'identifiant est le premier champ, ou sa tête (« M48-1 — appliquée ») ; le statut suit.
+    """
+    champs = [c.strip() for c in BARRE.split(texte)]
+    tete = ID_EN_TETE.match(champs[0]) if champs else None
+    if not tete:
         return None
-    statut = champs[1].lower() if len(champs) > 1 else ""
-    return champs[0], ACCENTS.get(statut, statut)
+    reste = champs[0][tete.end():].strip(SEPARATEURS)
+    if reste:
+        return tete.group(1), statut_de(reste)
+    statut = champs[1].strip().strip("`").strip().lower() if len(champs) > 1 else ""
+    return tete.group(1), ACCENTS.get(statut, statut)
 
 
 def notees(journal):

@@ -23,14 +23,22 @@ DEPOT = Path(__file__).resolve().parent.parent
 ENV = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
 
 
-def git_projet(dossier, *args):
-    """Rend la sortie de git, ou None en cas d'échec."""
+def executer(dossier, *args):
+    """(code, sortie, raison) de git ; code None si git ne se lance pas."""
     try:
         r = subprocess.run(["git", "-C", str(dossier), *args], capture_output=True, env=ENV,
                            stdin=subprocess.DEVNULL)
-    except OSError:
-        return None
-    return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None
+    except OSError as e:
+        return None, "", court(e)
+    erreurs = [l.strip() for l in r.stderr.decode("utf-8", "replace").splitlines() if l.strip()]
+    raison = erreurs[-1] if erreurs else f"git {args[0]} : code {r.returncode}"
+    return r.returncode, r.stdout.decode("utf-8", "replace"), raison
+
+
+def git_projet(dossier, *args):
+    """Rend la sortie de git, ou None en cas d'échec."""
+    code, sortie, _ = executer(dossier, *args)
+    return sortie if code == 0 else None
 
 
 def branche_du_projet(dossier):
@@ -52,16 +60,36 @@ def lire_modele(nom):
         raise Erreur(f"{nom} illisible : {getattr(e, 'strerror', None) or type(e).__name__}")
 
 
+def git_ou_erreur(dossier, *args):
+    """La sortie de git ; lève Erreur, avec la raison de git, en cas d'échec."""
+    code, sortie, raison = executer(dossier, *args)
+    if code != 0:
+        raise Erreur(raison)
+    return sortie
+
+
+def lire_journal(dossier):
+    """JOURNAL_METHODE.md au commit de la branche principale, ou None s'il n'y est pas.
+
+    Lève Erreur si le dossier n'est pas un dépôt ou si le commit est illisible.
+    """
+    git_ou_erreur(dossier, "rev-parse", "--git-dir")
+    branche = branche_du_projet(dossier)
+    if branche is None:
+        return None
+    if not git_ou_erreur(dossier, "ls-tree", "--full-tree", branche, "--",
+                         "JOURNAL_METHODE.md").strip():
+        return None
+    journal = git_ou_erreur(dossier, "show", "--no-textconv", f"{branche}:JOURNAL_METHODE.md")
+    return journal[1:] if journal.startswith("\ufeff") else journal
+
+
 def signal_projet(dossier):
     """La ligne de migration du projet, ou None."""
-    branche = branche_du_projet(dossier)
-    journal = git_projet(dossier, "show", "--no-textconv", f"{branche}:JOURNAL_METHODE.md") \
-        if branche else None
-    if journal is None:
-        return None
-    if journal.startswith("﻿"):
-        journal = journal[1:]
     try:
+        journal = lire_journal(dossier)
+        if journal is None:
+            return None
         guide, changelog = lire_modele("guide/migration.md"), lire_modele("CHANGELOG.md")
         return migrations.ligne_migration(guide, changelog, journal)
     except Exception as e:  # le signal dit l'erreur, il ne la lève pas
@@ -102,6 +130,8 @@ def signal_non_lus(liste_donnee):
         liste = charger_liste(chemin)
     except (Erreur, OSError, ValueError) as e:
         return [f"vibe-coding : liste des projets illisible ({court(e)})."]
+    except (AttributeError, TypeError) as e:
+        return [f"vibe-coding : liste des projets illisible (forme inattendue : {court(e)})."]
     lignes = []
     for lettre in sorted(liste.get("projets", {})):
         try:
