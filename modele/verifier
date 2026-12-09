@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Modèle vibe-coding 4.7
+# Modèle vibe-coding 4.8
 # Commande de vérification unique : la même pour l'humain, l'agent et les hooks.
 # Quatre niveaux, chacun son budget de durée (BUDGET_*) : un dépassement avertit sans bloquer.
 #   ./verifier --rapide   niveau commit (pre-commit) : les fichiers indexés, puis les tests des

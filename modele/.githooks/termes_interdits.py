@@ -1,4 +1,4 @@
-# Modèle vibe-coding 4.7
+# Modèle vibe-coding 4.8
 """Refuse les termes interdits, lus dans une liste hors du dépôt.
 
     <python> .githooks/termes_interdits.py <liste> --index [--auteur]
