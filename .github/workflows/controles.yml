@@ -3,6 +3,7 @@
 # dans un HOME jetable, le test de la lecture des journaux des projets sur deux dépôts jetables,
 # les tests de la carte de structure de la skill architecte, ceux du relevé du coût des
 # chantiers (registre/0034), ceux du signal au démarrage et du hook maj-main (registre/0052),
+# ceux de la section « Migrations » de la lecture des projets (registre/0053),
 # ceux du verrou du poste et de lancer_tests.py (registre/0033 et 0045), puis ./verifier et les
 # crochets du modèle dans un projet jetable, avec le bash du système
 # (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
@@ -62,6 +63,9 @@ jobs:
 
       - name: Hook maj-main, signal au démarrage, dépôts jetables
         run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_maj_main.py
+
+      - name: Section Migrations de la lecture des projets, dépôts jetables
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_lire_projets_migrations.py
 
       # Dossier de places jetable, posé par les tests (registre/0033, V10 : l'étape sous 5 s).
       - name: Tests du verrou du poste et de lancer_tests.py

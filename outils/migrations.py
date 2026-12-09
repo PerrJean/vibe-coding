@@ -119,6 +119,11 @@ def notees(journal):
     return resultat
 
 
+def mesures_revenues(journal):
+    """Identifiants nommés au premier champ d'une sous-puce de « Mesures pour le modèle »."""
+    return set()  # bouchon (registre/0053, rôle tests)
+
+
 def dues(liste, version_projet):
     """Les actions dont la cible est None ou postérieure à la version du projet."""
     v = version(version_projet) if version_projet else None
