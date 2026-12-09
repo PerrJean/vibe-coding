@@ -19,6 +19,9 @@ Lecture seule stricte :
 ancêtre et suivre le commit de départ, un seul --projet est lu, et les interdits de la tête
 s'ajoutent à ceux de REV.
 
+Section « Migrations » (avant « Blocs de vague ajoutés ») : actions dues au commit lu, d'après
+les seules entrées journal de la liste et le guide et le CHANGELOG du disque de ce dépôt.
+
 Usage : python outils/lire_projets.py [--liste F] [--projet A] [--depuis REV | --depuis-date D]
                                       [--jusqua REV] [--max-lignes N] [--marquer]
 Sortie 0 : lu ; 1 : erreur de liste ou de dépôt ; 2 : au moins un chemin refusé.
@@ -30,10 +33,12 @@ import re
 import sys
 from pathlib import Path
 
+import migrations
 from lecture_projet import Erreur, Refus, controler, git, interdits, montrer, normaliser
 
 SORTES = ("journal", "registre", "passation", "idees")
 TITRE_BLOC = r"^#+\s*bloc de vague"
+DEPOT = Path(__file__).resolve().parent.parent
 
 
 # --- Ce qui a changé ------------------------------------------------------------------------
@@ -205,6 +210,36 @@ def lire_entree(ctx, sorte, entree):
     return sortie, refus
 
 
+def journal_au_commit(ctx, entree):
+    """Le texte d'une entrée journal au commit lu ; None si refusée, absente ou dossier."""
+    d, jusqu = ctx["dossier"], ctx["jusqu"]
+    try:
+        controler(d, entree, ctx["regles"])
+        sorte = git(d, "cat-file", "-t", f"{jusqu}:{entree}").strip()
+    except (Refus, Erreur):
+        return None
+    return montrer(d, jusqu, entree) if sorte == "blob" else None
+
+
+def section_migrations(ctx, projet):
+    """Les lignes de la section « Migrations » (registre/0053)."""
+    entrees = projet["fichiers"].get("journal") or []
+    if not entrees:
+        return ["## Migrations : pas de journal dans la liste"]
+    textes = []
+    for nom in ("guide/migration.md", "CHANGELOG.md"):
+        try:
+            textes.append((DEPOT / nom).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return [f"## Migrations : illisibles ({nom} absent)"]
+        except (OSError, UnicodeDecodeError) as e:
+            return [f"## Migrations : illisibles ({nom} : {type(e).__name__})"]
+    journaux = [t for t in (journal_au_commit(ctx, e) for e in entrees) if t is not None]
+    if not journaux:
+        return ["## Migrations : aucun journal lisible au commit lu"]
+    return migrations.lignes_migrations(*textes, journaux)
+
+
 def resoudre_depuis(dossier, jusqu, tete, projet, args):
     if args.depuis:
         rev = args.depuis
@@ -279,6 +314,7 @@ def lire_projet(lettre, projet, args):
             if sortie:
                 lignes += ["", f"## {sorte}", *sortie]
     constats = ", ".join(f"{k} {v}" for k, v in sorted(ctx["constats"].items())) or "aucun"
+    lignes += ["", *section_migrations(ctx, projet)]
     lignes += ["", f"## Blocs de vague ajoutés : {ctx['blocs']} ; constats : {constats} ; "
                    f"mesures pour le modèle : {ctx['mesures']}"]
     if refus:
