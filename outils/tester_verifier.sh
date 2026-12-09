@@ -16,11 +16,14 @@
 # tests/lents.txt ne tourne pas en --fusion, il tourne en complet. L1 : touché, il ne tourne ni
 # en --rapide ni en --plage, et y est annoncé sauté. P1 (registre/0040) : un python en tête du PATH
 # qui répond à command -v et échoue à --version est absent : en CI, --fusion le dit pour le contrôle
-# des fonctions Python et pour le lancement des tests.
+# des fonctions Python et pour le lancement des tests. E1 (registre/0045) : --rapide au-delà de son
+# budget (abaissé à 1 s, faux contrôle des termes interdits qui dort 2 s) nomme, sur son unique
+# ligne AVERT, les étapes hors tests les plus lentes, Termes interdits en tête ; --mesures lit une
+# ligne ancienne du journal (sept colonnes) et donne une ligne par étape.
 # Lancé en entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
-CRITERES="V5 K4 L1 P1"
+CRITERES="V5 K4 L1 P1 E1"
 depot=$(cd "$(dirname "$0")/.." && pwd)
 bash_teste=bash; criteres=; attendu=
 for a in ${1+"$@"}; do   # ${1+...} : "$@" vide sous set -u, bash 3.2
@@ -314,6 +317,32 @@ verifie "P1 : code 1 (outil absent en CI)" test $? = 1
 verifie "P1 : contrôle des fonctions Python dit absent" contient faux-python "absent en CI : contrôle des fonctions Python impossible"
 verifie "P1 : lancement des tests dit absent" contient faux-python "absent en CI : lancement des tests impossible"
 verifie "P1 : pas de « tests en échec »" eval '! contient faux-python "tests en échec"'
+fi
+
+if critere_actif E1; then
+echo "== E1 : au-delà du budget, les étapes hors tests les plus lentes ; --mesures par étape (registre/0045)"
+avant_e1=$echecs
+journal="$(git rev-parse --path-format=absolute --git-common-dir)/vibe-mesures.tsv"
+printf 'date\tmode\tbranche\tduree\tattente\tdelais\trejeux\n2026-12-01T10:00:00\trapide\tmain\t3\t0\t0\t0\n' > "$journal"
+cp verifier "$tmp/verifier.orig"; cp .githooks/termes_interdits.py "$tmp/termes_interdits.orig"
+printf 'terme-jetable\n' > "$tmp/interdits.txt"   # présente : en CI simulée, l'étape joue
+sed -e 's/^BUDGET_COMMIT=[0-9]* /BUDGET_COMMIT=1 /' \
+  -e "s|^LISTE_INTERDITS=.*|LISTE_INTERDITS=\"$tmp/interdits.txt\"|" "$tmp/verifier.orig" > verifier
+printf 'import time\ntime.sleep(2)\n' > .githooks/termes_interdits.py
+verifie "E1 : copie de verifier, budget du commit à 1 s et liste jetable" eval \
+  'grep -q "^BUDGET_COMMIT=1 " verifier && grep -qF "LISTE_INTERDITS=\"$tmp/interdits.txt\"" verifier'
+git reset -q
+lancer e1-lent --rapide
+verifie "E1 : une seule ligne « au-delà de son budget »" test "$(grep -c 'au-delà de son budget' "$tmp/e1-lent.txt")" = 1
+verifie "E1 : Termes interdits en tête des étapes hors tests les plus lentes" \
+  grep -qE 'Étapes hors tests les plus lentes : Termes interdits \([0-9.]+ s\)' "$tmp/e1-lent.txt"
+"$bash_teste" ./verifier --mesures > "$tmp/e1-mesures.txt" 2>&1
+verifie "E1 --mesures : code 0" test $? = 0
+verifie "E1 --mesures : ligne ancienne lue, 2 passages en rapide" grep -qE '^[[:space:]]*rapide : 2 passage' "$tmp/e1-mesures.txt"
+verifie "E1 --mesures : ligne de l'étape Termes interdits" \
+  grep -qE '^[[:space:]]+Termes interdits : 1 mesure\(s\), médiane [0-9.]+ s, maximum [0-9.]+ s' "$tmp/e1-mesures.txt"
+[ "$echecs" = "$avant_e1" ] || { grep -F 'AVERT' "$tmp/e1-lent.txt"; cat "$tmp/e1-mesures.txt"; } | sed 's/^/         /'
+cp "$tmp/verifier.orig" verifier; cp "$tmp/termes_interdits.orig" .githooks/termes_interdits.py
 fi
 
 echo "== Résultat : $echecs échec(s)"

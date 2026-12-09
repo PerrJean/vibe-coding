@@ -27,6 +27,11 @@ Origine : registre/0041, point 4, échec E-84. Session à part de la session ma�
 `chantier/0045`. Idées du backlog : ce dépôt n'en tient pas, rien à relever. Un seul mécanisme
 (`./verifier` du modèle, son lanceur et leurs bancs) : pas de découpe.
 
+État de référence (branche `chantier/0045` au départ de 7d5084b, sur le poste) :
+`python -m unittest outils/test_lancer_tests.py` : 21 tests, OK (3 sautés, POSIX seulement).
+Banc `bash outils/tester_verifier.sh` entier, sous le verrou : 58 OK, 0 échec (V5 vert cette
+fois).
+
 ## Constat
 
 Au projet A, `./verifier --rapide` a dépassé son budget (60 s, puis 30 s, pour 20 s) en disant
