@@ -8,6 +8,16 @@ lien suivi) et celui du dossier de la session. Pour chacun, le dossier principal
   en cours, sans commit local d'avance, et vibe.majauto différent de false :
   git merge --ff-only, puis une ligne au contexte et à l'écran ;
 - en retard sinon : une ligne au contexte, « main local en retard de N commits ».
+
+Puis le signal, en lecture seule, ses lignes après les précédentes, au contexte et à l'écran.
+Dépôt du modèle : dossier principal de celui qui porte ce hook, même sans origin.
+- session dans le dépôt du modèle : outils/signal_demarrage.py --non-lus, les commits des
+  projets suivis non encore lus ;
+- session dans un projet dont le dossier principal a JOURNAL_METHODE.md : --projet, les
+  actions de migration non notées et le retard de version ; sinon rien, sans lancer Python.
+Lancé par python -B, sortie dans un fichier temporaire, s'il reste au moins 12 s sur
+MAJ_MAIN_DELAI_TOTAL (30 s par défaut) ; sinon « signal non calculé (délai) ». En erreur :
+« signal impossible », journalisé.
 Hors ligne ou en erreur : rien de bloquant. Sort toujours en 0.
 """
 import concurrent.futures
@@ -16,6 +26,8 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
+import time
 
 DELAI_FETCH = 6  # secondes ; les fetchs des deux dépôts tournent en parallèle
 DELAI_GIT = 20  # secondes, pour la fusion en avance rapide
@@ -24,6 +36,10 @@ EN_COURS = ("MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD",
             "REVERT_HEAD", "BISECT_LOG")
 ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never", LC_ALL="C")
 SANS_FENETRE = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+DELAI_TOTAL = 30  # secondes déclarées pour tout le hook ; MAJ_MAIN_DELAI_TOTAL le remplace
+RESTE_MINIMUM = 12  # secondes qu'il doit rester pour lancer le signal
+MARGE = 3  # secondes gardées après le signal
+SIGNAL_DELAI = "vibe-coding : signal non calculé (délai)."
 
 
 def journaliser(erreur):
@@ -132,27 +148,97 @@ def fetch(depot):
     return r.returncode == 0
 
 
+def delai_total():
+    try:
+        return float(os.environ.get("MAJ_MAIN_DELAI_TOTAL") or DELAI_TOTAL)
+    except ValueError:
+        return DELAI_TOTAL
+
+
+def court(erreur):
+    texte = " ".join(str(erreur).split()) or type(erreur).__name__
+    return texte if len(texte) <= 160 else texte[:157] + "..."
+
+
+def arguments_du_signal(modele, session):
+    """Les arguments de signal_demarrage.py, ou None s'il n'y a rien à calculer."""
+    if not session:
+        return None
+    if session == modele:
+        return ["--non-lus"]
+    if os.path.isfile(os.path.join(session, "JOURNAL_METHODE.md")):
+        return ["--projet", session]
+    return None
+
+
+def lancer_signal(script, arguments, delai):
+    """Les lignes non vides rendues par le script ; lève RuntimeError en cas d'échec."""
+    env = dict(ENV, GIT_OPTIONAL_LOCKS="0", PYTHONIOENCODING="utf-8")
+    with tempfile.TemporaryFile() as sortie, tempfile.TemporaryFile() as erreurs:
+        processus = subprocess.Popen([sys.executable, "-B", script, *arguments],
+                                     stdin=subprocess.DEVNULL, stdout=sortie, stderr=erreurs,
+                                     env=env, creationflags=SANS_FENETRE)
+        try:
+            code = processus.wait(timeout=delai)
+        except subprocess.TimeoutExpired:
+            processus.kill()
+            processus.wait()
+            return None
+        sortie.seek(0)
+        lignes = [l.strip() for l in sortie.read().decode("utf-8", "replace").splitlines()]
+        if code != 0:
+            erreurs.seek(0)
+            derniere = [l for l in erreurs.read().decode("utf-8", "replace").splitlines()
+                        if l.strip()]
+            raise RuntimeError(f"code {code}" + (f" : {derniere[-1].strip()}" if derniere else ""))
+    return [l for l in lignes if l]
+
+
+def signal(modele, session, debut, total):
+    """Les lignes du signal au démarrage (registre/0052), jamais d'exception."""
+    try:
+        arguments = arguments_du_signal(modele, session)
+        if arguments is None:
+            return []
+        if not modele:
+            raise RuntimeError("dépôt du modèle introuvable")
+        script = os.path.join(modele, "outils", "signal_demarrage.py")
+        if not os.path.isfile(script):
+            raise RuntimeError("outils/signal_demarrage.py absent du dépôt du modèle")
+        reste = total - (time.monotonic() - debut)
+        if reste < RESTE_MINIMUM:
+            return [SIGNAL_DELAI]
+        lignes = lancer_signal(script, arguments, reste - MARGE)
+        return [SIGNAL_DELAI] if lignes is None else lignes
+    except Exception as erreur:
+        journaliser(f"signal : {erreur!r}")
+        return [f"vibe-coding : signal impossible ({court(erreur)})."]
+
+
 def main():
+    debut, total = time.monotonic(), delai_total()
     try:
         entree = json.loads(sys.stdin.buffer.read().decode("utf-8") or "{}")
     except ValueError:
         entree = {}
-    candidats = (os.path.dirname(os.path.realpath(__file__)), str(entree.get("cwd") or ""))
+    modele = dossier_principal(os.path.dirname(os.path.realpath(__file__)))
+    session = dossier_principal(str(entree.get("cwd") or ""))
     depots = []
-    for c in candidats:
-        d = dossier_principal(c)
+    for d in (modele, session):
         if d and d not in depots and git(d, "remote", "get-url", "origin")[0] == 0:
             depots.append(d)
-    if not depots:
-        return
-    with concurrent.futures.ThreadPoolExecutor(len(depots)) as pool:
-        fetchs = list(pool.map(fetch, depots))
     contexte, ecran = [], []
-    for depot, fetch_ok in zip(depots, fetchs):
-        ligne, message = examiner(depot, fetch_ok)
-        if ligne:
-            contexte.append(ligne)
-            ecran.append(message)
+    if depots:
+        with concurrent.futures.ThreadPoolExecutor(len(depots)) as pool:
+            fetchs = list(pool.map(fetch, depots))
+        for depot, fetch_ok in zip(depots, fetchs):
+            ligne, message = examiner(depot, fetch_ok)
+            if ligne:
+                contexte.append(ligne)
+                ecran.append(message)
+    lignes = signal(modele, session, debut, total)
+    contexte += lignes
+    ecran += lignes
     if contexte:
         sortie = {"hookSpecificOutput": {"hookEventName": "SessionStart",
                                          "additionalContext": "\n".join(contexte)},
