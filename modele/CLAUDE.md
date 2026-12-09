@@ -17,7 +17,7 @@ Ces règles s'ajoutent au CLAUDE.md global.
 - Connexions, clients et horloge en paramètre. Valeurs métier dans une table de référence.
 - Pas d'abstraction avant le deuxième cas réel. Pas d'option non demandée.
 - Noms : le vocabulaire du sujet « vocabulaire ». Mot absent : demande.
-- Avant d'écrire un utilitaire, cherche une bibliothèque.
+- Avant d'écrire un utilitaire, un script ou une skill : skill chercher-l-existant.
 
 ## Tests
 - Dans tests/, jamais dans src/. Données anonymisées, réelles ou fictives selon le sujet « données ». Date fixée, ordre explicite. Un test attend une condition, jamais une durée.
