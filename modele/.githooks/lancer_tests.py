@@ -1,4 +1,4 @@
-# Modèle vibe-coding 4.7
+# Modèle vibe-coding 4.8
 """Tests de ./verifier : délai par fichier, rejeu unique, budgets, journal des mesures.
 
 Sous-commandes :

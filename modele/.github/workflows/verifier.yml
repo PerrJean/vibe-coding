@@ -1,4 +1,4 @@
-# Modèle vibe-coding 4.7
+# Modèle vibe-coding 4.8
 # CI du projet, sur une machine neuve. Deux jobs :
 # - envoi : à chaque push, ./verifier --fusion, tous les tests sauf ceux de tests/lents.txt ;
 #   10 minutes au plus (budget du niveau CI). Sa conclusion juge la fusion du commit dans la

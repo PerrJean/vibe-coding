@@ -1,4 +1,4 @@
-# Modèle vibe-coding 4.7
+# Modèle vibe-coding 4.8
 # Lu par pre-commit, pre-merge-commit et pre-push (source) : la branche principale, la lecture
 # de sa dernière CI terminée, la reconnaissance d'une fusion de réparation, et le jugement d'une
 # fusion dans la principale par la CI du commit fusionné. Rien ne s'y lance à la lecture.

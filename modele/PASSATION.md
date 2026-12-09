@@ -1,6 +1,6 @@
 # Passation
 
-Modèle vibe-coding 4.7
+Modèle vibe-coding 4.8
 
 Quand une session maître coordonne, elle seule écrit ce fichier : une session à part met son reste dans sa fiche du registre et le résume dans son message « prêt ». Sinon, une section par session, la plus récente en bas. Chaque session remplace sa seule section ; la section d'une branche fusionnée se retire, son contenu vit dans la fiche et le commit. La session suivante lit ce fichier et le dernier commit, rien d'autre sans raison.
 

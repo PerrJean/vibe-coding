@@ -1,6 +1,6 @@
 # Règles du projet
 
-Modèle vibe-coding 4.7
+Modèle vibe-coding 4.8
 
 Ces règles s'ajoutent au CLAUDE.md global.
 
