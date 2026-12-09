@@ -18,7 +18,7 @@ Les skills et les hooks de [global/](../global/) n'ont rien à migrer dans les p
 
 La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
 
-## De 4.6 à la version suivante (à paraître)
+## De 4.6 à 4.7
 
 | Fichier | Ce qui change | Comment l'adopter |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Sessions parallèles
 
-Modèle vibe-coding 4.6
+Modèle vibe-coding 4.7
 
 À lire quand plusieurs sessions travaillent sur le projet : une session maître et des sessions à part.
 

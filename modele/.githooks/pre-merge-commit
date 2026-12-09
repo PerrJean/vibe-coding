@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Modèle vibe-coding 4.6
+# Modèle vibe-coding 4.7
 # Avant chaque fusion qui crée un commit sans conflit.
 # - Hors de la branche principale : ./verifier --fusion, tout le dépôt et tous les tests sauf les
 #   lents (tests/lents.txt), bloquants. Dix minutes au plus : au-delà, ranger des tests dans

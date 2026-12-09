@@ -1,4 +1,4 @@
-# Modèle vibe-coding 4.6
+# Modèle vibe-coding 4.7
 # Secrets : restent sur le poste, jamais dans git
 .env
 .env.*
