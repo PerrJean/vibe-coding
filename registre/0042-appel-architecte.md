@@ -53,6 +53,9 @@ la spec, écrite par la session sans sous-agent de spec ni relecture, laissait l
 la lecture de la carte ouverts, et la revue les a trouvés en trois tours. Fiche `defaut` de méthode
 à ouvrir par la session maître (numéro à réserver).
 
+Écart médian recalculé, `--ecart registre` après la clôture : ×0,64, inchangé ; 0042 en est
+écartée (mesure partielle).
+
 ## Constat
 
 `grep -c architecte` : 0 dans les skills chantier, passation et verification-prealable. Au projet A,
