@@ -227,7 +227,7 @@ class Gardes(Hook):
 
     def test_b10_signal_trop_lent(self):
         self.espion(attente=30)
-        code, contexte, _ = self.lancer(self.projet_b1(), MAJ_MAIN_DELAI_TOTAL="13")
+        code, contexte, _ = self.lancer(self.projet_b1(), MAJ_MAIN_DELAI_TOTAL="15")
         self.assertEqual(code, 0)
         self.assertIn(DELAI, contexte)
         self.assertLess(self.duree, 20, "le hook attend au-delà de son échéance")
@@ -241,7 +241,7 @@ class Gardes(Hook):
         (self.modele / SIGNAL).write_bytes(code.encode("utf-8"))
         projet = self.projet_b1()
         lancement = time.time()
-        retour, contexte, _ = self.lancer(projet, MAJ_MAIN_DELAI_TOTAL="13")
+        retour, contexte, _ = self.lancer(projet, MAJ_MAIN_DELAI_TOTAL="15")
         self.assertEqual(retour, 0)
         self.assertIn(DELAI, contexte)
         self.assertTrue(debut.exists(), "espion non lancé")

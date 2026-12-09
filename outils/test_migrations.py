@@ -483,8 +483,8 @@ class Revue1Script(Jetable):
 
     def test_bom_ecrit_par_echappement(self):
         source = (ICI / "signal_demarrage.py").read_bytes()
-        self.assertFalse("﻿".encode("utf-8") in source, "BOM littéral dans le source")
-        projet, _ = batir_projet(self.racine, "p", "﻿" + journal("4.6"))
+        self.assertFalse("\ufeff".encode("utf-8") in source, "BOM littéral dans le source")
+        projet, _ = batir_projet(self.racine, "p", "\ufeff" + journal("4.6"))
         self.assertEqual(lancer_signal(self.modele, "--projet", str(projet)),
                          (0, [SignalProjet.B1]))
 
