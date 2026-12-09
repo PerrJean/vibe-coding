@@ -16,7 +16,8 @@ Lecture seule stricte :
 - --marquer écrit le commit lu dans la liste locale, et nulle part ailleurs.
 
 --jusqua REV lit jusqu'à ce commit au lieu de la tête de la branche ; REV doit en être un
-ancêtre, et un seul --projet est lu.
+ancêtre et suivre le commit de départ, un seul --projet est lu, et les interdits de la tête
+s'ajoutent à ceux de REV.
 
 Usage : python outils/lire_projets.py [--liste F] [--projet A] [--depuis REV | --depuis-date D]
                                       [--jusqua REV] [--max-lignes N] [--marquer]
@@ -264,10 +265,12 @@ def compter_blocs(lignes):
         if re.match(r"^-\s*constats\s*:", bas):
             liste = "constats"
             continue
-        if re.match(r"^-\s*mesures pour le modèle\s*:", bas):
+        if re.match(r"^-\s*mesures pour le mod[eè]le\s*:", bas):
             liste = "mesures"
             continue
-        if liste and re.match(r"^\s+-\s", texte):
+        if liste and re.match(r"^ {1,3}-\s", texte):
+            if bas.lstrip("- ").strip() == "aucun":
+                continue
             if liste == "mesures":
                 mesures += 1
                 continue
@@ -344,6 +347,9 @@ def resoudre_depuis(dossier, jusqu, projet, args):
     try:
         git(dossier, "merge-base", "--is-ancestor", rev, jusqu)
     except Erreur:
+        if args.jusqua:
+            raise Erreur(f"--jusqua {args.jusqua} ne suit pas le commit de départ {rev[:7]} : "
+                         "rien à lire, rien n'est marqué")
         base = git(dossier, "merge-base", rev, jusqu).strip()
         print(f"Attention : {rev[:7]} n'est pas un ancêtre de la branche lue ; "
               f"lecture depuis leur base commune {base[:7]}")
@@ -352,10 +358,11 @@ def resoudre_depuis(dossier, jusqu, projet, args):
 
 
 def resoudre_jusqua(dossier, branche, jusqua):
-    """Le commit lu : la tête de la branche, ou REV s'il en est un ancêtre (ou elle-même)."""
+    """(tête de la branche, commit lu) : le commit lu est la tête, ou REV s'il en est un
+    ancêtre (ou elle-même)."""
     tete = git(dossier, "rev-parse", "--verify", f"{branche}^{{commit}}").strip()
     if not jusqua:
-        return tete
+        return tete, tete
     try:
         rev = git(dossier, "rev-parse", "--verify", "--quiet", f"{jusqua}^{{commit}}").strip()
     except Erreur:
@@ -364,17 +371,21 @@ def resoudre_jusqua(dossier, branche, jusqua):
         git(dossier, "merge-base", "--is-ancestor", rev, tete)
     except Erreur:
         raise Erreur(f"{jusqua} n'est pas un ancêtre de la branche lue {branche}")
-    return rev
+    return tete, rev
 
 
 def lire_projet(lettre, projet, args):
     """Rend le texte de ce qui a changé, le commit lu et le nombre de refus."""
     dossier = dossier_du_projet(projet)
     branche = projet.get("branche", "main")
-    jusqu = resoudre_jusqua(dossier, branche, args.jusqua)
+    tete, jusqu = resoudre_jusqua(dossier, branche, args.jusqua)
     depuis = resoudre_depuis(dossier, jusqu, projet, args)
+    prefixes, motifs = interdits(dossier, tete)
+    if jusqu != tete:
+        avant = interdits(dossier, jusqu)
+        prefixes, motifs = prefixes + avant[0], motifs + avant[1]
     ctx = {"dossier": dossier, "depuis": depuis, "jusqu": jusqu, "max": args.max_lignes,
-           "regles": interdits(dossier, jusqu), "blocs": 0, "constats": {}, "mesures": 0}
+           "regles": (prefixes, motifs), "blocs": 0, "constats": {}, "mesures": 0}
     log = git(dossier, "log", "--no-decorate", "--no-color", "--format=%h %as %s",
               f"{depuis}..{jusqu}")
     log = [l for l in log.split("\n") if l]

@@ -172,7 +172,8 @@ def essais_mesures(racine):
         "- Constats :\n  - mineur | envoi | fait 3 envois (git log) | cause | correctif, modèle"
         " | rien\n",
         "- Mesures pour le modèle :\n  - 4.8, idées croisées | 1 idée intégrée sur 6 (registre)"
-        " | moins d'idées faites sans marque | atteint\n")
+        " | moins d'idées faites sans marque | atteint\n    - détail de la mesure, pas une mesure\n"
+        "  - aucun\n")
     v1 = ecrire(d, {"JOURNAL_METHODE.md": journal}, "vague 1")
     git(d, "branch", "mesure", v1)
     ecrire(d, {"JOURNAL_METHODE.md": journal + bloc(
@@ -228,7 +229,32 @@ def essais_jusqua(racine):
     verifier(code == 0 and "ligne de C2" in sortie and "ligne de C1" not in sortie,
              "relecture sans option : la ligne de C2 seule")
     verifier(f"..{c2[:7]}" in sortie, "relecture sans option : jusqu'à la tête de la branche")
+    code, _ = lancer(liste, "--projet", "J", "--jusqua", debut, "--marquer")
+    verifier(code == 1, f"--jusqua avant le dernier commit lu : sortie 1 (reçu {code})")
+    lu = json.loads(liste.read_text(encoding="utf-8"))["projets"]["J"]["dernier_commit"]
+    verifier(lu == c1, "--jusqua avant le dernier commit lu : rien n'est marqué")
+    code, _ = lancer(liste, "--jusqua", c1)
+    verifier(code == 1, f"--jusqua sans --projet : sortie 1 (reçu {code})")
     verifier(empreinte(d) == avant[0], "dépôt J intact, .git compris")
+
+
+def essais_interdits_tete(racine):
+    """K : notes.md lisible en C1, interdit par le CLAUDE.md de C2 ; lecture --jusqua C1."""
+    d = racine / "k"
+    d.mkdir()
+    git(d, "init", "-q", "-b", "main")
+    debut = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\n"}, "début")
+    c1 = ecrire(d, {"notes.md": "secret C1\n"}, "C1")
+    ecrire(d, {"CLAUDE.md": "# Règles\n\n- Ne lis jamais `notes.md`.\n"}, "C2")
+    liste = racine / "interdits.json"
+    liste.write_text(json.dumps({"projets": {
+        "K": {"dossier": str(d), "branche": "main", "dernier_commit": debut,
+              "fichiers": {"journal": ["JOURNAL_METHODE.md", "notes.md"]}},
+    }}, indent=2), encoding="utf-8")
+    print("--jusqua et interdits de la tête")
+    code, sortie = lancer(liste, "--projet", "K", "--jusqua", c1)
+    verifier(code == 2, f"interdit ajouté après le commit lu : sortie 2 (reçu {code})")
+    verifier("secret C1" not in sortie, "interdit de la tête appliqué à la lecture --jusqua")
 
 
 def main():
@@ -236,6 +262,7 @@ def main():
         essais(Path(tmp).resolve())
         essais_mesures(Path(tmp).resolve())
         essais_jusqua(Path(tmp).resolve())
+        essais_interdits_tete(Path(tmp).resolve())
     print(f"{echecs} échec(s)")
     return 1 if echecs else 0
 
