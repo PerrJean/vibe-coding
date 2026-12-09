@@ -36,7 +36,7 @@ Dans une session de ce dépôt, dire : « prends en compte projet A ». La skill
 
 1. trouve le projet dans la liste locale ;
 2. lit ce qui a changé depuis le dernier commit lu (journal, registre, passation, idées), sans rien marquer ;
-3. trie les constats et les mesures en une fiche de tri, et inscrit chaque échec vécu nouveau au [registre des échecs](../ECHECS.md) ;
+3. trie les constats et les mesures en une fiche de tri, avec une table des actions de migration dues à la version du projet : chacune notée ou non, sa mesure revenue ou non ; et inscrit chaque échec vécu nouveau au [registre des échecs](../ECHECS.md) ;
 4. pose un seul questionnaire, l'enjeu d'abord, « tout tel quel » en premier ;
 5. une fois la fiche committée, marque comme lu le commit qu'elle a lu, pas ceux arrivés depuis.
 

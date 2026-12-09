@@ -12,152 +12,33 @@ Lecture seule stricte :
   .claude/settings.json, lus à la même révision ;
 - refus d'un chemin absolu, d'un « .. », d'un chemin hors du dossier, d'un chemin qu'une règle
   « Read(...) » refuse dans .claude/settings.json, d'un chemin cité dans une phrase d'interdiction
-  du CLAUDE.md (prudent : refuse plus que nécessaire).
+  du CLAUDE.md (prudent : refuse plus que nécessaire) ; détail dans outils/lecture_projet.py.
 - --marquer écrit le commit lu dans la liste locale, et nulle part ailleurs.
 
 --jusqua REV lit jusqu'à ce commit au lieu de la tête de la branche ; REV doit en être un
 ancêtre et suivre le commit de départ, un seul --projet est lu, et les interdits de la tête
 s'ajoutent à ceux de REV.
 
+Section « Migrations » (avant « Blocs de vague ajoutés ») : actions dues au commit lu, d'après
+les seules entrées journal de la liste et le guide et le CHANGELOG du disque de ce dépôt.
+
 Usage : python outils/lire_projets.py [--liste F] [--projet A] [--depuis REV | --depuis-date D]
                                       [--jusqua REV] [--max-lignes N] [--marquer]
 Sortie 0 : lu ; 1 : erreur de liste ou de dépôt ; 2 : au moins un chemin refusé.
 """
 import argparse
-import fnmatch
 import json
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
+import migrations
+from lecture_projet import Erreur, Refus, controler, git, interdits, montrer, normaliser
+
 SORTES = ("journal", "registre", "passation", "idees")
-MARQUES = ("jamais", "interdi", "ne lis", "n'ouvre", "ne cherche", "ne liste", "ne pas lire")
 TITRE_BLOC = r"^#+\s*bloc de vague"
-
-
-class Refus(Exception):
-    pass
-
-
-class Erreur(Exception):
-    pass
-
-
-def git(dossier, *args):
-    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
-    cmd = ["git", "-C", str(dossier), "-c", "core.fsmonitor=false", "-c", "core.quotepath=off",
-           *args]
-    r = subprocess.run(cmd, capture_output=True, env=env)
-    if r.returncode != 0:
-        raise Erreur(f"git {' '.join(args)} : {r.stderr.decode('utf-8', 'replace').strip()}")
-    return r.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
-
-
-def montrer(dossier, rev, chemin):
-    """Contenu d'un fichier à une révision, ou None s'il n'y existe pas."""
-    try:
-        return git(dossier, "show", "--no-textconv", f"{rev}:{chemin}")
-    except Erreur:
-        return None
-
-
-# --- Interdits du projet -------------------------------------------------------------------
-
-
-def normaliser(p):
-    p = p.replace("\\", "/")
-    return p.lower() if os.name == "nt" else p
-
-
-def absolu(jeton, dossier):
-    """Jeton de chemin vers un chemin absolu normalisé, ou None s'il n'en est pas un."""
-    j = jeton.strip().replace("\\", "/")
-    if j.startswith("~"):
-        j = str(Path.home()) + j[1:]
-    elif re.match(r"^//[a-zA-Z]/", j):
-        j = j[2] + ":" + j[3:]
-    elif not (re.match(r"^[a-zA-Z]:/", j) or j.startswith("/")):
-        j = str(dossier) + "/" + (j[2:] if j.startswith("./") else j)
-    return normaliser(j).rstrip("/")
-
-
-def ressemble_a_un_chemin(jeton, section_interdite):
-    if "://" in jeton or jeton.startswith("-") or not jeton.strip():
-        return False
-    if "/" in jeton or "\\" in jeton or re.search(r"\.[A-Za-z0-9]{1,5}$", jeton):
-        return True
-    return section_interdite and re.fullmatch(r"[\w.-]+", jeton) is not None
-
-
-def jetons_interdits(claude_md):
-    """Chemins cités dans une section ou une phrase d'interdiction du CLAUDE.md."""
-    jetons, interdite = set(), False
-    for bloc in re.split(r"\n(?=#)", claude_md):
-        lignes = bloc.split("\n")
-        if lignes[0].startswith("#"):
-            interdite = any(m in lignes[0].lower() for m in MARQUES)
-        texte = "\n".join(lignes)
-        if interdite:
-            jetons |= {j for j in re.findall(r"`([^`\n]+)`", texte)
-                       if ressemble_a_un_chemin(j, True)}
-            continue
-        for phrase in re.split(r"(?<=[.;])\s+|\n\s*\n|\n\s*-\s", texte):
-            if any(m in phrase.lower() for m in MARQUES):
-                jetons |= {j for j in re.findall(r"`([^`\n]+)`", phrase)
-                           if ressemble_a_un_chemin(j, False)}
-    return jetons
-
-
-def motifs_settings(settings_json, dossier):
-    """Motifs absolus des règles Read(...) de .claude/settings.json."""
-    try:
-        refus = json.loads(settings_json).get("permissions", {}).get("deny", [])
-    except (ValueError, AttributeError):
-        raise Erreur(".claude/settings.json illisible : refus de lire ce projet")
-    motifs = []
-    for r in refus:
-        m = re.fullmatch(r"Read\((.+)\)", str(r).strip())
-        if not m:
-            continue
-        p = m.group(1).replace("\\", "/")
-        if p.startswith("/") and not p.startswith("//"):
-            motifs += [absolu("." + p, dossier), absolu("./.claude" + p, dossier)]
-        elif p.startswith(("./", "~", "//")) or re.match(r"^[a-zA-Z]:/", p):
-            motifs.append(absolu(p, dossier))
-        else:
-            motifs.append(normaliser(str(dossier)) + "/**/" + normaliser(p))
-    return motifs
-
-
-def interdits(dossier, rev):
-    jetons = jetons_interdits(montrer(dossier, rev, "CLAUDE.md") or "")
-    prefixes = [absolu(j, dossier) for j in jetons]
-    settings = montrer(dossier, rev, ".claude/settings.json")
-    motifs = motifs_settings(settings, dossier) if settings else []
-    return prefixes, motifs
-
-
-def controler(dossier, chemin, regles):
-    """Lève Refus si le chemin relatif ne peut pas être lu."""
-    prefixes, motifs = regles
-    p = chemin.replace("\\", "/")
-    if not p or p.startswith("/") or re.match(r"^[a-zA-Z]:", p) or p.startswith("~"):
-        raise Refus("chemin absolu : seuls les chemins relatifs au projet se lisent")
-    if ".." in p.split("/"):
-        raise Refus("« .. » : sort du dossier du projet")
-    racine = normaliser(str(Path(dossier).resolve()))
-    cible = normaliser(str((Path(dossier) / p).resolve()))
-    if cible != racine and not cible.startswith(racine + "/"):
-        raise Refus("hors du dossier du projet")
-    cible = normaliser(str(dossier)) + "/" + normaliser(p).rstrip("/")
-    for pre in prefixes:
-        if cible == pre or cible.startswith(pre + "/"):
-            raise Refus("cité dans une interdiction du CLAUDE.md du projet")
-    for m in motifs:
-        if fnmatch.fnmatchcase(cible, m) or fnmatch.fnmatchcase(cible + "/", m):
-            raise Refus("refusé par une règle Read(...) de .claude/settings.json")
+DEPOT = Path(__file__).resolve().parent.parent
 
 
 # --- Ce qui a changé ------------------------------------------------------------------------
@@ -329,6 +210,49 @@ def lire_entree(ctx, sorte, entree):
     return sortie, refus
 
 
+def journal_au_commit(ctx, entree):
+    """(texte, None) d'une entrée journal au commit lu, ou (None, raison) si elle n'est pas lue :
+    refusée (le refus est déjà compté par lire_entree), absente ou dossier."""
+    d, jusqu = ctx["dossier"], ctx["jusqu"]
+    try:
+        controler(d, entree, ctx["regles"])
+    except Refus:
+        return None, "journal refusé"
+    try:
+        sorte = git(d, "cat-file", "-t", f"{jusqu}:{entree}").strip()
+    except Erreur:
+        return None, "absente au commit lu"
+    if sorte != "blob":
+        return None, "dossier, non lu"
+    texte = montrer(d, jusqu, entree)
+    return (texte, None) if texte is not None else (None, "absente au commit lu")
+
+
+def section_migrations(ctx, projet):
+    """Les lignes de la section « Migrations » (registre/0053)."""
+    entrees = projet["fichiers"].get("journal") or []
+    if not entrees:
+        return ["## Migrations : pas de journal dans la liste"]
+    textes = []
+    for nom in ("guide/migration.md", "CHANGELOG.md"):
+        try:
+            textes.append((DEPOT / nom).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return [f"## Migrations : illisibles ({nom} absent)"]
+        except (OSError, UnicodeDecodeError) as e:
+            return [f"## Migrations : illisibles ({nom} : {type(e).__name__})"]
+    journaux, non_lues = [], []
+    for entree in entrees:
+        texte, raison = journal_au_commit(ctx, entree)
+        if raison:
+            non_lues.append(f"- `{entree}` : {raison}")
+        else:
+            journaux.append((entree, texte))
+    if not journaux:
+        return ["## Migrations : aucun journal lisible au commit lu", *non_lues]
+    return [*migrations.lignes_migrations(*textes, journaux), *non_lues]
+
+
 def resoudre_depuis(dossier, jusqu, tete, projet, args):
     if args.depuis:
         rev = args.depuis
@@ -403,6 +327,7 @@ def lire_projet(lettre, projet, args):
             if sortie:
                 lignes += ["", f"## {sorte}", *sortie]
     constats = ", ".join(f"{k} {v}" for k, v in sorted(ctx["constats"].items())) or "aucun"
+    lignes += ["", *section_migrations(ctx, projet)]
     lignes += ["", f"## Blocs de vague ajoutés : {ctx['blocs']} ; constats : {constats} ; "
                    f"mesures pour le modèle : {ctx['mesures']}"]
     if refus:

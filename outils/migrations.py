@@ -17,6 +17,8 @@ RETIREE = re.compile(r"^`?\(retir[eé]e\)", re.IGNORECASE)
 ID_EN_TETE = re.compile(r"^`?(M\d+-\d+)`?(?![\w-])")
 SEPARATEURS = " \t`*:—–-,;"
 PUCE = re.compile(r"^(\s*)[-*]\s+(.*)$")
+PUCE_MESURES = re.compile(r"^\s*[-*]\s+[`*]*\s*mesures pour le mod[eè]le\s*[`*]*\s*:",
+                          re.IGNORECASE)
 COMPRISES = re.compile(r"^\s*(?:[-*]\s+)?Migrations comprises à la copie\s*:(.*)$")
 ACCENTS = {"appliquee": "appliquée", "ecartee": "écartée", "adaptee": "adaptée"}
 GUIDE = "guide/migration.md du dépôt du modèle"
@@ -117,27 +119,48 @@ def note_de(texte):
     return tete.group(1), ACCENTS.get(statut, statut)
 
 
-def notees(journal):
-    """{identifiant: statut} des actions notées au journal du projet."""
-    resultat, parent = {}, None
+def _sous_lignes(journal, tete):
+    """(dans, ligne) de chaque ligne non vide autre qu'une puce « tete » : dans vaut True si la
+    ligne est plus indentée que la puce « tete » ouverte. Une ligne vide ne ferme pas la puce ;
+    une ligne qui n'est pas plus indentée la ferme."""
+    parent = None
     for ligne in journal.splitlines():
         if not ligne.strip():
             continue
         if parent is not None and indentation(ligne) > parent:
+            yield True, ligne
+            continue
+        parent = None
+        if tete.match(ligne):
+            parent = indentation(ligne)
+            continue
+        yield False, ligne
+
+
+def notees(journal):
+    """{identifiant: statut} des actions notées au journal du projet."""
+    resultat = {}
+    for dans, ligne in _sous_lignes(journal, PUCE_APPLIQUEES):
+        if dans:
             puce = PUCE.match(ligne)
             note = note_de(puce.group(2)) if puce else None
             if note:
                 resultat[note[0]] = note[1]
             continue
-        parent = None
-        tete = PUCE_APPLIQUEES.match(ligne)
-        if tete:
-            parent = indentation(ligne)
-            continue
         comprises = COMPRISES.match(ligne)
         if comprises:
             for ident in IDENTIFIANT.findall(comprises.group(1)):
                 resultat[ident] = "appliquée"
+    return resultat
+
+
+def mesures_revenues(journal):
+    """Identifiants nommés au premier champ d'une sous-puce de « Mesures pour le modèle »."""
+    resultat = set()
+    for dans, ligne in _sous_lignes(journal, PUCE_MESURES):
+        puce = PUCE.match(ligne) if dans else None
+        if puce:
+            resultat |= set(IDENTIFIANT.findall(BARRE.split(puce.group(2))[0]))
     return resultat
 
 
@@ -170,3 +193,35 @@ def ligne_migration(guide, changelog, journal):
         mots = "action de migration non notée" if n == 1 else "actions de migration non notées"
         texte += f" ; {n} {mots} ({', '.join(non_notees)})"
     return f"{texte} : voir {GUIDE}."
+
+
+def lignes_migrations(guide, changelog, journaux):
+    """La section « Migrations » de outils/lire_projets.py (registre/0053) : en-tête, puis une
+    ligne par action due. journaux : (entrée, texte) lus, dans l'ordre de la liste (un texte seul
+    vaut JOURNAL_METHODE.md) ; version : le premier tamponné ; mesures : celles de tous réunies ;
+    notes : celle de JOURNAL_METHODE.md l'emporte, sinon la première, suivie de son entrée."""
+    journaux = [j if isinstance(j, tuple) else ("JOURNAL_METHODE.md", j) for j in journaux]
+    v_projet = next((v for v in (version_projet(t) for _, t in journaux) if v), None)
+    notes, revenues = {}, set()
+    for nom, texte in sorted(journaux, key=lambda j: j[0] != "JOURNAL_METHODE.md"):
+        for ident, statut in notees(texte).items():
+            notes.setdefault(ident, (statut, "" if nom == "JOURNAL_METHODE.md" else f" ({nom})"))
+        revenues |= mesures_revenues(texte)
+    lignes, vues, non_notees, non_revenues = [], set(), 0, 0
+    for action in dues(actions(guide), v_projet):
+        if action["id"] in vues:
+            continue
+        vues.add(action["id"])
+        statut, source = notes.get(action["id"], ("non notée", ""))
+        if action["mesure"].strip(" \t.`*").lower() == "aucune" or statut == "écartée":
+            mesure = "sans objet"
+        else:
+            mesure = "revenue" if action["id"] in revenues else "non revenue"
+        non_notees += action["id"] not in notes
+        non_revenues += mesure == "non revenue"
+        lignes.append(f"- {action['id']} : {statut}{source} ; mesure : {mesure}")
+    tete = (f"## Migrations : projet en {v_projet or 'version inconnue'}, modèle en "
+            f"{version_modele(changelog) or 'version inconnue'} (guide et CHANGELOG lus sur le "
+            f"disque du dépôt) ; {len(lignes)} dues, dont {non_notees} non notées, "
+            f"{non_revenues} mesures non revenues")
+    return [tete, *lignes]
