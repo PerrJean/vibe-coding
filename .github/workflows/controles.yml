@@ -2,8 +2,8 @@
 # verifier-macos.yml (macOS) : la garde de publication, le test de l'installateur de global/
 # dans un HOME jetable, le test de la lecture des journaux des projets sur deux dépôts jetables,
 # les tests de la carte de structure de la skill architecte, ceux du relevé du coût des
-# chantiers (registre/0034), ceux du verrou du poste et de lancer_tests.py (registre/0033), puis
-# ./verifier et les crochets du modèle dans un projet jetable, avec le bash du système
+# chantiers (registre/0034), ceux du verrou du poste et de lancer_tests.py (registre/0033 et
+# 0045), puis ./verifier et les crochets du modèle dans un projet jetable, avec le bash du système
 # (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
 # L'entrée bancs, vraie par défaut, saute ./verifier et les crochets du modèle quand
 # verifier-depot.yml voit qu'aucun de leurs chemins n'a changé (registre/0038).
@@ -58,7 +58,7 @@ jobs:
 
       # Dossier de places jetable, posé par les tests (registre/0033, V10 : l'étape sous 5 s).
       - name: Tests du verrou du poste et de lancer_tests.py
-        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_verrou_poste.py outils/test_verrou_poste_contrat.py outils/test_lancer_tests.py
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_verrou_poste.py outils/test_verrou_poste_contrat.py outils/test_lancer_tests.py outils/test_lancer_tests_etapes.py
 
       # T1 (registre/0033) : durée du banc sous 30 s ; au-delà, un avertissement, pas un échec.
       - name: ./verifier du modèle, bash du système
