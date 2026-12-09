@@ -30,7 +30,7 @@ La skill [verification-prealable](../global/skills/verification-prealable/SKILL.
 
 Côté `global/`, par le `git pull` du dépôt : la skill chercher-l-existant 1.1 se charge aussi avant d'écrire un outil, un script, un crochet ou une skill ; la skill chantier 1.8 lance la carte de la skill [architecte](../global/skills/architecte/SKILL.md) au début de chaque chantier qui écrit du code, et l'appelle dans quatre cas, dont l'absence de `blocs.json`. Un projet de code ouvert avant la 4.5, ou dont le sujet « structure » était déjà tranché, n'en a pas : l'écrire avant le prochain chantier de code, par la skill architecte (« Les conventions du projet »), évite qu'il le soit en plein chantier. La skill verification-prealable 1.2 signale ce manque. La skill chantier 1.11 inscrit au backlog une ligne `remplacer <X> par <module partagé>` pour chaque copie qu'un chantier n'a pas remplacée, colonne « touche » sur le fichier de la copie : un projet qui tient un backlog donne à ces lignes un type (par exemple « refacto ») s'il n'en a pas, pour que sa grille ne les classe pas comme des idées pour l'utilisateur.
 
-Une mesure autre que « aucune » revient au bloc de vague, puce « Mesures pour le modèle », l'identifiant de l'action en tête de son premier champ. Dans ce dépôt : un identifiant vaut `M<numéro de la fiche d'origine, sans les zéros de tête>-<rang>`, ne change jamais et ne se réemploie pas ; une action retirée garde sa ligne, « (retirée) » en tête de sa colonne « À faire » ; aucune cellule ne contient de barre verticale ; une action qui change un fichier de `modele/` s'ajoute aussi à la ligne « Migrations comprises à la copie » du gabarit du journal, vidée à chaque version publiée.
+Dans ce dépôt : un identifiant vaut `M<numéro de la fiche d'origine, sans les zéros de tête>-<rang>`, ne change jamais et ne se réemploie pas ; une action retirée garde sa ligne, « (retirée) » en tête de sa colonne « À faire » ; aucune cellule ne contient de barre verticale ; une action qui change un fichier de `modele/` s'ajoute aussi à la ligne « Migrations comprises à la copie » du gabarit du journal, vidée à chaque version publiée.
 
 Actions à noter au journal :
 
@@ -42,6 +42,8 @@ Actions à noter au journal :
 | `M46-2` | Ajouter la sixième puce du bloc de vague, première ligne `JOURNAL_METHODE.md` du tableau. | aucune |
 | `M48-1` | Projet qui tient un backlog : y donner un type aux lignes `remplacer <X> par <module partagé>` (par exemple « refacto ») s'il n'en a pas. | Au premier chantier qui touche le fichier d'une ligne de refacto : remplacements faits et refusés, avec leurs conditions. |
 | `M51-1` | Ajouter la septième puce du bloc de vague et la phrase du tampon, seconde ligne `JOURNAL_METHODE.md` du tableau, puis y noter les actions de cette section. | aucune |
+
+Une mesure autre que « aucune » revient au bloc de vague, puce « Mesures pour le modèle », l'identifiant de l'action en tête de son premier champ.
 
 
 ## De 4.6 à 4.7
