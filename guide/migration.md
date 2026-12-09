@@ -42,6 +42,7 @@ Actions à noter au journal :
 | `M46-1` | Remplacer la ligne « chercher-l-existant » du `CLAUDE.md`, ligne `CLAUDE.md` du tableau. | Au prochain outil, script ou skill écrit au projet : la skill chargée ou non, et son tableau dans la fiche. |
 | `M46-2` | Ajouter la sixième puce du bloc de vague, première ligne `JOURNAL_METHODE.md` du tableau. | aucune |
 | `M48-1` | Projet qui tient un backlog : y donner un type aux lignes `remplacer <X> par <module partagé>` (par exemple « refacto ») s'il n'en a pas. | Au premier chantier qui touche le fichier d'une ligne de refacto : remplacements faits et refusés, avec leurs conditions. |
+| `M49-1` | Projet qui a un `blocs.json` : ajouter `"entree": "<fichier HTML de l'écran>"` au bloc de chaque écran, ligne `blocs.json` du tableau, puis relancer la carte. | Pour chaque écran : son poids servi par la carte, face au contrôle de poids du projet, et l'écart. |
 | `M51-1` | Ajouter la septième puce du bloc de vague et la phrase du tampon, seconde ligne `JOURNAL_METHODE.md` du tableau, puis y noter les actions de cette section. | aucune |
 
 Une mesure autre que « aucune » revient au bloc de vague, puce « Mesures pour le modèle », l'identifiant de l'action en tête de son premier champ.
