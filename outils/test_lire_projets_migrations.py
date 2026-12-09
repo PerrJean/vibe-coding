@@ -102,6 +102,24 @@ def section(sortie):
     return lignes[i], lignes[i + 1:j], suite
 
 
+BLOCS_SUIVENT = "(blocs)"
+
+
+def non_lues(sortie):
+    """(lignes de la section après les lignes d'action, jusqu'à la ligne vide ; BLOCS_SUIVENT si
+    la première ligne non vide qui suit est celle des blocs de vague, sinon cette ligne)."""
+    lignes = sortie.splitlines()
+    i = next(k for k, l in enumerate(lignes) if l.startswith("## Migrations"))
+    j = i + 1
+    while j < len(lignes) and LIGNE_ACTION.match(lignes[j]):
+        j += 1
+    k = j
+    while k < len(lignes) and lignes[k].strip():
+        k += 1
+    suite = next((l for l in lignes[k:] if l.strip()), "")
+    return lignes[j:k], BLOCS_SUIVENT if suite.startswith(BLOCS) else suite
+
+
 # --- mesures_revenues, sur du texte -----------------------------------------------------------
 
 
@@ -260,7 +278,8 @@ class Section(Lecture):
         self.assertEqual(code, 0, erreurs)
         self.assertEqual(tete, "## Migrations : aucun journal lisible au commit lu", sortie)
         self.assertEqual(lignes, [], sortie)
-        self.assertTrue((suite or "").startswith(BLOCS), suite)
+        self.assertEqual(suite, "- `JOURNAL_METHODE.md` : absente au commit lu", sortie)
+        self.assertEqual(non_lues(sortie)[1], BLOCS_SUIVENT, sortie)
 
     def test_c8_septieme_puce_ni_mesure_ni_constat(self):
         _, (_, sortie, _) = self.lire_c2()
@@ -321,6 +340,94 @@ class GuideDuDisque(Lecture):
                 self.assertTrue((tete or "").startswith("## Migrations : illisibles ("), sortie)
                 self.assertTrue(tete.endswith(")"), tete)
                 self.assertEqual(lignes, [], sortie)
+
+
+
+# --- Revue 1 : entrées journal non lues, tolérances, doublons ----------------------------------
+
+
+class NonLues(Refus):
+    def lire_liste(self, entrees):
+        d, commits = self.projet("p", {
+            "JOURNAL_METHODE.md": journal(), "CLAUDE.md": self.INTERDIT,
+            "NOTES.md": "# Notes\n\nModèle vibe-coding 4.8\n", "carnet/a.md": "# a\n"})
+        return self.lire(self.liste(d, commits[0], {"journal": entrees}))
+
+    def test_journal_refuse_sa_ligne(self):
+        code, sortie, _ = self.lire_liste(["JOURNAL_METHODE.md", "NOTES.md"])
+        tete, lignes, _ = section(sortie)
+        self.assertEqual(code, 2, sortie)
+        self.assertTrue((tete or "").startswith("## Migrations : projet en 4.8"), sortie)
+        self.assertTrue(lignes, sortie)
+        self.assertEqual(non_lues(sortie), (["- `JOURNAL_METHODE.md` : journal refusé"],
+                                            BLOCS_SUIVENT), sortie)
+        self.assertEqual(len(self.refus_du_journal(sortie)), 1, sortie)
+
+    def test_absente_sa_ligne(self):
+        code, sortie, erreurs = self.lire_liste(["ABSENT.md", "NOTES.md"])
+        self.assertEqual(code, 0, erreurs)
+        self.assertTrue(section(sortie)[1], sortie)
+        self.assertEqual(non_lues(sortie), (["- `ABSENT.md` : absente au commit lu"],
+                                            BLOCS_SUIVENT), sortie)
+
+    def test_dossier_sa_ligne(self):
+        code, sortie, erreurs = self.lire_liste(["carnet/", "NOTES.md"])
+        self.assertEqual(code, 0, erreurs)
+        self.assertTrue(section(sortie)[1], sortie)
+        self.assertEqual(non_lues(sortie), (["- `carnet/` : dossier, non lu"], BLOCS_SUIVENT),
+                         sortie)
+
+    def test_ordre_de_la_liste(self):
+        code, sortie, _ = self.lire_liste(["carnet", "JOURNAL_METHODE.md", "NOTES.md",
+                                           "ABSENT.md"])
+        self.assertEqual(code, 2, sortie)
+        lignes, apres = non_lues(sortie)
+        self.assertEqual(lignes, ["- `carnet` : dossier, non lu",
+                                  "- `JOURNAL_METHODE.md` : journal refusé",
+                                  "- `ABSENT.md` : absente au commit lu"], sortie)
+        self.assertEqual(apres, BLOCS_SUIVENT, sortie)
+        self.assertFalse([l for l in lignes if re.match(r"- M\d", l)], sortie)
+
+    def test_tous_refuses(self):
+        code, sortie, _ = self.lire_liste(["JOURNAL_METHODE.md"])
+        tete, lignes, _ = section(sortie)
+        self.assertEqual(code, 2, sortie)
+        self.assertEqual(tete, "## Migrations : aucun journal lisible au commit lu", sortie)
+        self.assertEqual(lignes, [], sortie)
+        self.assertEqual(non_lues(sortie), (["- `JOURNAL_METHODE.md` : journal refusé"],
+                                            BLOCS_SUIVENT), sortie)
+        self.assertEqual(len(self.refus_du_journal(sortie)), 1, sortie)
+
+
+class Tolerances(unittest.TestCase):
+    def test_puce_mesures_tolerante(self):
+        for tete in ("- **Mesures pour le modèle** :", "* `Mesures pour le modèle :`",
+                     "- mesures pour le modele :", "- `Mesures pour le Modèle` :"):
+            with self.subTest(tete=tete):
+                texte = journal(mesures=f"{tete}\n  - M45-1, verifier | m | e | atteint\n")
+                self.assertEqual(migrations.mesures_revenues(texte), {"M45-1"})
+                self.assertIn("- M45-1 : adaptée ; mesure : revenue",
+                              migrations.lignes_migrations(GUIDE, tm.CHANGELOG, [texte]))
+
+    def test_aucune_avec_ponctuation_et_backticks(self):
+        guide = GUIDE.replace("| aucune |", "| `aucune` |").replace("|  Aucune  |",
+                                                                      "| Aucune. |")
+        self.assertNotEqual(guide, GUIDE)
+        lignes = migrations.lignes_migrations(guide, tm.CHANGELOG, [SANS_NOTE])
+        self.assertIn("- M51-1 : non notée ; mesure : sans objet", lignes)
+        self.assertIn("- M47-1 : non notée ; mesure : sans objet", lignes)
+        guide = GUIDE.replace("| aucune |", "| **Aucune.** |")
+        self.assertIn("- M51-1 : non notée ; mesure : sans objet",
+                      migrations.lignes_migrations(guide, tm.CHANGELOG, [SANS_NOTE]))
+
+    def test_identifiant_en_double_une_fois(self):
+        guide = GUIDE.replace("| `M40-1` | Faire a. | Une mesure de a. |",
+                              "| `M40-1` | Faire a. | Une mesure de a. |\n"
+                              "| `M48-1` | Encore. | Autre mesure. |\n"
+                              "| `M45-1` | Encore. | aucune |")
+        self.assertNotEqual(guide, GUIDE)
+        lignes = migrations.lignes_migrations(guide, tm.CHANGELOG, [journal()])
+        self.assertEqual(lignes, [TETE_C2, *ATTENDU_C2])
 
 
 if __name__ == "__main__":
