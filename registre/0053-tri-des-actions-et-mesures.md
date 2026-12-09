@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `outils` | `ouvert` | | | |
+| `chantier` | `outils` | `clos 2026-12-09` | 281 | 803 | `claude-opus-5-5` |
 
 Ouverte le 2026-12-09 par la session maître, non lancée. Origine : une proposition de l'auteur, née dans la session du chantier 0048, en trois fiches, une par mécanisme (celle-ci et les deux autres parmi 0051, 0052 et 0053).
 
@@ -187,6 +187,67 @@ section « Refusés » ; un test existant (`test_aucun_journal_lisible_au_commit
 strict, sans assertion retirée (`git diff -U0 72c3432^ 72c3432` : une ligne retirée, deux
 ajoutées) ; `lire_projets.py` ne réexporte que les noms de `lecture_projet.py` qu'il emploie
 (aucun appelant des autres, `grep` vide).
+
+Revue 2 (sous-agent neuf, sur la CI verte 48321404862) : PASSE. Les points du tour 1, chacun
+corrigé et testé ; lecture seule, refus comptés une fois, code de sortie et tailles sans
+régression. Quatre cassures, toutes rouges (ligne « journal refusé » retirée, dédoublonnage
+retiré, `re.IGNORECASE` retiré de `PUCE_MESURES`, « aucune » revenu à `.strip()`). Deux
+remarques non bloquantes : la skill demande de repérer une action notée hors de
+`JOURNAL_METHODE.md`, que la sortie ne permettait pas de voir ; `compter_blocs` ne lit la puce
+des mesures que sous une forme (antérieur au chantier, voir Reste). L'en-tête dit « guide et
+CHANGELOG lus sur le disque du dépôt » au lieu de « guide du dépôt lu sur le disque » : écart
+retenu, plus exact.
+
+Corrections de la session, première remarque : test `cb4234f` (rouge avant le code : une
+erreur, un échec), code `225b514`. Une note prise dans une autre entrée journal que
+`JOURNAL_METHODE.md` est suivie de cette entrée entre parenthèses (« appliquée (NOTES.md) ») ;
+celle de `JOURNAL_METHODE.md` l'emporte, sinon la première de la liste. Test existant révisé
+pour ce qui change : `test_plusieurs_journaux_dossier_et_absent` attend « appliquée
+(NOTES.md) ». Cassure (préséance retirée) : rouge, puis rétablie. `PYTHONIOENCODING=utf-8
+python -m unittest outils/test_lire_projets_migrations.py outils/test_migrations.py
+outils/test_maj_main.py` : « Ran 87 tests », OK ; `tester_lire_projets.py` : « 0 échec(s) ».
+`wc -l` : `lire_projets.py` 421, `migrations.py` 227, test 442.
+
+Mesure : partielle (trois chantiers dans une session). Clôture : les six sous-agents du
+chantier, `python -I modele/outils/cout_chantier.py <les six transcriptions>` :
+
+```
+fichiers lus : 0 session, 6 sous-agents, 0 ligne illisible
+période : du 2026-12-09T13:38:34Z au 2026-12-09T14:24:41Z
+total : 580 (580311 tokens : entrée, création de cache, sortie)
+cache : 9971 (9971101 tokens lus en cache, hors total)
+contexte le plus long : 137 (136944 tokens), tests : 0053 section Migrations
+rôles :
+  tests : 135 (134571)
+  code : 150 (149887)
+  revue : 201 (201288)
+  corrections : 95 (94565)
+reprise : 32 % après la coupure du 2026-12-09T14:09:18Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0053
+```
+
+plus la moitié de la session entre la clôture de 0051 et celle de 0052, partagée avec 0052
+(`--depuis 2026-12-09T13:30:03Z --jusqua 2026-12-09T14:05:30Z`, rôle session : 121) : 61 ; plus
+la session après la clôture de 0052 (`--depuis 2026-12-09T14:05:30Z`, rôle session) : 162, qui
+porte aussi l'intégration de main dans 0051 et de 0051 dans 0052. `cout_reel` 580 + 61 + 162 =
+803, au-delà du double de l'estimation (×2,86). Cause de l'écart : défaut évitable par le
+processus : la spec voulait les entrées journal non lues dites dans la section, aucun test ne
+le vérifiait, trouvé à la revue 1 ; un tour de revue et une passe de corrections de plus (201
+de revue et 95 de corrections pour 80 de revue estimés). Hors écart médian (mesure partielle).
+
+## Reste
+
+- `outils/lire_projets.py`, `compter_blocs` : la puce « Mesures pour le modèle » n'y est lue que
+  sous la forme `- mesures pour le modèle :` ; en gras ou entre backticks, la section
+  « Migrations » dit « revenue » et la ligne « Blocs de vague ajoutés » compte 0 mesure.
+  Antérieur au chantier ; remplacer par `migrations.PUCE_MESURES`.
+- La version du projet est celle du premier journal tamponné de la liste, alors que le signal
+  au démarrage ne lit que `JOURNAL_METHODE.md` : les deux peuvent différer.
+- `outils/test_migrations.py` est à 493 lignes (registre/0052) : le prochain ajout le scinde.
+- Cause « défaut évitable par le processus » : avec celle de registre/0052, une fiche `defaut`
+  de méthode est due (une garde de la spec sans test qui casse) ; à ouvrir par la session
+  maître.
+- Projet A : à sa prochaine lecture, `M48-1` y paraîtra « non notée » jusqu'à sa note
+  « `M48-1 | appliquée | avant les identifiants` » (guide de migration, étape 7).
 
 ## Tranché
 
