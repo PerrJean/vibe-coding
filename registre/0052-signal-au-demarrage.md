@@ -143,6 +143,38 @@ Cas déclencheur : la skill chantier 1.11 (registre/0048) suppose au backlog du 
 Écart à la skill chantier (étape 4) : la spec est écrite par la session et relue par un
 sous-agent neuf, comme un texte seul, pour tenir les trois specs d'un seul questionnaire.
 
+Tests (sous-agent, rôle tests), commit `92755e8` : `outils/test_migrations.py` 33 tests,
+`outils/test_maj_main.py` 15 tests ; rejoués par la session avant le code, `PYTHONIOENCODING=utf-8
+python -m unittest outils/<fichier>` : « FAILED (failures=26) » et « FAILED (failures=12) »,
+aucune erreur d'import (`grep -c "^ERROR:"` : 0 et 0). Passaient déjà, sur des bouchons qui ne
+disent rien : les cas « rien à dire » (B2, B5, projet à jour, liste absente) et l'avance rapide
+de B9 (le test échouait sur la ligne « signal impossible » absente).
+
+Code (sous-agent, rôle code), commit `87ded15` : `PYTHONIOENCODING=utf-8 python -m unittest
+outils/test_migrations.py outils/test_maj_main.py` : « Ran 48 tests », OK ; tests non modifiés.
+`wc -l` : `outils/migrations.py` 150, `outils/signal_demarrage.py` 135, `global/hooks/maj-main.py`
+254. Décisions du codeur hors spec : « 1 commit non lu » au singulier ; une liste locale
+présente mais illisible rend « liste des projets illisible (<raison>) » ; un CHANGELOG sans
+version rend « modèle en version inconnue » ; un projet sans tampon garde sa ligne même tout
+noté ; la sortie d'erreur du script va dans le même fichier temporaire, sa dernière ligne dans
+« signal impossible (code N : …) » ; `signal_demarrage.py` importe aussi `git` de
+`lire_projets.py`, et ne reprend pas `resoudre_depuis`, qui imprime sur la sortie standard.
+
+B11, essai du hook sur des dépôts jetables du scratchpad : `python -m py_compile
+global/hooks/maj-main.py` code 0 ; copie du hook, de `outils/*.py` hors tests, du guide et du
+CHANGELOG de la branche dans un dépôt du modèle jetable, projet jetable en 4.6 qui note
+`M51-1 | appliquée`, `HOME` jetable :
+
+```
+$ echo '{"cwd": "<scratchpad>/projet"}' | python <scratchpad>/modele/global/hooks/maj-main.py
+{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "vibe-coding : projet en 4.6, modèle en 4.7 ; 5 actions de migration non notées (M42-1, M45-1, M46-1, M46-2, M48-1) : voir guide/migration.md du dépôt du modèle."}, "systemMessage": "…même ligne…"}
+$ echo '{"cwd": "<scratchpad>/modele"}' | python <scratchpad>/modele/global/hooks/maj-main.py
+{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "vibe-coding : projet A, 1 commit non lu depuis 640dc35 : prends en compte projet A."}, "systemMessage": "…même ligne…"}
+```
+
+Code 0 les deux fois ; aucun `__pycache__` dans `outils/` du dépôt jetable (`ls | grep -c
+pycache` : 0).
+
 ## Tranché
 
 - 2026-12-09, l'auteur du dépôt : les trois fiches ouvertes, « Tout tel quel » ; le projet note les actions appliquées dans son journal de méthode, puce du bloc de vague ; le type de ligne « refacto » transmis tout de suite au projet A par un message.
