@@ -1,0 +1,64 @@
+# 0044 — Questionnaires courts : l'enjeu d'abord, « tout tel quel » en premier
+
+| nature | etape | statut | cout_estime | cout_reel | modele |
+|---|---|---|---|---|---|
+| `chantier` | `global` | `en cours` | 60 | | `claude-opus-5-5` |
+
+Ouvert le 2026-12-09, réservé par registre/0041 (tri, point 3). Échec : E-83. Règles : CH-13
+(étape 3 de la skill chantier) et PA-17 (questionnaire de vague de la skill passation), inventaire
+de registre/0032.
+
+Texte seul (skill chantier 1.7, « Texte seul (à l'essai) ») : deux skills sans script et le
+CHANGELOG. Estimation brute, sans l'écart médian : 60 (une phrase dans deux skills, le CHANGELOG,
+une revue). Étapes 5 et 6 sautées ; à leur place, la garde et le contrôle des versions des skills.
+
+Branche `chantier/0044`, partie de la tête de `chantier/0043` (même session, même worktree). Un
+seul mécanisme, le questionnaire : pas de découpe. Idées du backlog : ce dépôt n'en tient pas.
+
+État de référence : `python .githooks/garde_publication.py --disque` sort en 0 sans message.
+
+## Constat
+
+Au projet A, dix-sept notes à valider sans enjeu dit : l'auteur ne les a pas lues (« c'est trop,
+quel enjeu ? ») ; l'enjeu dit, tout a été validé d'un coup.
+
+## Discipline (entrer)
+
+1. **Échec** : E-83, vécu, une seule occurrence : les consignes entrent « à l'essai ».
+2. **Plus léger** : aucun script ne rédige une question ; une phrase dans chaque skill qui pose un
+   questionnaire.
+3. **Pour qui** : tout utilisateur qui valide un questionnaire ; sessions maîtres en fin de vague.
+   Lieu : les deux skills.
+4. **Un seul endroit** : CH-13 et PA-17, les deux seuls questionnaires de validation des skills
+   communes ; la même phrase dans les deux, faute d'un `CLAUDE.md` à compléter (budget de
+   `global/CLAUDE.md` à 396 mots sur 400, et consigne de ne toucher à aucun `CLAUDE.md`).
+5. **Forme** : impératif.
+
+## Spec
+
+Écrite par la session à partir de la consigne de la session maître, sans sous-agent de spec.
+
+1. **Skill chantier, étape 3** : le questionnaire s'ouvre sur l'enjeu (ce qui change si l'on
+   valide ou non, ce qui se corrigera plus tard) ; il ne détaille que ce qui décide ; sa première
+   option est « tout tel quel », qui retient chaque recommandation.
+2. **Skill passation, passation de vague, temps 1** : la même forme pour le questionnaire des
+   questions « À décider ».
+3. **Versions** : chantier 1.10, passation 4.10 ; leur ligne dans la section « À paraître » du
+   CHANGELOG.
+
+### Critères
+
+- C1 : les deux questionnaires disent l'enjeu avant le détail, et proposent « tout tel quel » en
+  premier.
+- C2 : « ne détailler que ce qui décide » ne retire aucune question ouverte : une question reste
+  posée, son détail seul se réduit.
+- C3 : `python outils/controler_versions_skills.py` accepte ; `python .githooks/garde_publication.py
+  --disque` sort en 0.
+
+## Reste
+
+## Tranché
+
+- 2026-12-09, l'utilisateur, au questionnaire de l'étape 3 : spec validée « tel quel », pour
+  l'étape 3 de la skill chantier et le questionnaire de vague de la skill passation ; écarté :
+  la même forme à la validation de la spec (étape 4).
