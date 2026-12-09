@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | | | |
+| `chantier` | `global` | `clos 2026-12-09` | 326 | 694 | `claude-opus-5-5` |
 
 Ouverte le 2026-12-09 par la session maître, non lancée. Origine : une proposition de l'auteur, née dans la session du chantier 0048, en trois fiches, une par mécanisme (celle-ci et les deux autres parmi 0051, 0052 et 0053).
 
@@ -174,6 +174,72 @@ $ echo '{"cwd": "<scratchpad>/modele"}' | python <scratchpad>/modele/global/hook
 
 Code 0 les deux fois ; aucun `__pycache__` dans `outils/` du dépôt jetable (`ls | grep -c
 pycache` : 0).
+
+CI de la branche, verifier-depot 48314441038, sur `d10336f` : verte ; les deux étapes nouvelles
+de `controles.yml` y ont joué (« ✓ Signal de migration et commits non lus », « ✓ Hook maj-main,
+signal au démarrage »).
+
+Revue 1 (sous-agent neuf, avec cassures) : NE PASSE PAS. Deux cassures restaient vertes, chacune
+un bloquant de test : l'enfant non tué au délai, et les versions comparées en chaîne dans le
+calcul du retard (4.10 contre 4.9). Sept remarques : tête de puce « Migrations appliquées »
+tolérée entre backticks, en gras, sans accent ; « (retirée) » entre backticks ou sans accent ;
+identifiant en tête du premier champ ; liste locale mal formée ; échec de `git show` autre que
+« absent » dit ; BOM écrit par échappement ; docstring du hook sans renvoi au registre. Six
+cassures sur huit rougissaient (sans `-B`, `dues` en chaîne, exception remontée jusqu'à `main`,
+seuil de 12 s ignoré, un projet en erreur qui arrête les autres, statut sans accent).
+
+Corrections (sous-agent, rôle corrections) : tests `2ef864e` (chacun vu rouge sur le code d'avant
+ou sur sa cassure), code `77fbf9d` ; en plus, l'examen et le fetch des dépôts isolés du signal
+(une erreur de l'un n'empêche plus l'autre, test `Isolement`). `PYTHONIOENCODING=utf-8 python -m
+unittest outils/test_migrations.py outils/test_maj_main.py` : « Ran 59 tests », OK. CI
+verifier-depot 48317847181, sur `77fbf9d` : verte.
+
+Revue 2 (sous-agent neuf, avec cassures) : PASSE ; trois cassures, toutes rouges (isolement
+d'`examen()` retiré, `ls-tree` remplacé par un `show` direct, enfant non tué). Deux remarques
+reprises par la session (`6f5a038`) : les BOM des données de test écrits par échappement ;
+`MAJ_MAIN_DELAI_TOTAL` des deux tests de délai de 13 à 15 s, pour qu'une machine lente lance
+encore le signal. Suites rejouées : OK.
+
+Après : `wc -l` : `global/hooks/maj-main.py` 274, `outils/migrations.py` 172,
+`outils/signal_demarrage.py` 165, `outils/test_migrations.py` 493, `outils/test_maj_main.py` 285 ;
+`python .githooks/garde_publication.py --disque` sort en 0 ; aucune skill modifiée.
+
+Mesure : partielle (trois chantiers dans une session). Clôture : les cinq sous-agents du
+chantier, `python -I modele/outils/cout_chantier.py <les cinq transcriptions>` :
+
+```
+fichiers lus : 0 session, 5 sous-agents, 0 ligne illisible
+total : 634 (634374 tokens : entrée, création de cache, sortie)
+cache : 11345 (11345103 tokens lus en cache, hors total)
+rôles :
+  tests : 165 (164787)
+  code : 113 (112638)
+  revue : 209 (209231)
+  corrections : 148 (147718)
+reprise : 37 % après la coupure du 2026-12-09T13:47:44Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0052
+```
+
+plus la moitié de la session entre la clôture de 0051 et celle-ci, partagée avec 0053
+(`--depuis 2026-12-09T13:30:03Z --jusqua 2026-12-09T14:05:30Z`, rôle session : 121) : 60.
+`cout_reel` 634 + 60 = 694, au-delà du double de l'estimation (×2,13). Cause de l'écart :
+défaut évitable par le processus : deux gardes de la spec (l'enfant tué au délai, l'ordre des
+versions dans le retard) n'avaient pas de test qui casse, trouvées à la revue ; un tour de revue
+et une passe de corrections de plus (148 + 209 de revue pour 100 estimés). Hors écart médian
+(mesure partielle).
+
+## Reste
+
+- `outils/test_migrations.py` est à 493 lignes : le prochain ajout le scinde.
+- `migrations.statut_de` : un premier champ « M48-1. » rend le statut « . » (l'action compte
+  comme notée, sans effet sur la ligne) ; à rendre vide quand le reste n'a pas de lettre.
+- Un projet ouvert entre deux versions reçoit la ligne « Migrations comprises à la copie » ; un
+  projet ouvert avant 0051 et déjà à jour par message (projet A et `M48-1`) verra l'action
+  signalée jusqu'à sa note « avant les identifiants » (guide de migration, étape 7).
+- Cause « défaut évitable par le processus » : une fiche `defaut` de méthode est due selon la
+  convention ; à ouvrir par la session maître (gardes de la spec sans test qui casse, malgré
+  l'étape 5 de la skill chantier).
+- Le hook n'agit qu'une fois `chantier/0052` dans main : `global/hooks/` est relié à `~/.claude`
+  depuis le dossier principal.
 
 ## Tranché
 
