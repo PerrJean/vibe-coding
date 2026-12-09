@@ -55,7 +55,19 @@ quel enjeu ? ») ; l'enjeu dit, tout a été validé d'un coup.
 - C3 : `python outils/controler_versions_skills.py` accepte ; `python .githooks/garde_publication.py
   --disque` sort en 0.
 
+Revue (sous-agent neuf, diff contre la spec), premier tour : NE PASSE PAS. Bloquant : la place de
+« tout tel quel » avec un outil de questions à choix (options par question, quatre questions par
+appel) n'était pas dite. Corrigé : à plus d'une question, la première du premier appel est
+« Tout tel quel ? », qui vaut pour les appels suivants. Remarques reprises : l'enjeu en deux lignes
+avant le premier appel ; une option recommandée par question, celle de la session maître pour une
+question de « À décider » qui n'en a pas ; « ce qui distingue ses options » au lieu de « ce qui
+décide ».
+
 ## Reste
+
+- Étape 3 de la skill chantier, question groupée des idées (hors diff) : au-delà d'une idée, les
+  trois choix par idée ne tiennent pas dans les quatre options d'une question ; « tout tel quel »
+  la contourne, la réponse question par question non. Remarque de la revue de 0044.
 
 ## Tranché
 
