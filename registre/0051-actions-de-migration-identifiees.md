@@ -152,6 +152,25 @@ repris.
   exemple ; `guide/tour-de-controle.md` nomme l'identifiant aux temps 4 et 6 (`grep`).
 - A7 : `python .githooks/garde_publication.py --disque` sort en 0 ; aucune skill modifiée.
 
+CI de la branche, verifier-depot 48311795859, sur `b0ae375` : verte (`gh run watch 48311795859
+--exit-status`, code 0).
+
+Revue 1 (sous-agent neuf, diff contre la spec, sans cassure) : NE PASSE PAS, A1 à A7 tenus ; un
+bloquant, l'étape 3 de « La marche à suivre » lisait encore la version « en tête de ses
+fichiers » : elle lit désormais le tampon du journal, la ligne la plus ancienne en tête des
+fichiers à défaut. Six remarques reprises : la phrase du tampon dans le gabarit à l'impératif ;
+le paragraphe des règles d'écriture des identifiants placé avant la table, « sans les zéros de
+tête » compris ; `remplacer <X> par <module partagé>` entre backticks (deux fois, la seconde
+dans le paragraphe `global/` né de 0048, où `<X>` disparaissait à l'affichage) ; l'introduction
+ne date plus la section (« À partir de la section « De 4.7 à … » »).
+
+Écarts à la spec, retenus : l'étape nouvelle de « La marche à suivre » est la 7, avant `./verifier`
+et le commit (8), pour que les notes entrent dans le commit de la migration ; les règles
+d'écriture des identifiants, propres à ce dépôt, vont sous le titre de la section à paraître et
+non dans « La marche à suivre », lue par les projets ; la ligne `M51-1` ne demande pas la ligne
+des migrations comprises (le point 6 l'interdit à un journal existant ; le point 3 se
+contredisait).
+
 ## Tranché
 
 - 2026-12-09, l'auteur du dépôt : les trois fiches ouvertes, « Tout tel quel » ; le projet note les actions appliquées dans son journal de méthode, puce du bloc de vague ; le type de ligne « refacto » transmis tout de suite au projet A par un message.
