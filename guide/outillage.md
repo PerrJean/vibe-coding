@@ -120,7 +120,7 @@ La CI est seule juge de la suite : le poste ne la joue plus à l'envoi, même ve
 
 Le modèle pose un `JOURNAL_METHODE.md` à la racine de chaque projet ; un projet ouvert avant le reçoit par la migration. Le projet y garde, vague après vague, le récit de sa méthode : ce qui a été fait, les retours, les erreurs et leur correction. La skill passation y ajoute un paragraphe à chaque fin de vague. Le dépôt du modèle lit ces journaux, en lecture seule, pour en tirer ses correctifs : un défaut de méthode vu dans un projet ne s'y corrige pas, il s'y écrit en constat, et le correctif revient au projet par la [migration](migration.md). Aucun projet n'écrit dans les fichiers suivis du dépôt du modèle ; la liste des projets lus, elle, est locale au poste.
 
-Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit donc par le même bloc, un niveau de titre sous celui de la section, six lignes toujours présentes, « aucun » quand l'une est vide :
+Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit donc par le même bloc, un niveau de titre sous celui de la section, sept lignes toujours présentes, « aucun » quand l'une est vide :
 
 ```markdown
 #### Bloc de vague
@@ -132,6 +132,8 @@ Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit d
 - Signaux atteints : même envoi relancé trois fois
 - Mesures pour le modèle :
   - 4.6, idées croisées avec le chantier | 1 idée intégrée sur 6 proposées (registre du projet) | moins d'idées faites sans marque | atteint
+- Migrations appliquées :
+  - M48-1 | appliquée | type « refacto » ajouté à la grille du backlog (commit 1a2b3c4)
 ```
 
 - **Un constat** tient sur une sous-ligne de six champs séparés par `|` : le niveau, la famille, le fait et sa mesure avec la commande qui la donne, la cause supposée, le correctif proposé et où il irait, ce que le projet a fait en attendant. `majeur` quand il bloque : envoi ou fusion refusés pour une raison de méthode, verrou, règles qui se contredisent, session arrêtée faute de règle. `mineur` sinon : boucle d'itération trop longue même si elle aboutit, décision prise après coup qui pouvait l'être avant.
@@ -139,7 +141,8 @@ Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit d
 - **Les durées** de vérification et de CI sortent d'une commande ou de la CI, avec son numéro.
 - **Les allers-retours** comptent, par sujet, les fois où il a fallu revenir vers l'auteur sur un même point.
 - **Les signaux** d'une boucle trop longue, encore à l'essai : la même commande ou le même test relancé une troisième fois pour le même sujet, un troisième aller-retour sur un même point, un coût réel au-delà du double de l'estimé, une étape au-delà du double de sa durée attendue, une question dont la réponse était dans un fichier du projet, un plafond atteint sans avertissement.
-- **Les mesures pour le modèle** : ce qu'une version du modèle a demandé de mesurer dans le projet, pour savoir si un correctif a marché. Quatre champs : la version et le correctif, la mesure avec sa commande, l'effet attendu, atteint ou non. C'est par elles que l'effet d'un correctif revient au dépôt du modèle ; une mesure envoyée seulement par message ne lui parvient pas.
+- **Les mesures pour le modèle** : ce qu'une version du modèle a demandé de mesurer dans le projet, pour savoir si un correctif a marché. Quatre champs : la version et le correctif, la mesure avec sa commande, l'effet attendu, atteint ou non. C'est par elles que l'effet d'un correctif revient au dépôt du modèle ; une mesure envoyée seulement par message ne lui parvient pas. Une mesure qui vient d'une action de migration nomme son identifiant en tête du premier champ.
+- **Les migrations appliquées** : une sous-ligne par action de la [migration](migration.md) que le projet a traitée, trois champs : son identifiant (`M48-1`), `appliquée`, `adaptée` ou `écartée`, et ce qui a été fait ou la raison. Le tampon du journal dit la version du modèle qu'a le projet ; ces notes disent ce qu'il a fait des actions parues depuis.
 
 Le bloc ne porte aucune donnée réelle de personne : ce que le dépôt du modèle en retient est anonymisé, les projets y sont désignés par une lettre.
 
