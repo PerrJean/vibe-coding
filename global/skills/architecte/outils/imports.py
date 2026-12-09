@@ -178,7 +178,7 @@ def lire_cartes(texte):
             continue
         try:
             donnees = json.loads(contenu)
-        except ValueError:
+        except (ValueError, RecursionError):
             continue
         imports = donnees.get("imports") if isinstance(donnees, dict) else None
         if isinstance(imports, dict):

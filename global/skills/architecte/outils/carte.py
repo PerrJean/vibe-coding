@@ -171,7 +171,7 @@ def charger_blocs(chemin):
     try:
         with open(chemin, encoding="utf-8-sig") as f:
             donnees = json.load(f)
-    except (OSError, ValueError) as erreur:
+    except (OSError, ValueError, RecursionError) as erreur:
         raise ErreurUsage("fichier des blocs illisible (%s) : %s" % (chemin, erreur))
     if not isinstance(donnees, dict) or not isinstance(donnees.get("blocs"), list):
         raise ErreurUsage("fichier des blocs : un objet avec une liste « blocs » est attendu")

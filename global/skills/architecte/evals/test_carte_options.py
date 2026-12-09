@@ -127,6 +127,16 @@ class Plafonds(BaseEnProcessus):
                 self.verifier_code(2)
 
 
+class BlocsTropProfonds(BaseEnProcessus):
+    """Revue 0049 : un blocs.json imbriqué au point de dépasser la récursion est une erreur
+    d'usage, code 2, sans trace."""
+
+    def test_code_deux(self):
+        self.ecrire("a.txt", "a\n")
+        self.fichier_blocs.write_text("[" * 200000 + "]" * 200000, encoding="utf-8")
+        self.verifier_code(2)
+
+
 class DoublonsReglables(BaseEnProcessus):
     """Critère 19."""
 

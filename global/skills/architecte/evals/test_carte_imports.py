@@ -127,6 +127,13 @@ class CartesReunies(BaseEnProcessus):
         self.assertIn(("u", "ak"), deps)
         self.assertNotIn(("u", "zk"), deps)
 
+    def test_json_trop_profond_ignore_code_zero(self):
+        """Revue 0049 : une carte imbriquée au point de dépasser la récursion est ignorée."""
+        self.ecrire("00/index.html", "<script type=\"importmap\">" + "[" * 200000 + "]" * 200000
+                    + "</script>\n")
+        self.verifier_code(0)
+        self.assertIn(("u", "ak"), couples(self.carte()))
+
 
 class HtmlEnLigneEtCommentaires(BaseEnProcessus):
     """Critère 16 : module en ligne analysé comme du JS, script classique non ; rien entre

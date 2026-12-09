@@ -126,6 +126,34 @@ class Depuis(unittest.TestCase):
         self.assertEqual([h["chemin"] for h in carte["depuis"]["hotspots"]],
                          ["lib/c.js", "app/d2.js"])
 
+    def test_git_log_par_un_chemin_absolu(self):
+        """Revue 0049 : le git log passe par trouver_git, jamais par « git » cherché au lancement."""
+        vrai_run, programmes = subprocess.run, []
+
+        def noter(*args, **kwargs):
+            commande = args[0] if args else kwargs.get("args")
+            if isinstance(commande, (list, tuple)) and "log" in [str(c) for c in commande]:
+                programmes.append(str(commande[0]))
+            return vrai_run(*args, **kwargs)
+
+        with mock.patch("subprocess.run", side_effect=noter):
+            self.carte("--depuis", "2026-03-01")
+        self.assertEqual(len(programmes), 1, programmes)
+        self.assertTrue(os.path.isabs(programmes[0]), programmes)
+
+    def test_variables_git_heritees_sans_effet(self):
+        """Revue 0049 : un GIT_DIR hérité qui vise un autre dépôt ne change pas les commits."""
+        with tempfile.TemporaryDirectory() as tmp:
+            autre = Path(tmp)
+            (autre / "app").mkdir()
+            (autre / "app" / "a.js").write_text("x\n", encoding="utf-8")
+            git(autre, "init", "-q")
+            git(autre, "add", "-A")
+            git(autre, "commit", "-q", "-m", "autre", date="2026-03-02 10:00:00")
+            with mock.patch.dict(os.environ, {"GIT_DIR": str(autre / ".git")}):
+                carte = self.carte("--depuis", "2026-03-01")
+        self.assertEqual(self.commits(carte), {"app": 5, "lib": 2})
+
     def test_texte_colonne_commits_et_hotspots(self):
         lignes = self.appeler("--depuis", "2026-03-01")[0].splitlines()
         tout = "\n".join(lignes)
