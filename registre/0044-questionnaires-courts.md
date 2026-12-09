@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 60 | | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-09` | 60 | 131 | `claude-opus-5-5` |
 
 Ouvert le 2026-12-09, réservé par registre/0041 (tri, point 3). Échec : E-83. Règles : CH-13
 (étape 3 de la skill chantier) et PA-17 (questionnaire de vague de la skill passation), inventaire
@@ -62,6 +62,35 @@ appel) n'était pas dite. Corrigé : à plus d'une question, la première du pre
 avant le premier appel ; une option recommandée par question, celle de la session maître pour une
 question de « À décider » qui n'en a pas ; « ce qui distingue ses options » au lieu de « ce qui
 décide ».
+
+Second tour, sous-agent neuf : PASSE. Remarques reprises : « tout tel quel » vaut pour les appels
+suivants, qui ne se font pas ; une réponse donnée à une autre question du même appel prime sur lui.
+
+Après : `python outils/controler_versions_skills.py --base chantier/0043` : « `chantier` : 1.9 →
+1.10, mineure ; `passation` : 4.9 → 4.10, mineure ; accepté » ; `python
+.githooks/garde_publication.py --disque` sort en 0. Contre main, le contrôle refuse le double pas
+tant que 0042 et 0043 n'y sont pas fusionnées (voir le « Reste » de 0043).
+
+Mesure : partielle (trois chantiers dans une session).
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0044 --depuis
+2026-12-09T08:40:24Z --jusqua 2026-12-09T08:42:45Z`, relevé avant le commit de clôture :
+
+```
+total : 131 (130608 tokens : entrée, création de cache, sortie)
+cache : 2219 (2218766 tokens lus en cache, hors total)
+contexte le plus long : 236 (235995 tokens), session
+rôles :
+  session : 20 (20044)
+  revue : 111 (110564)
+reprise : 50 % après la coupure du 2026-12-09T08:41:41Z, premier rendu NE PASSE PAS d'une revue : revue du diff 0044 contre la spec
+```
+
+Au-dessus de l'estimation (×2,18). Cause de l'écart : `défaut évitable par le processus` : la
+spec, écrite sans sous-agent de spec, ne disait pas comment la forme voulue tient dans l'outil de
+questions à choix ; trouvé à la revue. Même cause que 0042 : une seule fiche `defaut` de méthode
+pour les deux, à ouvrir par la session maître. Écart médian recalculé : ×0,64, inchangé ; 0044 en
+est écartée (mesure partielle).
 
 ## Reste
 
