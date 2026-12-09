@@ -114,7 +114,7 @@ FUSION_EN_COURS=0
 # Complet, --fusion et cette fusion, hors CI et sans place déjà tenue : relancés sous le verrou.
 case $MODE$FUSION_EN_COURS in complet0|fusion0|rapide1) [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ] &&
   [ -f .githooks/verrou_poste.py ] && exec "$PY" .githooks/verrou_poste.py --mode "$MODE" -- "$BASH" ./verifier "$@" ;; esac
-MESURES=$(mktemp) || exit 2; trap 'rm -f "$MESURES" ${ETAPES:+"$ETAPES"}' EXIT; ETAPES=$(mktemp) || exit 2   # durées des tests, instants des étapes : lus par le bilan
+MESURES=$(mktemp) || exit 2; ETAPES=; trap 'rm -f "$MESURES" ${ETAPES:+"$ETAPES"}' EXIT; ETAPES=$(mktemp) || exit 2   # durées des tests, instants des étapes : lus par le bilan
 horodater() { printf '%s\t%s\n' "${EPOCHREALTIME:-$SECONDS}" "$1" >> "$ETAPES"; }; horodater "Préparation : appels git, liste des fichiers"
 BRANCHE=$(git symbolic-ref --short -q HEAD || echo "(détachée)")
 if [ "$MODE" = plage ] || [ "$BRANCHE" = "(détachée)" ]; then BRANCHE=${VERIFIER_BRANCHE:-$BRANCHE}; fi
