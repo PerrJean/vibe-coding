@@ -328,7 +328,7 @@ cp verifier "$tmp/verifier.orig"; cp .githooks/termes_interdits.py "$tmp/termes_
 printf 'terme-jetable\n' > "$tmp/interdits.txt"   # présente : en CI simulée, l'étape joue
 sed -e 's/^BUDGET_COMMIT=[0-9]* /BUDGET_COMMIT=1 /' \
   -e "s|^LISTE_INTERDITS=.*|LISTE_INTERDITS=\"$tmp/interdits.txt\"|" "$tmp/verifier.orig" > verifier
-printf 'import time\ntime.sleep(2)\n' > .githooks/termes_interdits.py
+printf 'import time\ntime.sleep(3)\n' > .githooks/termes_interdits.py   # 3 s : en tête même à la seconde près (bash 3.2)
 verifie "E1 : copie de verifier, budget du commit à 1 s et liste jetable" eval \
   'grep -q "^BUDGET_COMMIT=1 " verifier && grep -qF "LISTE_INTERDITS=\"$tmp/interdits.txt\"" verifier'
 git reset -q
@@ -341,6 +341,9 @@ verifie "E1 --mesures : code 0" test $? = 0
 verifie "E1 --mesures : ligne ancienne lue, 2 passages en rapide" grep -qE '^[[:space:]]*rapide : 2 passage' "$tmp/e1-mesures.txt"
 verifie "E1 --mesures : ligne de l'étape Termes interdits" \
   grep -qE '^[[:space:]]+Termes interdits : 1 mesure\(s\), médiane [0-9.]+ s, maximum [0-9.]+ s' "$tmp/e1-mesures.txt"
+verifie "E1 --mesures : préparation et fin mesurées" eval \
+  'grep -qE "^[[:space:]]+Préparation : appels git, liste des fichiers : 1 mesure" "$tmp/e1-mesures.txt" &&
+   grep -qE "^[[:space:]]+Fin : hooks actifs, pyramide : 1 mesure" "$tmp/e1-mesures.txt"'
 [ "$echecs" = "$avant_e1" ] || { grep -F 'AVERT' "$tmp/e1-lent.txt"; cat "$tmp/e1-mesures.txt"; } | sed 's/^/         /'
 cp "$tmp/verifier.orig" verifier; cp "$tmp/termes_interdits.orig" .githooks/termes_interdits.py
 fi

@@ -77,6 +77,11 @@ class AvertissementDesEtapes(Commun):
         self.assertNotIn("Poids des fichiers", sortie)
         self.assertEqual(nombre, 1, sortie)
 
+    def test_e1_bilan_egalites_departagees_par_l_ordre_d_apparition(self):
+        _, sortie = self.bilan(os.path.join(self.signaux, "journal.tsv"), 30, 20, etapes=[
+            ("Bêta", 1), ("Zêta", 2), ("Alpha", 2), ("Gamma", 2)])
+        self.assertIn("lentes : Zêta (2 s), Alpha (2 s), Gamma (2 s)", sortie)
+
     def test_e1_bilan_fichiers_de_test_puis_etapes_sur_la_meme_ligne(self):
         fichiers = [("tests/test_a.py", 5, lancer_tests.STATUT_OK, False)]
         nombre, sortie = self.bilan(os.path.join(self.signaux, "journal.tsv"), 30, 20, fichiers,
@@ -233,6 +238,13 @@ class JournalDesEtapes(Commun):
         self.assertEqual(lancer_tests.resumer_journal(journal), {"fusion": (1, 30, 30)})
         self.assertEqual(lancer_tests.resumer_etapes(journal), {"fusion": [
             ("Contrôle a,b:c", 1, 2, 2), ("Termes interdits", 1, 1, 1)]})
+
+    def test_e2_bilan_assainit_les_cles_recues_telles_quelles(self):
+        journal = os.path.join(self.signaux, "journal.tsv")
+        self.bilan(journal, 30, 600, etapes=[("a;b=c\td", 1), ("Termes interdits", 2)])
+        self.assertEqual(len(self.lignes_journal(journal)[1].split("\t")), 8)
+        self.assertEqual(lancer_tests.resumer_etapes(journal), {"fusion": [
+            ("a,b:c d", 1, 1, 1), ("Termes interdits", 1, 2, 2)]})
 
 
 class MesuresParEtape(Commun):
