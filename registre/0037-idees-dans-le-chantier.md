@@ -131,6 +131,11 @@ Critères d'acceptation :
   (`outils/cout_chantier.py`). À la revue suivante du backlog : idées faites sans marque
   (4 le 2026-12-08), attendu 0.
 - Essai : le projet A, après sa migration et l'ajout de la colonne « touche » à sa skill backlog.
+- Relevé du projet A, 2026-12-09 (registre/0041, point 5) : départ, 4 idées faites sans marque
+  sur 31 lignes « À trier » ; premier chantier : 6 idées voisines proposées, 1 intégrée,
+  5 repoussées, et 1 écartée, du lot lui-même. Un chantier sur deux relevé. Une idée repoussée
+  portait sur un écran à 94 % de son plafond, sans que la question montre cette mesure : suite
+  dans 0042.
 
 ## Tranché
 
