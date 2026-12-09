@@ -1,7 +1,8 @@
 """Imports d'un fichier texte, résolus en fichiers du projet. Module de carte.py.
 
-    from imports import analyser
-    analyser("app/a.js", texte, ensemble)  ->  [(ligne, "app/b.js"), ...]
+    from imports import analysable, analyser, cartes_d_import
+    carte = cartes_d_import({"index.html": texte_html, ...})
+    analyser("app/a.js", texte, ensemble, carte)  ->  [(ligne, "app/b.js"), ...]
 
 ensemble : les chemins des fichiers du projet, relatifs à la racine, en « / ». Seules les
 cibles présentes dans l'ensemble sont rendues, jamais un chemin hors de la racine ; ligne :
@@ -9,15 +10,32 @@ numéro, à partir de 1, du début de l'instruction d'import.
 - JS et TS (.js .mjs .cjs .jsx .ts .tsx .mts .cts .vue .svelte) : chemins relatifs (« ./ »,
   « ../ ») de « import … from », « import "x" », « import(…) », « require(…) »,
   « export … from » ; sans extension, essaie les extensions courantes puis « /index » ; un
-  « .js » visé peut être un « .ts ».
+  « .js » visé peut être un « .ts ». Un spécificateur nu (ni « ./ », ni « ../ », ni « / »)
+  passe par la carte d'import, puis la cible par les mêmes suffixes ; sans clé : ignoré.
+  Commentaires : rien d'un « // » à la fin de sa ligne ni d'un « /* … */ » (JSDoc compris :
+  « {import('./x.js').T} », « @import ») n'est un import ; « ' », « " » et « ` » délimitent des
+  chaînes où « // » et « /* » n'ouvrent rien. Un commentaire retiré garde ses sauts de ligne :
+  numéros inchangés. « import type … from » et « export type … from » sont ignorés ;
+  « import { type A } from » compte. Limite : une expression régulière littérale n'est pas
+  reconnue (un guillemet ou « // » en son sein se lit comme en dehors).
 - HTML (.html .htm) : « src » et « href » locaux, sans schéma ni « // » ; « /x » part de la
-  racine, « x » du dossier du fichier ; un dossier vise son « index.html ».
+  racine, « x » du dossier du fichier ; un dossier vise son « index.html ». Un
+  « <script type="module"> » sans src s'analyse comme du JS, relatif au dossier du HTML, aux
+  numéros de ligne du HTML ; un script classique en ligne ne s'analyse pas. Ce qui est entre
+  « <!-- » et « --> » ne compte pas : liens, cartes, scripts.
+- Cartes d'import : chaque « <script type="importmap"> » se lit en JSON, clé « imports »
+  seule (« scopes » ignoré) ; JSON illisible : ignoré. Clé exacte, ou préfixe finissant par
+  « / » dont la cible finit par « / » (sinon l'entrée est ignorée) ; l'exacte avant le préfixe,
+  le plus long préfixe d'abord. Cible « ./ » ou « ../ » : relative au dossier du HTML ; « / » :
+  à la racine ; à schéma, « // » ou autre forme : ignorée. Les cartes de tous les HTML se
+  réunissent, par ordre de chemin ; pour une clé, la première l'emporte.
 - Python (.py .pyw) : « import a.b », « from a.b import c », relatifs compris. Un import
   absolu se cherche depuis la racine, puis depuis le dossier du fichier ; « from a import b »
   rend un seul fichier par nom : le premier trouvé de a/b.py, a/b/__init__.py, a.py,
   a/__init__.py.
 """
 import bisect
+import json
 import posixpath
 import re
 
@@ -31,6 +49,13 @@ JS_IMPORTS = [
     re.compile(r"\bimport\s*(['\"])([^'\"\n]+)\1"),
     re.compile(r"\b(?:import|require)\s*\(\s*(['\"])([^'\"\n]+)\1"),
 ]
+TYPE_SEUL = re.compile(r"(?:import|export)\s+type\b(?!\s+from\b)(?=\s*[{*\w])")
+JS_JETONS = re.compile(r"//[^\n]*|/\*.*?(?:\*/|\Z)|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
+                       r"|`(?:\\.|[^`\\])*`", re.S)
+HTML_COMMENTAIRE = re.compile(r"<!--.*?(?:-->|\Z)", re.S)
+HTML_SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)(?:</script\s*>|\Z)", re.S | re.I)
+ATTR_TYPE = re.compile(r"(?:^|\s)type\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))", re.I)
+ATTR_SRC = re.compile(r"(?:^|\s)src\s*=", re.I)
 HTML_LIENS = re.compile(r"\b(?:src|href)\s*=\s*(['\"])([^'\"]*)\1", re.IGNORECASE)
 SCHEMA = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 PY_IMPORT = re.compile(r"^\s*import\s+([\w.]+(?:\s+as\s+\w+)?(?:\s*,\s*[\w.]+(?:\s+as\s+\w+)?)*)")
@@ -47,6 +72,15 @@ def numeroteur(texte):
     return lambda position: bisect.bisect_right(debuts, position)
 
 
+def garder_sauts(m):
+    return "\n" * m.group(0).count("\n")
+
+
+def sans_commentaires_js(texte):
+    return JS_JETONS.sub(lambda m: m.group(0) if m.group(0)[0] in "\"'`" else garder_sauts(m),
+                         texte)
+
+
 def resoudre_chemin(base, cible, ensemble, suffixes):
     p = posixpath.normpath(posixpath.join(base, cible))
     if p == ".." or p.startswith("../") or p.startswith("/"):
@@ -58,20 +92,53 @@ def resoudre_chemin(base, cible, ensemble, suffixes):
     return premier(candidats, ensemble)
 
 
-def imports_js(rel, texte, ensemble):
+def par_la_carte(carte, specificateur):
+    """Cible d'un spécificateur nu par la carte d'import, relative à la racine, ou None."""
+    if not carte:
+        return None
+    if specificateur in carte["exactes"]:
+        return carte["exactes"][specificateur]
+    for cle, cible in carte["prefixes"]:
+        if specificateur.startswith(cle):
+            return cible + specificateur[len(cle):]
+    return None
+
+
+def resoudre_js(rel, specificateur, ensemble, carte):
+    if specificateur.startswith("."):
+        return resoudre_chemin(posixpath.dirname(rel), specificateur, ensemble, SUFFIXES_JS)
+    if specificateur.startswith("/"):
+        return None
+    cible = par_la_carte(carte, specificateur)
+    return resoudre_chemin("", cible, ensemble, SUFFIXES_JS) if cible else None
+
+
+def imports_js(rel, texte, ensemble, carte=None):
+    texte = sans_commentaires_js(texte)
     ligne_de, vus, rendus = numeroteur(texte), set(), []
     for motif in JS_IMPORTS:
         for m in motif.finditer(texte):
-            if m.start() in vus or not m.group(2).startswith("."):
+            if m.start() in vus:
                 continue
             vus.add(m.start())
-            trouve = resoudre_chemin(posixpath.dirname(rel), m.group(2), ensemble, SUFFIXES_JS)
+            if motif is JS_IMPORTS[0] and TYPE_SEUL.match(m.group(0)):
+                continue
+            trouve = resoudre_js(rel, m.group(2), ensemble, carte)
             if trouve:
                 rendus.append((ligne_de(m.start()), trouve))
     return rendus
 
 
-def imports_html(rel, texte, ensemble):
+def scripts(texte):
+    """Rend (type en minuscules, a un src, début du contenu, contenu) de chaque <script>."""
+    for m in HTML_SCRIPT.finditer(texte):
+        t = ATTR_TYPE.search(m.group(1))
+        genre = next(g for g in t.groups() if g is not None) if t else ""
+        yield genre.strip().lower(), bool(ATTR_SRC.search(m.group(1))), m.start(2), m.group(2)
+
+
+def imports_html(rel, texte, ensemble, carte=None):
+    texte = HTML_COMMENTAIRE.sub(garder_sauts, texte)
     ligne_de, rendus = numeroteur(texte), []
     for m in HTML_LIENS.finditer(texte):
         cible = re.split(r"[?#]", m.group(2).strip(), maxsplit=1)[0]
@@ -81,7 +148,58 @@ def imports_html(rel, texte, ensemble):
         trouve = resoudre_chemin(base, cible.lstrip("/"), ensemble, ("", "/index.html"))
         if trouve:
             rendus.append((ligne_de(m.start()), trouve))
+    for genre, src, debut, contenu in scripts(texte):
+        if genre == "module" and not src:
+            decale = "\n" * texte.count("\n", 0, debut) + contenu
+            rendus.extend(imports_js(rel, decale, ensemble, carte))
     return rendus
+
+
+def cible_de_carte(base, cible):
+    """Cible d'une entrée de carte, relative à la racine (« / » final gardé), ou None."""
+    if not isinstance(cible, str):
+        return None
+    if cible.startswith(("./", "../")):
+        chemin = posixpath.join(base, cible)
+    elif cible.startswith("/") and not cible.startswith("//"):
+        chemin = cible[1:]
+    else:
+        return None
+    chemin = posixpath.normpath(chemin) if chemin else "."
+    if chemin == ".." or chemin.startswith("../"):
+        return None
+    return chemin + "/" if cible.endswith("/") else chemin
+
+
+def lire_cartes(texte):
+    """Les objets « imports » des <script type="importmap"> lisibles d'un HTML, dans l'ordre."""
+    for genre, _, _, contenu in scripts(HTML_COMMENTAIRE.sub(garder_sauts, texte)):
+        if genre != "importmap":
+            continue
+        try:
+            donnees = json.loads(contenu)
+        except ValueError:
+            continue
+        imports = donnees.get("imports") if isinstance(donnees, dict) else None
+        if isinstance(imports, dict):
+            yield imports
+
+
+def cartes_d_import(textes):
+    """textes : chemin -> texte. Réunit les cartes d'import des HTML, par ordre de chemin."""
+    exactes, prefixes = {}, {}
+    for rel in sorted(r for r in textes if r.lower().endswith(EXT_HTML)):
+        for imports in lire_cartes(textes[rel]):
+            for cle, cible in imports.items():
+                chemin = cible_de_carte(posixpath.dirname(rel), cible)
+                if not cle or chemin is None:
+                    continue
+                if not cle.endswith("/"):
+                    exactes.setdefault(cle, chemin)
+                elif chemin.endswith("/"):
+                    prefixes.setdefault(cle, chemin)
+    return {"exactes": exactes,
+            "prefixes": sorted(prefixes.items(), key=lambda e: (-len(e[0]), e[0]))}
 
 
 def resoudre_py(rel, points, module, noms, ensemble):
@@ -106,7 +224,7 @@ def fichiers_py(chemin):
     return [posixpath.normpath(chemin + s) for s in (".py", "/__init__.py")]
 
 
-def imports_py(rel, texte, ensemble):
+def imports_py(rel, texte, ensemble, carte=None):
     rendus = []
     for numero, ligne in enumerate(texte.split("\n"), 1):
         m = PY_FROM.match(ligne)
@@ -125,7 +243,12 @@ ANALYSEURS = dict([(e, imports_js) for e in EXT_JS] + [(e, imports_html) for e i
                   + [(e, imports_py) for e in EXT_PY])
 
 
-def analyser(rel, texte, ensemble):
-    """Rend [(ligne, fichier visé)] pour un fichier dont l'extension est connue, sinon []."""
+def analysable(rel):
+    return posixpath.splitext(rel)[1].lower() in ANALYSEURS
+
+
+def analyser(rel, texte, ensemble, carte=None):
+    """Rend [(ligne, fichier visé)] pour un fichier dont l'extension est connue, sinon [] ;
+    carte : celle de cartes_d_import, pour les spécificateurs nus."""
     fonction = ANALYSEURS.get(posixpath.splitext(rel)[1].lower())
-    return fonction(rel, texte, ensemble) if fonction else []
+    return fonction(rel, texte, ensemble, carte) if fonction else []
