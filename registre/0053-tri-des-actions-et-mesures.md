@@ -116,6 +116,51 @@ tous repris. Dépend de 0051 (format) et de 0052 (`outils/migrations.py`) : men�
 
 Écart à la skill chantier (étape 4) : même écart que 0052.
 
+Scission (sous-agent, rôle code), commit de refacto `bf22a98` : `outils/lecture_projet.py`
+141 lignes (lecture git et interdits), `outils/lire_projets.py` 496 → 372 ; aucun fichier de
+test touché (`git show --stat bf22a98` : les deux fichiers seuls) ; `PYTHONIOENCODING=utf-8
+python outils/tester_lire_projets.py` : « 0 échec(s) » ; `python -m unittest
+outils/test_migrations.py outils/test_maj_main.py` : 48 tests, OK.
+
+Tests (sous-agent, rôle tests), commit `1f08a9d` : `outils/test_lire_projets_migrations.py`, 17
+tests ; sur les bouchons, 15 échecs sur assertion, aucune erreur d'import ; passaient déjà C8
+(`compter_blocs` coupait déjà la liste sur toute puce non indentée) et un cas « rien ne
+compte ». Étape ajoutée à `controles.yml`.
+
+Code (sous-agent, rôle code), commit `4ebc85e` : `PYTHONIOENCODING=utf-8 python -m unittest
+outils/test_lire_projets_migrations.py outils/test_migrations.py outils/test_maj_main.py` :
+« Ran 65 tests », OK ; `tester_lire_projets.py` : « 0 échec(s) ». `wc -l` : `lire_projets.py`
+408, `migrations.py` 198, `lecture_projet.py` 141. Écarts du codeur : le calcul de la section
+est une fonction pure de `migrations.py`, `lignes_migrations(guide, changelog, journaux)` ;
+une entrée journal n'est lue que si `git cat-file -t` la dit « blob » (un dossier est sauté).
+Laissés tels quels : deux journaux qui notent la même action, le dernier de la liste
+l'emporte ; un identifiant en double dans le guide compterait deux fois.
+
+C9, la lecture jouée sur un projet jetable du scratchpad (en 4.6, `M51-1` noté), sans
+`--marquer`, liste inchangée (`cmp` : identiques) :
+
+```
+$ python outils/lire_projets.py --liste <scratchpad>/liste.json --projet A
+## Migrations : projet en 4.6, modèle en 4.7 (guide et CHANGELOG lus sur le disque du dépôt) ; 6 dues, dont 5 non notées, 4 mesures non revenues
+- M42-1 : non notée ; mesure : non revenue
+- M45-1 : non notée ; mesure : non revenue
+- M46-1 : non notée ; mesure : non revenue
+- M46-2 : non notée ; mesure : sans objet
+- M48-1 : non notée ; mesure : non revenue
+- M51-1 : appliquée ; mesure : sans objet
+```
+
+Table que la skill 1.1 en tire, à l'étape 3 :
+
+| Action | Statut | Mesure | Suite |
+|---|---|---|---|
+| `M42-1` | non notée | non revenue | rien : le signal au démarrage du projet la rappelle |
+| `M45-1` | non notée | non revenue | rien : le signal la rappelle |
+| `M46-1` | non notée | non revenue | rien : le signal la rappelle |
+| `M46-2` | non notée | sans objet | rien : le signal la rappelle |
+| `M48-1` | non notée | non revenue | rien : le signal la rappelle |
+| `M51-1` | appliquée | sans objet | rien |
+
 ## Tranché
 
 - 2026-12-09, l'auteur du dépôt : les trois fiches ouvertes, « Tout tel quel » ; le projet note les actions appliquées dans son journal de méthode, puce du bloc de vague ; le type de ligne « refacto » transmis tout de suite au projet A par un message.
