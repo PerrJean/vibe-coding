@@ -23,7 +23,7 @@
 #                         Branche qui décide du blocage des tests : VERIFIER_BRANCHE, à défaut
 #                         la branche courante.
 #   ./verifier            niveau lents (job de nuit de la CI) : tout le dépôt, tous les tests.
-#   ./verifier --mesures  résumé par mode du journal des mesures (une ligne par passage).
+#   ./verifier --mesures  résumé par mode du journal des mesures (une ligne par passage), puis par étape.
 #   ./verifier --un-test FICHIER   interne : ce seul fichier de test, sans contrôle.
 # Chaque fichier de test tourne seul, avec un délai (BUDGET_FICHIER × FACTEUR_DELAI) ; arrêté,
 # il est rejoué une fois. Hors CI, complet, --fusion et --rapide sous MERGE_HEAD prennent une place.
@@ -114,15 +114,15 @@ FUSION_EN_COURS=0
 # Complet, --fusion et cette fusion, hors CI et sans place déjà tenue : relancés sous le verrou.
 case $MODE$FUSION_EN_COURS in complet0|fusion0|rapide1) [ -z "${CI:-}${VERROU_POSTE_PLACE:-}" ] &&
   [ -f .githooks/verrou_poste.py ] && exec "$PY" .githooks/verrou_poste.py --mode "$MODE" -- "$BASH" ./verifier "$@" ;; esac
-MESURES=$(mktemp) || exit 2; trap 'rm -f "$MESURES"' EXIT   # durées des tests, lues par le bilan
+MESURES=$(mktemp) && ETAPES=$(mktemp) || exit 2; trap 'rm -f "$MESURES" "$ETAPES"' EXIT   # durées des tests, instants des étapes : lus par le bilan
+horodater() { printf '%s\t%s\n' "${EPOCHREALTIME:-$SECONDS}" "$1" >> "$ETAPES"; }; horodater "Préparation : appels git, liste des fichiers"
 BRANCHE=$(git symbolic-ref --short -q HEAD || echo "(détachée)")
 if [ "$MODE" = plage ] || [ "$BRANCHE" = "(détachée)" ]; then BRANCHE=${VERIFIER_BRANCHE:-$BRANCHE}; fi
 
-echecs=0
-avertissements=0
+echecs=0 avertissements=0
 echec() { echo "  ÉCHEC  $*"; echecs=$((echecs + 1)); }
 avert() { echo "  AVERT  $*"; avertissements=$((avertissements + 1)); }
-etape() { echo "== $*"; }
+etape() { horodater "$*"; echo "== $*"; }
 # Outil absent ($1) pour un contrôle ($2) : échec en CI, avertissement sur le poste.
 outil_absent() {
   if [ -n "${CI:-}" ]; then echec "$1 absent en CI : $2 impossible. Déclarer la dépendance (package-lock.json, uv.lock, requirements.txt)"
@@ -478,7 +478,7 @@ if { [ "$MODE" = complet ] || [ "$MODE" = fusion ]; } && [ -d tests ]; then
   echo "  tests marqués ARBITRAGE, en attente d'une décision : $arbitrages"
 fi
 
-[ "$(git config --get core.hooksPath)" != .githooks ] && avert "hooks inactifs dans ce dépôt : git config core.hooksPath .githooks"
+horodater "Fin : hooks actifs, pyramide"; [ "$(git config --get core.hooksPath)" != .githooks ] && avert "hooks inactifs dans ce dépôt : git config core.hooksPath .githooks"
 
 # Pyramide « commit,CI,lents » : tests au nom d'un module source suivi, tous sauf les lents, les lents.
 pyramide() {
@@ -492,8 +492,8 @@ pyramide() {
 case $MODE$FUSION_EN_COURS in rapide0) niveau=commit budget=$BUDGET_COMMIT ;; plage*) niveau=envoi budget=$BUDGET_ENVOI ;;
   fusion*|rapide1) niveau=CI budget=$BUDGET_CI ;; *) niveau=lents budget=$BUDGET_LENTS ;; esac
 pyr=(); { [ "$MODE" = complet ] || [ -n "${CI:-}" ]; } && pyr=(--pyramide "$(pyramide)")
-bilan=$("$PY" "$LANCEUR" bilan --niveau "$niveau" --budget-niveau "$budget" --duree "$SECONDS" --mode "$MODE" \
-  --attente "${VERROU_POSTE_ATTENTE:-0}" --branche "$BRANCHE" --journal "$JOURNAL" --mesures-fichiers "$MESURES" ${pyr[@]+"${pyr[@]}"})
+horodater fin; bilan=$("$PY" "$LANCEUR" bilan --niveau "$niveau" --budget-niveau "$budget" --duree "$SECONDS" --mode "$MODE" \
+  --attente "${VERROU_POSTE_ATTENTE:-0}" --branche "$BRANCHE" --journal "$JOURNAL" --mesures-fichiers "$MESURES" --etapes "$ETAPES" ${pyr[@]+"${pyr[@]}"})
 [ -n "$bilan" ] && printf '%s\n' "$bilan"; avertissements=$((avertissements + $(printf '%s\n' "$bilan" | grep -c '^  AVERT  ')))
 
 echo "== Résultat ($MODE, $BRANCHE) : $echecs échec(s), $avertissements avertissement(s)"

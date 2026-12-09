@@ -18,6 +18,12 @@ Les skills et les hooks de [global/](../global/) n'ont rien à migrer dans les p
 
 La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
 
+## De 4.7 à la version suivante (à paraître)
+
+| Fichier | Ce qui change | Comment l'adopter |
+| --- | --- | --- |
+| `verifier` et `.githooks/lancer_tests.py` | Chaque étape est horodatée ; au-delà du budget, l'avertissement nomme les trois étapes hors tests les plus lentes avec leur durée, et `./verifier --mesures` donne la médiane et le maximum de chaque étape. Le journal `vibe-mesures.tsv` gagne une colonne `etapes` ; ses lignes anciennes restent lues, rien à convertir. | `.githooks/lancer_tests.py` : le remplacer. `verifier` non adapté : le remplacer. Adapté : reporter la fonction `horodater` et son premier appel après le `mktemp` (qui crée aussi `ETAPES`), l'appel `horodater "$*"` dans `etape()`, `horodater "Fin : hooks actifs, pyramide"` avant le contrôle des hooks, `horodater fin` et `--etapes "$ETAPES"` à l'appel du bilan. Une étape propre au projet, déclarée par `etape`, est mesurée sans rien de plus. |
+
 ## De 4.6 à 4.7
 
 | Fichier | Ce qui change | Comment l'adopter |

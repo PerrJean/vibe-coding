@@ -12,9 +12,12 @@ Sous-commandes :
         puis sort (code 143 ou 129).
     <python> .githooks/lancer_tests.py bilan --niveau NOM --budget-niveau S --duree S
         --attente S --mode M --branche B --journal J --mesures-fichiers FICHIER [--pyramide C,CI,L]
-        Avertit si la durée dépasse le budget du niveau ; ajoute une ligne au journal J. Code 0.
+        [--etapes INSTANTS]   Avertit si la durée dépasse le budget du niveau ; ajoute une ligne
+        au journal J. Code 0. INSTANTS (écrit par ./verifier) : lire_etapes, avec duree_tests
+        la somme des durées des fichiers de test lus dans FICHIER.
     <python> .githooks/lancer_tests.py mesures --journal J
-        Une ligne par mode : « <mode> : <n> passage(s), médiane <x> s, maximum <y> s, ... ».
+        Une ligne par mode : « <mode> : <n> passage(s), médiane <x> s, maximum <y> s, ... »,
+        suivie d'une ligne par étape : « <clé> : <n> mesure(s), médiane <x> s, maximum <y> s ».
         Journal absent : « aucune mesure : <J> absent », code 0.
 
 API (horloge et exécuteur injectables) :
@@ -42,12 +45,24 @@ API (horloge et exécuteur injectables) :
         au premier passage ;
         .rejeux : rejeux lancés ; .avertissements : textes des avertissements.
     bilan(*, niveau, budget_niveau, duree, attente, mode, branche, journal, fichiers, delais,
-          rejeux, pyramide=None, horloge_murale=datetime.now, sortie=None) -> nombre d'avertissements
-        fichiers : comme Resultat.fichiers. Durée au-delà du budget du niveau : avertissement qui
-        nomme les trois fichiers les plus lents. Ajoute au journal (TSV, en-tête ENTETE_JOURNAL
-        si nouveau) : date ISO de horloge_murale(), mode, branche, duree, attente, delais, rejeux.
+          rejeux, pyramide=None, etapes=None, horloge_murale=datetime.now, sortie=None) -> nombre
+        fichiers : comme Resultat.fichiers ; etapes : [(clé, durée)], comme lire_etapes. Durée
+        au-delà du budget du niveau : un seul avertissement, qui nomme les trois fichiers les plus
+        lents, puis les NOMBRE_ETAPES_AVERT étapes les plus longues (égalité : ordre reçu). Ajoute
+        au journal (TSV, en-tête ENTETE_JOURNAL si nouveau) : date ISO de horloge_murale(), mode,
+        branche, duree, attente, delais, rejeux, etapes (« clé=durée;... », vide sans étape).
         pyramide (commit, ci, lents) : imprime « pyramide : commit C, CI N, lents L ».
-    resumer_journal(journal) -> {mode: (nombre, mediane, maximum)} des durées ; absent : {}.
+    cle_etape(titre) -> clé : le titre coupé avant sa première « ( », bords retirés ; « ; »
+        devient « , », « = » « : », tabulations et fins de ligne une espace.
+    lire_etapes(chemin, duree_tests=0.0) -> [(clé, durée)] dans l'ordre de première apparition.
+        Lignes « <instant>TAB<titre> », secondes à décimale point ou virgule ; chaque instant
+        ferme l'étape précédente, le dernier ne fait que fermer. Ligne illisible sautée, durée
+        négative à 0, même clé sommée. Clé commençant par un de PREFIXES_TESTS : moins
+        duree_tests (plancher 0), suffixée de SUFFIXE_TESTS. Absent ou vide : [].
+    resumer_journal(journal) -> {mode: (nombre, mediane, maximum)} des durées, lignes anciennes
+        à sept colonnes comprises ; absent : {}.
+    resumer_etapes(journal) -> {mode: [(clé, nombre, mediane, maximum)]}, étapes dans l'ordre
+        d'apparition, entrée illisible sautée ; absent : {}.
     main(argv) -> code de sortie.
 Avertissements imprimés sur sortie (défaut : stdout), préfixés de PREFIXE_AVERT.
 """
@@ -69,7 +84,10 @@ STATUT_OK = "ok"
 STATUT_ECHEC = "echec"
 STATUT_DELAI = "delai"
 
-ENTETE_JOURNAL = ("date", "mode", "branche", "duree", "attente", "delais", "rejeux")
+ENTETE_JOURNAL = ("date", "mode", "branche", "duree", "attente", "delais", "rejeux", "etapes")
+PREFIXES_TESTS = ("Tests", "Tous les tests")   # étapes de ./verifier qui lancent les tests
+SUFFIXE_TESTS = ", hors fichiers de test"
+NOMBRE_ETAPES_AVERT = 3
 PREFIXE_AVERT = "  AVERT  "
 MARQUE_COMPTEURS = "#compteurs"
 CODE_COMMANDE_INTROUVABLE = 127
@@ -220,26 +238,69 @@ def _assainir(texte):
     return str(texte).replace("\t", " ").replace("\r", " ").replace("\n", " ")
 
 
+def _assainir_cle(texte):
+    """Clé d'étape sur une seule entrée du journal : ni « ; », ni « = », ni fin de ligne."""
+    return _assainir(texte).replace(";", ",").replace("=", ":")
+
+
+def cle_etape(titre):
+    """Clé d'une étape : le titre coupé avant sa première parenthèse, assaini."""
+    return _assainir_cle(str(titre).split("(", 1)[0]).strip()
+
+
+def lire_etapes(chemin, duree_tests=0.0):
+    """[(clé, durée)] des instants écrits par ./verifier ; absent ou vide : []."""
+    try:
+        with open(chemin, encoding="utf-8", errors="replace") as f:
+            lignes = f.read().splitlines()
+    except OSError:
+        return []
+    instants = []
+    for ligne in lignes:
+        valeur, separateur, titre = ligne.partition("\t")
+        try:
+            if separateur:
+                instants.append((float(valeur.strip().replace(",", ".")), titre))
+        except ValueError:
+            pass  # ligne illisible : n'ouvre ni ne ferme d'étape
+    durees = {}
+    for (debut, titre), (fin, _) in zip(instants, instants[1:]):
+        cle = cle_etape(titre)
+        durees[cle] = durees.get(cle, 0.0) + max(0.0, fin - debut)
+    etapes = []
+    for cle, duree in durees.items():
+        if cle.startswith(PREFIXES_TESTS):
+            cle, duree = cle + SUFFIXE_TESTS, max(0.0, duree - duree_tests)
+        etapes.append((cle, duree))
+    return etapes
+
+
 def bilan(*, niveau, budget_niveau, duree, attente, mode, branche, journal, fichiers, delais,
-          rejeux, pyramide=None, horloge_murale=datetime.datetime.now, sortie=None):
+          rejeux, pyramide=None, etapes=None, horloge_murale=datetime.datetime.now, sortie=None):
     """Avertit au-delà du budget du niveau, ajoute la ligne du journal ; rend le nombre
     d'avertissements."""
     sortie = sys.stdout if sortie is None else sortie
+    etapes = list(etapes or ())
     nombre = 0
     _ecrire(sortie, "== Mesures, niveau %s : %s s, budget %s s" % (niveau, _nombre(duree),
                                                                     _nombre(budget_niveau)))
     if duree > budget_niveau:
         lents = sorted(fichiers, key=lambda f: f[1], reverse=True)[:3]
         noms = ", ".join("%s (%s s)" % (f[0], _nombre(f[1])) for f in lents)
-        _ecrire(sortie, PREFIXE_AVERT + "niveau %s au-delà de son budget (%s s pour %s s). "
-                "Plus lents : %s" % (niveau, _nombre(duree), _nombre(budget_niveau),
-                                     noms or "aucun fichier de test mesuré"))
+        texte = "niveau %s au-delà de son budget (%s s pour %s s). Plus lents : %s" % (
+            niveau, _nombre(duree), _nombre(budget_niveau), noms or "aucun fichier de test mesuré")
+        if etapes:
+            longues = sorted(etapes, key=lambda e: e[1], reverse=True)[:NOMBRE_ETAPES_AVERT]
+            texte += ". Étapes hors tests les plus lentes : " + ", ".join(
+                "%s (%s s)" % (_assainir_cle(cle), _nombre(d)) for cle, d in longues)
+        _ecrire(sortie, PREFIXE_AVERT + texte)
         nombre += 1
     if pyramide is not None:
         _ecrire(sortie, "  pyramide : commit %d, CI %d, lents %d" % tuple(pyramide))
     ligne = (horloge_murale().isoformat(timespec="seconds"), _assainir(mode),
              _assainir(branche), _nombre(duree), _nombre(attente), str(int(delais)),
-             str(int(rejeux)))
+             str(int(rejeux)),
+             ";".join("%s=%s" % (_assainir_cle(cle), _nombre(d, 2)) for cle, d in etapes))
     try:
         nouveau = not os.path.exists(journal) or os.path.getsize(journal) == 0
         with open(journal, "a", encoding="utf-8", newline="\n") as f:
@@ -252,8 +313,22 @@ def bilan(*, niveau, budget_niveau, duree, attente, mode, branche, journal, fich
     return nombre
 
 
+def _etapes_du_journal(texte):
+    """[(clé, durée)] de la colonne etapes ; entrée illisible sautée."""
+    etapes = []
+    for entree in texte.split(";") if texte else ():
+        cle, separateur, valeur = entree.partition("=")
+        try:
+            if separateur and cle:
+                etapes.append((cle, float(valeur)))
+        except ValueError:
+            continue
+    return etapes
+
+
 def _lire_journal(journal):
-    """Lignes du journal en dictionnaires ; en-tête et lignes illisibles sautés."""
+    """Lignes du journal en dictionnaires, passage["etapes"] : [(clé, durée)] ; lignes
+    anciennes à sept colonnes lues sans étape ; en-tête et lignes illisibles sautés."""
     try:
         with open(journal, encoding="utf-8", errors="replace") as f:
             lignes = f.read().splitlines()
@@ -262,9 +337,11 @@ def _lire_journal(journal):
     passages = []
     for ligne in lignes:
         champs = ligne.split("\t")
-        if len(champs) != len(ENTETE_JOURNAL) or champs[0] == ENTETE_JOURNAL[0]:
+        if len(champs) not in (len(ENTETE_JOURNAL) - 1, len(ENTETE_JOURNAL)) \
+                or champs[0] == ENTETE_JOURNAL[0]:
             continue
         passage = dict(zip(ENTETE_JOURNAL, champs))
+        passage["etapes"] = _etapes_du_journal(passage.get("etapes", ""))
         try:
             for cle in ("duree", "attente", "delais", "rejeux"):
                 passage[cle] = float(passage[cle])
@@ -280,6 +357,16 @@ def resumer_journal(journal):
     for passage in _lire_journal(journal):
         durees.setdefault(passage["mode"], []).append(passage["duree"])
     return {mode: (len(d), statistics.median(d), max(d)) for mode, d in durees.items()}
+
+
+def resumer_etapes(journal):
+    """{mode: [(clé, nombre, médiane, maximum)]} des étapes du journal ; absent : {}."""
+    par_mode = {}
+    for passage in _lire_journal(journal):
+        for cle, duree in passage["etapes"]:
+            par_mode.setdefault(passage["mode"], {}).setdefault(cle, []).append(duree)
+    return {mode: [(cle, len(d), statistics.median(d), max(d)) for cle, d in etapes.items()]
+            for mode, etapes in par_mode.items()}
 
 
 def _lire_liste(chemin):
@@ -338,13 +425,16 @@ def _commande_tests(arguments, commande):
 
 def _commande_bilan(arguments):
     fichiers, delais, rejeux = _lire_mesures(arguments.mesures_fichiers)
+    etapes = None
+    if arguments.etapes:
+        etapes = lire_etapes(arguments.etapes, sum(f[1] for f in fichiers))
     pyramide = None
     if arguments.pyramide:
         pyramide = tuple(int(n) for n in arguments.pyramide.split(","))
     bilan(niveau=arguments.niveau, budget_niveau=arguments.budget_niveau,
           duree=arguments.duree, attente=arguments.attente, mode=arguments.mode,
           branche=arguments.branche, journal=arguments.journal, fichiers=fichiers,
-          delais=delais, rejeux=rejeux, pyramide=pyramide)
+          delais=delais, rejeux=rejeux, pyramide=pyramide, etapes=etapes)
     return 0
 
 
@@ -354,6 +444,7 @@ def _commande_mesures(arguments):
         print("  aucune mesure : %s absent ou vide" % arguments.journal)
         return 0
     resume = resumer_journal(arguments.journal)
+    etapes = resumer_etapes(arguments.journal)
     for mode in sorted(resume):
         siens = [p for p in passages if p["mode"] == mode]
         nombre, mediane, maximum = resume[mode]
@@ -362,6 +453,9 @@ def _commande_mesures(arguments):
               % (mode, nombre, _nombre(mediane), _nombre(maximum),
                  _nombre(max(p["attente"] for p in siens)),
                  sum(p["delais"] for p in siens), sum(p["rejeux"] for p in siens)))
+        for cle, nombre, mediane, maximum in etapes.get(mode, ()):
+            print("    %s : %d mesure(s), médiane %s s, maximum %s s"
+                  % (cle, nombre, _nombre(mediane, 2), _nombre(maximum, 2)))
     return 0
 
 
@@ -379,6 +473,7 @@ def _parseur():
     for option in ("--budget-niveau", "--duree", "--attente"):
         bil.add_argument(option, type=float, required=True)
     bil.add_argument("--pyramide")
+    bil.add_argument("--etapes")
     sous.add_parser("mesures").add_argument("--journal", required=True)
     return parseur
 
