@@ -116,6 +116,181 @@ ouverte, voir le questionnaire.
 
 Recommandation : B.
 
+## Discipline d'entrée
+
+Les cinq réponses de `DISCIPLINE-DES-REGLES.md` pour les règles nouvelles de la skill
+architecte 1.1 (grille d'audit, arbitrage des refactos, contrôle du projet qui fait foi) et le
+déclencheur de construire-ecran 1.4.
+
+1. **Échec évité** : E-87 (poids faux), E-88 (audit plus cher et moins complet), E-89 (dette de
+   refacto jamais arbitrée), vécus au projet A, registre/0050 ; K-11 (registre/0030, 0032) pour
+   construire-ecran.
+2. **Pourquoi pas plus léger** : chaque mesure passe par un script (`carte.py`) ou par le
+   contrôle du projet ; seuls la grille de lecture (trois écarts sur cinq ne relèvent d'aucun
+   outil, voir le tableau de l'existant) et le choix d'une issue restent écrits.
+3. **Pour qui, dans quel contexte** : avancé, projet à plafonds, sessions parallèles, passation
+   de vague. Lieu : la skill, lue à la demande ; aucun mot ajouté à un `CLAUDE.md`.
+4. **Un seul endroit** : les quatre cas d'appel vivent dans la skill chantier (étape 1) ;
+   architecte et construire-ecran y renvoient. La notation et le butoir d'une refacto restent à la
+   skill backlog du projet ; la méthode de refacto au fil des chantiers, à la skill chantier
+   (registre/0048).
+5. **Forme** : à l'impératif, sans justification dans la skill.
+
+Statut : **hypothèse**, à l'essai ; mesure au projet A (registre/0030, « À tester »).
+
+## Spec
+
+Fichiers : `global/skills/architecte/outils/carte.py` (arguments, blocs, assemblage, `main`), et,
+créés à côté, `fichiers.py` (lecture git et disque, `lire`, le `git log` de `--depuis`),
+`doublons.py`, `poids.py` (poids servi), `rendu.py` (sortie texte) ; `outils/imports.py`
+modifié ; `global/skills/architecte/evals/test_carte*.py` (`unittest`, projets jetables) ;
+`global/skills/architecte/SKILL.md` (`Version 1.1`) ; `global/skills/construire-ecran/SKILL.md`
+(`Version 1.4`). Hors spec, une ligne chacun : `CHANGELOG.md` (« À paraître ») ;
+`guide/migration.md` (« De 4.7 à la version suivante (à paraître) » : un `blocs.json` à budget
+gzip voit sa mesure changer ; déclarer `entree` ; des lignes « hors du sens déclaré » peuvent
+apparaître, par les import maps, ou disparaître, par les commentaires) ; registre/0030, « À tester » : essai comparé
+du projet A, « en partie ». Python 3, bibliothèque standard seule, 500 lignes au plus par
+fichier, 80 par fonction.
+
+Usage : `python carte.py [--racine DIR] [--blocs FICHIER] [--plafond-lignes N] [--seuil P]
+[--paires N] [--doublons-blocs A,B] [--depuis AAAA-MM-JJ] [--json]`. Options de 0030 inchangées.
+Toute erreur d'usage ci-dessous : code 2, message sur stderr. Champs ajoutés au fichier des blocs :
+`{"plafond_lignes": {".js": 400, ".css": null}, "blocs": [{"nom": "accueil", "chemins":
+["app/accueil/**"], "octets": 60000, "compression": "gzip", "entree": "app/accueil/index.html",
+"plafond_lignes": 300, "doublons": false}]}`.
+
+Les critères 1 à 10 de registre/0030 restent, sauf 2 (compression), remplacé par 12 ; 9 et 10
+sont complétés par 21 et 22.
+
+Critères d'acceptation, outils :
+
+11. **Découpe** : les six modules ci-dessus ; aucun n'importe `carte.py`, `rendu.py` n'importe
+    aucun module local. À la livraison, chaque fichier tient en 400 lignes au plus (80 % du
+    plafond, `wc -l`), chaque fonction en 80 (relevé par `ast`). Les 50 tests existants passent
+    sans retouche, sauf ceux qui figent la compression concaténée (aujourd'hui
+    `test_compression_gzip` seul), révisés selon 12. Les en-têtes de `carte.py` et `imports.py`
+    décrivent chaque option, champ et règle ajoutés.
+12. **Compression par fichier** : avec `"compression": "gzip"`, octets d'un ensemble de fichiers
+    = somme, fichier par fichier, de `len(gzip.compress(contenu, compresslevel=9, mtime=0))` ;
+    un fichier vide compte 0 ; un binaire se compresse comme les autres. Test : égalité exacte.
+13. **Entrée, validation** : `entree` est une chaîne, chemin relatif en « / », d'un fichier lu par
+    la carte et rangé dans ce bloc (critère 1 de 0030). Absent de la liste, rangé dans un autre
+    bloc, type faux : code 2.
+14. **Poids servi** : l'ensemble servi part de l'entrée et ajoute de proche en proche chaque
+    cible d'import (critères 7 de 0030, 16 et 17) d'un fichier déjà dedans, quel que soit son bloc,
+    hors carte compris ; chaque fichier compte une fois, cycles compris. Un HTML atteint par un
+    import n'est ni compté ni suivi (un `<a href>` vers une autre page). `import(…)` compte comme
+    un import statique. Taille selon 12 si le bloc est `gzip`, sinon brute. Le socle : les
+    fichiers de l'ensemble hors du bloc. Le budget `octets` du bloc se confronte au poids servi
+    (état, %, plus proches) ; le budget `lignes` reste sur les fichiers du bloc. Test : entrée
+    HTML, chaîne de trois imports dont deux dans un autre bloc, un cycle, un lien vers une autre
+    page ; somme exacte.
+15. **Sortie du poids servi** : section « Poids servi, par entrée : », une ligne par bloc à
+    entrée : octets servis (« gz » si compressés), nombre de fichiers, part du socle, les trois
+    fichiers les plus lourds (octets décroissants, puis chemin) avec leur part. Pourcentages
+    entiers arrondis vers le bas, comme le reste de la carte ; poids servi nul : 0 %. Au tableau
+    des blocs, la colonne octets d'un bloc à entrée montre le poids servi, suivi de « servi ».
+    JSON, pour ces blocs seuls : `entree`, `servi` (`octets`, `fichiers`, `socle_pct`, `lourds` :
+    `chemin`, `octets`, `pct`) ; `octets` du bloc reste la somme de ses propres fichiers.
+16. **Import maps** : dans un HTML, `<script type="importmap">` se lit en JSON, clé `imports`
+    seule (`scopes` ignoré) ; JSON illisible : ignoré, code 0. Clé exacte, ou préfixe finissant
+    par « / » dont la cible finit par « / » (sinon l'entrée est ignorée) ; l'exacte avant le
+    préfixe, le plus long préfixe d'abord. Cible « ./ » ou « ../ » : relative au dossier du HTML ;
+    « / » : à la racine ; à schéma, « // » ou autre forme : ignorée. Les cartes de tous les HTML
+    du projet se réunissent, par ordre de chemin ; pour une clé, la première l'emporte. Elles
+    résolvent les spécificateurs nus (ni « ./ », ni « ../ », ni « / ») des JS, puis la cible
+    passe par les suffixes d'un import relatif ; un spécificateur nu sans clé reste ignoré. Un
+    `<script type="module">` sans `src` s'analyse comme du JS, relatif au dossier du HTML, aux
+    numéros de ligne du HTML ; un script classique en ligne ne s'analyse pas. Ce qui est entre
+    `<!--` et `-->` ne compte pas : liens, cartes, scripts.
+17. **Commentaires et types** : en JS, rien d'un `//` à la fin de sa ligne ni d'un `/* … */`
+    (JSDoc compris : `{import('./x.js').T}`, `@import`) n'est un import ; `'`, `"` et `` ` ``
+    délimitent des chaînes où `//` et `/*` n'ouvrent rien (`"https://x"`). Un commentaire retiré
+    garde ses sauts de ligne : numéros inchangés. `import type … from` et `export type … from`
+    sont ignorés ; `import { type A } from` compte. Limite écrite dans l'en-tête : une expression
+    régulière littérale n'est pas reconnue.
+18. **Plafonds** : `plafond_lignes` de tête : entier positif, null, ou objet extension (« . »
+    suivi d'au moins un caractère, comparée en minuscules au dernier suffixe) → entier positif ou
+    null. De bloc : entier positif ou null. Plafond d'un fichier : celui de son bloc si le champ
+    est présent (null : non confronté), sinon `--plafond-lignes`, sinon celui de tête (objet :
+    la valeur de son extension ; absente ou null : non confronté). Hors carte : option, puis tête.
+    Un binaire n'est jamais confronté. Booléen, chaîne, décimal, 0, négatif, objet de bloc, clé
+    sans « . » : code 2. « Plus gros fichier » d'un bloc : le plus fort pourcentage de son propre
+    plafond (puis lignes, puis chemin) ; aucun confronté : le plus de lignes, sans %. Un plafond
+    entier unique rend le même résultat qu'en 1.0. Plus proches : chaque fichier face au sien.
+    JSON `plafond_lignes` : l'option si donnée, sinon la tête telle que déclarée. En-tête du texte,
+    pour un objet : « plafond par fichier : .css aucun, .js 400 » (clés triées).
+19. **Doublons** : `--paires N`, entier ≥ 0, défaut 5 ; 0 : rien n'est calculé, une ligne
+    « Doublons : non calculés (--paires 0). ». `--doublons-blocs a,b` : ne garde que les fichiers
+    de ces blocs (les deux fichiers d'une paire dedans, même bloc ou non) ; liste vide, nom
+    inconnu : code 2. `"doublons": false` (booléen seul, sinon code 2) retire les fichiers du bloc,
+    sauf si `--doublons-blocs` le nomme : l'option l'emporte. Hors carte : gardés sans
+    `--doublons-blocs`, écartés avec. Fenêtres et limite des 10 fichiers se calculent sur les
+    fichiers gardés. Test : vingt copies dans un bloc `doublons: false` ; la paire de l'app sort.
+20. **`--depuis AAAA-MM-JJ`** : date invalide : code 2. Source git : un seul appel `git log`
+    (test : appels comptés par substitution de `subprocess.run`), commits depuis ce jour à minuit,
+    heure locale, compris, sans fusions, chemins relatifs à la racine même sous-dossier du dépôt,
+    accents lus tels quels. Par bloc, colonne « commits » : commits distincts qui touchent un de
+    ses fichiers actuels. Section « Hotspots » : les cinq fichiers au plus fort commits × lignes
+    actuelles, chacun avec commits, lignes, produit ; produit nul exclu, égalité : chemin. Un
+    fichier supprimé est ignoré ; renommé, il compte depuis son renommage (limite de l'en-tête).
+    Source disque ou git en erreur : une ligne « --depuis : aucun dépôt git lu, modifications non
+    comptées. », code 0. Sans l'option : aucun `git log` (même test). JSON, avec l'option seule :
+    `commits` par bloc, `depuis` (`date`, `git`, `hotspots` : `chemin`, `commits`, `lignes`,
+    `produit`).
+21. **Une page** : vingt blocs, sans entrée, sans `--depuis`, `--paires` par défaut : 60 lignes
+    au plus (critère 9 de 0030). Ajouts au plus : poids servi, 2 lignes plus une par bloc à
+    entrée ; `--depuis`, 7 (2 sans git) ; `--paires N`, N − 5 si N > 5 ; toute autre option, 0.
+    Test : vingt blocs, trois entrées, `--depuis`, `--paires 8` : 75 lignes au plus. Sans option
+    nouvelle, le JSON garde les clés de premier niveau de 1.0.
+22. **Tests** : `python -m unittest discover -s global/skills/architecte/evals` couvre 11 à 21,
+    au moins un test par critère, passe en moins de quinze secondes (sortie collée) et joue en CI.
+
+Critères d'acceptation, texte (lecture du fichier) :
+
+23. **Architecte, déclenchement** : la description (1 024 caractères au plus) et « Quand » ne
+    contiennent ni « 80 % » ni « début d'un chantier ». Lignes de « Quand » : ouverture du
+    projet ; chantier ou écran, dans les cas de la skill `chantier` (étape 1, point
+    « Architecte »), cités par renvoi ; deuxième cas réel ; audit, à la demande ; passation de
+    vague : audit, puis arbitrage. Ni architecte ni construire-ecran ne recopient les quatre cas :
+    `grep -c "moitié de la marge"` vaut 0 sur leurs deux `SKILL.md`.
+24. **Conventions et Mesurer** : un bloc d'écran déclare `entree`. Un contrôle que le projet a
+    déjà (poids, dependency-cruiser, jscpd, taille des fonctions par sa vérification, ESLint ou
+    lizard) fait foi : le lancer, citer sa sortie ; un écart avec la carte s'écrit, les deux
+    chiffres et leurs commandes. La carte ne mesure jamais la taille des fonctions ; sans contrôle
+    du projet, elle est « non mesurée ». La skill n'installe aucun outil.
+25. **Auditer** : section nouvelle, sept critères dans cet ordre : budgets et part de chaque
+    fichier dans le poids servi ; sens des dépendances ; doublons de code et de valeurs ;
+    dépendances implicites (horloge, hasard, réseau, état global) ; code présent pour les seuls
+    tests ; taille des fonctions ; hotspots (`--depuis`, 90 jours). Sortie : une idée par ligne et
+    par fichier ou motif, colonnes dans l'ordre idée, touche, critère, mesure (commande), force
+    (forte, à creuser, spéculative), coût en lignes (compté par commande), arbitrage. Une idée sans
+    commande qui la mesure est « spéculative ». Un audit ne joue ni « Prévoir » ni un regard neuf
+    par décision : au plus un sous-agent neuf, pour les seules lignes « maintenant », avec la
+    sortie de la carte et leurs commandes ; désaccord : à l'utilisateur. Aucun : écrit et dit.
+26. **Arbitrage, à la passation de vague** : chaque ligne de refacto en attente (backlog du
+    projet, sinon lignes « remplacer » du registre) reçoit une issue, la première qui tient :
+    « maintenant » : le prochain chantier prévu touche son fichier et sa prévision atteint le seuil
+    d'un budget ou du plafond ; ou des copies divergent (diff des corps non vide, collé) ; ou le
+    fichier est dans les hotspots sur 90 jours et au seuil ou au-delà. « jamais » : force
+    « spéculative » ; ou zéro commit sur 90 jours sur tous ses fichiers ; ou ligne « au passage »
+    ouverte depuis plus de 90 jours. « au passage » : sinon ; le prochain chantier qui touche son
+    fichier la prend. Chaque issue cite coût et intérêt, chacun par sa commande. « jamais » écrit
+    sa raison ; un audit où « maintenant » tient le rouvre. Notation et butoir : skill backlog.
+27. **Décider** : une option qui met du code en commun dans des écrans donne, pour chaque bloc
+    importateur, le poids servi avant et après et son pourcentage du budget ; un écran sans
+    `entree` la reçoit dans `blocs.json` avant le chiffrage.
+28. **Construire-ecran 1.4** : à la section 2, avant la validation du plan : lancer la carte
+    (commande de « Mesurer » d'architecte), puis appliquer les cas de la skill `chantier`
+    (étape 1, point « Architecte »), cités par renvoi (K-11). Dans un chantier dont la fiche a
+    déjà sa ligne « architecte : » pour cet écran : ne pas relancer.
+29. **Fiche de contexte et forme** : `Version 1.1` et `Version 1.4`. Preuves : E-87 (33 379
+    octets concaténés contre 44 246 servis), E-88 (362 milliers de tokens avec la skill, 166
+    sans). Marche mal quand : alias de bundler ou de `tsconfig`, `@import` et `url()` de CSS,
+    expressions régulières littérales ; `import()` compté servi d'emblée ; regard neuf par
+    décision en audit (E-88). Coût : un sous-agent par décision groupée en chantier, au plus un
+    par audit. Impératif, sans justification ; `SKILL.md` d'architecte : 140 lignes au plus.
+
 ## Tranché
 
 - 2026-12-09, l'auteur du dépôt (registre/0050) : la skill architecte est d'abord confrontée à
