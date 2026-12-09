@@ -70,43 +70,60 @@ avant la revue ; question groupée des idées trop large pour les quatre options
 
 ## Spec
 
-Écrite par la session à partir de la consigne de la session maître, de 0050 et de 0047.
+Écrite par la session à partir de la consigne de la session maître, de 0050 et de 0047, puis
+relue avant l'écriture par un sous-agent neuf (rôle spec) : 12 points, dont 5 bloquants (ordre
+entre tests et commit de refacto ; imports des tests ; trace sans backlog ; poids sans contrôle ;
+« fichier du chantier » pour un fichier neuf), tous repris ci-dessous.
 
 1. **Section nouvelle « Mise en commun (à l'essai) »**, après « Texte seul » :
-   - au deuxième cas réel d'une même logique (règle du `CLAUDE.md` du projet), le chantier crée
-     le module partagé, ou exporte la fonction d'un fichier existant ;
-   - **remplacement petit** : il remplace toutes les copies d'un coup seulement si cinq
-     conditions tiennent, chacune vérifiée par une commande collée dans la fiche : corps
-     identiques comparés par un outil ; 3 fichiers au plus ; 30 lignes changées au plus
-     (`git diff --stat`) ; chaque copie appelée par un test vert avant et après ; aucun écran dont
-     le poids monte. Les trois premières et le « avant » se vérifient avant d'écrire, le reste
-     sur le commit de refacto ; une condition qui ne tient pas : remplacer la seule copie du
-     fichier du chantier (ou n'exporter que depuis lui) ;
+   - au deuxième cas réel d'une même logique (règle du `CLAUDE.md` du projet, renvoyée sans être
+     répétée), le chantier crée le module partagé, ou exporte la fonction d'un fichier existant ;
+     les fichiers du chantier sont ceux que sa spec crée ou modifie, et les leurs passent au module ;
+   - **quand** : avant les tests du chantier (entre les étapes 4 et 5), en un commit à part, sur
+     la suite existante ; une ligne « remplacer » intégrée à l'étape 3 y entre aussi. Découverte
+     au code : le codeur s'arrête et le dit, la mise en commun se fait alors en un commit à part ;
+   - **remplacement petit** : les copies hors des fichiers du chantier sont remplacées d'un coup
+     seulement si cinq conditions tiennent, chacune vérifiée par une commande collée dans la
+     fiche : (1) corps identiques, comparés par un outil ; (2) 3 fichiers au plus ; (3) 30 lignes
+     changées au plus, module neuf compris, tests exclus, par `git diff --stat` avant le commit ;
+     (4) chaque copie appelée par un test, vert avant et après ; (5) aucun écran dont le poids
+     monte, par le contrôle de poids du projet, sinon la carte de la skill architecte, ni l'un ni
+     l'autre : la condition tombe ; aucun écran dans le diff (`git diff --name-only`) : sans objet. Une condition qui ne tient pas : ne
+     remplacer que dans les fichiers du chantier, rendre les autres fichiers à leur état
+     (`git restore` sur eux seuls) et inscrire leurs copies ;
    - **copies restantes** : une ligne par copie au backlog du projet, « remplacer <X> par
-     <module partagé> », colonne « touche » sur le fichier de la copie ; le chantier qui touchera
-     ce fichier la reprendra par l'étape 1 ; sans backlog : la section « Reste » de la fiche ;
-   - **deux commits** : d'abord celui de refacto, sans changement de comportement, aucun test
-     attendu changé, les tests qui passaient toujours verts ; puis celui des retours de
-     l'humain et du reste du chantier ;
+     <module partagé> », colonne « touche » sur le fichier de la copie ; sans backlog, dans la
+     section « Reste » de la fiche ;
+   - **commit de refacto** : aucun changement de comportement ; les tests verts à l'état de
+     référence le restent ; dans les fichiers de test, seules des lignes d'import changent. Puis
+     les commits des retours de l'humain et du reste du chantier ;
    - **calibrer** : les seuils 3 et 30 sont des valeurs de départ ; la clôture relève chaque
-     remplacement fait, ses fichiers, ses lignes, ses conditions.
+     remplacement fait (fichiers, lignes) et chaque remplacement refusé (condition tombée).
 2. **Étape 1, Idées** : les lignes de refacto et les retours de l'humain comptent parmi les idées
-   croisées par « touche ».
-3. **Étape 3, idées** : option recommandée « intégrer » aussi pour une ligne de refacto ou un
-   retour de l'humain qui touche un fichier du chantier. Plus d'une idée : la question groupée
-   n'a que deux options, « les recommandations » (le choix recommandé de chaque idée écrit en
-   texte avant l'appel) puis « idée par idée », qui ouvre une question par idée (intégrer,
-   repousser, écarter), quatre par appel.
-4. **Étape 6** : le codeur fait d'abord la mise en commun et les lignes de refacto intégrées, en
-   un commit à part, puis le reste ; renvoi à la section.
-5. **Étape 7** : à la troisième CI rouge de suite avant une revue, s'arrêter, écrire le constat
-   dans la fiche (les trois rouges et leur cause) et demander à l'utilisateur ; un rouge ne
-   compte pas comme tour de revue. Grille : chantier avec refacto, deux diffs jugés à part ; le
-   commit de refacto ne change aucun test attendu, vu par une commande sur ses fichiers de test ;
-   chaque condition du remplacement petit a sa commande dans la fiche.
-6. **Étape 10** : la clôture relève les remplacements faits et leur taille.
-7. **Texte seul, étape 4** : la spec, écrite par la session, est relue par un sous-agent neuf
-   avant l'écriture, contre la fiche et la consigne, et la session reprend ce qu'il trouve.
+   croisées par « touche » ; des retours de l'humain hors backlog se lisent au lieu que nomme le
+   projet, sinon se demandent. Sans backlog : les lignes « remplacer » des sections « Reste » du
+   registre, relevées de même par une commande.
+3. **Étape 3, idées** : le texte actuel est remplacé. Option recommandée « intégrer » pour une
+   ligne de refacto ou un retour de l'humain qui touche un fichier du chantier, et pour une idée
+   de la plus petite classe d'effort ; « repousser » pour les autres. Une idée : une question,
+   intégrer, repousser, écarter. Plus d'une : une question à deux options, « les
+   recommandations » (choix de chaque idée écrit en texte avant l'appel) puis « idée par idée »,
+   qui ouvre une question par idée, quatre par appel. « Écarter » : la raison de l'utilisateur,
+   en texte libre.
+4. **Étape 6** : renvoi à la section pour la découverte au code.
+5. **Étape 7** : à la troisième CI rouge de suite avant une revue, texte seul compris, s'arrêter,
+   écrire le constat dans la fiche (les trois rouges et leur cause) et demander à l'utilisateur ;
+   un rouge que porte déjà la principale ne compte pas (il suit la règle existante), une CI verte
+   remet le compte à zéro, un rouge ne compte pas comme tour de revue. Grille : chantier avec
+   refacto, deux diffs jugés à part ; le commit de refacto ne change aucune assertion, vu par
+   `git diff -U0` sur ses fichiers de test ; chaque condition du remplacement petit a sa commande
+   dans la fiche.
+6. **Étape 10** : la clôture relève les remplacements faits et refusés ; une ligne « remplacer »
+   intégrée passe « faite » comme toute idée intégrée.
+7. **Texte seul, étape 4** : par exception à l'étape 4, la session écrit la spec ; un sous-agent
+   neuf (rôle spec) la relit avant l'écriture contre la fiche et la consigne ; la session reprend
+   ce qu'il trouve, note dans la fiche « spec relue » avec le nombre de points repris, puis la
+   fait valider par l'utilisateur au questionnaire de l'étape 3.
 8. **Version** : chantier 1.11 ; une ligne dans « À paraître » du CHANGELOG ; dans
    `guide/migration.md`, « De 4.7 à la version suivante », une phrase au paragraphe `global/` :
    un projet qui tient un backlog lui donne un type de ligne pour ces remplacements s'il n'en a
@@ -115,17 +132,19 @@ avant la revue ; question groupée des idées trop large pour les quatre options
 ### Critères
 
 - A1 : la section dit les cinq conditions, chacune avec sa commande ou sa mesure, les seuils 3 et
-  30 comme valeurs de départ, et ce qui se passe quand une condition ne tient pas.
-- A2 : une copie non remplacée laisse une trace que l'étape 1 d'un chantier futur retrouve par
-  « touche » (ou, sans backlog, dans la fiche).
-- A3 : le commit de refacto précède celui des retours, et la revue vérifie qu'il ne change aucun
-  test attendu.
+  30 comme valeurs de départ, ce qui compte dans les 30 lignes, et ce qui se passe quand une
+  condition ne tient pas.
+- A2 : une copie non remplacée laisse une trace que l'étape 1 d'un chantier futur retrouve, par
+  « touche » au backlog, ou sans backlog par une commande sur le registre.
+- A3 : le commit de refacto précède les tests et le code du chantier ; la revue vérifie qu'il ne
+  change aucune assertion.
 - A4 : la règle du deuxième cas réel est renvoyée au `CLAUDE.md` du projet, pas répétée ; le
   backlog, son type de ligne et `REVIEW.md` ne sont pas décrits dans la skill.
 - A5 : à plus d'une idée, la question tient dans les quatre options de l'outil, réponse idée par
-  idée comprise.
-- A6 : la troisième CI rouge de suite arrête le chantier avant la revue, constat écrit.
-- A7 : un chantier de texte seul ne part pas à l'écriture sans spec relue.
+  idée comprise ; l'ancien texte de l'étape 3 ne subsiste pas.
+- A6 : la troisième CI rouge de suite arrête le chantier avant la revue, constat écrit ; ce qui
+  remet le compte à zéro est dit.
+- A7 : un chantier de texte seul ne part pas à l'écriture sans spec relue, notée dans la fiche.
 - A8 : `python outils/controler_versions_skills.py` accepte 1.10 → 1.11 ; `python
   .githooks/garde_publication.py --disque` sort en 0.
 
@@ -135,3 +154,7 @@ avant la revue ; question groupée des idées trop large pour les quatre options
   complément du projet A et les points 1, 4 et 5 de 0047 ; tout à l'essai ; la skill backlog et
   `REVIEW.md` restent au projet.
 - 2026-12-09, l'auteur du dépôt, registre/0047 : point 4, « Trois, puis s'arrêter ».
+- 2026-12-09, l'utilisateur, au questionnaire de l'étape 3, « question par question » : spec de
+  texte seul écrite par la session et relue par un sous-agent neuf ; question des idées groupée
+  (« les recommandations » ou « idée par idée »), puis une question par idée ; écran touché sans
+  mesure de poids : la condition 5 tombe. Spec validée avec ces trois réponses.
