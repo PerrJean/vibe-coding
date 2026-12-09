@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `guide` | `en cours` | 352 | | |
+| `chantier` | `guide` | `clos 2026-12-09` | 352 | 732 | `claude-opus-5-5` |
 
 Demande de l'auteur, relayée par la session maître le 2026-12-09. Aujourd'hui, l'auteur recopie
 lui-même les retours des projets ici, et les relais de migration là-bas. Il veut que ce dépôt
@@ -157,7 +157,46 @@ seul dépôt la sert). Déclenchée par « prends en compte projet A » ou « li
     `modele/CLAUDE.md` complétée.
   - Découpe : « Garder entier » : un commit par point demandé.
 
-## Déroulé
+## Clôture
+
+Coût, `python -I modele/outils/cout_chantier.py --branche chantier/0046` (2026-12-09) :
+
+```
+sessions de la branche chantier/0046 : 1
+fichiers lus : 1 session, 5 sous-agents, 0 ligne illisible
+période : du 2026-12-09T08:31:59Z au 2026-12-09T09:04:58Z
+total : 732 (731836 tokens : entrée, création de cache, sortie)
+cache : 24582 (24581629 tokens lus en cache, hors total)
+contexte le plus long : 269 (268785 tokens), session
+rôles :
+  session : 295 (294663)
+  tests : 60 (60480)
+  code : 63 (62774)
+  revue : 314 (313919)
+reprise : 38 % après la coupure du 2026-12-09T08:51:29Z, premier rendu NE PASSE PAS d'une revue
+```
+
+Le relevé s'arrête au dernier message de la session lu à 09:04:58 : les corrections du tour 3
+et cette clôture n'y sont pas, quelques dizaines de milliers de tokens de session au plus.
+
+Écart : ×2,08. Cause de l'écart : défaut évitable par le processus. Trois tours de revue
+(314, 43 % du total) : le tour 1 a trouvé des interdits du projet lus au seul commit lu sous
+`--jusqua`, que la spec ne nommait pas comme garde, donc sans test ; la correction du tour 1 a
+créé le bloquant du tour 2 (dernier commit lu hors branche refusé). La spec aurait dû nommer
+chaque garde de la lecture seule touchée par l'option nouvelle (règle de la skill chantier 1.9,
+fusionnée pendant ce chantier). Main a aussi avancé deux fois (0042 à 0044, puis 0045) :
+deux intégrations, deux conflits résolus dans `CHANGELOG.md` et `guide/migration.md`.
+Le tour 2 est parti avant la CI verte de sa tête (règle de la skill chantier 1.9, lue après
+coup) ; le tour 3 après la CI verte 48266227981.
+
+Écart médian recalculé, celui-ci compris (`--ecart registre`, cinq chantiers retenus : 0025,
+0037, 0038, 0039, 0046) : ×0,74.
+
+Bilan : 43 contrôles du banc, 0 échec (`python outils/tester_lire_projets.py`) ; trois tours
+de revue (NE PASSE PAS, NE PASSE PAS, PASSE) ; décisions hors spec : refus de `--jusqua`
+antérieur au départ, union des interdits de la tête et du commit lu, sous-puces de premier
+niveau seules comptées.
+
 
 - Spec écrite par la session elle-même, pas par un sous-agent : elle avait déjà lu tout
   l'existant ; validée telle quelle par l'auteur.
