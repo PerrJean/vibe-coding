@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 120 | | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-09` | 120 | 451 | `claude-opus-5-5` |
 
 Ouvert le 2026-12-09, réservé par registre/0041 (tri, point 1). Échec : E-81. Règle : K-11 de
 l'inventaire (registre/0032), restée au « Reste » de registre/0030.
@@ -18,6 +18,40 @@ skills, un seul mécanisme (l'appel de la skill architecte) : pas de découpe. I
 dépôt n'en tient pas, rien à relever.
 
 État de référence : `python .githooks/garde_publication.py --disque` sort en 0 sans message.
+
+Mesure : partielle (trois chantiers dans une session ; la lecture du départ, commune aux trois,
+compte ici).
+
+Après : `python .githooks/garde_publication.py --disque` sort en 0 sans message ;
+`python outils/controler_versions_skills.py` : « `chantier` : 1.7 → 1.8, mineure ; `passation` :
+4.8 → 4.9, mineure ; `verification-prealable` : 1.1 → 1.2, mineure ; 3 skill(s) contrôlée(s),
+accepté ».
+
+Revue (sous-agent neuf, diff contre la spec) : trois tours. Premier, NE PASSE PAS : l'appel
+écrivait `blocs.json` avant le worktree (étape 1, avant 1 bis) ; la fiche ne portait pas l'appel
+fait. Second, NE PASSE PAS : un chantier de texte devenu code ne lançait pas la carte ; les lignes
+d'un fichier touché ne se lisent pas dans la carte. Troisième : PASSE ; remarques reprises (fichier
+à créer lu par les motifs de `blocs.json`, unité du budget compressé, « Décider » et « Le regard
+neuf » pour une prévision au seuil, voie du texte devenu code). Non reprise : la description de la
+skill passation, qui ne nomme pas la ligne « Architecte » (mot de plus toujours chargé).
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0042 --jusqua
+2026-12-09T08:38:19Z`, relevé avant le commit de clôture :
+
+```
+total : 451 (450605 tokens : entrée, création de cache, sortie)
+cache : 7707 (7706631 tokens lus en cache, hors total)
+contexte le plus long : 210 (210249 tokens), session
+rôles :
+  session : 212 (211621)
+  revue : 239 (238984)
+reprise : 43 % après la coupure du 2026-12-09T08:34:07Z, premier rendu NE PASSE PAS d'une revue : revue du diff 0042 contre la spec
+```
+
+Au-dessus de l'estimation corrigée (×3,47). Cause de l'écart : `défaut évitable par le processus` :
+la spec, écrite par la session sans sous-agent de spec ni relecture, laissait l'ordre des étapes et
+la lecture de la carte ouverts, et la revue les a trouvés en trois tours. Fiche `defaut` de méthode
+à ouvrir par la session maître (numéro à réserver).
 
 ## Constat
 
