@@ -30,7 +30,7 @@ du modèle 40 ; gabarit du journal et migration 40 ; `lire_projets.py` et son te
 dépôt 80 ; revue 130. Somme 550, × 0,64 = 352 (quatre chantiers clos seulement).
 
 Découpe : le chantier touche trois mécanismes (texte du guide et du modèle, script de lecture,
-skills). Proposée au questionnaire.
+skills). Gardé entier (voir Tranché).
 
 Idées : ce dépôt ne tient pas de backlog ; rien à relever.
 
@@ -55,7 +55,7 @@ renvoie sur un correctif (le point 5 du retour de 0041, « Mesures pour 0037 »,
 message collé) ; une lecture qui marque exactement ce qu'elle a lu ; la procédure « prends en
 compte » ; un déclencheur de l'existant avant un outil, un script ou une skill.
 
-## Spec (proposée, options recommandées)
+## Spec (validée le 2026-12-09)
 
 ### 1. Page de guide `guide/tour-de-controle.md`
 
@@ -147,5 +147,14 @@ seul dépôt la sert). Déclenchée par « prends en compte projet A » ou « li
    `--disque` : sortie 0.
 
 ## Tranché
+
+- 2026-12-09, l'auteur du dépôt, au questionnaire unique :
+  - Spec et critères : « Tout tel quel ».
+  - Rangement des retours : « Bloc de vague » : pas de fichier nouveau ; sixième puce
+    « Mesures pour le modèle » ; repris et reste se suivent dans ce dépôt (dernier commit lu,
+    fiche de tri).
+  - L'existant d'abord : « Skill + ligne M-18 » : `chercher-l-existant` 1.1 et la ligne M-18 de
+    `modele/CLAUDE.md` complétée.
+  - Découpe : « Garder entier » : un commit par point demandé.
 
 ## Reste
