@@ -228,7 +228,7 @@ class Section(Lecture):
         self.assertEqual(code, 0, erreurs)
         self.assertEqual(tete, TETE_C2.replace("2 non notées, 1 mesures", "1 non notées, 0 mesures"),
                          sortie)
-        self.assertIn("- M51-1 : appliquée ; mesure : sans objet", lignes, sortie)
+        self.assertIn("- M51-1 : appliquée (NOTES.md) ; mesure : sans objet", lignes, sortie)
         self.assertIn("- M45-1 : adaptée ; mesure : revenue", lignes, sortie)
         self.assertIn("- M47-1 : non notée ; mesure : sans objet", lignes, sortie)
 
@@ -428,6 +428,14 @@ class Tolerances(unittest.TestCase):
         self.assertNotEqual(guide, GUIDE)
         lignes = migrations.lignes_migrations(guide, tm.CHANGELOG, [journal()])
         self.assertEqual(lignes, [TETE_C2, *ATTENDU_C2])
+
+    def test_note_d_un_autre_journal_nommee(self):
+        notes = "- Migrations appliquées :\n  - M51-1 | appliquée | x\n  - M48-1 | écartée | y\n"
+        lignes = migrations.lignes_migrations(GUIDE, tm.CHANGELOG, [
+            ("NOTES.md", notes), ("JOURNAL_METHODE.md", journal())])
+        self.assertIn("- M51-1 : appliquée (NOTES.md) ; mesure : sans objet", lignes)
+        self.assertIn("- M48-1 : appliquée ; mesure : revenue", lignes)
+        self.assertIn("- M45-1 : adaptée ; mesure : non revenue", lignes)
 
 
 if __name__ == "__main__":
