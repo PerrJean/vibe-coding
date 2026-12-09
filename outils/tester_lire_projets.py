@@ -5,6 +5,7 @@ A : journal, registre, passation et idées changés après le dernier commit lu.
 B : chemins interdits par son CLAUDE.md, par son .claude/settings.json, hors du dossier.
 Vérifie aussi qu'aucun fichier des deux dépôts, .git compris, ne change, et que la liste locale
 ne change que sur --marquer.
+M, N : mesures pour le modèle comptées dans le bloc de vague. J : --jusqua REV.
 """
 import hashlib
 import json
@@ -155,9 +156,86 @@ def essais(racine):
     verifier(empreinte(a) == avant[0], "dépôt A toujours intact après --marquer")
 
 
+def bloc(constats, mesures):
+    return ("\n#### Bloc de vague\n" + constats + "- Fiches closes : aucun\n"
+            "- Vérification : rapide 12 s\n- Allers-retours avec l'auteur : aucun\n"
+            "- Signaux atteints : aucun\n" + mesures)
+
+
+def essais_mesures(racine):
+    """M : un bloc avec une mesure ; N : un bloc dont les mesures sont « aucun »."""
+    d = racine / "m"
+    d.mkdir()
+    git(d, "init", "-q", "-b", "main")
+    debut = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\n"}, "début")
+    journal = "# Journal\n" + bloc(
+        "- Constats :\n  - mineur | envoi | fait 3 envois (git log) | cause | correctif, modèle"
+        " | rien\n",
+        "- Mesures pour le modèle :\n  - 4.8, idées croisées | 1 idée intégrée sur 6 (registre)"
+        " | moins d'idées faites sans marque | atteint\n")
+    v1 = ecrire(d, {"JOURNAL_METHODE.md": journal}, "vague 1")
+    git(d, "branch", "mesure", v1)
+    ecrire(d, {"JOURNAL_METHODE.md": journal + bloc(
+        "- Constats : aucun\n", "- Mesures pour le modèle : aucun\n")}, "vague 2")
+    liste = racine / "mesures.json"
+    fichiers = {"journal": ["JOURNAL_METHODE.md"]}
+    liste.write_text(json.dumps({"projets": {
+        "M": {"dossier": str(d), "branche": "mesure", "dernier_commit": debut,
+              "fichiers": fichiers},
+        "N": {"dossier": str(d), "branche": "main", "dernier_commit": v1, "fichiers": fichiers},
+    }}, indent=2), encoding="utf-8")
+
+    print("Mesures pour le modèle")
+    code, sortie = lancer(liste, "--projet", "M")
+    verifier(code == 0, f"M : sortie 0 (reçu {code})")
+    verifier("Blocs de vague ajoutés : 1 ; constats : mineur 1 ; mesures pour le modèle : 1"
+             in sortie, "M : une mesure comptée, pas comme constat")
+    code, sortie = lancer(liste, "--projet", "N")
+    verifier(code == 0, f"N : sortie 0 (reçu {code})")
+    verifier("Blocs de vague ajoutés : 1 ; constats : aucun ; mesures pour le modèle : 0"
+             in sortie, "N : « Mesures pour le modèle : aucun » compte 0 mesure")
+
+
+def essais_jusqua(racine):
+    """J : C1 puis C2 sur main, et un commit d'une autre branche, non ancêtre de main."""
+    d = racine / "j"
+    d.mkdir()
+    git(d, "init", "-q", "-b", "main")
+    debut = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\n"}, "début")
+    c1 = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\nligne de C1\n"}, "C1")
+    c2 = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\nligne de C1\nligne de C2\n"}, "C2")
+    autre = git(d, "commit-tree", f"{debut}^{{tree}}", "-p", debut, "-m", "autre branche")
+    git(d, "branch", "autre", autre)
+    liste = racine / "jusqua.json"
+    liste.write_text(json.dumps({"projets": {
+        "J": {"dossier": str(d), "branche": "main", "dernier_commit": debut,
+              "fichiers": {"journal": ["JOURNAL_METHODE.md"]}},
+    }}, indent=2), encoding="utf-8")
+    avant = (empreinte(d), liste.read_bytes())
+
+    print("--jusqua")
+    code, sortie = lancer(liste, "--projet", "J", "--jusqua", autre, "--marquer")
+    verifier(code == 1, f"commit non ancêtre de la branche lue : sortie 1 (reçu {code})")
+    verifier(liste.read_bytes() == avant[1], "commit non ancêtre : liste inchangée")
+    code, sortie = lancer(liste, "--projet", "J", "--jusqua", c1, "--marquer")
+    verifier(code == 0, f"--jusqua C1 --marquer : sortie 0 (reçu {code})")
+    verifier(f"# Projet J : {debut[:7]}..{c1[:7]}" in sortie, "en-tête : le commit demandé")
+    verifier("ligne de C1" in sortie and "ligne de C2" not in sortie,
+             "lecture arrêtée à C1 : la ligne de C2 est absente")
+    lu = json.loads(liste.read_text(encoding="utf-8"))["projets"]["J"]["dernier_commit"]
+    verifier(lu == c1, "--marquer écrit C1, sha complet, comme dernier commit lu")
+    code, sortie = lancer(liste, "--projet", "J")
+    verifier(code == 0 and "ligne de C2" in sortie and "ligne de C1" not in sortie,
+             "relecture sans option : la ligne de C2 seule")
+    verifier(f"..{c2[:7]}" in sortie, "relecture sans option : jusqu'à la tête de la branche")
+    verifier(empreinte(d) == avant[0], "dépôt J intact, .git compris")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="lire-projets-") as tmp:
         essais(Path(tmp).resolve())
+        essais_mesures(Path(tmp).resolve())
+        essais_jusqua(Path(tmp).resolve())
     print(f"{echecs} échec(s)")
     return 1 if echecs else 0
 
