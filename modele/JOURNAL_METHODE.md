@@ -4,7 +4,7 @@ Modèle vibe-coding 4.7
 
 Le récit de la méthode, vague après vague : ce qui a été fait, les retours, les erreurs et leur correction. Une section par vague sous « Vagues », la plus récente en bas, titrée `### <AAAA-MM-JJ> — <sujet de la vague>`. Un défaut de méthode ne se corrige pas dans le projet : il s'écrit ici en constat. Le dépôt du modèle lit ce journal : un retour écrit seulement dans un message ne lui parvient pas.
 
-Son tampon dit la version du modèle qu'a le projet : chaque migration vers une version publiée le fait passer.
+Le tampon « Modèle vibe-coding X.Y » dit la version du modèle qu'a le projet : à chaque migration vers une version publiée, passe-le à cette version.
 
 Migrations comprises à la copie : M42-1, M45-1, M46-1, M46-2, M51-1.
 

@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `guide` | `ouvert` | | | |
+| `chantier` | `guide` | `clos 2026-12-09` | 200 | 622 | `claude-opus-5-5` |
 
 Ouverte le 2026-12-09 par la session maître, non lancée. Origine : une proposition de l'auteur, née dans la session du chantier 0048, en trois fiches, une par mécanisme (celle-ci et les deux autres parmi 0051, 0052 et 0053).
 
@@ -151,6 +151,67 @@ repris.
 - A6 : `guide/outillage.md` dit « sept lignes » et montre `Migrations appliquées` dans son
   exemple ; `guide/tour-de-controle.md` nomme l'identifiant aux temps 4 et 6 (`grep`).
 - A7 : `python .githooks/garde_publication.py --disque` sort en 0 ; aucune skill modifiée.
+
+CI de la branche, verifier-depot 48311795859, sur `b0ae375` : verte (`gh run watch 48311795859
+--exit-status`, code 0).
+
+Revue 1 (sous-agent neuf, diff contre la spec, sans cassure) : NE PASSE PAS, A1 à A7 tenus ; un
+bloquant, l'étape 3 de « La marche à suivre » lisait encore la version « en tête de ses
+fichiers » : elle lit désormais le tampon du journal, la ligne la plus ancienne en tête des
+fichiers à défaut. Six remarques reprises : la phrase du tampon dans le gabarit à l'impératif ;
+le paragraphe des règles d'écriture des identifiants placé avant la table, « sans les zéros de
+tête » compris ; `remplacer <X> par <module partagé>` entre backticks (deux fois, la seconde
+dans le paragraphe `global/` né de 0048, où `<X>` disparaissait à l'affichage) ; l'introduction
+ne date plus la section (« À partir de la section « De 4.7 à … » »).
+
+Écarts à la spec, retenus : l'étape nouvelle de « La marche à suivre » est la 7, avant `./verifier`
+et le commit (8), pour que les notes entrent dans le commit de la migration ; les règles
+d'écriture des identifiants, propres à ce dépôt, vont sous le titre de la section à paraître et
+non dans « La marche à suivre », lue par les projets ; la ligne `M51-1` ne demande pas la ligne
+des migrations comprises (le point 6 l'interdit à un journal existant ; le point 3 se
+contredisait).
+
+Revue 2 (sous-agent neuf, diff de la correction) : PASSE ; deux remarques reprises (la phrase du
+retour des mesures sous la table, les règles d'écriture des identifiants avant ; « le tampon
+« Modèle vibe-coding X.Y » » au lieu de « le tampon ci-dessus »). CI de la correction,
+verifier-depot 48312442872, sur `c2cd28e` : verte (`gh run watch`, code 0).
+
+Après : `python .githooks/garde_publication.py --disque` sort en 0 ; `python
+outils/controler_versions_skills.py` : aucune skill modifiée, accepté.
+
+Mesure : partielle (trois chantiers dans une session ; le départ et les trois specs, communes,
+comptent ici). Clôture, `python -I modele/outils/cout_chantier.py <transcription de la session>
+--jusqua 2026-12-09T13:30:03Z` :
+
+```
+fichiers lus : 1 session, 4 sous-agents, 0 ligne illisible
+période : du 2026-12-09T13:03:10Z au 2026-12-09T13:30:01Z
+total : 692 (692323 tokens : entrée, création de cache, sortie)
+cache : 17341 (17340572 tokens lus en cache, hors total)
+contexte le plus long : 261 (260936 tokens), session
+rôles :
+  session : 287 (287230)
+  spec : 140 (139669)
+  tests : 70 (70013)
+  revue : 128 (128017)
+  corrections : 67 (67394)
+reprise : 22 % après la coupure du 2026-12-09T13:26:43Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0051 texte seul
+```
+
+`cout_reel` : 692 moins les 70 de l'agent des tests de 0052, lancé pendant la revue de 0051 :
+622. Au-delà du double de l'estimation (×3,11). Cause de l'écart : aucune des quatre valeurs de
+la convention ne convient : le départ (lecture de la skill, des fiches, du hook et de
+`lire_projets.py`) et l'écriture puis la relecture des trois specs (140 pour la relecture seule)
+servent aussi à 0052 et 0053, et sont comptés ici. Le rôle « corrections » est le second tour
+de revue. Hors écart médian (mesure partielle).
+
+## Reste
+
+- La ligne « Migrations comprises à la copie » du gabarit se tient à la main : aucun contrôle ne
+  vérifie qu'une action qui change `modele/` y figure. À mesurer au premier projet ouvert entre
+  deux versions.
+- `ECHECS.md` : E-90 pris ici ; si 0049 prend aussi E-90, renuméroter à la fusion.
+- Au projet A, à sa migration : noter une fois `M48-1 | appliquée | avant les identifiants`.
 
 ## Tranché
 
