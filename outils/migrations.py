@@ -197,26 +197,29 @@ def ligne_migration(guide, changelog, journal):
 
 def lignes_migrations(guide, changelog, journaux):
     """La section « Migrations » de outils/lire_projets.py (registre/0053) : en-tête, puis une
-    ligne par action due. journaux : textes lus, dans l'ordre de la liste ; version : le premier
-    tamponné ; notes et mesures : celles de tous réunies."""
-    v_projet = next((v for v in map(version_projet, journaux) if v), None)
+    ligne par action due. journaux : (entrée, texte) lus, dans l'ordre de la liste (un texte seul
+    vaut JOURNAL_METHODE.md) ; version : le premier tamponné ; mesures : celles de tous réunies ;
+    notes : celle de JOURNAL_METHODE.md l'emporte, sinon la première, suivie de son entrée."""
+    journaux = [j if isinstance(j, tuple) else ("JOURNAL_METHODE.md", j) for j in journaux]
+    v_projet = next((v for v in (version_projet(t) for _, t in journaux) if v), None)
     notes, revenues = {}, set()
-    for texte in journaux:
-        notes.update(notees(texte))
+    for nom, texte in sorted(journaux, key=lambda j: j[0] != "JOURNAL_METHODE.md"):
+        for ident, statut in notees(texte).items():
+            notes.setdefault(ident, (statut, "" if nom == "JOURNAL_METHODE.md" else f" ({nom})"))
         revenues |= mesures_revenues(texte)
     lignes, vues, non_notees, non_revenues = [], set(), 0, 0
     for action in dues(actions(guide), v_projet):
         if action["id"] in vues:
             continue
         vues.add(action["id"])
-        statut = notes.get(action["id"], "non notée")
+        statut, source = notes.get(action["id"], ("non notée", ""))
         if action["mesure"].strip(" \t.`*").lower() == "aucune" or statut == "écartée":
             mesure = "sans objet"
         else:
             mesure = "revenue" if action["id"] in revenues else "non revenue"
         non_notees += action["id"] not in notes
         non_revenues += mesure == "non revenue"
-        lignes.append(f"- {action['id']} : {statut} ; mesure : {mesure}")
+        lignes.append(f"- {action['id']} : {statut}{source} ; mesure : {mesure}")
     tete = (f"## Migrations : projet en {v_projet or 'version inconnue'}, modèle en "
             f"{version_modele(changelog) or 'version inconnue'} (guide et CHANGELOG lus sur le "
             f"disque du dépôt) ; {len(lignes)} dues, dont {non_notees} non notées, "

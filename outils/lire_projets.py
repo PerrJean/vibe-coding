@@ -247,7 +247,7 @@ def section_migrations(ctx, projet):
         if raison:
             non_lues.append(f"- `{entree}` : {raison}")
         else:
-            journaux.append(texte)
+            journaux.append((entree, texte))
     if not journaux:
         return ["## Migrations : aucun journal lisible au commit lu", *non_lues]
     return [*migrations.lignes_migrations(*textes, journaux), *non_lues]
