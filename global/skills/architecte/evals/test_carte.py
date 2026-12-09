@@ -189,8 +189,9 @@ class Mesures(Base):
         brut, g = self.bloc(carte, "brut"), self.bloc(carte, "g")
         self.assertEqual(brut["octets"], len(a) + len(b))
         self.assertEqual(g["lignes"], 1000)
-        self.assertLess(g["octets"], (len(a) + len(b)) // 4)
-        self.assertAlmostEqual(g["octets"], len(gzip.compress(a + b)), delta=40)
+        # Compression fichier par fichier (critère 12 de registre/0049), plus de concaténation.
+        attendu = sum(len(gzip.compress(c, compresslevel=9, mtime=0)) for c in (a, b))
+        self.assertEqual(g["octets"], attendu)
         self.assertEqual(g["budgets"]["octets"]["mesure"], g["octets"])
 
 
