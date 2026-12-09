@@ -82,6 +82,9 @@ sous-agent de spec : la consigne nomme déjà chaque phrase et chaque fichier.
 ## Reste
 
 - K-11, côté `construire-ecran` (registre/0030, « Reste ») : non traité ici.
+- Skill architecte 1.0 (hors périmètre) : sa description et sa table « Quand » gardent « une
+  mesure à 80 % de son budget » ; à aligner sur la moitié de la marge, ou à garder pour les
+  autres moments que le chantier (passation de vague, ouverture).
 
 ## Tranché
 

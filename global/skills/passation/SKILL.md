@@ -48,12 +48,12 @@ En fin de vague, avant d'écrire sa section, dans cet ordre :
 3. Pousser la branche principale si la section « Envoi » du projet le permet ; sinon, demander la validation. L'envoi se lance en arrière-plan, sa sortie dans un fichier ; un délai d'outil dépassé n'est pas un refus : relire `origin/<principale>` et chercher l'envoi encore vivant avant toute relance. Puis relever le numéro de chaque CI lancée sur ce commit (avec gh : `gh run list --commit <hash>`), celle qui compte d'abord. Ne pas attendre leur résultat. Push refusé ou en attente : « Main rendue : non », avec la raison. Projet sans CI : « CI : aucune ».
 4. Le projet a un `JOURNAL_METHODE.md` : y ajouter un paragraphe sur la vague, tiré des messages « prêt » et des retours de l'humain. Absent : ne pas le créer.
 
-La section de la session maître ajoute deux lignes après « Fait » :
+La section de la session maître ajoute deux lignes après « Fait », trois avec un `blocs.json` :
 
     - Main rendue : <principale> à <hash court> (git log -1 --format=%h origin/<principale>), CI <numéro> en cours (<commande>). La session suivante lit ce résultat et répare un rouge avant toute fusion.
     - Mesures : pour chaque mesure promise par une fiche `ouvert` ou `en cours` (section « À tester », ligne « Mesure »), `<id> <mesure> : <valeur> (<commande>)`, ou `<id> <mesure> : non relevée, <raison>`. Aucune fiche ouverte ne promet de mesure : « Mesures : aucune promise ».
 
-Le projet a un `blocs.json` (à l'essai) : une troisième ligne, après « Mesures », tirée de la carte de la skill architecte relancée pendant cette passation ; sans `blocs.json`, ligne omise :
+Le projet a un `blocs.json` (à l'essai) : la troisième ligne, après « Mesures », tirée de la carte de la skill architecte relancée pendant cette passation ; sans `blocs.json`, ligne omise :
 
     - Architecte : <les cinq mesures les plus proches de leur budget, bloc ou fichier et pourcentage>, <n> doublons, <n> dépendances hors du sens déclaré (<commande de la carte>).
 
