@@ -122,3 +122,15 @@ Recommandation : B.
   deux ou trois skills et outils de la communauté, avant toute ligne de code ; l'audit libre du
   projet A sert d'étalon ; tout est à l'essai ; la notation et le butoir d'une refacto restent à
   la skill backlog du projet.
+- 2026-12-09, l'auteur du dépôt, au questionnaire de cette fiche (« question par question ») :
+  - partage : « Garder, déléguer si présent » : la carte reste en Python stdlib, corrigée ; elle
+    adopte la mesure de size-limit (compression fichier par fichier) et le format d'audit publié ;
+    un contrôle que le projet a déjà (poids, dependency-cruiser, jscpd, taille des fonctions) fait
+    foi ;
+  - poids d'un écran : « Entrée et socle suivis » ;
+  - grille d'audit : « Grille dérivée » ;
+  - fréquence de modification : « Calculée par la carte » (`--depuis`) ;
+  - taille des fonctions : « Le contrôle du projet » ;
+  - découpe de `carte.py` : « Je ne connais pas ces fichiers ». Rien de visible pour l'auteur :
+    tranché par la recommandation chiffrée (skill architecte, « Décider »), option B, quatre
+    modules.
