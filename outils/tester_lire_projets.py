@@ -6,6 +6,7 @@ B : chemins interdits par son CLAUDE.md, par son .claude/settings.json, hors du 
 Vérifie aussi qu'aucun fichier des deux dépôts, .git compris, ne change, et que la liste locale
 ne change que sur --marquer.
 M, N : mesures pour le modèle comptées dans le bloc de vague. J : --jusqua REV.
+K : interdits de la tête et du commit lu sous --jusqua ; dernier commit lu hors branche.
 """
 import hashlib
 import json
@@ -173,7 +174,7 @@ def essais_mesures(racine):
         " | rien\n",
         "- Mesures pour le modèle :\n  - 4.8, idées croisées | 1 idée intégrée sur 6 (registre)"
         " | moins d'idées faites sans marque | atteint\n    - détail de la mesure, pas une mesure\n"
-        "  - aucun\n")
+        "  - Aucun.\n")
     v1 = ecrire(d, {"JOURNAL_METHODE.md": journal}, "vague 1")
     git(d, "branch", "mesure", v1)
     ecrire(d, {"JOURNAL_METHODE.md": journal + bloc(
@@ -244,17 +245,30 @@ def essais_interdits_tete(racine):
     d.mkdir()
     git(d, "init", "-q", "-b", "main")
     debut = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\n"}, "début")
-    c1 = ecrire(d, {"notes.md": "secret C1\n"}, "C1")
+    c0 = ecrire(d, {"CLAUDE.md": "# Règles\n\n- Ne lis jamais `vieux.md`.\n",
+                    "vieux.md": "secret C0\n"}, "C0")
+    c1 = ecrire(d, {"notes.md": "secret C1\n", "vieux.md": "secret C1 bis\n"}, "C1")
     ecrire(d, {"CLAUDE.md": "# Règles\n\n- Ne lis jamais `notes.md`.\n"}, "C2")
+    hors = git(d, "commit-tree", f"{debut}^{{tree}}", "-p", debut, "-m", "réécrit")
     liste = racine / "interdits.json"
     liste.write_text(json.dumps({"projets": {
         "K": {"dossier": str(d), "branche": "main", "dernier_commit": debut,
-              "fichiers": {"journal": ["JOURNAL_METHODE.md", "notes.md"]}},
+              "fichiers": {"journal": ["JOURNAL_METHODE.md", "notes.md", "vieux.md"]}},
     }}, indent=2), encoding="utf-8")
     print("--jusqua et interdits de la tête")
     code, sortie = lancer(liste, "--projet", "K", "--jusqua", c1)
     verifier(code == 2, f"interdit ajouté après le commit lu : sortie 2 (reçu {code})")
     verifier("secret C1" not in sortie, "interdit de la tête appliqué à la lecture --jusqua")
+    verifier("secret C1 bis" not in sortie and c0 != c1,
+             "interdit du commit lu, retiré à la tête, appliqué aussi")
+    donnees = json.loads(liste.read_text(encoding="utf-8"))
+    donnees["projets"]["K"]["dernier_commit"] = hors
+    donnees["projets"]["K"]["fichiers"] = {"journal": ["JOURNAL_METHODE.md"]}
+    liste.write_text(json.dumps(donnees, indent=2), encoding="utf-8")
+    code, sortie = lancer(liste, "--projet", "K", "--jusqua", c1, "--marquer")
+    lu = json.loads(liste.read_text(encoding="utf-8"))["projets"]["K"]["dernier_commit"]
+    verifier(code == 0 and "base commune" in sortie and lu == c1,
+             f"dernier commit lu hors branche : base commune, --jusqua marqué (reçu {code})")
 
 
 def main():

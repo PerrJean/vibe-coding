@@ -268,8 +268,8 @@ def compter_blocs(lignes):
         if re.match(r"^-\s*mesures pour le mod[eè]le\s*:", bas):
             liste = "mesures"
             continue
-        if liste and re.match(r"^ {1,3}-\s", texte):
-            if bas.lstrip("- ").strip() == "aucun":
+        if liste and re.match(r"^(\t| {1,3})-\s", texte):
+            if bas.lstrip("- ").strip(" .") == "aucun":
                 continue
             if liste == "mesures":
                 mesures += 1
@@ -329,7 +329,7 @@ def lire_entree(ctx, sorte, entree):
     return sortie, refus
 
 
-def resoudre_depuis(dossier, jusqu, projet, args):
+def resoudre_depuis(dossier, jusqu, tete, projet, args):
     if args.depuis:
         rev = args.depuis
     elif args.depuis_date:
@@ -344,10 +344,8 @@ def resoudre_depuis(dossier, jusqu, projet, args):
         rev = git(dossier, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}").strip()
     except Erreur:
         raise Erreur(f"commit de départ introuvable : {rev}")
-    try:
-        git(dossier, "merge-base", "--is-ancestor", rev, jusqu)
-    except Erreur:
-        if args.jusqua:
+    if not est_ancetre(dossier, rev, jusqu):
+        if args.jusqua and est_ancetre(dossier, rev, tete):
             raise Erreur(f"--jusqua {args.jusqua} ne suit pas le commit de départ {rev[:7]} : "
                          "rien à lire, rien n'est marqué")
         base = git(dossier, "merge-base", rev, jusqu).strip()
@@ -355,6 +353,14 @@ def resoudre_depuis(dossier, jusqu, projet, args):
               f"lecture depuis leur base commune {base[:7]}")
         rev = base
     return rev
+
+
+def est_ancetre(dossier, rev, de):
+    try:
+        git(dossier, "merge-base", "--is-ancestor", rev, de)
+        return True
+    except Erreur:
+        return False
 
 
 def resoudre_jusqua(dossier, branche, jusqua):
@@ -367,9 +373,7 @@ def resoudre_jusqua(dossier, branche, jusqua):
         rev = git(dossier, "rev-parse", "--verify", "--quiet", f"{jusqua}^{{commit}}").strip()
     except Erreur:
         raise Erreur(f"commit d'arrivée introuvable : {jusqua}")
-    try:
-        git(dossier, "merge-base", "--is-ancestor", rev, tete)
-    except Erreur:
+    if not est_ancetre(dossier, rev, tete):
         raise Erreur(f"{jusqua} n'est pas un ancêtre de la branche lue {branche}")
     return tete, rev
 
@@ -379,7 +383,7 @@ def lire_projet(lettre, projet, args):
     dossier = dossier_du_projet(projet)
     branche = projet.get("branche", "main")
     tete, jusqu = resoudre_jusqua(dossier, branche, args.jusqua)
-    depuis = resoudre_depuis(dossier, jusqu, projet, args)
+    depuis = resoudre_depuis(dossier, jusqu, tete, projet, args)
     prefixes, motifs = interdits(dossier, tete)
     if jusqu != tete:
         avant = interdits(dossier, jusqu)
