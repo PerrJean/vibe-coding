@@ -211,14 +211,21 @@ def lire_entree(ctx, sorte, entree):
 
 
 def journal_au_commit(ctx, entree):
-    """Le texte d'une entrée journal au commit lu ; None si refusée, absente ou dossier."""
+    """(texte, None) d'une entrée journal au commit lu, ou (None, raison) si elle n'est pas lue :
+    refusée (le refus est déjà compté par lire_entree), absente ou dossier."""
     d, jusqu = ctx["dossier"], ctx["jusqu"]
     try:
         controler(d, entree, ctx["regles"])
+    except Refus:
+        return None, "journal refusé"
+    try:
         sorte = git(d, "cat-file", "-t", f"{jusqu}:{entree}").strip()
-    except (Refus, Erreur):
-        return None
-    return montrer(d, jusqu, entree) if sorte == "blob" else None
+    except Erreur:
+        return None, "absente au commit lu"
+    if sorte != "blob":
+        return None, "dossier, non lu"
+    texte = montrer(d, jusqu, entree)
+    return (texte, None) if texte is not None else (None, "absente au commit lu")
 
 
 def section_migrations(ctx, projet):
@@ -234,10 +241,16 @@ def section_migrations(ctx, projet):
             return [f"## Migrations : illisibles ({nom} absent)"]
         except (OSError, UnicodeDecodeError) as e:
             return [f"## Migrations : illisibles ({nom} : {type(e).__name__})"]
-    journaux = [t for t in (journal_au_commit(ctx, e) for e in entrees) if t is not None]
+    journaux, non_lues = [], []
+    for entree in entrees:
+        texte, raison = journal_au_commit(ctx, entree)
+        if raison:
+            non_lues.append(f"- `{entree}` : {raison}")
+        else:
+            journaux.append(texte)
     if not journaux:
-        return ["## Migrations : aucun journal lisible au commit lu"]
-    return migrations.lignes_migrations(*textes, journaux)
+        return ["## Migrations : aucun journal lisible au commit lu", *non_lues]
+    return [*migrations.lignes_migrations(*textes, journaux), *non_lues]
 
 
 def resoudre_depuis(dossier, jusqu, tete, projet, args):

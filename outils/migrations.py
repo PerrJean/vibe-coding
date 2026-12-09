@@ -17,7 +17,8 @@ RETIREE = re.compile(r"^`?\(retir[eé]e\)", re.IGNORECASE)
 ID_EN_TETE = re.compile(r"^`?(M\d+-\d+)`?(?![\w-])")
 SEPARATEURS = " \t`*:—–-,;"
 PUCE = re.compile(r"^(\s*)[-*]\s+(.*)$")
-PUCE_MESURES = re.compile(r"^(\s*)[-*]\s+Mesures pour le mod[eè]le\s*:")
+PUCE_MESURES = re.compile(r"^\s*[-*]\s+[`*]*\s*mesures pour le mod[eè]le\s*[`*]*\s*:",
+                          re.IGNORECASE)
 COMPRISES = re.compile(r"^\s*(?:[-*]\s+)?Migrations comprises à la copie\s*:(.*)$")
 ACCENTS = {"appliquee": "appliquée", "ecartee": "écartée", "adaptee": "adaptée"}
 GUIDE = "guide/migration.md du dépôt du modèle"
@@ -203,10 +204,13 @@ def lignes_migrations(guide, changelog, journaux):
     for texte in journaux:
         notes.update(notees(texte))
         revenues |= mesures_revenues(texte)
-    lignes, non_notees, non_revenues = [], 0, 0
+    lignes, vues, non_notees, non_revenues = [], set(), 0, 0
     for action in dues(actions(guide), v_projet):
+        if action["id"] in vues:
+            continue
+        vues.add(action["id"])
         statut = notes.get(action["id"], "non notée")
-        if action["mesure"].strip().lower() == "aucune" or statut == "écartée":
+        if action["mesure"].strip(" \t.`*").lower() == "aucune" or statut == "écartée":
             mesure = "sans objet"
         else:
             mesure = "revenue" if action["id"] in revenues else "non revenue"
