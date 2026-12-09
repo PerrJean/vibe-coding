@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 250 | | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-09` | 250 | 303 | `claude-opus-5-5` |
 
 Ouvert le 2026-12-09, réservé par registre/0050 (« Chantiers »), qui remplace registre/0047 pour
 ses points 1, 4 et 5. Échec : E-89. Session à part d'une session maître, branche
@@ -147,6 +147,57 @@ entre tests et commit de refacto ; imports des tests ; trace sans backlog ; poid
 - A7 : un chantier de texte seul ne part pas à l'écriture sans spec relue, notée dans la fiche.
 - A8 : `python outils/controler_versions_skills.py` accepte 1.10 → 1.11 ; `python
   .githooks/garde_publication.py --disque` sort en 0.
+
+Écriture : `global/skills/chantier/SKILL.md` (1.10 → 1.11), `CHANGELOG.md` (« À paraître »),
+`guide/migration.md` (paragraphe `global/` de « De 4.7 à la version suivante »). Étapes 5 et 6
+sautées (texte seul).
+
+CI de la branche, verifier-depot 48281601745, sur `9f0ad2e` : verte (`gh run watch 48281601745
+--exit-status`, code 0).
+
+Revue (sous-agent neuf, diff contre la spec, sans cassure) : un tour, PASSE ; A1 à A8 tenus.
+Sept remarques reprises : validation de la spec quand le questionnaire de l'étape 3 est déjà
+posé ; une ligne « remplacer » d'un « Reste » nomme le chemin de la copie, et se marque « faite
+(<id>) » à l'intégration ; l'étape 9 committe aussi les fichiers du remplacement petit ; le commit
+de refacto est fait par un sous-agent de rôle code ; la spec nomme la mise en commun due ; la
+raison d'un « écarter » par le champ libre de la question ; deux mentions au CHANGELOG.
+
+Après : `python outils/controler_versions_skills.py --base main` : « `chantier` : 1.10 → 1.11,
+mineure ; accepté » ; `python .githooks/garde_publication.py --disque` sort en 0.
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0048`, relevé avant le
+commit de clôture (l'intégration de main, l'envoi et « prêt » n'y sont pas) :
+
+```
+total : 303 (302549 tokens : entrée, création de cache, sortie)
+cache : 4832 (4831891 tokens lus en cache, hors total)
+contexte le plus long : 167 (166588 tokens), session
+rôles :
+  session : 157 (156851)
+  spec : 54 (53941)
+  revue : 92 (91757)
+reprise : 0 %, aucune revue NE PASSE PAS
+```
+
+Au-dessus de l'estimation (×1,21). Cause de l'écart : aucune des quatre valeurs de la convention
+ne convient : l'estimation brute sous-comptait la revue (92 pour 50) et la relecture de la spec
+(54 pour 40, comptée avec l'écriture). La relecture de la spec avant l'écriture a trouvé cinq
+bloquants que la revue n'a pas eu à trouver : un tour de revue, contre trois pour 0042 et deux
+pour 0044.
+
+Écart médian recalculé, `python -I modele/outils/cout_chantier.py --ecart registre`, 0048
+comprise (retenus : 0037 ×0,22, 0038 ×0,54, 0039 ×0,74, 0046 ×2,08, 0048 ×1,21) : ×0,74,
+inchangé.
+
+## Reste
+
+- Calibrer les seuils 3 fichiers et 30 lignes : au premier chantier du projet A qui touche un
+  fichier de ses treize idées de refacto, relever les remplacements faits et refusés (registre/0050,
+  dernière ligne du tri).
+- Au projet A : le type de ligne « refacto » et le butoir de sa skill backlog, son `REVIEW.md`,
+  l'écart « deuxième cas » contre « troisième cas » d'une de ses fiches.
+- Points 2 et 3 de registre/0047 : au chantier 0049.
+- Le CHANGELOG et le guide de migration sont partagés avec 0049 : à résoudre à la fusion.
 
 ## Tranché
 
