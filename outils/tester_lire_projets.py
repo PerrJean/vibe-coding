@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test de outils/lire_projets.py sur deux dépôts jetables, en quelques secondes.
+"""Test de outils/lire_projets.py sur des dépôts jetables, en quelques secondes.
 
 A : journal, registre, passation et idées changés après le dernier commit lu.
 B : chemins interdits par son CLAUDE.md, par son .claude/settings.json, hors du dossier.
@@ -174,7 +174,7 @@ def essais_mesures(racine):
         " | rien\n",
         "- Mesures pour le modèle :\n  - 4.8, idées croisées | 1 idée intégrée sur 6 (registre)"
         " | moins d'idées faites sans marque | atteint\n    - détail de la mesure, pas une mesure\n"
-        "  - Aucun.\n")
+        "  - Aucun.\n\t- 4.8, seconde mesure | m | e | non\n\t\t- détail\n\t- 4.8, troisième | m | e | non\n  - Aucune.\n")
     v1 = ecrire(d, {"JOURNAL_METHODE.md": journal}, "vague 1")
     git(d, "branch", "mesure", v1)
     ecrire(d, {"JOURNAL_METHODE.md": journal + bloc(
@@ -190,7 +190,7 @@ def essais_mesures(racine):
     print("Mesures pour le modèle")
     code, sortie = lancer(liste, "--projet", "M")
     verifier(code == 0, f"M : sortie 0 (reçu {code})")
-    verifier("Blocs de vague ajoutés : 1 ; constats : mineur 1 ; mesures pour le modèle : 1"
+    verifier("Blocs de vague ajoutés : 1 ; constats : mineur 1 ; mesures pour le modèle : 3"
              in sortie, "M : une mesure comptée, pas comme constat")
     code, sortie = lancer(liste, "--projet", "N")
     verifier(code == 0, f"N : sortie 0 (reçu {code})")
@@ -245,7 +245,7 @@ def essais_interdits_tete(racine):
     d.mkdir()
     git(d, "init", "-q", "-b", "main")
     debut = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\n"}, "début")
-    c0 = ecrire(d, {"CLAUDE.md": "# Règles\n\n- Ne lis jamais `vieux.md`.\n",
+    ecrire(d, {"CLAUDE.md": "# Règles\n\n- Ne lis jamais `vieux.md`.\n",
                     "vieux.md": "secret C0\n"}, "C0")
     c1 = ecrire(d, {"notes.md": "secret C1\n", "vieux.md": "secret C1 bis\n"}, "C1")
     ecrire(d, {"CLAUDE.md": "# Règles\n\n- Ne lis jamais `notes.md`.\n"}, "C2")
@@ -259,7 +259,7 @@ def essais_interdits_tete(racine):
     code, sortie = lancer(liste, "--projet", "K", "--jusqua", c1)
     verifier(code == 2, f"interdit ajouté après le commit lu : sortie 2 (reçu {code})")
     verifier("secret C1" not in sortie, "interdit de la tête appliqué à la lecture --jusqua")
-    verifier("secret C1 bis" not in sortie and c0 != c1,
+    verifier("secret C1 bis" not in sortie,
              "interdit du commit lu, retiré à la tête, appliqué aussi")
     donnees = json.loads(liste.read_text(encoding="utf-8"))
     donnees["projets"]["K"]["dernier_commit"] = hors

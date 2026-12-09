@@ -269,14 +269,14 @@ def compter_blocs(lignes):
             liste = "mesures"
             continue
         if liste and re.match(r"^(\t| {1,3})-\s", texte):
-            if bas.lstrip("- ").strip(" .") == "aucun":
+            if bas.lstrip("- ").strip(" .") in ("aucun", "aucune"):
                 continue
             if liste == "mesures":
                 mesures += 1
                 continue
             niveau = bas.lstrip("- ").split("|")[0].strip() or "?"
             niveaux[niveau] = niveaux.get(niveau, 0) + 1
-        elif not texte.startswith(" "):
+        elif not texte[:1].isspace():
             liste = None
     return blocs, niveaux, mesures
 
