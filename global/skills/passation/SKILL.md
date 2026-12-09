@@ -53,9 +53,9 @@ La section de la session maître ajoute deux lignes après « Fait », trois ave
     - Main rendue : <principale> à <hash court> (git log -1 --format=%h origin/<principale>), CI <numéro> en cours (<commande>). La session suivante lit ce résultat et répare un rouge avant toute fusion.
     - Mesures : pour chaque mesure promise par une fiche `ouvert` ou `en cours` (section « À tester », ligne « Mesure »), `<id> <mesure> : <valeur> (<commande>)`, ou `<id> <mesure> : non relevée, <raison>`. Aucune fiche ouverte ne promet de mesure : « Mesures : aucune promise ».
 
-Le projet a un `blocs.json` (à l'essai) : la troisième ligne, après « Mesures », tirée de la carte de la skill architecte relancée pendant cette passation ; sans `blocs.json`, ligne omise :
+Le projet a un `blocs.json` (à l'essai) : la troisième ligne, après « Mesures », tirée de la carte de la skill architecte (commande de sa section « Mesurer ») relancée pendant cette passation ; sans `blocs.json`, ligne omise :
 
-    - Architecte : <les cinq mesures les plus proches de leur budget, bloc ou fichier et pourcentage>, <n> doublons, <n> dépendances hors du sens déclaré (<commande de la carte>).
+    - Architecte : <les cinq mesures les plus proches de leur budget, bloc ou fichier et pourcentage>, <n> paires de doublons (cinq au plus), <n> dépendances hors du sens déclaré (<commande de la carte>).
 
 Sa prochaine commande est la lecture de la CI qui compte (avec gh : `gh run view <numéro> --exit-status`) ; sans CI, elle vient du « Reste ». Pas de session maître : ni « Main rendue », ni « Mesures », ni « Architecte ».
 Le projet a un `SUJETS.md` : une seule ligne `Prochain sujet dû : <sujet>, butoir <événement>` en tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding » s'il y en a une, remplacée à chaque passation, calculée sur SUJETS.md relu à ce moment. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur figure dans « Événements atteints » ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte. Aucun : `Prochain sujet dû : aucun, prochain déclencheur <événement>`.

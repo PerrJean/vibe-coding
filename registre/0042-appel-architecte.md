@@ -84,7 +84,16 @@ sous-agent de spec : la consigne nomme déjà chaque phrase et chaque fichier.
 - K-11, côté `construire-ecran` (registre/0030, « Reste ») : non traité ici.
 - Skill architecte 1.0 (hors périmètre) : sa description et sa table « Quand » gardent « une
   mesure à 80 % de son budget » ; à aligner sur la moitié de la marge, ou à garder pour les
-  autres moments que le chantier (passation de vague, ouverture).
+  autres moments que le chantier (passation de vague, ouverture). Sa table « Quand » dit aussi
+  de l'appeler au début de chaque chantier qui écrit du code ; la skill chantier 1.8 ne l'appelle
+  plus que dans quatre cas.
+- Skill architecte, section « Décider » : seules les décisions qui se voient vont à
+  l'utilisateur ; la skill chantier 1.8, sur la consigne de 0041, met au questionnaire toute
+  prévision au seuil. Écart assumé à l'essai, à relire au premier cas réel.
+- Carte de la skill architecte : ni les octets ni les lignes de chaque fichier ne sont rendus
+  (seulement le plus gros fichier d'un bloc et les cinq mesures les plus proches) ; l'estimation
+  « à partir d'un fichier comparable » se fait par une commande à part. Les doublons sont limités
+  aux cinq paires les plus partagées.
 
 ## Tranché
 
