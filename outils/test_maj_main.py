@@ -6,6 +6,7 @@ CHANGELOG de fixture ; projets jetables ; HOME et USERPROFILE sur un dossier jet
 dépôt ni ~/.claude. Un « espion » remplace au besoin signal_demarrage.py : il note ses arguments
 et le drapeau -B dans un fichier, puis imprime une ligne.
 """
+import ast
 import json
 import os
 import subprocess
@@ -230,6 +231,54 @@ class Gardes(Hook):
         self.assertEqual(code, 0)
         self.assertIn(DELAI, contexte)
         self.assertLess(self.duree, 20, "le hook attend au-delà de son échéance")
+
+    def test_b10_enfant_tue_au_delai(self):
+        debut = self.racine / "debut-espion"
+        code = ("import time\n"
+                f"open({str(debut)!r}, 'w').write(repr(time.time()))\n"
+                "time.sleep(15)\n"
+                f"open({str(self.marque)!r}, 'w').write('trop tard')\n")
+        (self.modele / SIGNAL).write_bytes(code.encode("utf-8"))
+        projet = self.projet_b1()
+        lancement = time.time()
+        retour, contexte, _ = self.lancer(projet, MAJ_MAIN_DELAI_TOTAL="13")
+        self.assertEqual(retour, 0)
+        self.assertIn(DELAI, contexte)
+        self.assertTrue(debut.exists(), "espion non lancé")
+        echeance = max(lancement + 17, float(debut.read_text()) + 16)
+        while time.time() < echeance and not self.marque.exists():
+            time.sleep(0.2)
+        self.assertFalse(self.marque.exists(), "l'enfant survit au délai du hook")
+
+
+class Isolement(Hook):
+    def test_examen_ou_fetch_en_erreur_n_empeche_pas_le_signal(self):
+        original = (self.modele / HOOK).read_text(encoding="utf-8")
+        for i, signature in enumerate(("examiner(depot, fetch_ok)", "fetch(depot)")):
+            with self.subTest(signature=signature):
+                tete = f"def {signature}:\n"
+                self.assertIn(tete, original)
+                casse = original.replace(tete, f"{tete}    raise RuntimeError('cassé {i}')\n")
+                (self.modele / HOOK).write_bytes(casse.encode("utf-8"))
+                projet = self.projet_b1(f"p{i}")
+                origine = self.racine / f"origine{i}.git"
+                tm.git(self.racine, "init", "-q", "--bare", "-b", "main", str(origine))
+                tm.git(projet, "remote", "add", "origin", str(origine))
+                tm.git(projet, "push", "-q", "-u", "origin", "main")
+                code, contexte, ecran = self.lancer(projet)
+                self.assertEqual(code, 0)
+                self.assertEqual(self.signaux(contexte), [B1])
+                self.assertEqual(self.signaux(ecran), [B1])
+                journal = self.maison / ".cache" / "maj-main" / "erreurs.log"
+                self.assertIn(f"cassé {i}", journal.read_text(encoding="utf-8"))
+
+
+class Docstrings(unittest.TestCase):
+    def test_hook_sans_registre(self):
+        arbre = ast.parse((tm.RACINE / HOOK).read_text(encoding="utf-8"))
+        docs = [ast.get_docstring(n) or "" for n in ast.walk(arbre)
+                if isinstance(n, (ast.Module, ast.FunctionDef))]
+        self.assertEqual([d for d in docs if "registre/" in d], [])
 
 
 if __name__ == "__main__":

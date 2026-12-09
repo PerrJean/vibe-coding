@@ -131,9 +131,9 @@ def empreinte(dossier):
     return resultat
 
 
-def lancer_signal(modele, *args):
+def lancer_signal(modele, *args, **env_en_plus):
     """signal_demarrage.py du dépôt jetable ; rend (code, lignes non vides)."""
-    env = dict(ENV_GIT, PYTHONIOENCODING="utf-8")
+    env = dict(ENV_GIT, PYTHONIOENCODING="utf-8", **env_en_plus)
     r = subprocess.run([sys.executable, "-B", str(Path(modele) / "outils" / "signal_demarrage.py"),
                         *args], capture_output=True, env=env, timeout=60)
     return r.returncode, [l for l in r.stdout.decode("utf-8").splitlines() if l.strip()]
@@ -402,6 +402,91 @@ class SignalNonLus(Jetable):
                 self.assertEqual(code, 0)
                 self.assertEqual(len(lignes), 1, lignes)
                 self.assertTrue(lignes[0].startswith("vibe-coding : projet A illisible ("), lignes)
+
+
+# --- Revue 1 : cassures restées vertes et tolérances ------------------------------------------
+
+
+class Revue1Fonctions(unittest.TestCase):
+    def test_en_retard_410_apres_49_sans_action_due(self):
+        changelog = "# Historique\n\n## À paraître\n\n## 4.10\n\n## 4.9\n"
+        self.assertEqual(migrations.ligne_migration("## De 4.9 à 4.10\n", changelog,
+                                                    journal("4.9", ())),
+                         ligne("projet en 4.9, modèle en 4.10"))
+
+    def test_tete_de_puce_tolerante(self):
+        for tete in ("- `Migrations appliquées :`", "- **Migrations appliquées** :",
+                     "- **Migrations appliquées :**", "- Migrations appliquees :",
+                     "* MIGRATIONS APPLIQUÉES :", "- `migrations appliquees` :"):
+            with self.subTest(tete=tete):
+                texte = f"Modèle vibe-coding 4.6\n\n{tete}\n  - M48-1 | appliquée | x\n"
+                self.assertEqual(migrations.notees(texte), {"M48-1": "appliquée"})
+
+    def test_retiree_entre_backticks_ou_sans_accent(self):
+        faire = ("`(retirée)` Ancienne.", "(retiree) Ancienne.", "`(Retiree)` Ancienne.",
+                 "Faire d.")
+        guide = "| Action | À faire | Mesure |\n| --- | --- | --- |\n" + "".join(
+            f"| M60-{i} | {f} | aucune |\n" for i, f in enumerate(faire, 1))
+        self.assertEqual([a["id"] for a in migrations.actions(guide)], ["M60-4"])
+
+    def test_identifiant_en_tete_du_premier_champ(self):
+        cas = {"M48-1 — appliquée": ("M48-1", "appliquée"),
+               "M48-1 : appliquee": ("M48-1", "appliquée"),
+               "`M48-1` — Ecartee, plus tard": ("M48-1", "écartée"),
+               "M48-1 : Reportée à la vague 3": ("M48-1", "reportée à la vague 3"),
+               "M48-1 — adaptée | ligne reprise": ("M48-1", "adaptée"),
+               "M48-1 | appliquée | x": ("M48-1", "appliquée"),
+               "M48-12x appliquée": None, "aucun": None}
+        for texte, attendu in cas.items():
+            with self.subTest(texte=texte):
+                self.assertEqual(migrations.note_de(texte), attendu)
+        texte = "- Migrations appliquées :\n  - M48-1 — appliquée\n  - `M51-1` : ecartee\n"
+        self.assertEqual(migrations.notees(texte), {"M48-1": "appliquée", "M51-1": "écartée"})
+
+
+class Revue1Script(Jetable):
+    IMPOSSIBLE = "vibe-coding : signal de migration impossible ("
+
+    def test_liste_mal_formee(self):
+        for nom, contenu in (("vide", {"projets": []}), ("chaine", {"projets": {"A": "x"}}),
+                             ("tableau", [])):
+            with self.subTest(nom=nom):
+                liste = self.racine / f"{nom}.json"
+                liste.write_bytes(json.dumps(contenu).encode("utf-8"))
+                code, lignes = lancer_signal(self.modele, "--non-lus", "--liste", str(liste))
+                self.assertEqual(code, 0)
+                self.assertEqual(len(lignes), 1, lignes)
+                self.assertTrue(lignes[0].startswith(
+                    "vibe-coding : liste des projets illisible ("), lignes)
+
+    def test_projet_pas_un_depot_ou_objet_illisible(self):
+        plat = self.racine / "plat"
+        ecrire(plat, {"JOURNAL_METHODE.md": journal("4.6")})
+        projet, _ = batir_projet(self.racine, "p", journal("4.6"))
+        blob = git(projet, "rev-parse", "main:JOURNAL_METHODE.md")
+        objet = projet / ".git" / "objects" / blob[:2] / blob[2:]
+        os.chmod(objet, 0o666)
+        objet.unlink()
+        for dossier in (plat, self.racine / "absent", projet):
+            with self.subTest(dossier=dossier.name):
+                code, lignes = lancer_signal(self.modele, "--projet", str(dossier),
+                                             GIT_CEILING_DIRECTORIES=str(self.racine))
+                self.assertEqual(code, 0)
+                self.assertEqual(len(lignes), 1, lignes)
+                self.assertTrue(lignes[0].startswith(self.IMPOSSIBLE), lignes)
+
+    def test_projet_sans_commit_rien(self):
+        projet = self.racine / "neuf"
+        ecrire(projet, {"JOURNAL_METHODE.md": journal("4.6")})
+        git(projet, "init", "-q", "-b", "main")
+        self.assertEqual(lancer_signal(self.modele, "--projet", str(projet)), (0, []))
+
+    def test_bom_ecrit_par_echappement(self):
+        source = (ICI / "signal_demarrage.py").read_bytes()
+        self.assertFalse("﻿".encode("utf-8") in source, "BOM littéral dans le source")
+        projet, _ = batir_projet(self.racine, "p", "﻿" + journal("4.6"))
+        self.assertEqual(lancer_signal(self.modele, "--projet", str(projet)),
+                         (0, [SignalProjet.B1]))
 
 
 if __name__ == "__main__":
