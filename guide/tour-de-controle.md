@@ -9,7 +9,7 @@ Une amélioration de méthode se rentabilise souvent au deuxième ou au troisiè
 | Ce dépôt possède | Un projet possède |
 | --- | --- |
 | **La méthode** : les règles des `CLAUDE.md`, les skills, les gabarits du modèle. | **Son produit** : son code, sa spec, son contrat, ses données, son registre de décisions. |
-| **L'outillage** : le vérifieur, les crochets, les scripts du modèle, l'installateur. | **Ses constats** : son journal de méthode, `JOURNAL_METHODE.md`, et le bloc de vague qui finit chaque section. |
+| **L'outillage** : le vérifieur, les crochets, la CI et les scripts du modèle, l'installateur. | **Ses constats** : son journal de méthode, `JOURNAL_METHODE.md`, et le bloc de vague qui finit chaque section. |
 | **Les versions** : le [CHANGELOG](../CHANGELOG.md) et la [migration](migration.md). | |
 | **La lecture des projets** : une liste locale au poste, jamais publiée, qui associe à chaque lettre (projet A, B…) son dossier, les fichiers lisibles et le dernier commit lu. | |
 

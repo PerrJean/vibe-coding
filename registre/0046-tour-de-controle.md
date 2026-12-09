@@ -157,4 +157,42 @@ seul dépôt la sert). Déclenchée par « prends en compte projet A » ou « li
     `modele/CLAUDE.md` complétée.
   - Découpe : « Garder entier » : un commit par point demandé.
 
+## Déroulé
+
+- Spec écrite par la session elle-même, pas par un sous-agent : elle avait déjà lu tout
+  l'existant ; validée telle quelle par l'auteur.
+- Tests (sous-agent) : 8 cas rouges pour le comportement absent, aucun test existant modifié.
+  Code (sous-agent) : banc à 0 échec, `lire_projets.py` de 450 à 481 lignes.
+- Essai du critère 6, 2026-12-09, dépôt jetable du scratchpad inscrit comme projet Z dans une
+  liste jetable (`--liste`), le gabarit du modèle comme journal, une vague avec un constat et une
+  mesure : la lecture rend « Blocs de vague ajoutés : 1 ; constats : majeur 1 ; mesures pour le
+  modèle : 1 », code 0 ; un commit arrive pendant le tri ; `--jusqua <commit lu> --marquer`
+  écrit le commit lu (sha complet), pas le nouveau ; la relecture ne rend que le nouveau ;
+  empreinte du projet identique avant et après. Le tri et le questionnaire (étapes 3 et 4) ne
+  s'essaient qu'avec un vrai retour : premier usage au prochain retour du projet A.
+- Revue, tour 1 : NE PASSE PAS, quatre bloquants. (1) L'étape 5 de la skill échouait sans
+  dernier commit lu : elle reprend l'option de départ de l'étape 2. (2) Sous `--jusqua`, les
+  interdits du projet se lisaient au commit lu : un interdit ajouté depuis était contourné ;
+  ils se lisent maintenant à la tête et au commit lu, test ajouté. (3) main non intégrée :
+  intégrée avant le tour 2. (4) Essai du critère 6 non consigné : consigné ci-dessus. Mineurs
+  corrigés : `--jusqua` antérieur au commit de départ refusé (code 1, rien de marqué) au lieu
+  de reculer le marquage ; « un seul --projet » testé ; seules les sous-puces de premier niveau
+  comptent, « aucun » n'en est pas une, « modele » sans accent reconnu ; gabarits dans l'étape 2
+  de chercher-l-existant ; CI dans l'outillage du guide ; migration plus précise ; ligne
+  « Attention » traitée par la skill. Corrections faites par la session (petites, deux
+  fichiers de code), chaque test nouveau vu rouge sur une cassure puis vert.
+
 ## Reste
+
+- L'appel de chercher-l-existant depuis l'étape 4 (spec) de la skill chantier : meilleur lieu,
+  hors périmètre de ce chantier (0042 à 0044 en cours sur cette skill). À proposer à la
+  prochaine fiche qui touche la skill chantier.
+- Mesure de chercher-l-existant 1.1 dans un projet (règle du dépôt : une modification de
+  `global/skills/` n'est terminée qu'après avoir marché dans un projet) : au prochain outil,
+  script ou skill écrit au projet A, relever si la skill s'est chargée et son tableau dans la
+  fiche.
+- Premier vrai « prends en compte projet A » : relever le temps et le coût du tri, et si
+  l'auteur a encore recopié quelque chose à la main (mesure de E-86).
+- `--depuis-date` antérieure au premier commit d'un projet rend « aucun commit avant le … »
+  (déjà là avant ce chantier) : le premier commit d'un projet ne se lit pas ; la skill
+  d'ouverture inscrit le projet avec le dernier commit de l'ouverture, ce qui l'évite.

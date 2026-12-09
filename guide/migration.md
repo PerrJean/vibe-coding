@@ -23,7 +23,7 @@ La skill [verification-prealable](../global/skills/verification-prealable/SKILL.
 | Fichier | Ce qui change | Comment l'adopter |
 | --- | --- | --- |
 | `CLAUDE.md` | La ligne « Avant d'écrire un utilitaire, cherche une bibliothèque. » nomme la skill chercher-l-existant et couvre aussi les scripts et les skills. | Remplacer la ligne par « Avant d'écrire un utilitaire, un script ou une skill : skill chercher-l-existant. » |
-| `JOURNAL_METHODE.md` | Le bloc de vague gagne une sixième puce, `Mesures pour le modèle :`, une sous-puce par mesure qu'une version du modèle attend du projet : version et correctif, mesure et commande, effet attendu, atteint ou non. Une phrase dit que le dépôt du modèle lit le journal, et qu'un retour écrit seulement dans un message ne lui parvient pas. | Garder le récit et les blocs déjà écrits. Ajouter sous le titre la phrase et le point 6 du gabarit, et la sixième puce à la prochaine section de vague. Les mesures déjà envoyées par message s'y recopient une fois. |
+| `JOURNAL_METHODE.md` | Le bloc de vague gagne une sixième puce, `Mesures pour le modèle :`, une sous-puce par mesure qu'une version du modèle attend du projet : version et correctif, mesure et commande, effet attendu, atteint ou non. Une phrase dit que le dépôt du modèle lit le journal, et qu'un retour écrit seulement dans un message ne lui parvient pas. | Garder le récit et les blocs déjà écrits. Dans l'introduction, ajouter la phrase à la fin du premier paragraphe, passer « cinq puces » à « six puces » et ajouter le point 6 du gabarit ; la sixième puce entre à la prochaine section de vague. Les mesures déjà envoyées par message s'y recopient une fois. |
 
 Côté `global/` : la skill chercher-l-existant 1.1 arrive par le `git pull` du dépôt.
 
