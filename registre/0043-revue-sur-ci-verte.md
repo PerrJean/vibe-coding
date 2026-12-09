@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 60 | | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-09` | 60 | 69 | `claude-opus-5-5` |
 
 Ouvert le 2026-12-09, réservé par registre/0041 (tri, point 2). Échec : E-82. Règles : CH-15
 (étape 5) et l'étape 7 de la skill chantier (inventaire de registre/0032).
@@ -62,6 +62,25 @@ texte seul attend aussi la CI verte (rouge : corriger le texte) ; « la CI qui c
 plusieurs tournent ; la liste relue tant que la CI n'apparaît pas ; le rouge de la principale lu
 sur sa dernière CI ; l'envoi en arrière-plan, et la vérification complète si l'utilisateur refuse
 l'envoi.
+
+Mesure : partielle (trois chantiers dans une session).
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0043 --depuis
+2026-12-09T08:38:20Z --jusqua 2026-12-09T08:40:23Z`, relevé avant le commit de clôture :
+
+```
+total : 69 (68923 tokens : entrée, création de cache, sortie)
+cache : 2379 (2379121 tokens lus en cache, hors total)
+contexte le plus long : 223 (223155 tokens), session
+rôles :
+  session : 22 (21597)
+  revue : 47 (47326)
+reprise : 0 %, aucune revue NE PASSE PAS
+```
+
+Au-dessus de l'estimation (×1,15). Cause de l'écart : aucune des quatre valeurs de la convention
+ne convient : l'estimation brute sous-comptait la revue, 47 à elle seule. Écart médian recalculé :
+×0,64, inchangé ; 0043 en est écartée (mesure partielle).
 
 ## Reste
 
