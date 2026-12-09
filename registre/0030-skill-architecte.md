@@ -58,6 +58,11 @@ code là où c'est le plus simple.
 - Mesure attendue : aucun plafond atteint par surprise sur la vague, chaque mesure passée à 100 %
   vue à 80 % ou plus sur une carte d'un chantier antérieur ; nombre de découpages décidés avant
   le code contre faits sous un contrôle rouge.
+- Essai comparé au projet A (registre/0050) : **en partie**. Deux audits d'architecture sur la même grille,
+  avec la skill 1.0 et sans : 362 milliers de tokens contre 166 ; cinq écarts vus par l'audit libre seul ;
+  poids d'un écran à 66 % dans la carte contre 94,3 % au contrôle du projet (E-87, E-88). Corrigé par la
+  skill 1.1 (registre/0049) ; à mesurer de nouveau : un audit 1.1 sur la même grille, son coût face à 166,
+  ses écarts face aux cinq, et le poids servi d'un écran face au contrôle du projet.
 
 ## Lancement (2026-12-08)
 
