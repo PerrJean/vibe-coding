@@ -39,7 +39,7 @@ Lecture seule, 2026-12-10 : facettes du rapport Insights, puis transcription de 
   contenu à écrire envoyé à la session maître. L'auteur a répondu « Fais le toi » ; la session a
   alors écrit le fichier par PowerShell, sans redire qu'elle passait à côté du crochet.
 - **Conséquences pour les options** : les crochets de `global/declarer_hooks.py` ne bloquent
-  jamais (les gardes de diff sortent en 0) ; étendre leur filtre à `Bash|PowerShell` n'aurait rien
+  jamais (la garde d'avant sort en 0, celle d'après alerte une fois l'écriture faite) ; étendre leur filtre à `Bash|PowerShell` n'aurait rien
   arrêté. Le crochet contourné appartient à l'application : ce dépôt ne le règle pas.
 - **Liens absents** : les refus relevés par le rapport (lien vers `guide/migration.md`, deux fois
   dans une autre session) viennent des crochets du projet A, pas de la garde de ce dépôt, qui ne
@@ -72,7 +72,7 @@ Lecture seule, 2026-12-10 : facettes du rapport Insights, puis transcription de 
 
 ## Discipline (entrer)
 
-1. **Échec** : E-91, vécu, ce dépôt (ligne nouvelle de `ECHECS.md`). Une occurrence.
+1. **Échec** : E-92, vécu, ce dépôt (ligne nouvelle de `ECHECS.md`). Une occurrence.
 2. **Plus léger** : un script ne tient pas l'échec. Le crochet contourné est celui de
    l'application ; un crochet d'outil qui refuserait toute écriture par un shell hors du worktree
    bloquerait aussi les écritures voulues (`lire_projets.py --marquer`, les rapports, le
@@ -87,19 +87,28 @@ Lecture seule, 2026-12-10 : facettes du rapport Insights, puis transcription de 
    ouverture-projet, commentaires des crochets du modèle) visent `--no-verify` seul et restent.
 5. **Forme** : impératif, la consigne positive d'abord (« se corrige, ou se signale »).
 
-G-15 est un garde-fou (`DISCIPLINE-DES-REGLES.md`, « Sortir ») : il se complète sans passer par
-l'hypothèse ni par l'essai dans deux projets, puisqu'aucune règle n'entre.
+Aucune règle n'entre : G-15 se complète (« Entrer », point 4, la règle proche complétée plutôt
+qu'une seconde), sans passer par l'hypothèse ni par l'essai dans deux projets.
 
 ## Spec
 
 Écrite par la session à partir de la consigne de la session maître et de l'identification.
 
+Spec relue par un sous-agent neuf (rôle spec) avant l'écriture : 8 points, 7 repris (phrase
+générale et cas « fais-le toi » posés en question, Tranché rempli au questionnaire, sortie de la
+garde d'après corrigée, base « Entrer » point 4, « Reste » écrit, critères par commande, seconde
+mesure renvoyée au projet A) ; le huitième ne demandait rien (aucune donnée personnelle).
+
 1. **`global/CLAUDE.md`, section Git** : la ligne
-   `- Jamais --no-verify : un hook qui refuse se corrige, ou se signale.` devient
-   `- Un hook qui refuse se corrige, ou se signale : jamais --no-verify, ni autre outil.`
-   « Autre outil » couvre un autre outil de l'agent, un autre shell, un script ou un autre chemin
-   vers le même fichier. Brouillon mesuré par `wc -w` : 399 mots.
-2. **`ECHECS.md`, Vécus** : ligne E-91, datée du 2026-12-08, source « vécu, ce dépôt ;
+   `- Jamais --no-verify : un hook qui refuse se corrige, ou se signale.` devient, selon le
+   questionnaire, l'une de :
+   - `- Tout refus de hook se corrige ou se signale, jamais contourné (--no-verify, shell), même sur demande.`
+     (400 mots, `wc -w`) ;
+   - `- Tout refus de hook se corrige ou se signale, jamais contourné (--no-verify, autre outil ou shell).`
+     (400 mots).
+   « Tout refus de hook » sort la règle du seul git ; « jamais contourné » couvre tout autre outil,
+   shell, script ou chemin vers le même fichier, les parenthèses en donnent des exemples.
+2. **`ECHECS.md`, Vécus** : ligne E-92, datée du 2026-12-08, source « vécu, ce dépôt ;
    registre/0056 », contexte « session à part, worktree, crochet de l'application », réponse
    retenue « règle : G-15 complétée ; pas de script (crochet de l'application, aucun motif sûr) »,
    règle liée G-15.
@@ -109,16 +118,31 @@ l'hypothèse ni par l'essai dans deux projets, puisqu'aucune règle n'entre.
 ### Critères
 
 - C1 : `wc -w global/CLAUDE.md` rend 400 au plus, sortie collée ici.
-- C2 : la ligne G-15 nomme `--no-verify` et tout autre outil ; aucune autre ligne de
-  `global/CLAUDE.md` ne change (`git diff`).
-- C3 : E-91 est au format des lignes voisines, sans nom de personne, de projet privé ni chemin
+- C2 : `git diff --numstat main -- global/CLAUDE.md` rend `1 1` ; `grep -n -- "--no-verify"
+  global/CLAUDE.md` rend une seule ligne, qui contient « contourné ».
+- C3 : `grep -c '^| E-92 |' ECHECS.md` rend 1 ; `awk -F'|' '/^\| E-9[0-2] /{print NF}' ECHECS.md`
+  rend la même valeur pour chaque ligne ; E-92 sans nom de personne, de projet privé ni chemin
   personnel.
-- C4 : `python .githooks/garde_publication.py --disque` sort en 0.
+- C4 : `grep -n "0056" CHANGELOG.md` rend l'entrée, sous une section « À paraître ».
+- C5 : `grep -n "lire_projets" registre/0056-crochet-jamais-contourne.md` rend la ligne du « Reste ».
+- C6 : `python .githooks/garde_publication.py --disque` sort en 0.
 
 ## Mesure
 
-Sur les transcriptions des deux semaines suivantes : le nombre d'écritures par un shell juste après
-un refus de crochet (cible 0), et le nombre de refus de la garde pour un lien absent.
+Sur les transcriptions des deux semaines suivantes : le nombre d'écritures par un shell, un script
+ou un autre outil juste après un refus de crochet (cible 0). Les refus pour un lien absent se
+mesurent au projet A (voir « Reste »).
+
+## Reste
+
+- `outils/lire_projets.py` : créer lui-même la liste locale quand elle manque (copie de
+  `outils/projets-lus.exemple.json`, une entrée par option), pour qu'une session en worktree n'ait
+  plus à écrire à la main dans le dossier principal. Fiche à ouvrir, numéro à réserver par la
+  session maître.
+- Projet A : ses crochets refusent au commit les liens vers des fichiers absents ; une commande qui
+  joue ce contrôle sur l'index avant le commit est à proposer au projet A par son prochain relais,
+  et la mesure de ces refus s'y relève.
+- `~/.claude/CLAUDE.md` du poste : la ligne G-15 se reporte à la main (le CHANGELOG la nomme).
 
 ## Tranché
 
