@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 60 | | |
+| `chantier` | `global` | `clos 2026-12-10` | 60 | 189 | `claude-opus-5-5` |
 
 Ouverte le 2026-12-10, non lancée. Origine : le rapport d'usage de Claude Code (Insights) sur les
 sessions du 2026-12-04 au 2026-12-10 ; ses comptes sont estimés par un modèle.
@@ -109,6 +109,39 @@ reprise : l'en-tête « non lancée » de la fiche, gardé comme historique, com
 
 Sur la vague suivante : le nombre de « prêt » reçus avec une CI non terminée (cible 0) et le nombre
 de fusions qui rougissent la branche principale.
+
+## Clôture
+
+Mesure : partielle (session maître).
+
+Clôture, `python -I modele/outils/cout_chantier.py <transcription de la session maître> --depuis
+2026-12-10T13:26:48Z --jusqua 2026-12-10T13:34:24Z`, relevé avant le commit de clôture :
+
+```
+total : 189 (188813 tokens : entrée, création de cache, sortie)
+cache : 5889 (5889155 tokens lus en cache, hors total)
+contexte le plus long : 210 (209976 tokens), session
+rôles :
+  session : 78 (77530)
+  spec : 54 (54307)
+  revue : 57 (56976)
+reprise : 0 %, aucune revue NE PASSE PAS
+```
+
+Au-dessus de l'estimation (×3,15). Cause de l'écart : aucune des quatre valeurs de la convention
+ne convient : l'estimation brute, prise sur registre/0043, omettait la relecture de la spec par un
+sous-agent, ajoutée au texte seul par la skill 1.11 après 0043 (54 à elle seule), et la session
+porte un contexte de 210 milliers, celui d'une session maître longue. Écart médian recalculé,
+`python -I modele/outils/cout_chantier.py --ecart registre` : ×1,21, inchangé ; 0055 en est
+écartée (mesure partielle). Tests : aucun (texte seul) ; contrôles : garde `--disque` code 0,
+`outils/controler_versions_skills.py` accepté (1.11 → 1.12). Tours de revue : 1, PASSE.
+Remontées : 0, un seul modèle.
+
+## Reste
+
+- Mesure de la fiche à relever sur la vague suivante : « prêt » reçus avec une CI non terminée,
+  fusions qui rougissent la branche principale.
+- 0054 modifie aussi la skill chantier : elle part de cette version 1.12.
 
 ## Tranché
 
