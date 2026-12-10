@@ -127,6 +127,23 @@ mesure renvoyée au projet A) ; le huitième ne demandait rien (aucune donnée p
 - C5 : `grep -n "lire_projets" registre/0056-crochet-jamais-contourne.md` rend la ligne du « Reste ».
 - C6 : `python .githooks/garde_publication.py --disque` sort en 0.
 
+## Après
+
+Critères joués dans le worktree, branche `chantier/0056`, avant le commit de la règle (Git Bash) :
+
+```
+C1: 400 global/CLAUDE.md
+C2: 1	1	global/CLAUDE.md
+    33:- Tout refus de hook se corrige ou se signale, jamais contourné (--no-verify, shell), même sur demande.
+C3: 1 ; E-90 9, E-92 9 (champs awk)
+C4: 5: entrée 0056, sous 3:## À paraître
+C5: la ligne du « Reste » (et quatre autres mentions)
+C6: garde --disque, code 0
+```
+
+E-91 est réservée au chantier 0055 (message de la session maître) : la session maître la place à
+la fusion.
+
 ## Mesure
 
 Sur les transcriptions des deux semaines suivantes : le nombre d'écritures par un shell, un script
@@ -147,3 +164,11 @@ mesurent au projet A (voir « Reste »).
 ## Tranché
 
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche.
+- 2026-12-10, l'auteur du dépôt, au questionnaire de la spec, « question par question », l'option
+  recommandée à chacune :
+  - « fais-le toi » : non, même sur demande ; la ligne G-15 devient
+    `- Tout refus de hook se corrige ou se signale, jamais contourné (--no-verify, shell), même sur demande.`
+  - lieu : `global/CLAUDE.md`, ligne G-15 complétée ; la skill chantier n'est pas touchée ;
+  - options techniques sorties du chantier : filtre `Bash|PowerShell` écarté (nos crochets ne
+    bloquent pas, le crochet contourné est celui de l'application) ; liens absents au projet A et
+    création de la liste par `lire_projets.py`, au « Reste ».
