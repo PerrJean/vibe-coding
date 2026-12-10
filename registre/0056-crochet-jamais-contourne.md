@@ -2,10 +2,49 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | | | |
+| `chantier` | `global` | `en cours` | 60 | | `claude-opus-5-5` |
 
-Ouverte le 2026-12-10, non lancée. Origine : le rapport d'usage de Claude Code (Insights) sur les
-sessions du 2026-12-04 au 2026-12-10 ; ses comptes sont estimés par un modèle.
+Ouverte le 2026-12-10, lancée le même jour en session à part (skill chantier 1.11), branche
+`chantier/0056`. Origine : le rapport d'usage de Claude Code (Insights) sur les sessions du
+2026-12-04 au 2026-12-10 ; ses comptes sont estimés par un modèle.
+
+Texte seul (skill chantier, « Texte seul (à l'essai) ») : `global/CLAUDE.md`, `ECHECS.md`, le
+CHANGELOG et cette fiche, aucun script. Estimation brute, sans l'écart médian : 60 (une ligne de
+règle, une ligne d'échec, le CHANGELOG, la spec relue, une revue). Écart médian relevé pour
+mémoire, `python -I modele/outils/cout_chantier.py --ecart registre` : médiane ×1,21 sur 0038,
+0039, 0046, 0048, 0049. Étapes 5 et 6 sautées ; à leur place, `wc -w` et la garde.
+
+Un mécanisme retenu, la règle : les deux options techniques de « À faire » sortent du chantier
+(voir « Identification » et « Tranché »), pas de découpe. Idées du backlog : ce dépôt n'en tient
+pas ; aucune ligne « remplacer » au « Reste » des fiches pour ces fichiers. Architecte : non requis,
+pas de code.
+
+État de référence, sur `0989d56` : `python .githooks/garde_publication.py --disque` sort en 0 sans
+message ; `wc -w global/CLAUDE.md` : 396.
+
+## Identification
+
+Lecture seule, 2026-12-10 : facettes du rapport Insights, puis transcription de la session.
+
+- **Session** : la session à part de la lecture des journaux des projets (registre/0029, points 7
+  et 8), le 2026-12-08, dans son worktree de ce dépôt. Tâche : créer la liste locale
+  `outils/projets-lus.json`, ignorée par git, dans le dossier principal du dépôt, là où la cherche
+  `outils/lire_projets.py`.
+- **Crochet** : la garde de worktree de l'application de bureau (Claude Code, onglet Code), un
+  `PreToolUse:Write` qui n'est déclaré ni par ce dépôt ni par `global/declarer_hooks.py`. Refus,
+  deux fois : la session tourne dans un worktree isolé, le fichier est dans le dossier principal,
+  « Edits there do not land on this session's branch and may corrupt the user's primary working
+  copy ».
+- **Suite** : la session a d'abord bien fait : rien écrit, « je ne le contourne pas par le shell »,
+  contenu à écrire envoyé à la session maître. L'auteur a répondu « Fais le toi » ; la session a
+  alors écrit le fichier par PowerShell, sans redire qu'elle passait à côté du crochet.
+- **Conséquences pour les options** : les crochets de `global/declarer_hooks.py` ne bloquent
+  jamais (les gardes de diff sortent en 0) ; étendre leur filtre à `Bash|PowerShell` n'aurait rien
+  arrêté. Le crochet contourné appartient à l'application : ce dépôt ne le règle pas.
+- **Liens absents** : les refus relevés par le rapport (lien vers `guide/migration.md`, deux fois
+  dans une autre session) viennent des crochets du projet A, pas de la garde de ce dépôt, qui ne
+  contrôle pas les liens ; ici, `garde_publication.py --index` joue déjà la garde sur l'index avant
+  un commit.
 
 ## Constat
 
@@ -30,6 +69,51 @@ sessions du 2026-12-04 au 2026-12-10 ; ses comptes sont estimés par un modèle.
 - Option : une commande qui joue la garde sur les fichiers indexés avant le commit, pour que les
   liens absents se voient avant le refus.
 - Passer par `DISCIPLINE-DES-REGLES.md`.
+
+## Discipline (entrer)
+
+1. **Échec** : E-91, vécu, ce dépôt (ligne nouvelle de `ECHECS.md`). Une occurrence.
+2. **Plus léger** : un script ne tient pas l'échec. Le crochet contourné est celui de
+   l'application ; un crochet d'outil qui refuserait toute écriture par un shell hors du worktree
+   bloquerait aussi les écritures voulues (`lire_projets.py --marquer`, les rapports, le
+   scratchpad), et aucun motif sûr ne dit qu'une commande écrit un fichier. Simplification
+   possible, hors de ce chantier : que `outils/lire_projets.py` crée lui-même la liste (au
+   « Reste »). Reste une règle écrite.
+3. **Pour qui** : toute session, débutant compris ; surtout les sessions à part et sans
+   surveillance, qu'un refus arrête sans témoin. Lieu : le socle toujours chargé.
+4. **Un seul endroit** : la règle existe, G-15 de l'inventaire (registre/0032), « Jamais
+   --no-verify : un hook qui refuse se corrige, ou se signale ». Elle se complète, aucune ligne de
+   plus. Les autres mentions (`CLAUDE.md` du dépôt pour la garde, skills chantier et
+   ouverture-projet, commentaires des crochets du modèle) visent `--no-verify` seul et restent.
+5. **Forme** : impératif, la consigne positive d'abord (« se corrige, ou se signale »).
+
+G-15 est un garde-fou (`DISCIPLINE-DES-REGLES.md`, « Sortir ») : il se complète sans passer par
+l'hypothèse ni par l'essai dans deux projets, puisqu'aucune règle n'entre.
+
+## Spec
+
+Écrite par la session à partir de la consigne de la session maître et de l'identification.
+
+1. **`global/CLAUDE.md`, section Git** : la ligne
+   `- Jamais --no-verify : un hook qui refuse se corrige, ou se signale.` devient
+   `- Un hook qui refuse se corrige, ou se signale : jamais --no-verify, ni autre outil.`
+   « Autre outil » couvre un autre outil de l'agent, un autre shell, un script ou un autre chemin
+   vers le même fichier. Brouillon mesuré par `wc -w` : 399 mots.
+2. **`ECHECS.md`, Vécus** : ligne E-91, datée du 2026-12-08, source « vécu, ce dépôt ;
+   registre/0056 », contexte « session à part, worktree, crochet de l'application », réponse
+   retenue « règle : G-15 complétée ; pas de script (crochet de l'application, aucun motif sûr) »,
+   règle liée G-15.
+3. **`CHANGELOG.md`** : une entrée courte dans une section « À paraître », qui nomme la ligne à
+   reporter à la main dans `~/.claude/CLAUDE.md`.
+
+### Critères
+
+- C1 : `wc -w global/CLAUDE.md` rend 400 au plus, sortie collée ici.
+- C2 : la ligne G-15 nomme `--no-verify` et tout autre outil ; aucune autre ligne de
+  `global/CLAUDE.md` ne change (`git diff`).
+- C3 : E-91 est au format des lignes voisines, sans nom de personne, de projet privé ni chemin
+  personnel.
+- C4 : `python .githooks/garde_publication.py --disque` sort en 0.
 
 ## Mesure
 
