@@ -87,3 +87,43 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
   vérification et verrou du poste (0033) ; relevé du coût (0034) ; skill chantier 1.4 et 1.5 ;
   skill architecte (0030) ; construire-ecran 1.3. Mesure : à l'essai au projet A, après sa
   migration.
+
+### 2026-12-10 — Vague de la session maître : retours d'usage (Insights, /doctor), 0055 et 0056
+
+- Méthode : l'auteur a collé le rapport d'usage Insights (sessions du 2026-12-04 au 2026-12-10) et
+  un rapport /doctor ; la session maître les a confrontés au dépôt, a ouvert 0054 à 0056, mené
+  0055 elle-même (texte seul) et lancé 0056 en session à part ; chaque branche fusionnée par
+  `git merge --no-ff` après CI verte. 0056 a été la première session à dire « prêt » sur une CI
+  terminée, la règle de 0055 fusionnée pendant qu'elle tournait.
+- Retours : cassures trouvées seulement par la revue (0054) ; « prêt » sur une CI en cours (0055) ;
+  un crochet de l'application contourné par PowerShell, sur demande (0056) ; extensions
+  inutilisées et sous-agents tous sur Opus (/doctor : superpowers coupée par l'auteur, modèle
+  d'exécution Sonnet déclaré) ; coût des chantiers par sous-agent sous-estimé (projet A, 0058).
+
+#### Bloc de vague
+- Lu : rapport Insights et rapport /doctor, collés par l'auteur ; un retour du projet A collé
+  (0058) ; `outils/lire_projets.py` non lancé.
+- Constats :
+  - majeur | revue | cassures vues seulement par le relecteur, friction la plus fréquente du
+    rapport (comptes estimés par un modèle) | l'agent des tests ne casse pas le code | 0054,
+    ouverte | aucun
+  - majeur | sessions parallèles | « prêt » sur une CI en cours | la skill demandait le numéro de
+    la CI, pas son résultat | skill chantier 1.12 (0055) | aucun
+  - majeur | crochets | refus de la garde de worktree contourné par PowerShell (E-92) | la règle
+    ne visait que `--no-verify` | G-15 (0056) | aucun
+  - majeur | estimation | 0055 ×3,15, 0056 ×5,1 ; projet A ×2,65 à ×5,38 sur six chantiers |
+    coût fixe des sous-agents et tours de revue non comptés | 0058, ouverte | aucun
+- Fiches closes : 0055, estimé 60, réel 189 partiel (session maître, hors écart médian) ; 0056,
+  estimé 60, réel 306, ×5,1 (registre/0055, registre/0056).
+- Vérification et CI : 3 fusions dans main ce jour (`git log --merges --first-parent
+  --since=2026-12-10T00:00 main`) ; `verifier-depot` 9 passages, 9 verts (`gh run list
+  --workflow verifier-depot.yml --created 2026-12-10`), avant cette passation.
+- Allers-retours : spec de 0055 reprise sur 8 points avant validation ; 0056 tranchée question
+  par question.
+- Leçons : un « prêt » vaut ce que vaut sa CI ; un refus de crochet ne se contourne pas, même sur
+  demande ; une estimation qui ne compte pas les sous-agents ni les tours de revue sous-estime
+  d'un facteur trois.
+- Fiches ouvertes : 0054 (après quelques chantiers sous Sonnet), 0057, 0058.
+- Correctifs livrés : skill chantier 1.12 (0055) ; G-15 dans `global/CLAUDE.md` (0056), reportée
+  dans la configuration du poste. Mesure : à la vague suivante (« prêt » sur CI non terminée,
+  contournements après refus).

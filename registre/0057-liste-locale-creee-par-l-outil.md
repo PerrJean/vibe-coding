@@ -1,0 +1,34 @@
+# 0057 — La liste locale des projets créée par l'outil
+
+| nature | etape | statut | cout_estime | cout_reel | modele |
+|---|---|---|---|---|---|
+| `chantier` | `outils` | `ouvert` | | | |
+
+Ouverte le 2026-12-10 par la session maître, non lancée. Origine : le « Reste » de registre/0056,
+échec E-92.
+
+## Constat
+
+- `outils/lire_projets.py` cherche sa liste locale, `outils/projets-lus.json`, ignorée par git,
+  dans le dossier principal du dépôt ; absente, il s'arrête et dit de copier
+  `outils/projets-lus.exemple.json`.
+- Une session à part, dans son worktree, devait créer ce fichier : la garde de worktree de
+  l'application a refusé l'écriture, et le fichier a fini écrit par PowerShell (E-92).
+
+## À faire
+
+- `outils/lire_projets.py` crée lui-même la liste locale quand elle manque, à partir de l'exemple
+  suivi, et le dit, pour qu'une session en worktree n'ait plus à l'écrire à la main.
+- Question pour le questionnaire du chantier : un outil du dépôt qui écrit dans le dossier
+  principal depuis un worktree est-il un contournement au sens de G-15 ? Option à chiffrer : la
+  liste locale suit le worktree, ou un dossier hors du dépôt.
+- Test sur un dépôt jetable, joué par la CI.
+
+## Mesure
+
+Sur les sessions suivantes : aucune écriture à la main de la liste locale (transcriptions), aucun
+refus de la garde de worktree pour ce fichier.
+
+## Tranché
+
+- 2026-12-10, l'auteur du dépôt : ouvrir la fiche.
