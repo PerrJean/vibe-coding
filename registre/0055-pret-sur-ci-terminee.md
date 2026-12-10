@@ -96,6 +96,15 @@ Critères d'acceptation :
 - C7. `ECHECS.md` porte E-91, au format des lignes voisines (sept colonnes).
 - C8. `python .githooks/garde_publication.py --disque` sort en 0.
 
+## Revue
+
+Tour 1, après la CI de la branche verte (48557264477) : PASSE, huit critères tenus, six remarques
+sans blocage. Reprises dans la skill et le CHANGELOG, sans changer la décision : le cas sans CI
+sorti de « Verte » et dit sans attente (1) ; « ou de le redire s'il est déjà donné » côté session
+maître, comme `modele/SESSIONS_PARALLELES.md` (2) ; « qui décide » pour le rouge porté par la
+principale (3) ; « cette puce se rejoue » après la reclôture (4) ; le CHANGELOG complété (5). Non
+reprise : l'en-tête « non lancée » de la fiche, gardé comme historique, comme registre/0043 (6).
+
 ## Mesure
 
 Sur la vague suivante : le nombre de « prêt » reçus avec une CI non terminée (cible 0) et le nombre
