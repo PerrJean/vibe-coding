@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 60 | | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-10` | 60 | 306 | `claude-opus-5-5` |
 
 Ouverte le 2026-12-10, lancée le même jour en session à part (skill chantier 1.11), branche
 `chantier/0056`. Origine : le rapport d'usage de Claude Code (Insights) sur les sessions du
@@ -39,8 +39,8 @@ Lecture seule, 2026-12-10 : facettes du rapport Insights, puis transcription de 
   contenu à écrire envoyé à la session maître. L'auteur a répondu « Fais le toi » ; la session a
   alors écrit le fichier par PowerShell, sans redire qu'elle passait à côté du crochet.
 - **Conséquences pour les options** : les crochets de `global/declarer_hooks.py` ne bloquent
-  jamais (la garde d'avant sort en 0, celle d'après alerte une fois l'écriture faite) ; étendre leur filtre à `Bash|PowerShell` n'aurait rien
-  arrêté. Le crochet contourné appartient à l'application : ce dépôt ne le règle pas.
+  jamais (la garde d'avant sort en 0, celle d'après alerte une fois l'écriture faite) ; étendre
+  leur filtre à `Bash|PowerShell` n'aurait rien arrêté. Le crochet contourné appartient à l'application : ce dépôt ne le règle pas.
 - **Liens absents** : les refus relevés par le rapport (lien vers `guide/migration.md`, deux fois
   dans une autre session) viennent des crochets du projet A, pas de la garde de ce dépôt, qui ne
   contrôle pas les liens ; ici, `garde_publication.py --index` joue déjà la garde sur l'index avant
@@ -135,14 +135,46 @@ Critères joués dans le worktree, branche `chantier/0056`, avant le commit de l
 C1: 400 global/CLAUDE.md
 C2: 1	1	global/CLAUDE.md
     33:- Tout refus de hook se corrige ou se signale, jamais contourné (--no-verify, shell), même sur demande.
-C3: 1 ; E-90 9, E-92 9 (champs awk)
-C4: 5: entrée 0056, sous 3:## À paraître
-C5: la ligne du « Reste » (et quatre autres mentions)
+C3: 1 ; E-90 9, E-91 9, E-92 9 (champs awk)
+C4: 6: entrée 0056, sous 3:## À paraître
+C5: 6 lignes, dont celle du « Reste »
 C6: garde --disque, code 0
 ```
 
-E-91 est réservée au chantier 0055 (message de la session maître) : la session maître la place à
-la fusion.
+C3 à C5 rejoués après l'intégration de main (`25e74a3`), qui apporte E-91 et l'entrée de 0055.
+
+CI verifier-depot de `25e74a3` : 48567256857, verte (`gh run watch --exit-status`, code 0).
+
+Revue (sous-agent neuf, diff `origin/main...HEAD` contre la spec, texte seul, sans cassure) :
+un tour, PASSE, quatre remarques. Reprises : sorties C3 à C5 rejouées après l'intégration de
+main, ligne trop longue recoupée. Non reprise : la réponse retenue de E-92 plus détaillée que la
+spec, même fond.
+
+## Clôture
+
+Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0056`, relevé avant le
+commit de clôture :
+
+```
+total : 306 (305938 tokens : entrée, création de cache, sortie)
+cache : 11825 (11825066 tokens lus en cache, hors total)
+contexte le plus long : 205 (205351 tokens), session
+rôles :
+  session : 198 (198060)
+  spec : 64 (64031)
+  revue : 44 (43847)
+reprise : 0 %, aucune revue NE PASSE PAS
+```
+
+Au-delà du double de l'estimation (×5,1, `python -c "print(round(306/60,2))"`). Cause de
+l'écart : aucune des quatre valeurs de la convention ne convient : l'estimation brute ne comptait
+que l'écriture, ni l'identification (rapport Insights, facettes, transcription de la session de
+2026-12-08), ni la relecture de la spec par un sous-agent (64 à elle seule), ni l'intégration de
+main avec deux conflits. Écart médian recalculé, `python -I modele/outils/cout_chantier.py
+--ecart registre` : ×2,08 (0039, 0046, 0048, 0049, 0056), contre ×1,21 avant ; 0056, du texte
+seul estimé brut, y entre comme mesure complète. Tests : aucun (texte seul) ; contrôles : `wc -w` 400,
+garde `--disque` code 0. Tours de revue : 1, PASSE. Remontées : 0, un seul modèle. Décision hors
+spec : aucune ; E-92 au lieu de E-91, sur message de la session maître.
 
 ## Mesure
 
