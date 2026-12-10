@@ -104,3 +104,4 @@ de fusions qui rougissent la branche principale.
 ## Tranché
 
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche.
+- 2026-12-10, l'auteur du dépôt : « Tout tel quel » ; spec validée ; la session maître prévient, après une fusion, les sessions ouvertes sur les mêmes fichiers (ligne ajoutée à la puce côté session maître).
