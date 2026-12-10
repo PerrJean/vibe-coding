@@ -54,37 +54,47 @@ backlog : ce dépôt n'en tient pas. État de référence : `python .githooks/ga
 
 ## Spec
 
-Écrite par la session à partir de la fiche.
+Écrite par la session à partir de la fiche. Spec relue par un sous-agent neuf : 8 points, 8 repris
+(renvoi à l'étape 7 au lieu de la recopier, rouge porté par la principale, sans CI ou envoi refusé,
+CI absente bornée, fiche rouverte sur un rouge, point 2 posé au questionnaire, deux tournures,
+commande du contrôle des versions).
 
 Changements :
 
 1. Skill chantier, section « Session à part (à l'essai) », la puce « À la fin » devient :
    « À la fin : intégrer la branche principale (`git merge --no-ff <principale>`), pousser la
-   branche selon la règle du projet, puis attendre la fin de la CI qui compte sur ce commit, comme
-   à l'étape 7. Verte : dire « prêt » à la session maître avec le hash, fait, reste, décisions, le
-   numéro de la CI et son résultat. Rouge : corriger, pousser et attendre de nouveau, sans
-   « prêt » ; la troisième CI rouge de suite suit l'arrêt de l'étape 7. »
-2. Skill chantier : version 1.11 → 1.12.
-3. `CHANGELOG.md` : une section « À paraître » en tête, une entrée.
-4. `ECHECS.md` : la ligne E-91, règle liée CH-40.
+   branche selon la règle du projet, puis attendre la fin de la CI qui compte sur le commit
+   poussé, comme à l'étape 7 ; aucune CI lancée sur ce commit après dix minutes : le dire à la
+   session maître, sans « prêt ». Verte : dire « prêt » à la session maître avec le hash, fait,
+   reste, décisions, le numéro de la CI et son résultat (sans CI ou envoi refusé : la commande et
+   la sortie de la vérification complète). Rouge : pas de « prêt » ; la fiche repasse « en
+   cours », la conduite de l'étape 7 s'applique (un rouge que porte déjà la principale se dit à
+   la session maître), puis la fiche se reclôt et son `cout_reel` se relève de nouveau. »
+2. Selon le questionnaire (point 2 de la fiche) : la puce côté session maître (CH-41) gagne
+   « Après une fusion, dire aux sessions ouvertes dont la branche touche les mêmes fichiers
+   d'intégrer la branche principale avant leur « prêt ». »
+3. Skill chantier : version 1.11 → 1.12.
+4. `CHANGELOG.md` : une section « À paraître » en tête, une entrée.
+5. `ECHECS.md` : la ligne E-91, règles liées CH-40 et CH-41.
 
-Hors du changement : la puce côté session maître (CH-41) reste telle quelle ; la règle des
-branches qui touchent les mêmes fichiers existe déjà dans `modele/SESSIONS_PARALLELES.md` (« puis
-l'autre intègre la branche principale et redit « prêt » ») et dans le `CLAUDE.md` de ce dépôt :
-pas de règle de plus.
+Hors du changement : l'étape 7 et l'étape 9 restent telles quelles ; la règle des branches qui
+touchent les mêmes fichiers reste dans `modele/SESSIONS_PARALLELES.md`, qui dit déjà « puis
+l'autre intègre la branche principale et redit « prêt » ».
 
 Critères d'acceptation :
 
-- C1. La puce de fin dit d'attendre la fin de la CI avant « prêt », et « prêt » porte le résultat
-  de la CI.
-- C2. Une CI rouge ne donne pas de « prêt » ; le compte des rouges est celui de l'étape 7, sans
-  règle de compte nouvelle. Projet sans CI ou envoi refusé : la conduite de l'étape 7, par le
-  renvoi.
-- C3. Aucune autre ligne de la skill ne change, hors la version.
-- C4. Le contrôle des versions des skills accepte le changement (1.12).
-- C5. Le CHANGELOG porte l'entrée, avec registre/0055 et E-91.
-- C6. `ECHECS.md` porte E-91, au format des lignes voisines (sept colonnes).
-- C7. `python .githooks/garde_publication.py --disque` sort en 0.
+- C1. La puce de fin dit d'attendre la fin de la CI sur le commit poussé avant « prêt », et
+  « prêt » porte le résultat de la CI, ou, sans CI ou envoi refusé, la commande et la sortie de
+  la vérification complète.
+- C2. Une CI rouge ne donne pas de « prêt » ; la puce renvoie à la conduite de l'étape 7 sans la
+  recopier, nomme le rouge porté par la principale, et rouvre la fiche avant de la reclore.
+- C3. Une CI absente après dix minutes se dit à la session maître, sans « prêt ».
+- C4. Hors les puces de fin et côté session maître et la version, aucune ligne de la skill ne
+  change (`git diff -U0` sur la skill).
+- C5. `python outils/controler_versions_skills.py` accepte le changement (code 0).
+- C6. Le CHANGELOG porte l'entrée, avec registre/0055 et E-91.
+- C7. `ECHECS.md` porte E-91, au format des lignes voisines (sept colonnes).
+- C8. `python .githooks/garde_publication.py --disque` sort en 0.
 
 ## Mesure
 
