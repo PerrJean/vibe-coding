@@ -30,7 +30,7 @@ L'agent ne devine rien de cette section. Une valeur absente se demande, puis se 
 ## Git
 - Toute session qui écrit travaille dans son propre worktree, et signale un réglage git d'une autre session sans le défaire.
 - Commit après chaque étape qui marche, avec tes seuls fichiers.
-- Jamais --no-verify : un hook qui refuse se corrige, ou se signale.
+- Tout refus de hook se corrige ou se signale, jamais contourné (--no-verify, shell), même sur demande.
 - Rien n'est envoyé au dépôt distant sans ma demande.
 
 ## Commandes longues
