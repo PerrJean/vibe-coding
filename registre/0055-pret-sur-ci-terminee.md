@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | | | |
+| `chantier` | `global` | `en cours` | 60 | | |
 
 Ouverte le 2026-12-10, non lancée. Origine : le rapport d'usage de Claude Code (Insights) sur les
 sessions du 2026-12-04 au 2026-12-10 ; ses comptes sont estimés par un modèle.
@@ -18,6 +18,16 @@ sessions du 2026-12-04 au 2026-12-10 ; ses comptes sont estimés par un modèle.
 - Le même rapport voit des fusions propres une à une, qui se contredisent une fois sur la branche
   principale (projet A : deux branches, attentes de tests opposées, une branche de réparation).
 
+Lancée le 2026-12-10 à 14:26, dans la session maître : texte seul (skill chantier 1.11, « Texte
+seul (à l'essai) ») ; une skill sans script, `ECHECS.md` et le CHANGELOG. Estimation brute, sans
+l'écart médian : 60 (comparable : registre/0043, deux phrases d'une skill et le CHANGELOG, 69).
+Étapes 5 et 6 sautées ; à leur place, la garde et le contrôle des versions des skills. Mesure :
+partielle (session maître).
+
+Branche `chantier/0055`. Un seul mécanisme, la fin d'une session à part : pas de découpe. Idées du
+backlog : ce dépôt n'en tient pas. État de référence : `python .githooks/garde_publication.py
+--disque` sort en 0 sans message.
+
 ## À faire
 
 - Skill chantier, « Session à part » : après l'envoi, attendre la fin de la CI de la branche
@@ -28,6 +38,53 @@ sessions du 2026-12-04 au 2026-12-10 ; ses comptes sont estimés par un modèle.
   que la règle du `CLAUDE.md` de ce dépôt (« Exception : une autre branche ouverte touche les mêmes
   fichiers ») existe aussi dans le modèle ; sinon, la question va au questionnaire du chantier.
 - Passer par `DISCIPLINE-DES-REGLES.md`.
+
+## Discipline (entrer)
+
+1. **Échec** : E-91, vécu, relevé par le rapport Insights (comptes estimés par un modèle) : la règle
+   entre « à l'essai », comme le reste de la section.
+2. **Plus léger** : un crochet `Stop` qui refuserait de finir tant qu'une CI tourne ne sait pas
+   qu'une session est à part ni qu'elle va dire « prêt », et bloquerait la session maître, qui
+   n'attend pas sa CI pour finir (registre/0009, Ag). La partie mécanique est déjà une commande :
+   `gh run watch --exit-status`.
+3. **Pour qui** : sessions parallèles, session à part menée par la skill chantier. Lieu : la skill.
+4. **Un seul endroit** : la puce de fin de la section « Session à part » (CH-40 de l'inventaire
+   de registre/0032), complétée ; l'attente elle-même renvoie à l'étape 7, sans la répéter.
+5. **Forme** : impératif.
+
+## Spec
+
+Écrite par la session à partir de la fiche.
+
+Changements :
+
+1. Skill chantier, section « Session à part (à l'essai) », la puce « À la fin » devient :
+   « À la fin : intégrer la branche principale (`git merge --no-ff <principale>`), pousser la
+   branche selon la règle du projet, puis attendre la fin de la CI qui compte sur ce commit, comme
+   à l'étape 7. Verte : dire « prêt » à la session maître avec le hash, fait, reste, décisions, le
+   numéro de la CI et son résultat. Rouge : corriger, pousser et attendre de nouveau, sans
+   « prêt » ; la troisième CI rouge de suite suit l'arrêt de l'étape 7. »
+2. Skill chantier : version 1.11 → 1.12.
+3. `CHANGELOG.md` : une section « À paraître » en tête, une entrée.
+4. `ECHECS.md` : la ligne E-91, règle liée CH-40.
+
+Hors du changement : la puce côté session maître (CH-41) reste telle quelle ; la règle des
+branches qui touchent les mêmes fichiers existe déjà dans `modele/SESSIONS_PARALLELES.md` (« puis
+l'autre intègre la branche principale et redit « prêt » ») et dans le `CLAUDE.md` de ce dépôt :
+pas de règle de plus.
+
+Critères d'acceptation :
+
+- C1. La puce de fin dit d'attendre la fin de la CI avant « prêt », et « prêt » porte le résultat
+  de la CI.
+- C2. Une CI rouge ne donne pas de « prêt » ; le compte des rouges est celui de l'étape 7, sans
+  règle de compte nouvelle. Projet sans CI ou envoi refusé : la conduite de l'étape 7, par le
+  renvoi.
+- C3. Aucune autre ligne de la skill ne change, hors la version.
+- C4. Le contrôle des versions des skills accepte le changement (1.12).
+- C5. Le CHANGELOG porte l'entrée, avec registre/0055 et E-91.
+- C6. `ECHECS.md` porte E-91, au format des lignes voisines (sept colonnes).
+- C7. `python .githooks/garde_publication.py --disque` sort en 0.
 
 ## Mesure
 
