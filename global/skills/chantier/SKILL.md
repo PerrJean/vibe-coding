@@ -6,7 +6,7 @@ argument-hint: <identifiant du chantier>
 
 # Chantier $ARGUMENTS
 
-Version 1.11
+Version 1.12
 
 Les règles du projet priment sur cette skill. Avant tout, repérer dans le `CLAUDE.md` du projet, et dans `PASSATION.md` s'il existe :
 - le **registre** : où vivent les fiches ouvertes et closes (parfois une archive figée en plus du registre vivant : lire les deux), et la forme d'une fiche, `registre/0000-convention.md` s'il existe ;
@@ -40,9 +40,9 @@ Ce qui manque se demande à l'utilisateur, rien ne s'invente. Un format se recop
 ## Session à part (à l'essai)
 Une session maître coordonne la vague ; cette session mène un chantier à part.
 - En local, la vérification de son niveau selon le `CLAUDE.md` du projet (au modèle : `./verifier --rapide`) et les tests du chantier ; la suite complète est la CI de sa branche.
-- À la fin : intégrer la branche principale (`git merge --no-ff <principale>`), pousser la branche selon la règle du projet, dire « prêt » à la session maître avec le hash, fait, reste, décisions et le numéro de la CI de la branche.
+- À la fin : intégrer la branche principale (`git merge --no-ff <principale>`), pousser la branche selon la règle du projet, puis attendre la fin de la CI qui compte sur le commit poussé, comme à l'étape 7 ; aucune CI lancée sur ce commit après dix minutes : le dire à la session maître, sans « prêt ». Verte : dire « prêt » à la session maître avec le hash, fait, reste, décisions, le numéro de la CI et son résultat (sans CI ou envoi refusé : la commande et la sortie de la vérification complète). Rouge : pas de « prêt » ; la fiche repasse « en cours », la conduite de l'étape 7 s'applique (un rouge que porte déjà la principale se dit à la session maître), puis la fiche se reclôt et son `cout_reel` se relève de nouveau.
 - Ne jamais fusionner dans la branche principale. Ne rien écrire dans `PASSATION.md` : seule la session maître l'écrit.
-- Côté session maître : fusionner une branche seulement si sa dernière CI est verte ; ne pas attendre une CI en cours.
+- Côté session maître : fusionner une branche seulement si sa dernière CI est verte ; ne pas attendre une CI en cours. Après une fusion, dire aux sessions ouvertes dont la branche touche les mêmes fichiers d'intégrer la branche principale avant leur « prêt ».
 
 ## Texte seul (à l'essai)
 Un chantier de texte seul ne touche ni script, ni test, ni fichier de configuration exécuté : doc, registre, skill sans script.
