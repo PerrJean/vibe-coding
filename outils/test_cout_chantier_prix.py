@@ -175,7 +175,7 @@ class Base(unittest.TestCase):
         for titre in ("modèles :", "rôles par modèle :"):
             lignes = entre(sortie, titre)
             self.assertTrue(lignes, titre)
-            exacts = [int(l.split("(")[1].split(")")[0]) for l in lignes]
+            exacts = [int(l.split(" : ", 1)[1].split("(")[1].split(")")[0]) for l in lignes]
             self.assertEqual(sum(exacts), total, titre)
 
 class Modeles(unittest.TestCase):
@@ -288,7 +288,7 @@ class Prix(unittest.TestCase):
         self.assertEqual(entre(sortie, "prix (table du 2026-12-11) :"),
                          ["  claude-opus-5-5 : 0,00 $", "  claude-sonnet-5-5 : 0,00 $",
                           "  total : 0,01 $"])
-        self.assertEqual(entre(sortie, "prix par rôle :"), [])
+        self.assertEqual(entre(sortie, "prix par rôle :"), ["  session : 0,00 $", "  code : 0,00 $"])
 
     def test_hors_table(self):
         session, agents = base()
