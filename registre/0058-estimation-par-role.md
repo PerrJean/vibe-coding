@@ -29,6 +29,9 @@ registre, fiche de tri du 2026-12-10), collé par l'auteur.
   défaut.
 - Écart médian calculé sur les seuls chantiers de même méthode (skill complète, texte seul,
   session seule) : la méthode notée dans la fiche, et `cout_chantier.py --ecart` qui les sépare.
+- Complété par registre/0059 : l'estimation brute s'écrit dans la fiche, l'écart médian ne sert
+  qu'au tri (au projet A, des `cout_estime` déjà corrigés et d'autres bruts faussaient la
+  médiane) ; la spec a sa ligne parmi les rôles (un chantier l'avait omise).
 - Passer par `DISCIPLINE-DES-REGLES.md`.
 - Ordre : ne pas lancer le même jour que 0054, ni le même jour que le premier chantier sous le
   modèle d'exécution Sonnet, pour que chaque mesure dise ce qui agit.
