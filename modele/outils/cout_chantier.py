@@ -16,6 +16,7 @@ import unicodedata
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import ecart_chantier
+import prix_chantier
 
 USAGE = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 ROLES = ("session", "spec", "tests", "code", "revue", "corrections", "autre")
@@ -25,6 +26,8 @@ VERDICT = "NE PASSE PAS"
 FORMES = ("%Y-%m-%dT%H:%M:%S.%f%z", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M%z")
 JOUR = re.compile(r"(\d{4})-(\d\d)-(\d\d)$")
 UTC = datetime.timezone.utc
+TABLE_PRIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prix_chantier.json")
+SANS_TABLE = "prix : table absente ou illisible"
 
 class ErreurUsage(Exception):
     """Erreur d'usage : code 2 et un message."""
@@ -146,11 +149,20 @@ def compter(etat, idx, objet, message, usage, instant):
     """Une réponse comptée une fois : chaque compteur au plus grand de ses lignes."""
     cle = cle_reponse(etat, objet, message)
     valeurs = [entier(usage.get(k)) for k in USAGE]
+    modele = message.get("model")
+    modele = modele if isinstance(modele, str) and modele else None
+    creation = usage.get("cache_creation")
+    une_heure = entier(creation.get("ephemeral_1h_input_tokens")) if isinstance(creation, dict) else 0
+    rapide = usage.get("speed") == "fast"
     reponse = etat["reponses"].get(cle)
     if reponse is None:
-        etat["reponses"][cle] = {"n": valeurs, "t": instant, "f": idx}
+        etat["reponses"][cle] = {"n": valeurs, "t": instant, "f": idx, "m": modele,
+                                 "fast": rapide, "h": une_heure}
     else:
         reponse["n"] = [max(a, b) for a, b in zip(reponse["n"], valeurs)]
+        reponse["m"] = reponse["m"] or modele
+        reponse["fast"] = reponse["fast"] or rapide
+        reponse["h"] = max(reponse["h"], une_heure)
     elargir(etat["periode"], instant)
 
 def noter_rendu(fichier, genre, instant, texte):
@@ -224,8 +236,21 @@ def trouver_coupure(etat, forcee):
               if refus and instant is not None]
     return (min(revues)[0], min(revues)[2]) if revues else (None, None)
 
+def noter_modele(bilan, reponse, role):
+    """Cumuls par modèle et par (rôle, modèle), et la réponse pour le prix."""
+    entree, creation, lecture, sortie = reponse["n"]
+    nom = (reponse["m"] or "inconnu") + (" (fast)" if reponse["fast"] else "")
+    une_heure = min(reponse["h"], creation)
+    modele = bilan["modeles"].setdefault(nom, [0, 0])
+    modele[0] += entree + creation + sortie
+    modele[1] += lecture
+    couple = (role, nom)
+    bilan["couples"][couple] = bilan["couples"].get(couple, 0) + entree + creation + sortie
+    bilan["reponses"].append((nom, role, entree, creation - une_heure, une_heure, lecture, sortie))
+
 def agreger(etat, coupure):
-    bilan = dict(total=0, cache=0, reprise=0, contexte=None, roles=dict.fromkeys(ROLES, 0))
+    bilan = dict(total=0, cache=0, reprise=0, contexte=None, roles=dict.fromkeys(ROLES, 0),
+                 modeles={}, couples={}, reponses=[])
     for reponse in etat["reponses"].values():
         entree, creation, lecture, sortie = reponse["n"]
         cout = entree + creation + sortie
@@ -238,6 +263,8 @@ def agreger(etat, coupure):
         etat["groupes"][fichier["groupe"]]["cout"] += cout
         if apres:
             bilan["reprise"] += cout
+        if any(reponse["n"]):
+            noter_modele(bilan, reponse, role)
         contexte = entree + creation + lecture
         if bilan["contexte"] is None or contexte > bilan["contexte"][0]:
             bilan["contexte"] = (contexte, fichier["nom"])
@@ -288,6 +315,29 @@ def lignes_releve(etat, bilan, coupure, auteur, forcee):
     lignes.append(ligne_reprise(bilan, coupure, auteur, forcee))
     return lignes
 
+def lignes_modeles(bilan):
+    lignes = ["modèles :"]
+    lignes += ["  %s : %d (%d), cache %d (%d)" % (nom, milliers(t), t, milliers(c), c)
+               for nom, (t, c) in sorted(bilan["modeles"].items()) if t or c]
+    lignes.append("rôles par modèle :")
+    ordre = sorted(bilan["couples"], key=lambda c: (ROLES.index(c[0]), c[1]))
+    lignes += ["  %s, %s : %d (%d)" % (r, m, milliers(bilan["couples"][(r, m)]),
+                                       bilan["couples"][(r, m)])
+               for r, m in ordre if bilan["couples"][(r, m)]]
+    return lignes
+
+def lignes_prix(bilan, comme):
+    """Blocs de prix ; table absente ou illisible : une ligne, ou code 2 avec --prix-comme."""
+    try:
+        table = prix_chantier.charger(TABLE_PRIX)
+    except (OSError, ValueError):
+        if comme is not None:
+            raise ErreurUsage("--prix-comme : table de prix absente ou illisible")
+        return [SANS_TABLE]
+    if comme is not None and comme not in table["modeles"]:
+        raise ErreurUsage("--prix-comme : modèle absent de la table de prix : %s" % comme)
+    return prix_chantier.lignes_prix(table, bilan["reponses"], ROLES, comme)
+
 def lignes_branche(branche, groupes):
     lignes = ["sessions de la branche %s : %d" % (branche, len(groupes))]
     for groupe in groupes:
@@ -298,7 +348,7 @@ def lignes_branche(branche, groupes):
             milliers(groupe["cout"]), groupe["cout"]))
     return lignes
 
-def releve(chemins, bornes, forcee, branche=None, reelle=None):
+def releve(chemins, bornes, forcee, branche=None, reelle=None, comme=None):
     fichiers, groupes = rassembler(chemins, reelle)
     etat = {"fichiers": fichiers, "groupes": groupes, "bornes": bornes, "reponses": {},
             "illisibles": 0, "anonymes": 0, "periode": [None, None]}
@@ -307,7 +357,8 @@ def releve(chemins, bornes, forcee, branche=None, reelle=None):
     coupure, auteur = trouver_coupure(etat, forcee)
     bilan = agreger(etat, coupure)
     lignes = lignes_branche(branche, groupes) if branche is not None else []
-    return lignes + lignes_releve(etat, bilan, coupure, auteur, forcee)
+    return (lignes + lignes_releve(etat, bilan, coupure, auteur, forcee) + lignes_modeles(bilan)
+            + lignes_prix(bilan, comme))
 
 def dans_racine(chemin, reelle):
     try:
@@ -364,6 +415,7 @@ def lire_arguments(argv):
     parseur.add_argument("--reprise-depuis", metavar="INSTANT", help="force la coupure de reprise")
     parseur.add_argument("--branche", help="sessions dont une ligne porte cette branche git")
     parseur.add_argument("--racine", help="dossier des projets (défaut : ~/.claude/projects)")
+    parseur.add_argument("--prix-comme", metavar="MODELE", help="tout au prix de ce modèle")
     parseur.add_argument("--ecart", metavar="REGISTRE", help="écart médian des chantiers clos")
     return parseur.parse_args(argv)
 
@@ -389,7 +441,8 @@ def verifier_releve(args):
 
 def executer(args):
     if args.ecart is not None:
-        autres = (args.depuis, args.jusqua, args.reprise_depuis, args.branche, args.racine)
+        autres = (args.depuis, args.jusqua, args.reprise_depuis, args.branche, args.racine,
+                  args.prix_comme)
         if args.transcriptions or any(o is not None for o in autres):
             raise ErreurUsage("--ecart s'emploie seul")
         if not os.path.isdir(args.ecart):
@@ -397,10 +450,10 @@ def executer(args):
         return ecart_chantier.mode_ecart(args.ecart)
     bornes, forcee = verifier_releve(args)
     if args.branche is None:
-        return releve(args.transcriptions, bornes, forcee)
+        return releve(args.transcriptions, bornes, forcee, comme=args.prix_comme)
     racine = args.racine or os.path.join(os.path.expanduser("~"), ".claude", "projects")
     sessions, reelle = sessions_de_branche(racine, args.branche)
-    return releve(sessions, bornes, forcee, args.branche, reelle)
+    return releve(sessions, bornes, forcee, args.branche, reelle, args.prix_comme)
 
 def main(argv=None):
     for flux in (sys.stdout, sys.stderr):
