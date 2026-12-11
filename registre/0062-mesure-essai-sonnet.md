@@ -127,6 +127,7 @@ questions.
    Sonnet au prix d'Opus). Garder si moins cher et qualité au moins égale (revue au premier tour,
    tours, CI rouges, cassures non vues) ; retirer si la qualité est pire ; revoir si quatre
    chantiers ne tranchent pas.
+4. 2026-12-11, l'auteur : spec **validée** telle qu'écrite (« Spec », plus bas).
 
 ## Spec
 
