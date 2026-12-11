@@ -253,4 +253,98 @@ Fichiers : dans `modele/outils/`, `cout_chantier.py` et, nouveaux, `ecart_chanti
 
 ## Mesure
 
+Relevé le 2026-12-11 avec l'outil de ce chantier (`cde9ff3`), sur les transcriptions du poste ;
+le projet A lu seulement, rien écrit dans son dossier. Prix : table `prix_chantier.json`, tarifs
+publics de l'API au 2026-11-03, lectures de cache comprises ; un abonnement ne paie pas ces
+montants, ils servent à comparer. Groupe « Opus seul » : 0066, 0067, 0069, 0070, 0071, 0073, 0075 ;
+groupe « Sonnet » : 0074, 0077, 0082, 0084 (fiches du projet A, champ `modele`).
+
+Commandes :
+- coût : `python -I modele/outils/cout_chantier.py --branche <branche>`, puis la même avec
+  `--prix-comme claude-opus-5-5` ; branches : 0066 `claude/elastic-blackburn-7a19d0`, 0067
+  `claude/chantier-0067-regles-ecrites`, 0069 `claude/chantier-0069-veille-failles`, 0070
+  `claude/dazzling-lumiere-e200a4`, 0071 `claude/nostalgic-sutherland-e4ba2f`, 0073
+  `claude/chantier-0073-classifieur`, 0075 `claude/upbeat-gauss-a01abb`, 0074
+  `claude/eloquent-haslett-09090a`, 0077 `claude/festive-lamarr-14419c`, 0082 `chantier/0082`, 0084
+  `claude/wonderful-chaplygin-22304d`. Les tokens dépassent un peu le `cout_reel` des fiches :
+  les sessions ont continué après leur relevé.
+- lignes : au projet A, `git diff --numstat <fusion>^1 <fusion>`, une ligne `.md` comptée en texte,
+  une ligne sous `tests/` ou d'un `.test.` en tests, le reste en code ; fusions 0066 `37b67fb`,
+  0067 `c2acd6c`, 0069 `369e4be`, 0070 `d515e2e`, 0071 `f38230c`, 0073 `b7eef3c`, 0075 `c8ad8cc`,
+  0074 `9e40535`, 0077 `a8a4a28`, 0082 `9bf9f72`, 0084 `3b99d34`.
+- qualité : lecture des fiches du projet A par un sous-agent (`grep -n`, `sed -n` sur les lignes
+  citées), sondée par la session sur 0070, 0074, 0075, 0077, 0082, 0084 ; lignes : 0066 69-73 et
+  336-353, 0067 323-346, 0069 273-304, 0070 212-238, 0071 198-213, 0073 289-305, 0075 675-779,
+  0074 376-403, 0077 305-334, 0082 154-222, 0084 317-342.
+- médianes et tests exacts : `python -c` sur les colonnes ci-dessous (`statistics.median`, Fisher
+  unilatéral par `math.comb`).
+
+### Coût
+
+Prix en dollars ; exécution = rôles tests, code et corrections ; économie = prix au tarif d'Opus
+moins prix réel ; tokens en milliers.
+
+| Fiche | Exécution | Tokens | Prix | Exécution $ | Part | Session $ | Revue $ | Au tarif d'Opus | Économie | Code + tests (l.) | $ / 100 l. |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0066 | Opus | 1284 | 20,89 | 6,68 | 32 % | 9,04 | 3,63 | 20,89 | 0 | 1411 | 1,48 |
+| 0067 | Opus | 1353 | 19,81 | 6,40 | 32 % | 8,72 | 4,68 | 19,81 | 0 | 1283 | 1,54 |
+| 0069 | Opus | 1056 | 15,93 | 3,92 | 25 % | 8,40 | 3,62 | 15,93 | 0 | 1768 | 0,90 |
+| 0070 | Opus | 1034 | 20,29 | 10,00 | 49 % | 7,72 | 2,57 | 20,29 | 0 | 1721 | 1,18 |
+| 0071 | Opus (session seule) | 646 | 11,23 | 0 | 0 % | 7,49 | 3,73 | 11,23 | 0 | 657 | 1,71 |
+| 0073 | Opus | 669 | 10,61 | 2,85 | 27 % | 6,65 | 1,10 | 10,61 | 0 | 408 | 2,60 |
+| 0075 | Opus | 5108 | 77,70 | 40,01 | 51 % | 25,36 | 3,58 | 77,70 | 0 | 5085 | 1,53 |
+| 0074 | Sonnet | 2186 | 27,94 | 5,29 | 19 % | 14,10 | 6,10 | 33,23 | 5,29 | 2124 | 1,32 |
+| 0077 | Sonnet | 1178 | 16,23 | 1,51 | 9 % | 12,12 | 2,61 | 18,18 | 1,95 | 1182 | 1,37 |
+| 0082 | Sonnet | 715 | 11,06 | 0,68 | 6 % | 7,70 | 2,67 | 11,74 | 0,68 | 1053 | 1,05 |
+| 0084 | Sonnet | 1352 | 18,78 | 1,28 | 7 % | 12,73 | 4,78 | 20,06 | 1,28 | 670 | 2,80 |
+
+Médianes, Opus seul contre Sonnet : prix par chantier 19,81 $ contre 17,51 $ ; pour 100 lignes de
+code et de tests 1,53 $ contre 1,35 $ ; part de l'exécution 32 % contre 8 % ; session 8,40 $
+contre 12,43 $ ; tokens de session 329 contre 534 milliers. Économie directe : 0,68 à 5,29 $ par
+chantier, 6 à 16 % du prix qu'il aurait eu au tarif d'Opus (`--prix-comme`) ; chaque tarif de Sonnet 5.5 vaut la moitié de
+celui d'Opus 5.5, donc l'économie égale le prix de l'exécution. Plafond : sous Opus seul,
+l'exécution pèse 25 à 51 % du prix (0071 mis à part) ; Sonnet n'en retire que la moitié.
+
+Ce qui reprend une part de l'économie : dans 0074, 0077 et 0084, les corrections des tours de
+revue ont été faites par la session (Opus), non par l'exécutant (fiches du projet A, sources
+plus haut) ; la session des chantiers Sonnet coûte 1,5 fois celle des chantiers Opus seul
+(médianes).
+
+### Qualité
+
+Cassures non vues : celles du relecteur qu'aucun test n'a vues rougir, sommées sur les tours ;
+« non dit » quand la fiche ne le dit pas. CI rouges : celles de la CI qui compte sur la branche ;
+« non dit » quand la fiche ne cite que des CI vertes, ce qui ne prouve pas qu'il n'y en a eu aucune.
+
+| Fiche | Exécution | Revue au 1er tour | Tours | Remontées | CI rouges | Cassures non vues | Grave au 1er tour |
+|---|---|---|---|---|---|---|---|
+| 0066 | Opus | NE PASSE PAS | 3 | 0 | non dit | 6 | non |
+| 0067 | Opus | NE PASSE PAS | 3 | 0 | non dit | 6 | non |
+| 0069 | Opus | NE PASSE PAS | 3 | non dit | non dit | 5 | oui (sécurité) |
+| 0070 | Opus | PASSE | 1 | 0 | non dit | 0 | non |
+| 0071 | Opus | NE PASSE PAS | 3 | 0 | non dit | 6 | non |
+| 0073 | Opus | NE PASSE PAS | 2 | 0 | non dit | 2 | non |
+| 0075 | Opus | NE PASSE PAS | 1 | non dit | 1 (police de la CI) | 2 | non |
+| 0074 | Sonnet | NE PASSE PAS | 3 | 0 | non dit | 6 et plus | oui (comportement faux) |
+| 0077 | Sonnet | NE PASSE PAS | 3 | 0 | non dit | 4 et plus | oui (sécurité) |
+| 0082 | Sonnet | NE PASSE PAS | 2 | 0 | non dit | 3 | non |
+| 0084 | Sonnet | NE PASSE PAS | 3 | 0 | non dit | non dit | non |
+
+Revue passée au premier tour : 1 sur 7 contre 0 sur 4 (Fisher unilatéral 0,64). Tours : médiane 3
+contre 3. Problème grave au premier tour : 1 sur 7 contre 2 sur 4 (Fisher unilatéral 0,28).
+Remontées de l'exécutant : 0 sur les quatre chantiers Sonnet. CI rouges de la branche : une seule
+citée, dans 0075 (Opus seul), due à la police absente de la CI.
+Les écarts de qualité sont dans le bruit d'un échantillon de 4 contre 7.
+
+### Conclusion, selon la règle tranchée (Tranché 3)
+
+- Moins cher : oui, de peu et à coup sûr pour la part exécutée : économie directe 6 à 16 % du prix
+  d'un chantier au tarif d'Opus ; médianes plus basses par chantier (−12 %) et pour 100 lignes (−12 %).
+- Qualité au moins égale : non démontrée ; ni pire non plus (tests exacts 0,28 et 0,64).
+- Donc : **revoir** (« quatre chantiers ne tranchent pas »). Recommandation soumise à l'auteur :
+  garder Sonnet en exécution à l'essai, sans autre changement, et remesurer avec cet outil au
+  huitième chantier Sonnet (blocs `modèles :` et prix collés à la clôture, action `M62-1`) ; y
+  regarder d'abord les problèmes graves au premier tour et la part de la session, qui reprend
+  l'économie quand elle fait elle-même les corrections.
+
 ## Reste
