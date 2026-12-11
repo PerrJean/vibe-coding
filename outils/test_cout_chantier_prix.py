@@ -346,6 +346,7 @@ class Gardes(unittest.TestCase):
         "releve hors format": modifie(["releve"], "11/12/2026"),
         "prompt_plus_de non entier": modifie(["modeles", H, "au_dela", "prompt_plus_de"], 1.5),
         "prompt_plus_de nul": modifie(["modeles", H, "au_dela", "prompt_plus_de"], 0),
+        "prompt_plus_de booléen": modifie(["modeles", H, "au_dela", "prompt_plus_de"], True),
         "prompt_plus_de chaîne": modifie(["modeles", H, "au_dela", "prompt_plus_de"], "100000"),
         "NaN": json.dumps(TABLE).replace('"sortie": 20}', '"sortie": NaN}'),
         "Infinity": json.dumps(TABLE).replace('"sortie": 20}', '"sortie": Infinity}'),
@@ -376,6 +377,17 @@ class Gardes(unittest.TestCase):
         code, sortie, erreur = lancer(outils(), "--ecart", registre, "--prix-comme", O)
         self.assertEqual(code, 2, sortie)
         self.assertIn("--ecart s'emploie seul", erreur)
+
+    def test_role_a_prix_exact_nul_omis(self):
+        table = modifie(["modeles", S], {"entree": 0, "lecture": 0, "sortie": 0})
+        sortie = releve(*base(), table)[1]
+        self.assertIn("  claude-sonnet-5-5 : 0,00 $", sortie)
+        self.assertEqual(entre(sortie, "prix par rôle :"), ["  session : 1,00 $"])
+
+    def test_table_livree(self):
+        dossier = Path(tempfile.mkdtemp(dir=MAISON["tmp"].name))
+        code, sortie, erreur = lancer(SOURCES / "cout_chantier.py", donnees(dossier, *base()))
+        self.assertEqual((code, sortie), (0, BASE), erreur)
 
 class Parse(unittest.TestCase):
     def test_python_3_8(self):

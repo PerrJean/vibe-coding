@@ -100,15 +100,16 @@ def montrer_prix(valeur):
 def cumuler(table, reponses, comme):
     """Montants exacts par modèle tarifé, par rôle, total ; réponses par modèle sans prix."""
     par_modele, par_role, sans_prix, total = {}, {}, {}, Decimal(0)
-    for modele, role, e, c5, c1, l, s in reponses:
-        tarif = comme or modele
-        if tarif not in table["modeles"]:
-            sans_prix[modele] = sans_prix.get(modele, 0) + 1
-            continue
-        prix = prix_reponse(table, tarif, e, c5, c1, l, s)
-        par_modele[modele] = par_modele.get(modele, 0) + prix
-        par_role[role] = par_role.get(role, 0) + prix
-        total += prix
+    with decimal.localcontext(CONTEXTE):
+        for modele, role, e, c5, c1, l, s in reponses:
+            tarif = comme or modele
+            if tarif not in table["modeles"]:
+                sans_prix[modele] = sans_prix.get(modele, 0) + 1
+                continue
+            prix = prix_reponse(table, tarif, e, c5, c1, l, s)
+            par_modele[modele] = par_modele.get(modele, 0) + prix
+            par_role[role] = par_role.get(role, 0) + prix
+            total += prix
     return par_modele, par_role, sans_prix, total
 
 def lignes_prix(table, reponses, roles, comme=None):
