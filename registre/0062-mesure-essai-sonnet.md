@@ -130,6 +130,126 @@ questions.
 
 ## Spec
 
+Spec écrite par un sous-agent (rôle spec, Opus) ; la session y a ajouté la migration (critère
+23) et vérifié la table contre la skill claude-api (Opus 5.5 4 / 0,20 / 20, Sonnet 5.5
+2 / 0,10 / 10, Haiku 5.5 0,10 / 0,50 et 0,50 / 2,50 au-delà de 100K ; lectures de Haiku
+déduites, 0,1 × entrée). `--prix-comme` sans table valide : code 2 (l'option demande un prix ;
+Tranché 2 vise le relevé ordinaire).
+
+Fichiers : dans `modele/outils/`, `cout_chantier.py` et, nouveaux, `ecart_chantier.py`,
+`prix_chantier.py`, `prix_chantier.json` ; `outils/test_cout_chantier_prix.py` (nouveau),
+`controles.yml`, `guide/migration.md`, `guide/outillage.md`, `modele/JOURNAL_METHODE.md`,
+`CHANGELOG.md`, cette fiche. Python
+3.8, bibliothèque standard seule. Deux commits de code : la scission (A), puis l'ajout (B à E).
+
+### A. Scission, sans changement de comportement
+
+1. `ecart_chantier.py` reçoit les lignes 359 à 439 (`cellules` à `mode_ecart`), `FICHE`, `CLOS`,
+   leurs imports (`fractions`, `math`, `os`, `re`) et une copie de `lister`. Elles sortent de
+   `cout_chantier.py`, leur corps inchangé hors le test de dossier absent.
+2. Le test de dossier absent et son `ErreurUsage` (code 2, même message) restent dans `executer`,
+   avant l'appel de `ecart_chantier.mode_ecart`. `ecart_chantier.py` n'importe pas `cout_chantier`.
+3. Sous `python -I`, `cout_chantier.py` trouve ses modules par
+   `sys.path.append(os.path.dirname(os.path.abspath(__file__)))`, puis `import`. Chaque nouveau
+   `.py` commence par `# Modèle vibe-coding 4.8`, sans shebang ni bit exécutable ; le JSON, sans.
+4. Preuve de la scission : `python -m unittest outils/test_cout_chantier.py`, `Ran 23 tests`, `OK`,
+   avant et après ; `python -I <absolu>/cout_chantier.py --ecart <absolu>/registre`, lancé depuis
+   le scratchpad, même sortie avant et après (`diff` vide, collé dans la fiche).
+
+### B. Séparation par modèle
+
+5. Modèle d'une réponse : `message.model` de la première de ses lignes qui le porte en chaîne non
+   vide, sinon `inconnu`. Une de ses lignes porte `usage.speed` égal à `"fast"` : elle compte sous
+   `<modèle> (fast)`. Dédoublonnage, maximum par compteur et bornes : critères 1 et 5 de 0034.
+6. Création 1 h : `usage.cache_creation.ephemeral_1h_input_tokens`, au plus grand des lignes de
+   la réponse, ramené à `cache_creation_input_tokens` s'il le dépasse ; création 5 min : le reste
+   de `cache_creation_input_tokens`, partage absent compris. Jamais plus de création que le total.
+7. Garde : jamais une ligne existante changée. Les lignes de `fichiers lus` à `reprise`, et celles
+   de `--branche`, restent identiques octet pour octet, `total` (donc `cout_reel`) compris.
+8. Après `reprise`, le bloc `modèles :`, une ligne `  <modèle> : <milliers> (<exact>), cache
+   <milliers> (<exact>)` par modèle ; puis `rôles par modèle :`, une ligne `  <rôle>, <modèle> :
+   <milliers> (<exact>)` par couple, le rôle étant celui du bloc `rôles :` (corrections comprises).
+9. Ordre : modèles par nom, ordre des points de code (`claude-opus-5-5` avant `claude-opus-5-5
+   (fast)`, `inconnu` après les `claude-`) ; couples dans l'ordre de `ROLES`, puis par modèle.
+   Ligne à zéro omise (modèle à total et cache nuls, couple à total nul) ; titres toujours écrits.
+10. Garde : jamais une somme qui diffère. Les exacts de `modèles :`, et ceux de `rôles par
+    modèle :`, ont pour somme le total exact.
+
+### C. Prix
+
+11. `prix_chantier.py` est pur : il lit la table, calcule, rend des lignes ; il n'importe pas
+    `cout_chantier`. Il reçoit la table et, par réponse, `(modèle, rôle, entrée, création 5 min,
+    création 1 h, lecture, sortie)`. Table lue à côté du module, par `__file__`. Absente :
+    `OSError` ; illisible ou mal formée : `ValueError`. `cout_chantier.py` traduit les deux.
+12. `prix_chantier.json` : `source` (« skill claude-api, tableau Current Models mis en cache le
+    2026-11-03, et shared/prompt-caching.md, Economics »), `releve` `2026-12-11`, `notes` (lecture
+    de Haiku déduite : 0,1 × entrée), `ecriture_cache` `{"5m": 1.25, "1h": 2}` (× entrée),
+    `modeles` : en dollars par million, `entree`, `lecture`, `sortie`, et `au_dela`
+    `{"prompt_plus_de": N, ...}` pour une tranche haute. Opus 5.5 : 4, 0.20, 20 ; Sonnet 5.5 :
+    2, 0.10, 10 ; Haiku 5.5 : 0.10, 0.01, 0.50, au-delà de 100000 : 0.50, 0.05, 2.50.
+13. Mal formée : JSON invalide, clé requise absente, prix non nombre (chaîne, booléen, `NaN`,
+    `Infinity`) ou négatif, `releve` hors `AAAA-MM-JJ`, `prompt_plus_de` non entier positif.
+    Aucun flottant : `parse_float=decimal.Decimal`, `parse_constant` qui refuse.
+14. Prix d'une réponse : (entrée × E + 5 min × 1,25 × E + 1 h × 2 × E + lecture × L + sortie × S)
+    / 1 000 000. Prompt : entrée + création + lecture de la réponse ; s'il dépasse strictement
+    `prompt_plus_de`, toute la réponse prend E, L, S de la tranche haute. Calcul exact (`Decimal`
+    ou `Fraction`) ; chaque montant s'arrondit une fois, sur sa valeur exacte (total compris,
+    jamais la somme des lignes arrondies), au centime, moitié vers le haut : `1,05 $`.
+15. Après `rôles par modèle :` : `prix (table du 2026-12-11) :`, `  <modèle> : <montant> $` par
+    modèle tarifé (ordre du critère 9), `  total : <montant> $` ; puis `prix par rôle :`,
+    `  <rôle> : <montant> $` dans l'ordre de `ROLES`, prix exact nul omis.
+16. Modèle absent de la table (`inconnu` et `(fast)` compris) : compté en tokens, hors des
+    montants. La ligne devient `  total : <montant> $, hors modèles sans prix`, suivie par modèle
+    de `  sans prix : <modèle> (<n> réponse)` (`réponses` au-delà de 1). Une réponse aux quatre
+    compteurs nuls (réponse synthétique) n'entre dans aucun bloc de B ni de C.
+17. Garde : jamais un prix sans table valide. Table absente, illisible ou mal formée : à la place
+    des deux blocs de prix, la seule ligne `prix : table absente ou illisible` ; code 0 ; toute
+    autre ligne inchangée (Tranché 2).
+18. `--prix-comme MODELE` : chaque réponse, de tout modèle (`inconnu` et `(fast)` compris), au
+    prix de MODELE, tranche haute comprise ; lignes au vrai modèle ; titre `prix au tarif de
+    <MODELE> (table du <date>) :`. MODELE hors table, ou table invalide : code 2 et un message.
+19. Garde : `--ecart` ne lit jamais la table, et refuse `--prix-comme` comme toute autre option
+    (code 2, « --ecart s'emploie seul »).
+
+### D. Tests
+
+20. `outils/test_cout_chantier_prix.py` : `unittest`, outil lancé par `sys.executable -I`, `HOME`
+    et `USERPROFILE` sur un faux dossier (aucun test ne lit `~/.claude`), transcriptions fabriquées,
+    les trois `.py` copiés en dossier temporaire pour la table ; `ast.parse` en 3.8 des trois `.py`.
+    L'étape « Relevé du coût des chantiers » de `controles.yml` lance aussi ce fichier.
+21. Cas chiffrés (O : `claude-opus-5-5`, S : `claude-sonnet-5-5`, H : `claude-haiku-5-5` ;
+    e entrée, c création, l lecture, s sortie) :
+    - base : session O, e 100000, l 1000000, s 20000 ; sous-agent « Coder selon la spec » S,
+      e 200000, l 2000000, s 50000. Sortie entière comparée à un texte en dur (garde 7) ; O 120
+      (120000), cache 1000 (1000000) ; S 250 (250000), cache 2000 (2000000) ; `session, O` 120,
+      `code, S` 250 ; prix O 1,00 $, S 1,10 $, total 2,10 $ ; par rôle session 1,00 $, code 1,10 $.
+    - partage : O, c 300000, 1 h 200000, 5 min 100000 : 2,10 $ ; même réponse sur deux lignes,
+      1 h 100000 puis 200000 : 2,10 $ ; 1 h 100000 seul : 1,80 $ ; partage absent : 1,50 $.
+    - tranche haute : H, e 60000, l 40000, s 100000 (prompt 100000) : 0,06 $ ; l 40001 : 0,28 $.
+    - hors table : base plus `claude-autre-1`, e 1000, s 1000 : `claude-autre-1 : 2 (2000)`,
+      `total : 2,10 $, hors modèles sans prix`, `sans prix : claude-autre-1 (1 réponse)`.
+    - fast : O, `speed` `fast`, e 1000, s 1000 : `claude-opus-5-5 (fast) : 2 (2000), cache 0
+      (0)`, sans prix ; avec `--prix-comme claude-opus-5-5` : 0,02 $.
+    - `--prix-comme claude-opus-5-5` sur la base : S 2,20 $, total 3,20 $, titre au tarif d'O ;
+      `--prix-comme claude-absent` : code 2 ; `--prix-comme` avec `--ecart` : code 2.
+    - table absente, puis mal formée (chaque cas du critère 13) : la seule ligne de prix, code 0,
+      les autres lignes égales à celles de la base ; `--ecart` : sortie égale, aucune ligne `prix`.
+    - synthétique : base plus une réponse `<synthetic>` à zéro : sortie égale à la base.
+    - arrondi : O, s 250 : 0,01 $ ; O s 245 et S s 490 : 0,00 $, 0,00 $, total 0,01 $.
+22. Les 23 tests de `outils/test_cout_chantier.py` restent verts, inchangés, après chaque commit.
+
+### E. Texte et tailles
+
+23. `guide/migration.md` : une section `## De 4.8 à la version suivante (à paraître)` avant
+    « De 4.7 à 4.8 », une ligne `outils/cout_chantier.py` à son tableau (les quatre fichiers, trois
+    `.py` et la table, se copient ensemble dans `outils/` : `cout_chantier.py` seul ne se lance
+    plus) et l'action `M62-1` à sa table d'actions, mesure attendue : à la clôture suivante, les
+    blocs `modèles :` et de prix collés dans la fiche. `M62-1` s'ajoute à la ligne « Migrations
+    comprises à la copie » de `modele/JOURNAL_METHODE.md`. La ligne 86 (section 4.4 à 4.5) ne
+    change pas. `guide/outillage.md`, ligne 26 : blocs par modèle, prix, `--prix-comme`.
+    `CHANGELOG.md`, « À paraître » : une entrée (registre/0062), qui le redit.
+24. `wc -l` : chaque fichier de code sous 500 lignes ; aucune fonction au-delà de 80.
+
 ## Mesure
 
 ## Reste
