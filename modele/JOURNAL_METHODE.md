@@ -6,7 +6,7 @@ Le récit de la méthode, vague après vague : ce qui a été fait, les retours,
 
 Le tampon « Modèle vibe-coding X.Y » dit la version du modèle qu'a le projet : à chaque migration vers une version publiée, passe-le à cette version.
 
-Migrations comprises à la copie : M42-1, M45-1, M46-1, M46-2, M51-1.
+Migrations comprises à la copie : M42-1, M45-1, M46-1, M46-2, M51-1, M62-1.
 
 Chaque section finit par son bloc de vague, titré `#### Bloc de vague` : sept puces toujours présentes, dans cet ordre, « aucun » quand l'une est vide.
 

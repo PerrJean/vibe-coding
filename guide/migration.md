@@ -19,6 +19,22 @@ Les skills et les hooks de [global/](../global/) n'ont rien à migrer dans les p
 
 La skill [verification-prealable](../global/skills/verification-prealable/SKILL.md) compare les fichiers tamponnés d'un projet au modèle : un écart signalé après la migration est une adaptation du projet, ou un ajout oublié.
 
+## De 4.8 à la version suivante (à paraître)
+
+| Fichier | Ce qui change | Comment l'adopter |
+| --- | --- | --- |
+| `outils/cout_chantier.py` | Le relevé sépare les modèles : après la part de reprise, les tokens par modèle et par rôle et modèle, puis leur prix en dollars par modèle et par rôle, lectures de cache comprises, lu dans une table à côté du script ; `--prix-comme <modèle>` met chaque réponse au prix d'un seul modèle. Les lignes d'avant, `cout_reel` compris, ne changent pas. Le mode `--ecart` passe dans `outils/ecart_chantier.py`, le prix dans `outils/prix_chantier.py` et sa table `outils/prix_chantier.json` : `cout_chantier.py` ne se lance plus sans eux. Table absente ou illisible : le relevé donne tout le reste, sans prix. | Copier les quatre fichiers ensemble dans `outils/`. Ses tests restent dans le dépôt du modèle : `./verifier` avertit une fois « aucun test à son nom » pour chaque fichier neuf, sans bloquer. Les prix de la table sont ceux du jour de son relevé : un prix qui change se corrige dans la table. |
+
+Dans ce dépôt, la convention des identifiants est celle de la section « De 4.7 à 4.8 ».
+
+Actions à noter au journal :
+
+| Action | À faire dans le projet | Mesure attendue en retour |
+| --- | --- | --- |
+| `M62-1` | Copier `outils/cout_chantier.py`, `outils/ecart_chantier.py`, `outils/prix_chantier.py` et `outils/prix_chantier.json` ensemble, ligne `outils/cout_chantier.py` du tableau. | À la clôture du chantier suivant : les blocs `modèles :`, `rôles par modèle :` et de prix collés sous le tableau de la fiche. |
+
+Une mesure autre que « aucune » revient au bloc de vague, puce « Mesures pour le modèle », l'identifiant de l'action en tête de son premier champ.
+
 ## De 4.7 à 4.8
 
 | Fichier | Ce qui change | Comment l'adopter |
