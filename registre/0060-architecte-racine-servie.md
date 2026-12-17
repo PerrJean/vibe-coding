@@ -85,3 +85,87 @@ carte n'a aucun fichier de blocs, et l'ajout dépasse la moitié de la marge d'u
 État de référence, sur `5960195` : `python -m unittest discover -s global/skills/architecte/evals` :
 `Ran 120 tests in 7.405s`, `OK (skipped=3)` ; `python .githooks/garde_publication.py --disque` :
 code 0. Le dépôt n'a pas d'autre vérification rapide.
+
+## Décider (architecte) et regard neuf
+
+Sous-agent neuf (rôle spec, Opus), sur la carte, les plafonds et le besoin ; lignes comptées par
+`wc -l` sur une maquette jetable :
+
+| Option | Sort de `carte.py` | `carte.py` après scission | Module qui reçoit | `carte.py` après l'ajout |
+|---|---|---|---|---|
+| A | lecture et validation de `blocs.json` | 299 | `blocs.py`, créé, 116 | 308 |
+| B | mesures, de `fixer_plafonds` à `modifications` | 292 | `mesures.py`, créé, 121 | environ 317 |
+| C | `modifications` seule, vers `fichiers.py` | 384 | aucun | environ 409, au-dessus de 400 |
+
+Recommandation du regard neuf : A, le champ est une déclaration et sa validation va dans le module
+qui lit les déclarations. Accord avec la session : retenue. Rien de visible pour l'auteur.
+
+Tranché par la recommandation, sans question :
+- une page hors de la racine servie lit aussi ses « / » depuis elle, sans repli sur la racine du
+  dépôt : un repli compterait un fichier que le serveur ne sert pas ;
+- une racine servie sans aucun fichier lu : code 2, comme `entree` ; un avertissement laisserait
+  revenir le poids faux ;
+- la ligne « Non compté » sort seulement avec le champ : sans lui, la sortie reste identique ; la
+  skill le dit toujours.
+
+## Spec
+
+Fichiers : `global/skills/architecte/outils/blocs.py` (créé : lecture et validation de
+`blocs.json`), `carte.py`, `imports.py`, `rendu.py` ; `global/skills/architecte/SKILL.md`
+(`Version 1.2`) ; `evals/test_carte_decoupe.py` ; `evals/test_carte_servie.py` (créé). Hors spec,
+une ligne chacun : `CHANGELOG.md`, `guide/migration.md`. Python 3.8, bibliothèque standard seule.
+
+Champ de tête : `{"racine_servie": "app/ecrans", "blocs": [...]}`. Aucune option nouvelle. Les
+critères 1 à 29 de 0030 et 0049 restent, sauf 11 : sept modules au lieu de six.
+
+Critères d'acceptation, outils :
+
+30. **Scission, commit à part** : `blocs.py` reçoit `ErreurUsage`, `BUDGETS`, `JETONS` et les
+    fonctions d'`entier_positif` à `verifier_entrees`, corps inchangés ; il n'importe aucun module
+    local. Les 120 tests passent ; seul `test_carte_decoupe.py` change : `blocs` dans `MODULES`,
+    « sept ». À la livraison : 400 lignes au plus par fichier, 80 par fonction.
+31. **Validation** : texte non vide, mis en forme par `posixpath.normpath` (« app/ecrans/ » et
+    « ./app/ecrans » valent « app/ecrans » ; « . » : la racine du dépôt), avec au moins un
+    fichier lu dessous. `""`, 3, true, liste, « /app/ecrans », « ../x », « app\ecrans », dossier
+    absent, ou fichier au lieu d'un dossier : code 2, message qui nomme `racine_servie`.
+32. **Identité** : champ absent ou null : texte et `--json` égaux, octet pour octet, à ceux de
+    `carte.py` d'avant le chantier. Test : ni clé `racine_servie` ni « Non compté », « / » lu
+    depuis la racine, import JS « /x » ignoré. À la livraison : sorties d'avant et d'après
+    comparées sur ce dépôt et sur le cas 33, collées.
+33. **Lecture** : champ déclaré, tout « / » de `href`, de `src` et de cible de carte d'import se
+    lit depuis la racine servie, quelle que soit la page. Cas, en octets, sous `app/ecrans/` :
+    `accueil/index.html` 300, lien `/design/jetons.css` (300), carte `"noyau/": "/noyau/"`, script
+    `/accueil/main.js` (100) qui importe `noyau/a.js` (500) et `/noyau/b.js` (200) ; pièges de 6
+    octets à la racine du dépôt : `design/jetons.css`, `noyau/a.js`. Bloc `accueil/**`, budget
+    2 000. Avec le champ : 1 400 octets, 5 fichiers, socle 71 %, 70 %. Sans : 306, 2 fichiers, 15 %.
+34. **Import JS « /x »** (question 1) : champ déclaré, `import`, `export … from`, `import()` et
+    `require()` d'un chemin « / », fichier ou module en ligne, se lisent depuis la racine servie,
+    par les suffixes d'un import relatif ; « //x » reste ignoré.
+35. **Gardes**, un test chacune : jamais de repli sur la racine du dépôt quand le fichier manque
+    sous la racine servie (le piège seul : rien) ; jamais un fichier hors d'elle par un chemin
+    « / » (`/../hors.css` et cible de carte `/../hors.js` : ignorés) ; jamais un chemin relatif
+    (« x », « ./ », « ../ ») changé par le champ ; une page hors de la racine servie
+    (`essais/banc.html`, lien `/design/jetons.css`) vise `app/ecrans/design/jetons.css`.
+36. **Sortie** : champ déclaré et au moins un bloc à entrée, une seule ligne de plus, dernière de
+    la section « Poids servi, par entrée : » : « Racine servie : app/ecrans. Non compté : fichiers
+    ajoutés par un script d'enregistrement (manifeste, icônes, service worker) ; le contrôle de
+    poids du projet fait foi. » Une page : 1 ligne de plus que le critère 21. JSON : clé de tête
+    `racine_servie`, mise en forme, seulement si déclarée.
+37. **En-têtes** : `carte.py` : `racine_servie` dans l'exemple, sa règle, le non compté, la clé
+    JSON, le code 2 ; `imports.py` : « / » avec et sans le champ, sans repli, page hors de la
+    racine servie, import JS « /x ». Testés par mot (`racine_servie`, « non compté »).
+
+Critères d'acceptation, texte (lecture du fichier) :
+
+38. **SKILL.md 1.2**, 140 lignes au plus. « Les conventions du projet » : écrans servis depuis un
+    sous-dossier : déclarer `racine_servie`, le dossier que le serveur sert en « / ». « Marche mal
+    quand » : fichiers ajoutés par un script d'enregistrement, jamais comptés ; plusieurs racines
+    servies : une seule se déclare. « Conflits connus » : la carte donne moins que le contrôle de
+    poids du projet, de ces fichiers ; le contrôle fait foi. « Preuves » : E-93, 402 à 416 octets
+    par écran en 1.1 ; la 1.2 à mesurer.
+39. **CHANGELOG**, « À paraître » : une ligne : le champ, sans lui rien ne change, le non compté,
+    E-93, action `M60-1`. Ni nom de projet ni chemin personnel.
+40. **`guide/migration.md`**, « De 4.8 à la version suivante » : une ligne `blocs.json` au tableau
+    (des dépendances peuvent apparaître ou disparaître) et `M60-1` : écrans servis depuis un
+    sous-dossier : déclarer `racine_servie`, relancer la carte. Mesure attendue : pour chaque
+    écran, octets servis selon la carte, selon le contrôle du projet, écart et fichiers en cause.
