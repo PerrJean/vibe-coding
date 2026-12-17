@@ -229,3 +229,36 @@ worker d'aujourd'hui ; elles ont été réduites depuis (`edb4a29`).
 
 Conclusion : la carte est juste à ce qu'elle annonce près. L'écart n'est pas constant d'un écran à
 l'autre dès qu'un écran charge à la demande : la skill le dit (« Conflits connus »).
+
+## Revue
+
+Tour 1 (sous-agent neuf, Opus), sur la CI verte verifier-depot 50086848346 (`d81ad9e`) : NE PASSE
+PAS, deux bloquants.
+- Un préfixe de carte d'import faisait sortir de la racine servie (critère 35) : `{"n/": "/noyau/"}`
+  et `n/../../hors.js` comptaient un fichier hors d'elle. Corrigé : la suite d'un préfixe à cible
+  « / » ne remonte jamais au-dessus de sa cible, comme dans le navigateur ; `import "/"` ne vise plus
+  le fichier voisin du dossier servi.
+- Le test « import JS « /x » ignoré sans le champ » ne pouvait pas échouer. Corrigé : un piège à la
+  racine du dépôt.
+- Non bloquants repris : cinq cas sans test, un test chacun ; avec « . », la ligne dit « . (racine du
+  dépôt) ». Non repris : avec « . », un lien `href="/"` ne trouve pas `index.html`, comme avant ce
+  chantier ; aucun effet sur le poids.
+
+Après correction, par la session (petite correction, sans relais) : `Ran 153 tests in 9.183s`,
+`OK (skipped=3)` ; identité sans le champ rejouée, ce dépôt et le projet A, texte et `--json` :
+identiques ; mesure au projet A avec le champ : inchangée (`cmp`). Douze cassures jouées sur une
+copie : onze vues ; la douzième, le contrôle « // » retiré, ne change aucun résultat.
+
+Le relecteur a aussi comparé l'ancien et le nouveau `carte.py` sans le champ sur 120 projets tirés
+au hasard, 600 comparaisons : 0 différence.
+
+## Reste
+
+- **Reporté, changement de méthode** : l'alerte et l'arbitrage des refactos quand un écran franchit
+  son seuil au contrôle de poids du projet (registre/0059, ligne « Budget au-delà de 80 % sans
+  alerte de l'architecte »). À ouvrir dans une fiche à part, une fois mesurés les changements de
+  méthode en cours.
+- Au prochain relais du projet A : action `M60-1` ; déclarer `"racine_servie": "app/ecrans"`.
+- Un projet qui sert deux dossiers n'en déclare qu'un (Tranché, 2) : à revoir au premier cas réel.
+- Sans le champ, un écran dont aucun lien « / » ne se résout ne se signale pas : la sortie reste
+  identique (consigne). `M60-1` et la skill le disent.
