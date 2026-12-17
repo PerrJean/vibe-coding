@@ -3,7 +3,8 @@
 # Commande de vérification unique : la même pour l'humain, l'agent et les hooks.
 # Quatre niveaux, chacun son budget de durée (BUDGET_*) : un dépassement avertit sans bloquer.
 #   ./verifier --rapide   niveau commit (pre-commit) : les fichiers indexés, puis les tests des
-#                         modules touchés, sauf les lents. Tests non bloquants sur une branche
+#                         modules touchés (test au nom du module, sinon les plus proches qui
+#                         l'importent), sauf les lents. Tests non bloquants sur une branche
 #                         dont le nom contient « chantier », bloquants ailleurs. Pendant une
 #                         fusion en conflit (MERGE_HEAD) : comme --fusion.
 #   ./verifier --fusion   niveau CI (CI à chaque envoi, fusion hors principale) : tout le
@@ -15,7 +16,8 @@
 #                         son premier parent : chemins interdits, données, poids, secrets des
 #                         lignes ajoutées, termes interdits (lignes des fichiers de code : TIP
 #                         seul) ; CONTRAT.md s'il est dans la plage ;
-#                         puis les tests des modules touchés, comme --rapide, si TIP est HEAD
+#                         puis les tests des modules touchés, comme --rapide (règle : un test au
+#                         nom du module, sinon les plus proches qui l'importent), si TIP est HEAD
 #                         (sinon : avertissement, la CI de la branche les joue).
 #                         Taille du diff non rejouée : pre-commit l'a jugée commit par commit.
 #                         BASE : un commit, ou l'arbre vide (branche sans base commune) : tout le
@@ -64,7 +66,7 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PY=python ;; *) PY=python3 ;; esac
 # --- Tests. À adapter : où sont les tests, et comment les lancer. ---
 # Le test d'un module x s'appelle tests/test_x.py, tests/x_test.py ou tests/x.test.(js|mjs).
 lister_tests() {
-  git ls-files -- 'tests/test_*.py' 'tests/*_test.py' 'tests/*.test.js' 'tests/*.test.mjs'
+  git -c core.quotePath=false ls-files -- 'tests/test_*.py' 'tests/*_test.py' 'tests/*.test.js' 'tests/*.test.mjs'
 }
 lancer_tests() { # $@ : fichiers de test (./verifier lui en passe un à la fois)
   local py=() js=() t r=0
@@ -372,8 +374,9 @@ elif [ "$MODE" != plage ]; then
   if [ "${#py_fichiers[@]}" -gt 0 ] && ! "$PY" --version >/dev/null 2>&1; then
     outil_absent "$PY" "contrôle des fonctions Python"
   elif [ "${#py_fichiers[@]}" -gt 0 ]; then
-    while IFS= read -r ligne; do avert "$ligne"; done \
-      < <(fonctions_longues "$PLAFOND_FONCTION" "${py_fichiers[@]}")
+    longues=$(fonctions_longues "$PLAFOND_FONCTION" "${py_fichiers[@]}") ||
+      echec "contrôle des fonctions Python : .githooks/fonctions_longues.py absent ou en erreur"
+    while IFS= read -r ligne; do [ -n "$ligne" ] && avert "$ligne"; done <<< "$longues"
   fi
 fi
 
@@ -395,18 +398,15 @@ retirer() {
 # En CI, les tests de tests/locaux.txt sont sautés : annoncés, jamais supprimés.
 hors_ci() { if [ -z "${CI:-}" ]; then cat; else retirer "$TESTS_LOCAUX" "sautés en CI ($TESTS_LOCAUX)" 0; fi; }
 tests_sans_lents() { lister_tests | sauf "$TESTS_LENTS"; }   # tous, sauf ceux de tests/lents.txt
-# Les tests des modules touchés : un test indexé, ou celui au nom du module ; sauf les lents.
+# Les tests des modules touchés (.githooks/tests_modules.py) : le test au nom du module, sinon les
+# plus proches qui l'importent ; sauf les lents. Lignes « ?python » et « ?script » : le choix a échoué.
 tests_modules() {
-  local f nom tous
-  tous=$(lister_tests)
-  for f in ${fichiers[@]+"${fichiers[@]}"}; do
-    [[ "$f" =~ $RE_SOURCE ]] || continue
-    if printf '%s\n' "$tous" | grep -qxF -- "$f"; then echo "$f"; continue; fi
-    [[ "$f" == tests/* || "$f" == .githooks/* ]] && continue  # fixture, conftest, hooks : couverts à la fusion
-    nom=$(basename "${f%.*}")
-    printf '%s\n' "$tous" | grep -E "(^|/)(test_${nom}\.py|${nom}_test\.py|${nom}\.test\.m?js)$" \
-      || echo "!$f"
-  done | sort -u | retirer "$TESTS_LENTS" "sautés : $TESTS_LENTS (niveau lents seulement)"
+  local f touches=()
+  for f in ${fichiers[@]+"${fichiers[@]}"}; do [[ "$f" =~ $RE_SOURCE ]] && touches+=("$f"); done
+  [ ${#touches[@]} -eq 0 ] && return
+  "$PY" --version >/dev/null 2>&1 || { echo '?python'; return; }
+  { { printf '%s\n' "${touches[@]}" ''; lister_tests; } | "$PY" .githooks/tests_modules.py || echo '?script'; } |
+    LC_ALL=C sort -u | retirer "$TESTS_LENTS" "sautés : $TESTS_LENTS (niveau lents seulement)"
 }
 # Chaque fichier passe seul par ./verifier --un-test, avec son délai (lancer_tests.py).
 tester() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant ; ensuite les fichiers de test
@@ -430,7 +430,9 @@ tester_entree() { # $1 : 1 si bloquant ; $2 : raison d'un échec non bloquant
   [ -n "${CI:-}" ] && [ -f "$TESTS_PIXELS" ] && motifs=$(grep -Ev '^[[:space:]]*(#|$)' "$TESTS_PIXELS")
   while IFS= read -r t; do
     case $t in
-      "!"*) avert "${t#!} : aucun test à son nom" ;;
+      "?python") outil_absent "$PY" "lancement des tests"; return ;;
+      "?script") echec "choix des tests : .githooks/tests_modules.py absent ou en erreur (voir ci-dessus)"; return ;;
+      "!"*) avert "${t#!} : aucun test à son nom, ni aucun qui l'importe : rien ne le teste avant la fusion" ;;
       "") ;;
       *) if [ -n "$motifs" ] && printf '%s\n' "$motifs" | grep -qxF -- "$t"; then pixels+=("$t")
          else liste+=("$t"); fi ;;

@@ -417,6 +417,7 @@ class ImportsPython(ProjetJetable):
         self.assertTrue(self.importe("import pkg.mod\n", module="src/pkg/mod.py"))
         self.assertFalse(self.importe("import kg.mod\n", module="src/pkg/mod.py", test="tests/test_k.py"))
 
+    @unittest.skipUnless(hasattr(sys, "stdlib_module_names"), "liste absente avant Python 3.10")
     def test_jamais_ce_repli_pour_un_module_de_la_bibliotheque_standard(self):
         self.assertFalse(self.importe("import json\nfrom json import loads\nimport os.path\n",
                                       module="vendor/json.py"))

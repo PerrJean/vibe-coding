@@ -11,7 +11,7 @@ plafond = int(sys.argv[1])
 for chemin in sys.argv[2:]:
     try:
         arbre = ast.parse(open(chemin, encoding="utf-8").read())
-    except (SyntaxError, UnicodeDecodeError):
+    except (SyntaxError, ValueError, RecursionError, OSError):
         continue
     for n in ast.walk(arbre):
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
