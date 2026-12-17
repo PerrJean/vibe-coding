@@ -16,12 +16,13 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
   écran avec son `entree`.
 - **Marche mal quand** : imports calculés, alias de bundler ou de `tsconfig`, paquets Python sous `src/`, `@import`
   et `url()` de CSS, expressions régulières littérales en JS, langage autre que JS, TS, HTML et Python : ces
-  dépendances manquent à la carte. `import()` compte comme servi d'emblée : le poids servi est un majorant. Hors
+  dépendances manquent à la carte. `import()` compte comme servi d'emblée, ce qui majore le poids servi. Hors
   dépôt git, le disque ne suit pas `.gitignore`. Les fichiers ajoutés par un script d'enregistrement (manifeste,
   icônes, service worker) ne sont jamais comptés. Plusieurs dossiers servis : un seul se déclare. Un regard neuf par
   décision en audit double son coût (E-88).
 - **Conflits connus** : un contrôle que le projet a déjà mesure deux fois ; le sien fait foi. Poids d'un écran : la
-  carte donne moins que lui, des fichiers qu'ajoute un script d'enregistrement.
+  carte donne moins que lui, des fichiers qu'ajoute un script d'enregistrement, et plus, des `import()`, s'il les
+  exclut.
 - **Prérequis** : Python 3, bibliothèque standard seule ; git facultatif, requis pour `--depuis`.
 - **Coût** : la carte se calcule en une commande ; sa mémoire croît avec le nombre de lignes du projet. En chantier,
   un sous-agent neuf par décision groupée ; en audit, au plus un.
@@ -29,7 +30,9 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
   un écran à 66 % de son budget, 33 379 octets concaténés, quand le contrôle du projet en servait 44 246, 94,3 %
   (E-87) ; un audit avec la skill a coûté 362 milliers de tokens contre 166 sans, et manqué cinq écarts (E-88).
   La 1.1 y donnait 402 à 416 octets par écran, la page seule, ses liens « / » lus depuis la racine du dépôt (E-93).
-  La 1.2 : mesure dans registre/0060 du même dépôt.
+  La 1.2, `racine_servie` déclarée : 44 312 à 77 161 octets, contre 56 837 à 79 828 au contrôle du projet ; l'écart
+  s'explique fichier par fichier (registre/0060) : 12 535 octets de manifeste, d'icônes et de service worker, et
+  9 744 d'`import()` en plus sur un écran.
 
 ## Quand
 

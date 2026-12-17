@@ -184,3 +184,48 @@ Questionnaire du 2026-12-17, l'auteur, « Tout tel quel » : l'option recommand�
 Scission (critère 30), par la session, déplacement joué par un script : `blocs.py` 116 lignes,
 `carte.py` 299 (`wc -l`) ; `Ran 120 tests in 8.201s`, `OK (skipped=3)` ; sorties texte et `--json`
 de la carte sur ce dépôt, avant et après, comparées par `cmp` : identiques.
+
+Tests (critères 31 à 37) par un sous-agent (Sonnet) : `test_carte_servie.py`, 24 tests ; la session
+en ajoute un, la garde « jamais hors de la racine servie » pour un import JS. Rouges avant le code,
+`FAILED (failures=32, skipped=3)`, chaque échec du comportement absent ; les gardes et l'identité
+passaient déjà, le champ étant ignoré. Code par un sous-agent (Sonnet), sans remontée ni test
+modifié ; la session a seulement raccourci la construction du JSON et coupé deux lignes trop
+longues. `python -m unittest discover -s global/skills/architecte/evals` : `Ran 145 tests in
+7.575s`, `OK (skipped=3)`. `wc -l` : `blocs.py` 141, `carte.py` 313, `imports.py` 277, `rendu.py` 141.
+
+Identité sans le champ (critère 32), `carte.py` de `5960195` contre la nouvelle, `cmp` : ce dépôt,
+texte (2 300 octets) et `--json` (6 101) identiques ; projet A et son `blocs.json` tel quel, texte
+(4 557) et `--json` (22 236) identiques.
+
+## Mesure au projet A
+
+Relevé le 2026-12-17, projet A à `d92177d`, en lecture seule : `blocs.json` copié hors du projet,
+`racine_servie` ajoutée, passé par `--blocs`. Commandes : `python -I carte.py --racine <projet A>
+--blocs <copie> --paires 0` ; `node outils/controles/poids.mjs --plafond 100000` (projet A).
+Octets compressés :
+
+| Écran | Carte 1.1 | Carte 1.2 | Contrôle du projet | Écart | Manquent | `import()` en plus | Reste |
+|---|---|---|---|---|---|---|---|
+| accueil | 407 | 46 974 | 59 445 | −12 471 | 12 535 | 0 | 64 |
+| bilan | 404 | 45 298 | 57 787 | −12 489 | 12 535 | 0 | 46 |
+| budget | 405 | 77 161 | 79 828 | −2 667 | 12 535 | 9 744 | 124 |
+| categorie | 416 | 44 312 | 56 837 | −12 525 | 12 535 | 0 | 10 |
+| classer | 405 | 60 920 | 73 378 | −12 458 | 12 535 | 0 | 77 |
+| modifier | 413 | 44 944 | 57 450 | −12 506 | 12 535 | 0 | 29 |
+| point | 407 | 58 015 | 70 469 | −12 454 | 12 535 | 0 | 81 |
+| simuler | 402 | 49 499 | 61 966 | −12 467 | 12 535 | 0 | 68 |
+
+Écart = − manquent + `import()` + reste, relevé fichier par fichier (script jetable qui compare
+l'ensemble servi de la carte à celui du contrôle) :
+- manquent : manifeste 244, service worker 1 749, deux icônes 3 211 et 7 331 ; les seuls fichiers
+  du contrôle absents de la carte, sur les huit écrans ;
+- en plus : cinq modules que Budget charge par `import()`, comptés par la carte (critère 14 de
+  registre/0049), exclus par le contrôle ;
+- reste : 10 à 124 octets sur les fichiers communs, gzip de Python contre gzip de Node.
+
+L'écart de 18 158 à 18 241 octets relevé le 2026-12-09 (E-93) a la même cause : les icônes pesaient
+alors 4 918 et 11 337 octets (`git ls-tree -l ac10386`), soit 18 248 avec le manifeste et le service
+worker d'aujourd'hui ; elles ont été réduites depuis (`edb4a29`).
+
+Conclusion : la carte est juste à ce qu'elle annonce près. L'écart n'est pas constant d'un écran à
+l'autre dès qu'un écran charge à la demande : la skill le dit (« Conflits connus »).
