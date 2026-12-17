@@ -4,7 +4,7 @@ description: Fin de session dans n'importe quel projet : committer les seuls fic
 ---
 # Passation de session
 
-Version 4.10
+Version 4.11
 
 ## 0. Lire les règles du projet courant
 - Son `CLAUDE.md` : le registre des points s'il en nomme un, la section des fichiers à ne jamais committer, sa règle de commit et de push. Une règle absente se dit à l'utilisateur, elle ne s'invente pas.
@@ -14,7 +14,7 @@ Version 4.10
 - Le rôle de cette session :
   - session maître en fin de vague (elle a lancé des sessions à part et fusionne leurs branches) : passation de vague, section 2 ;
   - session à part d'une session maître : ne pas toucher à `PASSATION.md`. Son reste va dans la section « Reste » de sa fiche du registre ; son message « prêt » à la session maître le résume : fait, reste, décisions, questions, numéro de la CI de sa branche. Sauter la section 2 ;
-  - session unique, sans session maître : passation de session, section 2.
+  - session unique, sans session maître : passation de session et journal de méthode, section 2.
 - Si la section Environnement du CLAUDE.md global déclare une sauvegarde de la configuration et que ce dépôt a des écarts, le signaler.
 
 ## 1. Les fichiers de CETTE session
@@ -61,9 +61,16 @@ Sa prochaine commande est la lecture de la CI qui compte (avec gh : `gh run view
 Le projet a un `SUJETS.md` : une seule ligne `Prochain sujet dû : <sujet>, butoir <événement>` en tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding » s'il y en a une, remplacée à chaque passation, calculée sur SUJETS.md relu à ce moment. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur figure dans « Événements atteints » ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte. Aucun : `Prochain sujet dû : aucun, prochain déclencheur <événement>`.
 La prochaine commande ne se recopie pas d'une passation précédente : jouer `git fetch` puis `git log '@{u}..HEAD' --oneline` (en PowerShell, `@{u}` entre guillemets) juste avant d'écrire. Des commits non poussés : la commande est le push, à valider par l'utilisateur. Aucun : la suivante vient du « Reste ». Une seconde fois après le commit de l'étape 3 : si la ligne écrite ne vaut plus, la corriger.
 
+### Journal de méthode d'une session unique (à l'essai)
+Session unique, dans un projet qui a un `JOURNAL_METHODE.md` suivi par git : avant d'écrire sa section de PASSATION.md, ajouter en bas du journal sa section et son bloc de vague, au format que décrit l'en-tête du journal ; le travail livré tient lieu de vague. Journal absent : ne pas le créer ; non suivi : ne rien y écrire et le signaler.
+1. Trouver le dernier bloc : `git log -1 --format=%h -G'^#### Bloc de vague' -- JOURNAL_METHODE.md`. Un commit rendu : lister la suite par `git log --no-merges --oneline <commit>..HEAD`. Sortie vide : aucun bloc encore, tout l'historique compte (`git log --no-merges --oneline`).
+2. Écrire seulement si cette session a livré, depuis ce bloc, un commit ou un fichier retenu à l'étape 1, autre que la passation et le journal. Une session de lecture ou de question n'écrit rien.
+3. Couvrir tout le travail livré depuis ce bloc. Pour une session précédente, seulement ce qu'établissent ses commits, ses fiches et PASSATION.md.
+4. Rester court : trois lignes de récit au plus, puis toutes les puces de l'en-tête, « aucun » quand l'une est vide. Constats : ce que la session a rencontré et les retours de l'utilisateur, jamais inventés. Chaque chiffre sort d'une commande, citée ; une durée non relevée s'écrit « non relevée » ; la CI est la dernière terminée. Ne rien relancer pour remplir le bloc.
+
 ## 3. Commit
 L'index est commun à toutes les sessions du dossier : une session qui committe sans nommer de chemins emporte tout ce qui y est indexé. Donc rien n'attend dans l'index. Message au format des commits relus à l'étape 0, écrit par Write dans le scratchpad, puis :
-- fichiers entièrement à cette session et déjà suivis, `PASSATION.md` compris : `git commit -F <message> -- <chemins>` (prend le contenu du disque, laisse le reste de l'index) ;
+- fichiers entièrement à cette session et déjà suivis, `PASSATION.md` et `JOURNAL_METHODE.md` compris : `git commit -F <message> -- <chemins>` (prend le contenu du disque, laisse le reste de l'index) ;
 - nouveau script, ou fichier dont le mode change : dans la MÊME commande, `git diff --cached --quiet` (index non vide : s'arrêter, ce n'est pas à cette session), puis `git add --chmod=+x -- <fichier>`, `git commit -F <message>` sans chemin, et `git ls-files -s <fichier>` doit afficher 100755 ;
 - lignes seules d'un fichier partagé (étape 1.3) : dans la MÊME commande, `git diff --cached --quiet` (index non vide : s'arrêter, ce n'est pas à cette session), puis `git apply --cached <correctif>`, `git add -- <chemins seuls>` et `git commit -F <message>`.
 Puis `git show --stat HEAD` : s'il ne porte pas exactement les fichiers attendus, s'arrêter et le montrer à l'utilisateur.

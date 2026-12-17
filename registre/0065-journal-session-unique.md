@@ -40,20 +40,28 @@ tient pas ; aucune ligne « remplacer » ne touche la skill passation.
 
 ## Spec
 
+Écrite par la session à partir de la consigne. Spec relue par un sous-agent neuf : 8 points, 8 repris
+(aucun bloc encore écrit : tout l'historique compte, sinon le premier bloc ne s'écrirait jamais ;
+commits de fusion écartés ; sessions précédentes bornées à ce qu'établissent commits, fiches et
+passation ; durée « non relevée » et CI la dernière terminée, sans rien relancer ; essais de C2 et C3 ;
+bloc écrit avant la section de PASSATION.md ; journal non suivi signalé ; second projet avant de
+sortir de l'essai).
+
 1. **Skill passation, étape 0**, rôle « session unique » : il renvoie aussi au journal de méthode.
 2. **Skill passation, section 2**, nouvelle sous-section après « Passation de vague », titrée
    « Journal de méthode d'une session unique (à l'essai) » :
-   - projet qui a un `JOURNAL_METHODE.md` : avant le commit de l'étape 3, la session ajoute en bas du
+   - projet qui a un `JOURNAL_METHODE.md` : avant d'écrire sa section de PASSATION.md, la session ajoute en bas du
      journal sa section et son bloc de vague, au format de l'en-tête du journal ; le travail livré
-     tient lieu de vague. Fichier absent : ne pas le créer ;
+     tient lieu de vague. Fichier absent : ne pas le créer ; non suivi par git : le signaler ;
    - condition : cette session a livré, depuis le dernier bloc, au moins un commit ou un fichier à
      committer autre que la passation et le journal. Une session de lecture ou de question n'écrit
      rien ;
    - le bloc couvre tout ce qui est livré depuis le dernier bloc, sessions précédentes comprises ;
-     la commande qui trouve le dernier bloc est donnée ;
+     la commande qui trouve le dernier bloc est donnée, avec le cas où il n'y en a aucun ; pour une
+     session précédente, seulement ce qu'établissent commits, fiches et passation ;
    - court : récit de trois lignes au plus, toutes les puces de l'en-tête, « aucun » pour les vides ;
    - constats tirés de la session, de ses fiches et des retours de l'utilisateur, jamais inventés ;
-     chaque chiffre sort d'une commande citée.
+     chaque chiffre sort d'une commande citée ; une durée non relevée se dit, rien ne se relance.
 3. **Skill passation, étape 3** : le journal entre dans le commit, comme `PASSATION.md`.
 4. **Version** : passation 4.10 → 4.11, un ajout.
 5. **`guide/outillage.md`**, « Le journal de méthode et son bloc de vague » : la phrase « à chaque
@@ -80,8 +88,9 @@ contradiction, pas de changement.
 - C3. Journal absent : il n'est pas créé.
 - C4. Session à part et session maître : leurs règles inchangées (`git diff -U0` sur la skill).
 - C5. Le texte exige des puces vides à « aucun », des constats non inventés et une commande par chiffre.
-- C6. Essai sur une copie jetable : `outils/lire_projets.py` compte 1 bloc de vague là où il en
-  comptait 0, et les constats écrits à leur niveau.
+- C6. Essais sur une copie jetable : un premier bloc s'écrit dans un journal qui n'en a aucun, et
+  `outils/lire_projets.py` en compte 1 là où il en comptait 0, ses constats à leur niveau ; une
+  seconde passation sans travail livré laisse 1 bloc ; un journal retiré n'est pas recréé.
 - C7. `python outils/controler_versions_skills.py` et `python .githooks/garde_publication.py --disque`
   sortent en 0.
 
@@ -89,7 +98,8 @@ contradiction, pas de changement.
 
 À la prochaine passation du projet C qui livre un travail : au moins un bloc de vague lu par
 `python outils/lire_projets.py --projet C` (0 au 2026-12-17). S'y ajoute le contenu : un bloc dont
-toutes les puces disent « aucun » ne remonte rien, et se note.
+toutes les puces disent « aucun » ne remonte rien, et se note. La règle reste à l'essai jusqu'à une
+mesure relevée aussi dans un second projet (DISCIPLINE-DES-REGLES.md, « Monter »).
 
 ## Tranché
 
