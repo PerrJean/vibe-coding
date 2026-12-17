@@ -1,7 +1,7 @@
 # Modèle vibe-coding 4.8
 """Version de Node à installer en CI, pour .github/workflows/verifier.yml.
 
-    python .githooks/version_node.py >> "$GITHUB_OUTPUT"
+    python -I .githooks/version_node.py >> "$GITHUB_OUTPUT"
 
 Lancé à la racine du projet. Écrit une seule ligne, « version=<texte> » ; sortie d'erreur : d'où
 vient cette version. Vide si git ne suit ni fichier .js, .mjs ou .cjs, ni package.json à la
@@ -58,7 +58,7 @@ def version_engines(texte):
     """engines.node de package.json si c'est un texte non vide ; sinon None."""
     try:
         donnees = json.loads(texte)
-    except ValueError:
+    except (ValueError, RecursionError):
         raise Refus("package.json : JSON invalide")
     engines = donnees.get("engines") if isinstance(donnees, dict) else None
     valeur = engines.get("node") if isinstance(engines, dict) else None
@@ -94,18 +94,23 @@ def choisir(suivis):
     return version, origine
 
 
+def ecrire(flux, texte):
+    """UTF-8 et « \\n », Windows compris."""
+    flux.buffer.write((texte + "\n").encode("utf-8", "replace"))
+    flux.buffer.flush()
+
+
 def principal():
     try:
         version, origine = choisir(fichiers_suivis())
     except Refus as erreur:
-        sys.stderr.write("::error::" + str(erreur) + "\n")
+        ecrire(sys.stderr, "::error::" + str(erreur))
         return 1
     except (OSError, subprocess.CalledProcessError) as erreur:
-        sys.stderr.write("::error::git ls-files : " + str(erreur) + "\n")
+        ecrire(sys.stderr, "::error::git ls-files : " + str(erreur))
         return 1
-    sys.stderr.write("version de Node : %r (%s)\n" % (version, origine))
-    sys.stdout.buffer.write(("version=" + version + "\n").encode("utf-8"))
-    sys.stdout.buffer.flush()
+    ecrire(sys.stderr, "version de Node : %r (%s)" % (version, origine))
+    ecrire(sys.stdout, "version=" + version)
     return 0
 
 

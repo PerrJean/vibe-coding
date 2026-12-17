@@ -356,7 +356,7 @@ fi
 # Ligne « Prochain sujet dû » : un avertissement, jamais un échec (registre/0068 du modèle).
 if [ -f SUJETS.md ] && [ -f outils/prochain_sujet.py ] && { [ "$MODE" = fusion ] || [ "$MODE" = complet ] ||
    printf '%s\n' ${fichiers[@]+"${fichiers[@]}"} | grep -qxE 'SUJETS\.md|PASSATION\.md'; }; then
-  sujet=$("$PY" outils/prochain_sujet.py SUJETS.md --controle PASSATION.md 2>/dev/null); r=$?
+  sujet=$("$PY" -I outils/prochain_sujet.py SUJETS.md --controle PASSATION.md 2>/dev/null); r=$?
   if [ $r -eq 1 ] && [ -n "$sujet" ]; then avert "$sujet"
   elif [ $r -ne 0 ]; then avert "PASSATION.md : ligne « Prochain sujet dû » non contrôlée : outils/prochain_sujet.py en erreur (code $r)"
   fi
@@ -414,7 +414,7 @@ tests_modules() {
   for f in ${fichiers[@]+"${fichiers[@]}"}; do [[ "$f" =~ $RE_SOURCE ]] && touches+=("$f"); done
   [ ${#touches[@]} -eq 0 ] && return
   "$PY" --version >/dev/null 2>&1 || { echo '?python'; return; }
-  { { printf '%s\n' "${touches[@]}" ''; lister_tests; } | "$PY" .githooks/tests_modules.py || echo '?script'; } |
+  { { printf '%s\n' "${touches[@]}" ''; lister_tests; } | "$PY" -I .githooks/tests_modules.py || echo '?script'; } |
     LC_ALL=C sort -u | retirer "$TESTS_LENTS" "sautés : $TESTS_LENTS (niveau lents seulement)"
 }
 # Chaque fichier passe seul par ./verifier --un-test, avec son délai (lancer_tests.py).
@@ -480,7 +480,7 @@ horodater "Fin : hooks actifs, pyramide"; [ "$(git config --get core.hooksPath)"
 pyramide() {
   local tous ci noms
   tous=$(lister_tests); ci=$(printf '%s\n' "$tous" | sauf "$TESTS_LENTS" | grep -c .)
-  noms=$(git ls-files | grep -E "$RE_SOURCE" | grep -v '^tests/' | sed 's#.*/##; s#\.[^.]*$##')
+  noms=$(git -c core.quotePath=false ls-files | grep -E "$RE_SOURCE" | grep -v '^tests/' | sed 's#.*/##; s#\.[^.]*$##')
   echo "$(printf '%s\n' "$tous" | sed 's#.*/##; s#^test_##; s#\.[^.]*$##; s#_test$##; s#\.test$##' |
     grep -cxF -f <(printf '%s\n' "${noms:-/}")),$ci,$(( $(printf '%s\n' "$tous" | grep -c .) - ci ))"
 }

@@ -256,6 +256,23 @@ class Garde(ProjetJetable):
                 self.ecrire("package.json", contenu)
                 self.refus("package.json")
 
+    def test_package_json_trop_profond(self):
+        self.ecrire("package.json", "[" * 200000)
+        self.refus("package.json")
+
+    def test_un_echec_de_git_est_une_erreur(self):
+        supprimer(os.path.join(self.dossier, ".git"))
+        self.env["GIT_CEILING_DIRECTORIES"] = os.path.dirname(self.dossier)
+        self.refus("git ls-files")
+
+    def test_sortie_d_erreur_en_utf8_sans_reglage_du_poste(self):
+        self.env.pop("PYTHONIOENCODING", None)
+        self.env["PYTHONUTF8"] = "0"
+        code, _, erreur = self.lancer()
+        self.assertEqual(code, 0)
+        self.assertIn("déclarée", erreur.decode("utf-8"))
+        self.assertNotIn(b"\r", erreur)
+
     def test_fichier_de_version_illisible(self):
         self.ecrire(".node-version", b"\xff\xfe\x00 20\n")
         self.refus(".node-version")

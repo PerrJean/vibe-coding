@@ -202,6 +202,21 @@ class Identite(ProjetJetable):
             self.ecrire(t)
         self.assertEqual(self.choisir(["src/%s.py" % n for n in noms]), attendu)
 
+    def hors_depot(self):
+        """Retire .git : toute lecture de la liste des fichiers par git échoue."""
+        supprimer(os.path.join(self.dossier, ".git"))
+        self.env["GIT_CEILING_DIRECTORIES"] = os.path.dirname(self.dossier)
+
+    def test_les_imports_ne_sont_pas_lus_quand_chaque_module_a_son_test(self):
+        self.hors_depot()
+        self.assertEqual(self.choisir(["src/a.mjs"], tests=["tests/a.test.mjs"]), {"tests/a.test.mjs"})
+
+    def test_un_echec_de_git_est_une_erreur_sans_liste_partielle(self):
+        self.hors_depot()
+        code, sortie, _ = self.lancer(["src/a.mjs", "src/b.mjs"], tests=["tests/a.test.mjs"])
+        self.assertNotEqual(code, 0)
+        self.assertEqual(sortie, b"")
+
 
 class RemonterLesImports(ProjetJetable):
     """Critère 9 : les plus proches des fichiers qui importent le module."""
@@ -309,6 +324,26 @@ class ImportsJavaScript(ProjetJetable):
         self.assertTrue(self.importe('import x from "../src/lib";', module="src/lib/index.js"))
         self.assertTrue(self.importe('import x from "../src/lib/";', module="src/lib/index.mjs"))
 
+        self.assertTrue(self.importe('import x from "../src/lib";', module="src/lib/index.cjs"))
+
+    def test_dossier_racine_avec_index(self):
+        self.assertTrue(self.importe("const m = require('..');", module="index.js"))
+        self.assertTrue(self.importe("import '../';", module="index.mjs"))
+
+    def test_expression_reguliere_ou_gabarit_n_ouvre_ni_commentaire_ni_chaine(self):
+        for debut in ("const r = /^\\/*/;", "const r = s.replace(/['\"`]/g, '');", "f(/[/*]/);",
+                      "const g = () => /\\/\\/*x/;", "const s = `/*`;", "const s = `//`;"):
+            with self.subTest(debut=debut):
+                self.assertTrue(self.importe(debut + " await import('../src/a.mjs');"))
+        self.assertFalse(self.importe("const q = a / b; // import('../src/a.mjs') / 2"))
+
+    def test_fichier_absent_du_disque_ou_non_utf8(self):
+        self.ecrire("src/a.mjs")
+        self.ecrire("tests/parti.test.mjs", 'import "../src/a.mjs";')
+        os.remove(os.path.join(self.dossier, "tests", "parti.test.mjs"))
+        self.ecrire("tests/latin.test.mjs", b"// \xe9t\xe9\nimport '../src/a.mjs';\n")
+        self.assertEqual(self.choisir(["src/a.mjs"]), {"tests/latin.test.mjs"})
+
     def test_chemin_relatif_au_dossier_du_fichier(self):
         self.assertTrue(self.importe('import x from "../../src/a.mjs";', test="tests/sous/t.test.mjs"))
         self.assertFalse(self.importe('import x from "../src/a.mjs";', test="tests/sous/u.test.mjs"))
@@ -412,6 +447,20 @@ class ImportsPython(ProjetJetable):
         self.ecrire("tests/test_o.py", "import scripts.outil\n")
         self.assertEqual(self.choisir(["scripts/util.py"]), {"tests/test_o.py"})
         self.assertEqual(self.choisir(["autre/util.py"]), {"!autre/util.py"})
+
+    def test_la_racine_avant_le_dossier_du_fichier(self):
+        self.ecrire("util.py")
+        self.ecrire("scripts/util.py")
+        self.ecrire("scripts/outil.py", "import util\n")
+        self.ecrire("tests/test_o.py", "import scripts.outil\n")
+        self.assertEqual(self.choisir(["util.py"]), {"tests/test_o.py"})
+        self.assertEqual(self.choisir(["scripts/util.py"]), {"!scripts/util.py"})
+
+    def test_repli_sur_un_paquet(self):
+        self.assertTrue(self.importe("import paquet\n", module="src/paquet/__init__.py"))
+
+    def test_avertissement_de_syntaxe_tu(self):
+        self.assertTrue(self.importe("import pkg.mod\nx = '\\d'\ny = 1 is 1\n"))
 
     def test_repli_sur_le_chemin_qui_finit_par_le_module_a_une_frontiere_de_dossier(self):
         self.assertTrue(self.importe("import pkg.mod\n", module="src/pkg/mod.py"))

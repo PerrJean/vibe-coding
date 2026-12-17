@@ -21,7 +21,8 @@ COLONNES = ("sujet", "déclencheur", "butoir", "état")
 PAREN_FINALE = re.compile(r"\s*\([^()]*\)\s*$")
 PAREN = re.compile(r"\s*\([^()]*\)")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}(?!\d)")
-LIGNE_PASSATION = re.compile(r"^[\s>*_-]*Prochain sujet dû\s*:(.*)$")
+LIGNE_PASSATION = re.compile(r"[\s>#_-]*prochain sujet dû\s*:(.*)", re.I)
+SEPARATEUR = re.compile(r"[\s|:-]+")
 ETAT = re.compile(r"(ouvert|tranché|sans objet|reporté jusqu'à)\b")
 
 
@@ -104,20 +105,21 @@ def lire_carte(lignes, signaux):
     """Sujets de la carte : liste de dict sujet, declencheur, butoir, etat (colonnes par leur nom)."""
     tableau = []
     for ligne in lignes:
-        if ligne.lstrip().startswith("|"):
-            tableau.append([c.strip() for c in re.split(r"(?<!\\)\|", ligne.strip())[1:]])
-        elif tableau:
-            break
-    if len(tableau) < 2:
+        # Une ligne vide ou un second tableau n'arrêtent pas la carte.
+        if ligne.lstrip().startswith("|") and not SEPARATEUR.fullmatch(ligne):
+            cellules = [c.strip() for c in re.split(r"(?<!\\)\|", ligne.strip())[1:]]
+            if not tableau or cellules != tableau[0]:
+                tableau.append(cellules)
+    if not tableau:
         raise Introuvable("carte des sujets introuvable")
     noms = [norme(c) for c in tableau[0]]
     if any(c not in noms for c in COLONNES):
         raise Introuvable("colonnes de la carte introuvables")
     rangs = [noms.index(c) for c in COLONNES]
-    signaux += ["ligne de la carte incomplète, ignorée : « %s »" % r[0] for r in tableau[2:]
+    signaux += ["ligne de la carte incomplète, ignorée : « %s »" % r[0] for r in tableau[1:]
                 if len(r) <= max(rangs)]
     return [dict(zip(("sujet", "declencheur", "butoir", "etat"), (r[i] for i in rangs)))
-            for r in tableau[2:] if len(r) > max(rangs)]
+            for r in tableau[1:] if len(r) > max(rangs)]
 
 
 def lire(chemin):
@@ -217,7 +219,7 @@ def lignes_passation(texte):
         if ligne.lstrip().startswith("```"):
             code = not code
         elif not code:
-            m = LIGNE_PASSATION.match(ligne)
+            m = LIGNE_PASSATION.fullmatch(propre(ligne))
             if m:
                 trouvees.append(m.group(1))
     return trouvees

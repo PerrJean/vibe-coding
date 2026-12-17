@@ -202,6 +202,11 @@ class AucunSujetDu(Projet):
         self.assertEqual(self.du(["ouverture"], lignes),
                          "Prochain sujet dû : aucun, prochain déclencheur SPEC validée")
 
+    def test_le_declencheur_quand_il_vient_apres_le_report(self):
+        lignes = [("r", "mise en usage", "mise en ligne", "reporté jusqu'à premier fichier de code")]
+        self.assertEqual(self.du(["ouverture"], lignes),
+                         "Prochain sujet dû : aucun, prochain déclencheur mise en usage")
+
     def test_les_sujets_tranches_n_ont_pas_de_prochain_declencheur(self):
         lignes = [("a", "SPEC validée", "mise en ligne", "tranché 2026-12-02"),
                   ("b", "parcours écrit", "premier écran codé", "sans objet"),
@@ -350,6 +355,20 @@ class Signalements(Projet):
         self.assertEqual(self.du(["ouverture"], [("a \\| b", "ouverture", "mise en ligne", "ouvert")]),
                          DEBUT + "a \\| b, butoir mise en ligne")
 
+    def test_carte_coupee_par_une_ligne_vide_ou_un_second_tableau(self):
+        debut = sujets_md(["ouverture"], [("a", "ouverture", "mise en ligne", "tranché")])
+        suite = "| z | ouverture | mise en ligne | ouvert | |\n"
+        entete = "| sujet | déclencheur | butoir | état | où |\n|---|---|---|---|---|\n"
+        for texte in (debut + "\n" + suite, debut + "\nTexte.\n\n" + entete + suite):
+            with self.subTest(texte=texte):
+                self.ecrire("SUJETS.md", texte)
+                self.assertEqual(self.lancer(), (0, DEBUT + "z, butoir mise en ligne\n", ""))
+
+    def test_bom_et_puce_etoile(self):
+        texte = sujets_md(["ouverture"], [self.STABLE]).replace("- ouverture", "* ouverture")
+        self.ecrire("SUJETS.md", "\ufeff" + texte)
+        self.assertEqual(self.lancer(), (0, DEBUT + "stable, butoir premier fichier de code\n", ""))
+
     def test_ligne_incomplete_signalee(self):
         self.ecrire("SUJETS.md", sujets_md(["ouverture"], [self.STABLE]) + "| faute | ouverture |\n")
         code, sortie, erreur = self.lancer(self.chemin("SUJETS.md"))
@@ -405,6 +424,15 @@ class Controle(Projet):
         self.assertIn("besoin", sortie)
         self.assertIn("méthode revue avant le parallèle", sortie)
         self.assertEqual(len(sortie.strip().splitlines()), 1, sortie)
+
+    def test_la_ligne_se_reconnait_quelle_que_soit_sa_mise_en_forme(self):
+        formes = ("**Prochain sujet dû** : %s", "**Prochain sujet dû :** %s", "## Prochain sujet dû : %s",
+                  "> prochain sujet dû : %s", "- Prochain sujet dû : %s", "\ufeffProchain sujet dû : %s",
+                  unicodedata.normalize("NFD", "Prochain sujet dû") + "\u00a0: %s")
+        for forme in formes:
+            with self.subTest(forme=forme):
+                self.assertRien(forme % self.JUSTE[len(DEBUT):] + "\n")
+                self.assertEqual(self.controle(forme % "besoin, butoir SPEC validée" + "\n")[0], 1)
 
     def test_ligne_aucun_alors_qu_un_sujet_est_du(self):
         code, sortie, _ = self.controle("Prochain sujet dû : aucun\n")

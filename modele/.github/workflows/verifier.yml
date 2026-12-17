@@ -35,7 +35,7 @@ jobs:
           python-version: "3.12"
       - name: Version de Node, si le projet a du JavaScript
         id: node
-        run: python .githooks/version_node.py >> "$GITHUB_OUTPUT"
+        run: python -I .githooks/version_node.py >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         if: steps.node.outputs.version != ''
         with:
@@ -75,7 +75,7 @@ jobs:
           python-version: "3.12"
       - name: Version de Node, si le projet a du JavaScript
         id: node
-        run: python .githooks/version_node.py >> "$GITHUB_OUTPUT"
+        run: python -I .githooks/version_node.py >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         if: steps.node.outputs.version != ''
         with:

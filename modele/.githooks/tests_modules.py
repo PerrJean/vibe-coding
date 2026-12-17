@@ -1,7 +1,7 @@
 # Modèle vibe-coding 4.8
 """Choix des tests des modules touchés, pour ./verifier --rapide et --plage.
 
-    <python> .githooks/tests_modules.py < entrée
+    <python> -I .githooks/tests_modules.py < entrée
 
 Lancé à la racine du projet. Entrée (octets) : les fichiers touchés, un par ligne, une ligne vide,
 puis les fichiers de test. Sortie, à la fin seulement, un par ligne : chaque test à jouer, une
@@ -24,8 +24,7 @@ Python, par ast : import a.b, from a.b import c, relatifs compris ; « c » se c
 module, sinon « a.b » ; un import absolu se cherche depuis la racine, puis le dossier du fichier,
 puis parmi les fichiers suivis dont le chemin finit par ce module à une frontière de dossier
 (src/, sys.path), sauf pour un module de la bibliothèque standard (Python 3.10 et plus).
-Une chaîne JavaScript qui a la forme d'un import compte comme un import : un test de trop, jamais
-un de moins.
+Une chaîne JavaScript qui a la forme d'un import compte comme un import : un test de trop.
 
 Laissé dehors : un module lancé par une commande, ouvert par une page HTML, ou chargé par un
 chemin « / », un gabarit ${}, un alias, new URL(…) ou un conftest.py n'est pas lu comme un import,
@@ -49,8 +48,12 @@ JS_IMPORTS = [
     re.compile(r"\bimport\s*(['\"])([^'\"\n]+)\1"),
     re.compile(r"\b(?:import|require)\s*\(\s*(['\"])([^'\"\n]+)\1"),
 ]
+# Jetons où « // » et « /* » se jugent : commentaires, chaînes, et expressions régulières (un « / »
+# après un signe ou un mot qui attend une valeur), pour qu'un « /* » ou un guillemet n'y ouvre rien.
 JS_JETONS = re.compile(r"//[^\n]*|/\*.*?(?:\*/|\Z)|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
-                       r"|`(?:\\.|[^`\\])*`", re.S)
+                       r"|`(?:\\.|[^`\\])*`"
+                       r"|(?:[(,=:\[!&|?{;+*%~^-]|=>|\b(?:return|typeof|case|in|of|void|delete|await|yield))"
+                       r"\s*/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/", re.S)
 # Sans repli par suffixe ; liste absente avant Python 3.10 : le repli vaut alors pour tous.
 BIBLIOTHEQUE_STANDARD = getattr(sys, "stdlib_module_names", frozenset())
 ERREURS_LECTURE_PY = (SyntaxError, ValueError, RecursionError, MemoryError, OSError)
@@ -76,7 +79,7 @@ def sans_commentaires_js(texte):
     """Texte sans commentaires (sauts de ligne gardés) ; une chaîne qui contient // ou /* reste."""
     def remplacer(m):
         s = m.group(0)
-        return s if s[0] in "\"'`" else "\n" * s.count("\n")
+        return "\n" * s.count("\n") if s.startswith(("//", "/*")) else s
     return JS_JETONS.sub(remplacer, texte)
 
 
@@ -101,8 +104,9 @@ def cibles_js(chemin, texte, fichiers):
         if p == ".." or p.startswith("../"):
             continue
         for suffixe in SUFFIXES_JS:
-            if p + suffixe in fichiers:
-                cibles.add(p + suffixe)
+            cible = posixpath.normpath(p + suffixe)   # « ./index.js » quand p est la racine
+            if cible in fichiers:
+                cibles.add(cible)
                 break
     return cibles
 

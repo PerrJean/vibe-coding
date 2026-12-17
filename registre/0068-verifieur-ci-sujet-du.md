@@ -149,7 +149,8 @@ Fichiers : `modele/.githooks/fonctions_longues.py` (créé, refacto), `modele/.g
    boucle d'imports finit.
 10. JavaScript (`.js .mjs .cjs`) : chemins relatifs de `import … from`, `import "x"`, `import()`,
     `require()`, `export … from` ; sans extension, avec `/index` ; suffixe `?…` ou `#…` retiré. Rien
-    d'un commentaire ; une chaîne qui contient `//` ou `/*` n'ouvre pas de commentaire.
+    d'un commentaire ; une chaîne ou une expression régulière qui contient `//` ou `/*` n'ouvre pas
+    de commentaire.
 11. Python : `import a.b`, `from a.b import c`, relatifs compris, à toute profondeur, sur plusieurs
     lignes, lus par `ast` depuis les octets (BOM compris). `c` se cherche comme module, sinon `a.b`.
     Un import absolu se cherche depuis la racine, puis le dossier du fichier, puis tous les fichiers
@@ -196,7 +197,8 @@ Fichiers : `modele/outils/prochain_sujet.py` (créé), `modele/verifier`, `outil
     avec ce que dit PASSATION.md et ce que donne SUJETS.md. Deux lignes ou plus, hors bloc de code
     (fusion en union) : code 1, une phrase qui le dit.
 22. `./verifier` appelle ce contrôle si SUJETS.md et le script existent : toujours en `--fusion` et en
-    complet ; en `--rapide` et `--plage`, seulement si SUJETS.md ou PASSATION.md est dans le lot. Code
+    complet ; en `--rapide` et `--plage`, seulement si SUJETS.md ou PASSATION.md est dans le lot. Il
+    lit le disque, comme le contrôle de poids de PASSATION.md. Code
     1 : AVERT avec la phrase. Script en erreur ou Python absent : AVERT « non contrôlé ». Jamais un
     échec ; les signalements du critère 20 n'y sont pas affichés.
 23. Rejeu sur les commits du projet C où PASSATION.md ou SUJETS.md change, et sur la tête du projet A :
@@ -224,6 +226,8 @@ Fichiers : `modele/outils/prochain_sujet.py` (créé), `modele/verifier`, `outil
 - Version de Node déclarée par `.tool-versions`, `volta` ou `devEngines` : `lts/*`. Aucun projet suivi
   ne s'en sert.
 - Un nom de fichier avec un saut de ligne.
+- Une expression régulière en début de ligne, ou après « } » ou « ) », n'est pas reconnue comme
+  telle : un « /* » en son sein peut masquer l'import qui suit.
 
 ## Tranché
 
@@ -265,3 +269,22 @@ Rejeu du sujet dû (critère 23), dix commits du projet C : la ligne écrite est
 fausse de `f5215ff` (incrément 1) à `ffce214`, sept commits de suite, et juste au dernier, `72b523d`.
 Le contrôle rend 0, 1, puis 0 aux mêmes commits : `./verifier` aurait averti dès l'incrément 1. Projet
 A, six derniers commits : ligne juste, trois événements propres au projet signalés hors liste.
+
+## Revue
+
+Tour 1 (sous-agent neuf, Opus), sur la CI verte verifier-depot 50125135336 (`f78f28e`) : NE PASSE
+PAS, un bloquant, quatre points à corriger, sept mineurs ; 0 écart du choix des tests sur les projets A et
+C, avec un analyseur JavaScript indépendant.
+- Bloquant : le texte de migration ne disait pas à un projet qui a adapté son `verifier` de reporter
+  le contrôle du sujet dû, ni l'appel de `fonctions_longues`. Corrigé : les sept morceaux nommés, et
+  une façon de s'assurer que l'avertissement sort. Rejoué par la session sur une copie du projet C,
+  morceau par morceau : `src/boucle.mjs` testé en rapide, ligne fausse signalée, fichier absent nommé ;
+  Node y suit `engines.node`, `>=26`, au lieu de `lts/*`.
+- Code : import du dossier racine (`require('..')`) ; ligne « Prochain sujet dû » reconnue quelle que
+  soit sa mise en forme, en comparant le texte normalisé ; expressions régulières JavaScript reconnues
+  comme des jetons ; carte coupée par une ligne vide ; `package.json` trop profond ; sortie d'erreur en
+  UTF-8 ; scripts lancés par `python -I` ; noms accentués dans la pyramide.
+- Tests : quinze ajoutés ; 22 cassures jouées par la session, dont toutes celles que le relecteur
+  disait non vues et qui comptent : 21 vues, la dernière retire un seul mot d'une liste.
+- Contrôles au hasard rejoués après correction, 500 projets de plus avec des expressions régulières
+  (2 335 fichiers touchés) : 0 écart.
