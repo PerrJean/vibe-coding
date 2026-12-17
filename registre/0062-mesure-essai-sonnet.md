@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `en cours` | 1685 | | `claude-opus-5-5` |
+| `chantier` | `modele` | `clos 2026-12-17` | 1685 | 1328 | `claude-opus-5-5`, `claude-sonnet-5-5` |
 
 Ouverte le 2026-12-11 depuis registre/0059 (« Chantiers », « Tranché », ligne « Essai du modèle
 d'exécution Sonnet » de « Lu ailleurs »), sur consigne de la session maître ; menée le même jour,
@@ -128,6 +128,9 @@ questions.
    tours, CI rouges, cassures non vues) ; retirer si la qualité est pire ; revoir si quatre
    chantiers ne tranchent pas.
 4. 2026-12-11, l'auteur : spec **validée** telle qu'écrite (« Spec », plus bas).
+5. 2026-12-17, l'auteur (Sonnet en exécution), sur la mesure : « **Revoir**, puis fusionne » :
+   Sonnet reste à l'essai en exécution, aucune règle ne change, remesure au huitième chantier
+   Sonnet.
 
 ## Spec
 
@@ -301,8 +304,8 @@ moins prix réel ; tokens en milliers.
 Médianes, Opus seul contre Sonnet : prix par chantier 19,81 $ contre 17,51 $ ; pour 100 lignes de
 code et de tests 1,53 $ contre 1,35 $ ; part de l'exécution 32 % contre 8 % ; session 8,40 $
 contre 12,43 $ ; tokens de session 329 contre 534 milliers. Économie directe : 0,68 à 5,29 $ par
-chantier, 6 à 16 % du prix qu'il aurait eu au tarif d'Opus (`--prix-comme`) ; chaque tarif de Sonnet 5.5 vaut la moitié de
-celui d'Opus 5.5, donc l'économie égale le prix de l'exécution. Plafond : sous Opus seul,
+chantier, 6 à 16 % du prix qu'il aurait eu au tarif d'Opus (`--prix-comme`) ; chaque tarif de
+Sonnet 5.5 vaut la moitié de celui d'Opus 5.5, donc l'économie égale le prix de l'exécution. Plafond : sous Opus seul,
 l'exécution pèse 25 à 51 % du prix (0071 mis à part) ; Sonnet n'en retire que la moitié.
 
 Ce qui reprend une part de l'économie : dans 0074, 0077 et 0084, les corrections des tours de
@@ -347,4 +350,46 @@ Les écarts de qualité sont dans le bruit d'un échantillon de 4 contre 7.
   regarder d'abord les problèmes graves au premier tour et la part de la session, qui reprend
   l'économie quand elle fait elle-même les corrections.
 
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0062` (2026-12-17, avant le commit de
+clôture ; l'envoi, la fusion et la passation n'y sont pas) :
+
+```
+fichiers lus : 2 sessions, 9 sous-agents, 0 ligne illisible
+total : 1328 (1328121 tokens : entrée, création de cache, sortie)
+cache : 28741 (28741470 tokens lus en cache, hors total)
+contexte le plus long : 332 (331716 tokens), session
+reprise : 0 %, aucune revue NE PASSE PAS
+rôles par modèle :
+  session, claude-opus-5-5 : 642 (642391)
+  spec, claude-opus-5-5 : 231 (230712)
+  tests, claude-sonnet-5-5 : 90 (90159)
+  code, claude-sonnet-5-5 : 128 (128221)
+  revue, claude-opus-5-5 : 142 (141603)
+  autre, claude-sonnet-5-5 : 95 (95035)
+prix (table du 2026-12-11) :
+  claude-opus-5-5 : 14,07 $
+  claude-sonnet-5-5 : 1,32 $
+  total : 15,39 $
+```
+
+Sous l'estimation (×0,79). Écart médian recalculé, celui-ci compris : ×2,08 (`--ecart registre`).
+
+- Tests : 57 verts (`python -m unittest outils/test_cout_chantier_prix.py
+  outils/test_cout_chantier.py`), dont 34 neufs.
+- Revue : 1 tour, PASSE, sur la CI verte 48824231605 ; 14 cassures tentées, 3 non vues, dont une
+  sans effet sur le comportement. Six remarques : cinq reprises par la session (`cde9ff3`), non
+  relues par un second tour ; une acceptée, le chemin de la table calculé dans `cout_chantier.py`
+  et non dans `prix_chantier.py` (critère 11), au comportement égal.
+- Remontées : 1. L'agent de code a signalé deux assertions de test contraires à la spec (critères 8
+  et 15) ; la session les a corrigées (`7a51a93`).
+- Ce chantier a lui-même tourné avec Sonnet en exécution : il compte pour la remesure, pas dans le
+  tableau.
+
 ## Reste
+
+- Remesure au huitième chantier Sonnet, ceux du tableau et celui-ci compris : mêmes colonnes, même
+  règle (Tranché 3). Regarder d'abord les problèmes graves au premier tour et le prix de la
+  session quand elle fait elle-même les corrections.
+- Projet A : action `M62-1` à son prochain relais.
