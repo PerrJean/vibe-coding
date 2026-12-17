@@ -226,8 +226,13 @@ Fichiers : `modele/outils/prochain_sujet.py` (créé), `modele/verifier`, `outil
 
 ## Tranché
 
-Décidé par la session, sur la mesure, à confirmer au questionnaire :
-- les tests les plus proches, JavaScript et Python tous deux couverts ;
-- `./verifier` avertit d'une ligne « Prochain sujet dû » fausse, seulement quand l'un des deux
-  fichiers est dans le lot en rapide et à l'envoi : un avertissement répété à chaque commit d'une
-  session à part, qui n'a pas le droit d'écrire PASSATION.md, ne servirait à rien.
+Questionnaire du 2026-12-17, l'auteur, question par question, chaque recommandation retenue :
+
+1. 2026-12-17, l'auteur (tests d'un module sans test à son nom) : **les plus proches**.
+2. 2026-12-17, l'auteur (découpe) : **un seul chantier**, un commit par point.
+3. 2026-12-17, l'auteur : spec **validée**, avertissement de `./verifier` sur une ligne « Prochain
+   sujet dû » fausse compris.
+
+Décidé par la session, dans la spec : JavaScript et Python tous deux couverts ; l'avertissement ne
+sort, en rapide et à l'envoi, que si l'un des deux fichiers est dans le lot : répété à chaque commit
+d'une session à part, qui n'a pas le droit d'écrire PASSATION.md, il ne servirait à rien.
