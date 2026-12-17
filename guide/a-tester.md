@@ -94,13 +94,13 @@ Un agent dessine des écrans corrects et sans intention : il suit la convention 
 
 ## Séparer le plan de l'exécution
 
-*À l'essai dans la skill [chantier](../global/skills/chantier/SKILL.md).*
+*Essai clos, pratique gardée dans la skill [chantier](../global/skills/chantier/SKILL.md).*
 
 Un modèle de plan écrit la spec et fait la revue. Un modèle d'exécution écrit les tests et le code, avec le plan pour seul contexte. Il rend la main au modèle de plan quand il échoue deux fois, s'écarte du plan ou tombe sur une question que le plan ne tranche pas. Une petite correction se fait sans relais.
 
 - Attendu : un coût réel plus bas sans plus de défauts, et un plan assez complet pour que l'exécutant remonte rarement.
 - Mesure : le coût réel, les défauts ouverts après la clôture et le nombre de remontées, notés dans chaque fiche du registre.
-- Essai : les prochains chantiers menés avec la skill chantier.
+- Résultat : sur un projet d'application, douze chantiers avec un modèle d'exécution moins cher, comparés à sept avec le modèle de plan seul. Environ 11 % d'économie par chantier, trois tours de revue dans les deux cas, aucune remontée. Réserve : les douze cassaient souvent le code avant la revue, les sept non, et les problèmes graves au premier tour y sont plus nombreux (4 sur 12 contre 1 sur 7), sans que l'écart soit concluant. La revue reste au modèle de plan.
 
 ## Lancer des chantiers d'écrans en parallèle
 

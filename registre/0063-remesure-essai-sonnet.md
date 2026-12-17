@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `arbitrage` | `modele` | `en cours` | | | `claude-opus-5-5` |
+| `arbitrage` | `modele` | `clos 2026-12-17` | | | `claude-opus-5-5` |
 
 Suite de registre/0062 (« Reste » : remesure au huitième chantier Sonnet). Demandée par l'auteur le
 2026-12-17 (« Oui, remesure »), avant tout changement de méthode. Mêmes colonnes, même règle de
@@ -93,7 +93,7 @@ bornes, aux champs absents ou nuls (0084, 0085), dans le geste réel de l'utilis
 familles de cas combinés (0092, qui propose une version naïve de la spec comparée au code sur des
 milliers de petits cas).
 
-## Conclusion proposée
+## Conclusion
 
 - Moins cher : oui, d'environ 11 %, à coup sûr pour la seule part exécutée.
 - Qualité : même nombre de tours, même part de revues passées, aucune remontée ; plus de problèmes
@@ -111,3 +111,9 @@ milliers de petits cas).
   plus que « un contrôle l'applique » (registre/0059, Tranché).
 
 ## Tranché
+
+- 2026-12-17, l'auteur : « Oui, on garde » : Sonnet reste le modèle d'exécution (tests, code), Opus
+  garde la spec et la revue ; l'essai est clos. Deux projets l'ont mesuré, comme le demande
+  `DISCIPLINE-DES-REGLES.md` pour une règle commune : le projet A (douze chantiers) et ce dépôt (un
+  seul, 0062, revue passée au premier tour). La section « Modèles » de la skill chantier (1.13) perd
+  sa mention « à l'essai », sans autre changement.
