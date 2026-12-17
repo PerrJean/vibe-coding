@@ -1,0 +1,14 @@
+{
+  "source": "skill claude-api, tableau Current Models mis en cache le 2026-11-03, et shared/prompt-caching.md, Economics",
+  "releve": "2026-12-11",
+  "notes": "Dollars par million de tokens. Lecture de cache de Haiku 5.5 déduite : 0,1 x entrée. Écriture de cache en multiple du prix d'entrée.",
+  "ecriture_cache": {"5m": 1.25, "1h": 2},
+  "modeles": {
+    "claude-opus-5-5": {"entree": 4, "lecture": 0.20, "sortie": 20},
+    "claude-sonnet-5-5": {"entree": 2, "lecture": 0.10, "sortie": 10},
+    "claude-haiku-5-5": {
+      "entree": 0.10, "lecture": 0.01, "sortie": 0.50,
+      "au_dela": {"prompt_plus_de": 100000, "entree": 0.50, "lecture": 0.05, "sortie": 2.50}
+    }
+  }
+}
