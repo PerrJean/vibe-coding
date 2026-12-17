@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 978 | | `claude-opus-5-5`, `claude-sonnet-5-5` |
+| `chantier` | `global` | `clos 2026-12-17` | 978 | 1169 | `claude-opus-5-5`, `claude-sonnet-5-5` |
 
 Ouverte le 2026-12-17 depuis registre/0059 (bloc « Migration vers 4.8 », « Chantiers ») et E-93,
 sur consigne de la session maître ; menée le même jour en session à part, skill chantier 1.13,
@@ -265,6 +265,64 @@ inchangés. Contrôle au hasard (script jetable, 200 000 tirages de cartes, page
 différence sans le champ avec l'ancien `imports.py` ; avec lui, 0 cible hors de la racine servie sur
 342 374. Le même contrôle sur la version du tour 1 en trouve.
 
+Tour 3 (autre sous-agent neuf, Opus), sur la CI verte verifier-depot 50091798618 (`bab4230`) :
+PASSE, critères 30 à 40 tenus. Son propre contrôle au hasard, qui calcule le résultat attendu :
+60 000 projets, 0 écart, avec et sans le champ. Un test manquant signalé, ajouté par la session :
+`Ran 161 tests in 7.475s`, `OK (skipped=3)`, et la cassure signalée le fait rougir.
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0060`, relevé avant le commit de
+clôture (l'envoi, la CI finale et « prêt » n'y sont pas) :
+
+```
+total : 1169 (1168500 tokens : entrée, création de cache, sortie)
+cache : 17252 (17251951 tokens lus en cache, hors total)
+contexte le plus long : 321 (321398 tokens), session
+rôles :
+  session : 333 (332850)
+  spec : 157 (157289)
+  tests : 157 (156706)
+  code : 93 (92916)
+  revue : 429 (428739)
+reprise : 28 % après la coupure du 2026-12-17T15:29:42Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0060, tour 1
+modèles :
+  claude-opus-5-5 : 919 (918878), cache 15580 (15579844)
+  claude-sonnet-5-5 : 250 (249622), cache 1672 (1672107)
+rôles par modèle :
+  session, claude-opus-5-5 : 333 (332850)
+  spec, claude-opus-5-5 : 157 (157289)
+  tests, claude-sonnet-5-5 : 157 (156706)
+  code, claude-sonnet-5-5 : 93 (92916)
+  revue, claude-opus-5-5 : 429 (428739)
+prix (table du 2026-12-11) :
+  claude-opus-5-5 : 10,49 $
+  claude-sonnet-5-5 : 1,07 $
+  total : 11,56 $
+prix par rôle :
+  session : 5,83 $
+  spec : 1,40 $
+  tests : 0,67 $
+  code : 0,40 $
+  revue : 3,25 $
+```
+
+1169 / 978 = ×1,20 (`python -c "print(round(1169/978,2))"`). Cause de l'écart : `défaut évitable par
+le processus` : la revue a coûté 429 pour 80 estimés brut, trois tours. Au tour 1, la session a
+corrigé le cas signalé (la suite d'un préfixe) et non la garde elle-même (le chemin final) : le tour
+2 a trouvé deux autres chemins du même défaut. Un contrôle au hasard de la garde, écrit seulement
+après le tour 2, l'aurait vu dès le premier. La convention demande une fiche `defaut` : numéro à
+réserver par la session maître.
+
+Remontées au modèle de plan : 0. Corrections de revue par la session, sans sous-agent.
+Décisions prises hors spec : avec « . », la ligne dit « . (racine du dépôt) » ; une clé exacte de
+carte d'import qui vise la racine servie est prise, sans cible ; la skill dit aussi que la carte
+compte les `import()` que le contrôle du projet peut exclure.
+
+Écart médian recalculé, `python -I modele/outils/cout_chantier.py --ecart registre`, 0060 comprise
+(retenus : 0048 ×1,21, 0049 ×2,91, 0056 ×5,10, 0060 ×1,20, 0062 ×0,79) : ×1,21, contre ×2,08 à
+l'ouverture.
+
 ## Reste
 
 - **Reporté, changement de méthode** : l'alerte et l'arbitrage des refactos quand un écran franchit
@@ -273,5 +331,7 @@ différence sans le champ avec l'ancien `imports.py` ; avec lui, 0 cible hors de
   méthode en cours.
 - Au prochain relais du projet A : action `M60-1` ; déclarer `"racine_servie": "app/ecrans"`.
 - Un projet qui sert deux dossiers n'en déclare qu'un (Tranché, 2) : à revoir au premier cas réel.
+- Une carte d'import dont la clé est elle-même un chemin (`{"/app.js": "/app.v2.js"}`) n'est pas
+  appliquée à un import « / » (tour 3) : seuls les spécificateurs nus passent par la carte.
 - Sans le champ, un écran dont aucun lien « / » ne se résout ne se signale pas : la sortie reste
   identique (consigne). `M60-1` et la skill le disent.
