@@ -22,6 +22,9 @@ Ouverte le 2026-12-10 par la session maître, non lancée. Origine : le « Reste
 - Question pour le questionnaire du chantier : un outil du dépôt qui écrit dans le dossier
   principal depuis un worktree est-il un contournement au sens de G-15 ? Option à chiffrer : la
   liste locale suit le worktree, ou un dossier hors du dépôt.
+- Complété par registre/0064 : `--depuis-date` antérieure au premier commit d'un projet part de ce
+  premier commit au lieu d'échouer ; chercher pourquoi l'ouverture du projet C n'a pas abouti à son
+  inscription dans la liste.
 - Test sur un dépôt jetable, joué par la CI.
 
 ## Mesure
