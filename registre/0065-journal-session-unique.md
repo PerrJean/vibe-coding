@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 150 | | `claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-17` | 150 | 346 | `claude-opus-5-5` |
 
 Ouverte et lancée le 2026-12-17, numéro réservé par registre/0064 (« Chantiers »). Échec : E-96.
 Menée sur la branche `chantier/0065`, dans un worktree ; la session maître relit et fusionne.
@@ -113,6 +113,14 @@ Le bloc tient les règles de contenu : retour de l'utilisateur cité, commandes 
 « non relevés » là où rien n'avait été mesuré. Reprise après l'essai : « ne rien relancer » se lisait
 contre « chaque chiffre sort d'une commande » ; la règle dit maintenant « ni test ni CI ».
 
+## Revue
+
+Tour 1, après la CI de la branche verte (50092705692) : PASSE, sept critères tenus (C6 sur le récit de
+la fiche), trois remarques sans blocage, toutes reprises : le commit qui porte le journal se fait en
+dernier, sinon les suivants paraîtraient non couverts ; un bloc écrit mais non committé se complète ;
+les allers-retours se comptent dans la discussion, seule exception à « chaque chiffre sort d'une
+commande », car l'en-tête du journal les demande. Ces trois phrases n'ont pas été rejouées en essai.
+
 ## Mesure
 
 À la prochaine passation du projet C qui livre un travail : au moins un bloc de vague lu par
@@ -120,8 +128,54 @@ contre « chaque chiffre sort d'une commande » ; la règle dit maintenant « ni
 toutes les puces disent « aucun » ne remonte rien, et se note. La règle reste à l'essai jusqu'à une
 mesure relevée aussi dans un second projet (DISCIPLINE-DES-REGLES.md, « Monter »).
 
+## Clôture
+
+Mesure : partielle (chantier mené dans une longue session d'un projet, entre deux bornes).
+
+`python -I modele/outils/cout_chantier.py <transcription de la session> --depuis
+2026-12-17T15:40:13Z --jusqua 2026-12-17T15:49:39Z`, relevé avant le commit de clôture :
+
+```
+fichiers lus : 1 session, 13 sous-agents, 0 ligne illisible
+période : du 2026-12-17T15:40:16Z au 2026-12-17T15:49:36Z
+total : 346 (345883 tokens : entrée, création de cache, sortie)
+cache : 7710 (7709574 tokens lus en cache, hors total)
+contexte le plus long : 397 (397253 tokens), session
+rôles :
+  session : 128 (128106)
+  spec : 61 (61285)
+  tests : 96 (95576)
+  revue : 61 (60916)
+reprise : 0 %, aucune revue NE PASSE PAS
+modèles :
+  claude-opus-5-5 : 346 (345883), cache 7710 (7709574)
+rôles par modèle :
+  session, claude-opus-5-5 : 128 (128106)
+  spec, claude-opus-5-5 : 61 (61285)
+  tests, claude-opus-5-5 : 96 (95576)
+  revue, claude-opus-5-5 : 61 (60916)
+prix (table du 2026-12-11) :
+  claude-opus-5-5 : 4,27 $
+  total : 4,27 $
+prix par rôle :
+  session : 2,63 $
+  spec : 0,43 $
+  tests : 0,80 $
+  revue : 0,41 $
+```
+
+Au-dessus de l'estimation (×2,31). Cause de l'écart : aucune des quatre valeurs de la convention ne
+convient. L'estimation omettait l'essai joué par un sous-agent (96 à lui seul), et la session portait
+déjà un contexte de 397 milliers. Écart médian recalculé, `python -I modele/outils/cout_chantier.py
+--ecart registre` : ×2,08, inchangé ; 0065 en est écartée (mesure partielle). Tests : aucun (texte
+seul) ; contrôles : garde `--disque` code 0, `outils/controler_versions_skills.py` accepté (4.10 →
+4.11). Tours de revue : 1, PASSE. Remontées : 0, un seul modèle. `main` à 646c94a, déjà intégré
+(`git merge --no-ff origin/main` : à jour) ; le chantier 0060 n'y est pas encore.
+
 ## Reste
 
+- Chantier 0060, non fusionné, touche aussi CHANGELOG.md et ECHECS.md (lignes voisines) : la seconde des
+  deux branches à fusionner intègre `main` avant.
 - Mesure à relever à la prochaine passation du projet C qui livre un travail, puis dans un second projet.
 - Vu pendant l'essai, hors de ce chantier, dans des passages que ce chantier ne change pas : une
   session de question ne sait pas si elle doit une section à PASSATION.md ; `git log '@{u}..HEAD'`
