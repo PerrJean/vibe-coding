@@ -73,14 +73,15 @@ class EnTetes(unittest.TestCase):
     def test_entete_de_carte(self):
         entete = self.entete("carte")
         for mot in ("--paires", "--doublons-blocs", "--depuis", "entree", '"doublons"',
-                    "servi", "socle", "hotspot", "renomm", '".js"', "fichier par fichier"):
+                    "servi", "socle", "hotspot", "renomm", '".js"', "fichier par fichier",
+                    "racine_servie", "non compté"):
             with self.subTest(mot=mot):
                 self.assertIn(mot, entete)
 
     def test_entete_de_imports(self):
         entete = self.entete("imports")
         for mot in ("importmap", "scopes", "<!--", "commentaire", "import type",
-                    "expression régulière"):
+                    "expression régulière", "racine_servie"):
             with self.subTest(mot=mot):
                 self.assertIn(mot, entete)
 
