@@ -28,8 +28,9 @@ numéro, à partir de 1, du début de l'instruction d'import.
   racine_servie de blocs.json) : sans elle (None), « / » part de la racine du dépôt pour les
   liens HTML et les cibles de carte, et un import JS « /x » est ignoré. Avec elle, « / » des
   liens HTML, des cibles de carte et des imports JS part d'elle, quelle que soit la page, sans
-  repli sur la racine du dépôt ; un chemin qui en sortirait (« /../x ») est ignoré. « //x » reste
-  toujours ignoré. Un chemin relatif (« x », « ./x », « ../x ») n'en dépend jamais.
+  repli sur la racine du dépôt ; un chemin qui en sortirait (« /../x »), ou qui sortirait d'une
+  cible de préfixe en « / » (« n/../../x »), est ignoré. « //x » reste toujours ignoré. Un
+  chemin relatif (« x », « ./x », « ../x ») n'en dépend jamais.
 - Cartes d'import : chaque « <script type="importmap"> » se lit en JSON, clé « imports »
   seule (« scopes » ignoré) ; JSON illisible : ignoré. Clé exacte, ou préfixe finissant par
   « / » dont la cible finit par « / » (sinon l'entrée est ignorée) ; l'exacte avant le préfixe,
@@ -117,7 +118,10 @@ def par_la_carte(carte, specificateur):
         return carte["exactes"][specificateur]
     for cle, cible in carte["prefixes"]:
         if specificateur.startswith(cle):
-            return cible + specificateur[len(cle):]
+            suite = specificateur[len(cle):]
+            if cle in carte["bornes"] and sous_racine(suite, None) in (None, "."):
+                return None
+            return cible + suite
     return None
 
 
@@ -125,9 +129,11 @@ def resoudre_js(rel, specificateur, ensemble, carte, servie=None):
     if specificateur.startswith("."):
         return resoudre_chemin(posixpath.dirname(rel), specificateur, ensemble, SUFFIXES_JS)
     if specificateur.startswith("/"):
-        chemin = None if servie is None or specificateur.startswith("//") \
-            else sous_racine(specificateur[1:], servie)
-        return resoudre_chemin("", chemin, ensemble, SUFFIXES_JS) if chemin else None
+        if servie is None or specificateur.startswith("//"):
+            return None
+        chemin = sous_racine(specificateur[1:], servie)
+        return None if chemin in (None, servie) \
+            else resoudre_chemin("", chemin, ensemble, SUFFIXES_JS)
     cible = par_la_carte(carte, specificateur)
     return resoudre_chemin("", cible, ensemble, SUFFIXES_JS) if cible else None
 
@@ -209,8 +215,9 @@ def lire_cartes(texte):
 
 
 def cartes_d_import(textes, servie=None):
-    """textes : chemin -> texte. Réunit les cartes d'import des HTML, par ordre de chemin."""
-    exactes, prefixes = {}, {}
+    """textes : chemin -> texte. Réunit les cartes d'import des HTML, par ordre de chemin ;
+    bornes : les préfixes à cible « / » sous une racine servie, dont rien ne sort."""
+    exactes, prefixes, bornes = {}, {}, set()
     for rel in sorted(r for r in textes if r.lower().endswith(EXT_HTML)):
         for imports in lire_cartes(textes[rel]):
             for cle, cible in imports.items():
@@ -219,9 +226,11 @@ def cartes_d_import(textes, servie=None):
                     continue
                 if not cle.endswith("/"):
                     exactes.setdefault(cle, chemin)
-                elif chemin.endswith("/"):
-                    prefixes.setdefault(cle, chemin)
-    return {"exactes": exactes,
+                elif chemin.endswith("/") and cle not in prefixes:
+                    prefixes[cle] = chemin
+                    if servie and cible.startswith("/"):
+                        bornes.add(cle)
+    return {"exactes": exactes, "bornes": bornes,
             "prefixes": sorted(prefixes.items(), key=lambda e: (-len(e[0]), e[0]))}
 
 

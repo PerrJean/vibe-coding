@@ -58,7 +58,7 @@ def section_servi(blocs, servie=None):
                       % (b["nom"], s["octets"], " gz" if b["compression"] == "gzip" else "",
                          s["fichiers"], s["socle_pct"], lourds))
     if servie:
-        lignes.append(NON_COMPTE % servie)
+        lignes.append(NON_COMPTE % (". (racine du dépôt)" if servie == "." else servie))
     return lignes
 
 

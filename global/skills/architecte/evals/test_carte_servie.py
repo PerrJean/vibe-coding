@@ -181,6 +181,9 @@ class ImportsJs(BaseServie):
             self.ecrire(cible, "export const x = 1;\n")
             blocs += [{"nom": f"s_{cle}", "chemins": [source]},
                       {"nom": f"t_{cle}", "chemins": [cible]}]
+        # Piège : lu depuis la racine du dépôt, « /lib/imp.js » viserait ce bloc.
+        self.ecrire("lib/imp.js", "export const x = 1;\n")
+        blocs.append({"nom": "piege", "chemins": ["lib/**"]})
         self.declarer(blocs, **tete)
         return couples(self.carte())
 
@@ -290,6 +293,53 @@ class Gardes(BaseServie):
         self.assertEqual((servi["octets"], servi["fichiers"]), (420, 2))
 
 
+class CartesDImport(BaseServie):
+    """Critères 33 et 35, revue : cibles de carte et imports « / », page dedans ou dehors."""
+
+    def viser(self, cle, cible, specificateur, *fichiers, page=f"{SERVIE}/a/i.html",
+              source=f"{SERVIE}/a/s.js"):
+        """Fichiers visés par source, parmi `fichiers`, chacun son bloc."""
+        self.ecrire(page, "<script type=\"importmap\">{\"imports\": {\"%s\": \"%s\"}}</script>\n"
+                    % (cle, cible))
+        self.ecrire(source, "import \"%s\";\n" % specificateur)
+        for f in fichiers:
+            self.ecrire(f, "export const x = 1;\n")
+        self.declarer([{"nom": "src", "chemins": [source]}]
+                      + [{"nom": f, "chemins": [f]} for f in fichiers], racine_servie=SERVIE)
+        return sorted(vers for de, vers in couples(self.carte()) if de == "src")
+
+    def test_prefixe_jamais_hors_de_la_racine_servie(self):
+        dehors = ("app/hors.js", "hors.js", f"{SERVIE}.js")
+        for cible, specificateur in (("/noyau/", "n/../../hors.js"), ("/", "n/../hors.js"),
+                                     ("/", "n/../../hors.js"), ("/", "n/")):
+            with self.subTest(cible=cible, specificateur=specificateur):
+                self.assertEqual(self.viser("n/", cible, specificateur, *dehors), [])
+
+    def test_import_de_la_racine_seule_ne_vise_pas_son_voisin(self):
+        self.assertEqual(self.viser("k", "/k.js", "/", f"{SERVIE}.js"), [])
+
+    def test_prefixe_vers_la_racine_servie(self):
+        self.assertEqual(self.viser("r/", "/", "r/k.js", f"{SERVIE}/k.js", "k.js"),
+                         [f"{SERVIE}/k.js"])
+
+    def test_cible_jamais_repliee_sur_la_racine_du_depot(self):
+        self.assertEqual(self.viser("k", "/k.js", "k", "k.js"), [])
+
+    def test_cible_relative_lue_depuis_sa_page(self):
+        self.assertEqual(self.viser("k", "./k.js", "k", f"{SERVIE}/a/k.js", f"{SERVIE}/k.js"),
+                         [f"{SERVIE}/a/k.js"])
+
+    def test_prefixe_relatif_inchange_par_le_champ(self):
+        self.assertEqual(self.viser("n/", "./b/", "n/../../../x.js", "app/x.js"), ["app/x.js"])
+
+    def test_carte_et_import_hors_de_la_racine_servie(self):
+        for specificateur in ("k", "/k.js"):
+            with self.subTest(specificateur=specificateur):
+                self.assertEqual(
+                    self.viser("k", "/k.js", specificateur, f"{SERVIE}/k.js", "k.js",
+                               page="essais/i.html", source="essais/a.js"), [f"{SERVIE}/k.js"])
+
+
 class Sortie(BaseServie):
     """Critère 36 : la ligne « Racine servie », la clé JSON."""
 
@@ -312,6 +362,10 @@ class Sortie(BaseServie):
         texte = self.sortie()
         self.assertNotIn("Racine servie", texte)
         self.assertNotIn("Non compté", texte)
+
+    def test_racine_du_depot_nommee(self):
+        self.chiffre(racine_servie=".")
+        self.assertIn("Racine servie : . (racine du dépôt). Non compté : ", self.sortie())
 
     def test_cle_json_presente_meme_sans_bloc_a_entree(self):
         self.ecrire(f"{SERVIE}/a.txt", "a\n")
