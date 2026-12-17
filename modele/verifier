@@ -171,22 +171,7 @@ contenu() {
 est_livre() { [ "$(git check-attr livre -- "$1" | sed 's/.*: //')" = set ]; }
 
 # Fonctions Python au-delà du plafond $1, dans les fichiers qui suivent.
-fonctions_longues() {
-  "$PY" - "$@" <<'PYEOF'
-import ast, sys
-plafond = int(sys.argv[1])
-for chemin in sys.argv[2:]:
-    try:
-        arbre = ast.parse(open(chemin, encoding="utf-8").read())
-    except (SyntaxError, UnicodeDecodeError):
-        continue
-    for n in ast.walk(arbre):
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            taille = n.end_lineno - n.lineno + 1
-            if taille > plafond:
-                print(f"{chemin}:{n.lineno} {n.name} : {taille} lignes. Scinder ou justifier")
-PYEOF
-}
+fonctions_longues() { "$PY" .githooks/fonctions_longues.py "$@"; }
 
 # Déjà-vu rangé en 256 seaux (tableaux indexés : bash 3.2), pour que chaque recherche reste courte
 # sur une longue plage. Seau d'un chemin, dans $seau : sa longueur et son dernier caractère.
