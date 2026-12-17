@@ -179,7 +179,8 @@ Fichiers : `modele/outils/prochain_sujet.py` (créé), `modele/verifier`, `outil
     atteint. Entre plusieurs : le butoir le premier dans « Événements reconnus », puis le premier de
     la carte ; un butoir hors de cette liste vient après les autres.
 18. Aucun sujet dû : `Prochain sujet dû : aucun, prochain déclencheur <événement>` : pour chaque sujet
-    ouvert ou reporté, le dernier de ses événements non atteints (déclencheur, report) ; puis le
+    ouvert ou reporté, le dernier de ses événements non atteints (déclencheur, report), dans
+    l'ordre des événements reconnus, un événement hors liste venant après ; puis le
     premier entre les sujets, dans le même ordre. Aucun sujet ouvert ni reporté : `Prochain sujet
     dû : aucun`.
 19. Événement atteint : une puce `- <événement> : <AAAA-MM-JJ>…` de « Événements atteints ». Garde :
