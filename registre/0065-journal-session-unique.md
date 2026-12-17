@@ -1,0 +1,99 @@
+# 0065 — Une session unique écrit aussi au journal de méthode
+
+| nature | etape | statut | cout_estime | cout_reel | modele |
+|---|---|---|---|---|---|
+| `chantier` | `global` | `en cours` | 150 | | `claude-opus-5-5` |
+
+Ouverte et lancée le 2026-12-17, numéro réservé par registre/0064 (« Chantiers »). Échec : E-96.
+Menée sur la branche `chantier/0065`, dans un worktree ; la session maître relit et fusionne.
+
+Texte seul (skill chantier 1.13, « Texte seul (à l'essai) ») : une skill sans script, une page de
+guide, `ECHECS.md` et le CHANGELOG. Estimation brute, sans l'écart médian : 150 (comparable :
+registre/0055, 189, dont 54 de relecture de la spec et 57 de revue ; session estimée à 40). Étapes 5
+et 6 sautées ; à leur place, la garde et le contrôle des versions des skills, plus un essai sur une
+copie jetable. Un seul mécanisme, la passation : pas de découpe. Idées du backlog : ce dépôt n'en
+tient pas ; aucune ligne « remplacer » ne touche la skill passation.
+
+État de référence : `python .githooks/garde_publication.py --disque` sort en 0 sans message ;
+`python outils/controler_versions_skills.py` sort en 0, « aucune skill modifiée, accepté ».
+
+## Constat
+
+- L'ouverture d'un projet copie `JOURNAL_METHODE.md`, mais la skill passation n'y fait écrire que la
+  session maître, au point 4 de la « Passation de vague » (`grep -n -i journal
+  global/skills/passation/SKILL.md` : une seule ligne).
+- Le projet C, mené par une seule session, a livré cinq incréments avec un journal vide :
+  `outils/lire_projets.py --projet C` y lit 0 bloc de vague (registre/0064).
+
+## Discipline (entrer)
+
+1. **Échec** : E-96, vécu, une seule occurrence, dans un projet : la règle entre « à l'essai ».
+2. **Plus léger** : un script peut signaler un journal vide, pas écrire un constat ni un retour de
+   l'utilisateur. Supprimer le journal des projets à session unique rendrait l'échec impossible en
+   perdant le retour. Reste une règle écrite.
+3. **Pour qui** : un projet mené par une session à la fois, sans session maître. Lieu : la skill
+   passation, lue à la demande ; aucun `CLAUDE.md` ne grossit.
+4. **Un seul endroit** : la skill passation, à côté de PA-22 (journal absent : ne pas le créer) de
+   l'inventaire de registre/0032. Le format du bloc reste dans l'en-tête du journal : la skill y
+   renvoie, sans le recopier.
+5. **Forme** : impératif.
+
+## Spec
+
+1. **Skill passation, étape 0**, rôle « session unique » : il renvoie aussi au journal de méthode.
+2. **Skill passation, section 2**, nouvelle sous-section après « Passation de vague », titrée
+   « Journal de méthode d'une session unique (à l'essai) » :
+   - projet qui a un `JOURNAL_METHODE.md` : avant le commit de l'étape 3, la session ajoute en bas du
+     journal sa section et son bloc de vague, au format de l'en-tête du journal ; le travail livré
+     tient lieu de vague. Fichier absent : ne pas le créer ;
+   - condition : cette session a livré, depuis le dernier bloc, au moins un commit ou un fichier à
+     committer autre que la passation et le journal. Une session de lecture ou de question n'écrit
+     rien ;
+   - le bloc couvre tout ce qui est livré depuis le dernier bloc, sessions précédentes comprises ;
+     la commande qui trouve le dernier bloc est donnée ;
+   - court : récit de trois lignes au plus, toutes les puces de l'en-tête, « aucun » pour les vides ;
+   - constats tirés de la session, de ses fiches et des retours de l'utilisateur, jamais inventés ;
+     chaque chiffre sort d'une commande citée.
+3. **Skill passation, étape 3** : le journal entre dans le commit, comme `PASSATION.md`.
+4. **Version** : passation 4.10 → 4.11, un ajout.
+5. **`guide/outillage.md`**, « Le journal de méthode et son bloc de vague » : la phrase « à chaque
+   fin de vague » ajoute la session unique.
+6. **`CHANGELOG.md`**, « À paraître » : une entrée. **`ECHECS.md`**, E-96 : réponse retenue et règle liée.
+
+Hors du changement : la règle de la session maître (point 4 de la « Passation de vague ») et celle de
+la session à part (étape 0) restent mot pour mot. `modele/JOURNAL_METHODE.md` ne change pas (voir
+« En-tête du journal »), donc aucune action de migration.
+
+### En-tête du journal
+
+`modele/JOURNAL_METHODE.md` ne dit pas qui écrit, et aucune phrase ne réserve le journal à une session
+maître (`grep -n -i "maître\|session" modele/JOURNAL_METHODE.md` : le seul « session » est « session
+arrêtée faute de règle », dans les constats). Il dit « une section par vague », et le lexique définit
+une vague par ses sessions à part : la skill dit donc que le travail livré tient lieu de vague. Pas de
+contradiction, pas de changement.
+
+### Critères
+
+- C1. Session unique, journal présent, travail livré : la skill fait écrire une section et un bloc
+  au format de l'en-tête, avant le commit.
+- C2. Session de lecture ou de question, ou travail déjà couvert par le dernier bloc : rien d'écrit.
+- C3. Journal absent : il n'est pas créé.
+- C4. Session à part et session maître : leurs règles inchangées (`git diff -U0` sur la skill).
+- C5. Le texte exige des puces vides à « aucun », des constats non inventés et une commande par chiffre.
+- C6. Essai sur une copie jetable : `outils/lire_projets.py` compte 1 bloc de vague là où il en
+  comptait 0, et les constats écrits à leur niveau.
+- C7. `python outils/controler_versions_skills.py` et `python .githooks/garde_publication.py --disque`
+  sortent en 0.
+
+## Mesure
+
+À la prochaine passation du projet C qui livre un travail : au moins un bloc de vague lu par
+`python outils/lire_projets.py --projet C` (0 au 2026-12-17). S'y ajoute le contenu : un bloc dont
+toutes les puces disent « aucun » ne remonte rien, et se note.
+
+## Tranché
+
+- 2026-12-17, l'auteur du dépôt, par la consigne de ce chantier : la session unique écrit son propre
+  bloc, seulement si un travail est livré, court, sans invention ; journal absent, pas de création ;
+  session à part et session maître inchangées ; mention « à l'essai ». La spec applique cette
+  consigne, sans question restée ouverte : pas de questionnaire.
