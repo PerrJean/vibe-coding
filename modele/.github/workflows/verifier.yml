@@ -8,6 +8,8 @@
 # CI est posée par GitHub Actions : ./verifier saute alors les tests nommés dans tests/locaux.txt
 # (données locales, secret) et le contrôle des termes interdits, dont la liste reste sur le poste.
 # Il y traite un outil absent comme un échec, et les tests de tests/pixels.txt comme non bloquants.
+# Node : .githooks/version_node.py choisit la version (.nvmrc, .node-version, engines.node, sinon
+# lts/*) et ne l'installe que si git suit du JavaScript ou un package.json à la racine.
 # Les dépendances s'installent depuis ce que le projet déclare : package-lock.json, uv.lock,
 # requirements.txt. Un manifeste sans verrou fait échouer la CI.
 name: verifier
@@ -31,10 +33,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Version de Node, si le projet a du JavaScript
+        id: node
+        run: python .githooks/version_node.py >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
-        if: hashFiles('package.json') != ''
+        if: steps.node.outputs.version != ''
         with:
-          node-version: lts/*
+          node-version: ${{ steps.node.outputs.version }}
       - name: Dépendances déclarées
         run: |
           set -eu
@@ -68,10 +73,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Version de Node, si le projet a du JavaScript
+        id: node
+        run: python .githooks/version_node.py >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
-        if: hashFiles('package.json') != ''
+        if: steps.node.outputs.version != ''
         with:
-          node-version: lts/*
+          node-version: ${{ steps.node.outputs.version }}
       - name: Dépendances déclarées
         run: |
           set -eu
