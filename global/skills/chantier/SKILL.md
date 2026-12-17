@@ -6,7 +6,7 @@ argument-hint: <identifiant du chantier>
 
 # Chantier $ARGUMENTS
 
-Version 1.12
+Version 1.13
 
 Les règles du projet priment sur cette skill. Avant tout, repérer dans le `CLAUDE.md` du projet, et dans `PASSATION.md` s'il existe :
 - le **registre** : où vivent les fiches ouvertes et closes (parfois une archive figée en plus du registre vivant : lire les deux), et la forme d'une fiche, `registre/0000-convention.md` s'il existe ;
@@ -67,7 +67,7 @@ Au deuxième cas réel d'une même logique (règle du `CLAUDE.md` du projet), le
 - **Copies restantes** : une ligne par copie au backlog du projet, « remplacer <X> par <module partagé> », colonne « touche » sur le fichier de la copie ; sans backlog, dans la section « Reste » de la fiche, la ligne nommant le chemin du fichier de la copie. L'étape 1 d'un chantier qui touchera ce fichier la relève.
 - **Commit de refacto** : aucun changement de comportement ; les tests verts à l'état de référence le restent ; dans les fichiers de test, seules des lignes d'import changent. Les retours de l'humain et le reste du chantier viennent dans les commits suivants.
 
-## Modèles (à l'essai)
+## Modèles
 Le CLAUDE.md global déclare un modèle de plan et un modèle d'exécution. S'il n'en déclare pas, tout se fait avec le modèle courant.
 - Modèle de plan : la spec (étape 4) et la revue (étape 7).
 - Modèle d'exécution : les tests (étape 5) et le code (étape 6). Son prompt contient le plan en entier : il ne voit rien d'autre.
