@@ -14,11 +14,18 @@ l'en-tête de imports.py (import maps, commentaires, imports de types compris).
 
 Fichier des blocs, JSON ; tout champ est facultatif sauf nom et chemins ; null vaut absent,
 sauf plafond_lignes d'un bloc :
-    {"plafond_lignes": {".js": 400, ".css": null},
+    {"plafond_lignes": {".js": 400, ".css": null}, "racine_servie": "app/ecrans",
      "blocs": [{"nom": "accueil", "role": "écran d'accueil", "chemins": ["app/accueil/**"],
                 "lignes": 1500, "octets": 60000, "compression": "gzip",
                 "entree": "app/accueil/index.html", "plafond_lignes": 300,
                 "doublons": false, "depend_de": ["commun"]}]}
+- racine_servie : dossier que le serveur sert en « / », chemin relatif en « / », mis en forme
+  (« app/ecrans/ » vaut « app/ecrans » ; « . » : la racine du dépôt) ; au moins un fichier lu
+  dessous. Avec lui, tout « / » d'un lien HTML, d'une cible de carte d'import ou d'un import JS
+  se lit depuis ce dossier, quelle que soit la page, sans repli sur la racine du dépôt (détail :
+  en-tête de imports.py). Sans lui, ou à null : rien ne change. Non compté : les fichiers
+  qu'ajoute un script d'enregistrement (manifeste, icônes, service worker) ; le contrôle de poids
+  du projet fait foi.
 - plafond_lignes de tête : entier positif, ou objet extension (« . » suivi d'au moins un
   caractère, comparée en minuscules au dernier suffixe du fichier, ".js") -> entier positif ou
   null. De bloc : entier positif, ou null (fichiers du bloc non confrontés). Plafond d'un
@@ -51,10 +58,12 @@ Sortie : une page (blocs du plus fort pourcentage au plus faible, poids servi pa
 cinq plus proches de leur budget, hors carte, dépendances hors du sens déclaré, doublons de six
 lignes, hotspots). --json rend les mêmes données : blocs (entree et servi pour un bloc à entrée, commits avec --depuis), plus_proches,
 hors_carte, dependances, doublons (null avec --paires 0), sans_blocs, fichiers, plafond_lignes,
-seuil, source, et depuis (date, git, hotspots) avec --depuis.
+seuil, source, racine_servie (mise en forme) si elle est déclarée, et depuis (date, git,
+hotspots) avec --depuis.
 Codes : 0 carte rendue, quels que soient les pourcentages ; 2 erreur d'usage (racine absente,
-JSON illisible, bloc ou champ mal formé, nom en double, depend_de ou bloc inconnu, entree hors
-du bloc, seuil négatif, --paires négatif, date invalide).
+JSON illisible, bloc ou champ mal formé, racine_servie mal formée ou sans fichier lu, nom en
+double, depend_de ou bloc inconnu, entree hors du bloc, seuil négatif, --paires négatif, date
+invalide).
 """
 import argparse
 import datetime
@@ -67,6 +76,8 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 if ICI not in sys.path:
     sys.path.insert(0, ICI)
+from blocs import (BUDGETS, ErreurUsage, blocs_par_defaut, charger_blocs,  # noqa: E402
+                   entier_positif, verifier_entrees, verifier_racine_servie)
 from doublons import doublons, fenetres, garde  # noqa: E402
 from fichiers import journal_git, lire, lister_fichiers  # noqa: E402
 from imports import analysable, analyser, cartes_d_import  # noqa: E402
@@ -74,12 +85,6 @@ from poids import poids_servi, taille_gz, taille_servie  # noqa: E402
 from rendu import rendre_texte  # noqa: E402
 
 DEPASSE, ALERTE, OK, SANS = "dépassé", "alerte", "ok", "sans budget"
-BUDGETS = ("lignes", "octets")
-JETONS = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}
-
-
-class ErreurUsage(Exception):
-    """Erreur d'usage : code 2, message sur stderr."""
 
 
 def lire_arguments(argv):
@@ -114,104 +119,7 @@ def lire_arguments(argv):
     return options
 
 
-def entier_positif(valeur, quoi):
-    if valeur is not None and (isinstance(valeur, bool) or not isinstance(valeur, int)
-                               or valeur <= 0):
-        raise ErreurUsage("%s doit être un entier positif" % quoi)
-    return valeur
-
-
-def liste_de_textes(valeur, quoi, vide_permis):
-    if (not isinstance(valeur, list) or not all(isinstance(v, str) and v for v in valeur)
-            or not (valeur or vide_permis)):
-        raise ErreurUsage("%s doit être une liste de textes non vides" % quoi)
-    return valeur
-
-
-def plafond_de_tete(valeur):
-    if not isinstance(valeur, dict):
-        return entier_positif(valeur, "plafond_lignes")
-    for cle, plafond in valeur.items():
-        if not cle.startswith(".") or len(cle) < 2:
-            raise ErreurUsage("plafond_lignes : extension « .x » attendue : %s" % cle)
-        entier_positif(plafond, "plafond_lignes %s" % cle)
-    return valeur
-
-
-def valider_bloc(bloc, rang):
-    if not isinstance(bloc, dict) or not isinstance(bloc.get("nom"), str) or not bloc["nom"]:
-        raise ErreurUsage("bloc n° %d : un objet avec un « nom » est attendu" % rang)
-    nom = bloc["nom"]
-    if "chemins" not in bloc:
-        raise ErreurUsage("bloc %s : « chemins » manque" % nom)
-    if bloc.get("compression") not in (None, "gzip"):
-        raise ErreurUsage("bloc %s : seule la compression « gzip » est connue" % nom)
-    entree, sans_doublons = bloc.get("entree"), bloc.get("doublons")
-    if entree is not None and (not isinstance(entree, str) or not entree or "\\" in entree
-                               or entree.startswith("/")):
-        raise ErreurUsage("bloc %s : entree doit être un chemin relatif en « / »" % nom)
-    if sans_doublons is not None and not isinstance(sans_doublons, bool):
-        raise ErreurUsage("bloc %s : doublons doit être un booléen" % nom)
-    propre = {"nom": nom, "role": bloc.get("role"), "compression": bloc.get("compression"),
-              "chemins": liste_de_textes(bloc["chemins"], "bloc %s : chemins" % nom, False),
-              "depend_de": bloc.get("depend_de"), "entree": entree, "doublons": sans_doublons,
-              "a_plafond": "plafond_lignes" in bloc,
-              "plafond_lignes": entier_positif(bloc.get("plafond_lignes"),
-                                               "bloc %s : plafond_lignes" % nom)}
-    if propre["depend_de"] is not None:
-        liste_de_textes(propre["depend_de"], "bloc %s : depend_de" % nom, True)
-    for cle in BUDGETS:
-        propre[cle] = entier_positif(bloc.get(cle), "bloc %s : %s" % (nom, cle))
-    propre["motifs"] = [motif_en_regex(m) for m in propre["chemins"]]
-    return propre
-
-
-def charger_blocs(chemin):
-    """Rend (plafond_lignes de tête, tel que déclaré ; blocs validés)."""
-    try:
-        with open(chemin, encoding="utf-8-sig") as f:
-            donnees = json.load(f)
-    except (OSError, ValueError, RecursionError) as erreur:
-        raise ErreurUsage("fichier des blocs illisible (%s) : %s" % (chemin, erreur))
-    if not isinstance(donnees, dict) or not isinstance(donnees.get("blocs"), list):
-        raise ErreurUsage("fichier des blocs : un objet avec une liste « blocs » est attendu")
-    plafond = plafond_de_tete(donnees.get("plafond_lignes"))
-    blocs = [valider_bloc(b, i + 1) for i, b in enumerate(donnees["blocs"])]
-    noms = [b["nom"] for b in blocs]
-    doubles = sorted({n for n in noms if noms.count(n) > 1})
-    if doubles:
-        raise ErreurUsage("nom de bloc en double : %s" % ", ".join(doubles))
-    for b in blocs:
-        inconnus = [n for n in b["depend_de"] or [] if n not in noms]
-        if inconnus:
-            raise ErreurUsage("bloc %s : depend_de vise un bloc inconnu : %s"
-                              % (b["nom"], ", ".join(inconnus)))
-    return plafond, blocs
-
-
-def motif_en_regex(motif):
-    if motif.endswith("/"):
-        motif += "**"
-    morceaux = re.findall(r"\*\*/|\*\*|\*|\?|[^*?]+", motif)
-    return re.compile("".join(JETONS.get(m) or re.escape(m) for m in morceaux) + r"\Z")
-
-
-def blocs_par_defaut(fichiers):
-    dossiers = sorted({f.split("/", 1)[0] for f in fichiers if "/" in f})
-    blocs = [{"nom": d, "chemins": [d + "/**"]} for d in dossiers]
-    if any("/" not in f for f in fichiers):
-        blocs.append({"nom": "(racine)" if "racine" in dossiers else "racine", "chemins": ["*"]})
-    return [valider_bloc(b, i + 1) for i, b in enumerate(blocs)]
-
-
-def verifier_entrees(blocs, mesures):
-    for rang, b in enumerate(blocs):
-        if b["entree"] is not None and mesures.get(b["entree"], {}).get("bloc", -1) != rang:
-            raise ErreurUsage("bloc %s : entree n'est pas un fichier lu rangé dans ce bloc : %s"
-                              % (b["nom"], b["entree"]))
-
-
-def parcourir(racine, fichiers, blocs, garde_doublons):
+def parcourir(racine, fichiers, blocs, garde_doublons, servie=None):
     """Lit chaque fichier une fois. Rend (mesures, imports, empreintes) ; garde_doublons :
     fonction rang -> fichier gardé pour les doublons, ou None (doublons non calculés)."""
     ensemble, mesures, textes, empreintes = set(fichiers), {}, {}, {}
@@ -229,8 +137,9 @@ def parcourir(racine, fichiers, blocs, garde_doublons):
             textes[rel] = texte
         if garde_doublons and garde_doublons(rang):
             empreintes[rel] = fenetres(texte)
-    carte = cartes_d_import(textes)
-    imports_par_fichier = {rel: analyser(rel, t, ensemble, carte) for rel, t in textes.items()}
+    carte = cartes_d_import(textes, servie)
+    imports_par_fichier = {rel: analyser(rel, t, ensemble, carte, servie)
+                           for rel, t in textes.items()}
     return mesures, imports_par_fichier, empreintes
 
 
@@ -347,7 +256,7 @@ def construire_carte(options):
     if options.blocs and not os.path.isfile(chemin_blocs):
         raise ErreurUsage("fichier des blocs absent : %s" % chemin_blocs)
     sans_blocs = not os.path.isfile(chemin_blocs)
-    tete, blocs = (None, None) if sans_blocs else charger_blocs(chemin_blocs)
+    tete, blocs, servie = (None, None, None) if sans_blocs else charger_blocs(chemin_blocs)
     fichiers, source, erreur_git = lister_fichiers(racine)
     blocs = blocs_par_defaut(fichiers) if sans_blocs else blocs
     choisis, noms = options.doublons_blocs, [b["nom"] for b in blocs]
@@ -355,7 +264,9 @@ def construire_carte(options):
     if inconnus:
         raise ErreurUsage("--doublons-blocs : bloc inconnu : %s" % ", ".join(inconnus))
     garde_doublons = (lambda rang: garde(rang, blocs, choisis)) if options.paires else None
-    mesures, imports_par_fichier, empreintes = parcourir(racine, fichiers, blocs, garde_doublons)
+    mesures, imports_par_fichier, empreintes = parcourir(racine, fichiers, blocs, garde_doublons,
+                                                         servie)
+    verifier_racine_servie(servie, mesures)
     verifier_entrees(blocs, mesures)
     fixer_plafonds(mesures, blocs, options.plafond_lignes, tete)
     blocs_mesures = []
@@ -372,6 +283,8 @@ def construire_carte(options):
              "sans_blocs": sans_blocs, "fichiers": len(fichiers),
              "plafond_lignes": options.plafond_lignes or tete, "seuil": options.seuil,
              "source": source}
+    if servie:
+        carte["racine_servie"] = servie
     if options.depuis:
         carte["depuis"] = modifications(racine, options.depuis, source, mesures, blocs_mesures)
     return carte, erreur_git

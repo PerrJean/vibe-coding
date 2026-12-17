@@ -3,6 +3,7 @@
     from imports import analysable, analyser, cartes_d_import
     carte = cartes_d_import({"index.html": texte_html, ...})
     analyser("app/a.js", texte, ensemble, carte)  ->  [(ligne, "app/b.js"), ...]
+    cartes_d_import(textes, servie) et analyser(..., carte, servie) : racine servie, voir plus bas
 
 ensemble : les chemins des fichiers du projet, relatifs à la racine, en « / ». Seules les
 cibles présentes dans l'ensemble sont rendues, jamais un chemin hors de la racine ; ligne :
@@ -23,6 +24,13 @@ numéro, à partir de 1, du début de l'instruction d'import.
   « <script type="module"> » sans src s'analyse comme du JS, relatif au dossier du HTML, aux
   numéros de ligne du HTML ; un script classique en ligne ne s'analyse pas. Ce qui est entre
   « <!-- » et « --> » ne compte pas : liens, cartes, scripts.
+- Racine servie (servie : dossier relatif à la racine, « . » pour la racine du dépôt ; champ
+  racine_servie de blocs.json) : sans elle (None), « / » part de la racine du dépôt pour les
+  liens HTML et les cibles de carte, et un import JS « /x » est ignoré. Avec elle, « / » des
+  liens HTML, des cibles de carte et des imports JS part d'elle, quelle que soit la page, sans
+  repli sur la racine du dépôt ; un chemin qui en sortirait (« /../x »), ou qui sortirait d'une
+  cible de préfixe en « / » (« n/../../x »), est ignoré. « //x » reste toujours ignoré. Un
+  chemin relatif (« x », « ./x », « ../x ») n'en dépend jamais.
 - Cartes d'import : chaque « <script type="importmap"> » se lit en JSON, clé « imports »
   seule (« scopes » ignoré) ; JSON illisible : ignoré. Clé exacte, ou préfixe finissant par
   « / » dont la cible finit par « / » (sinon l'entrée est ignorée) ; l'exacte avant le préfixe,
@@ -93,6 +101,23 @@ def resoudre_chemin(base, cible, ensemble, suffixes):
     return premier(candidats, ensemble)
 
 
+def sous_racine(chemin, servie):
+    """Chemin « / » sans son « / » initial -> chemin relatif à la racine du dépôt (sous la racine
+    servie si elle est déclarée), ou None s'il sort de la racine servie."""
+    forme = posixpath.normpath(chemin) if chemin else "."
+    if forme == ".." or forme.startswith("../"):
+        return None
+    return posixpath.normpath(posixpath.join(servie, forme)) if servie else forme
+
+
+def dedans(chemin, dossier):
+    """Vrai si chemin, une fois mis en forme, est strictement sous dossier."""
+    forme, base = posixpath.normpath(chemin), posixpath.normpath(dossier)
+    if base == ".":
+        return forme not in (".", "..") and not forme.startswith(("../", "/"))
+    return forme.startswith(base + "/")
+
+
 def par_la_carte(carte, specificateur):
     """Cible d'un spécificateur nu par la carte d'import, relative à la racine, ou None."""
     if not carte:
@@ -101,20 +126,25 @@ def par_la_carte(carte, specificateur):
         return carte["exactes"][specificateur]
     for cle, cible in carte["prefixes"]:
         if specificateur.startswith(cle):
-            return cible + specificateur[len(cle):]
+            chemin = cible + specificateur[len(cle):]
+            return None if cle in carte["bornes"] and not dedans(chemin, cible) else chemin
     return None
 
 
-def resoudre_js(rel, specificateur, ensemble, carte):
+def resoudre_js(rel, specificateur, ensemble, carte, servie=None):
     if specificateur.startswith("."):
         return resoudre_chemin(posixpath.dirname(rel), specificateur, ensemble, SUFFIXES_JS)
     if specificateur.startswith("/"):
-        return None
+        if servie is None or specificateur.startswith("//"):
+            return None
+        chemin = sous_racine(specificateur[1:], servie)
+        return None if chemin in (None, servie) \
+            else resoudre_chemin("", chemin, ensemble, SUFFIXES_JS)
     cible = par_la_carte(carte, specificateur)
     return resoudre_chemin("", cible, ensemble, SUFFIXES_JS) if cible else None
 
 
-def imports_js(rel, texte, ensemble, carte=None):
+def imports_js(rel, texte, ensemble, carte=None, servie=None):
     texte = sans_commentaires_js(texte)
     ligne_de, vus, rendus = numeroteur(texte), set(), []
     for motif in JS_IMPORTS:
@@ -124,7 +154,7 @@ def imports_js(rel, texte, ensemble, carte=None):
             vus.add(m.start())
             if motif is JS_IMPORTS[0] and TYPE_SEUL.match(m.group(0)):
                 continue
-            trouve = resoudre_js(rel, m.group(2), ensemble, carte)
+            trouve = resoudre_js(rel, m.group(2), ensemble, carte, servie)
             if trouve:
                 rendus.append((ligne_de(m.start()), trouve))
     return rendus
@@ -138,32 +168,36 @@ def scripts(texte):
         yield genre.strip().lower(), bool(ATTR_SRC.search(m.group(1))), m.start(2), m.group(2)
 
 
-def imports_html(rel, texte, ensemble, carte=None):
+def imports_html(rel, texte, ensemble, carte=None, servie=None):
     texte = HTML_COMMENTAIRE.sub(garder_sauts, texte)
     ligne_de, rendus = numeroteur(texte), []
     for m in HTML_LIENS.finditer(texte):
         cible = re.split(r"[?#]", m.group(2).strip(), maxsplit=1)[0]
         if not cible or cible.startswith("//") or SCHEMA.match(cible) or "{" in cible:
             continue
-        base = "" if cible.startswith("/") else posixpath.dirname(rel)
-        trouve = resoudre_chemin(base, cible.lstrip("/"), ensemble, ("", "/index.html"))
+        base, chemin = posixpath.dirname(rel), cible
+        if cible.startswith("/"):
+            base, chemin = "", sous_racine(cible.lstrip("/"), servie)
+        trouve = chemin and resoudre_chemin(base, chemin, ensemble, ("", "/index.html"))
         if trouve:
             rendus.append((ligne_de(m.start()), trouve))
     for genre, src, debut, contenu in scripts(texte):
         if genre == "module" and not src:
             decale = "\n" * texte.count("\n", 0, debut) + contenu
-            rendus.extend(imports_js(rel, decale, ensemble, carte))
+            rendus.extend(imports_js(rel, decale, ensemble, carte, servie))
     return rendus
 
 
-def cible_de_carte(base, cible):
+def cible_de_carte(base, cible, servie=None):
     """Cible d'une entrée de carte, relative à la racine (« / » final gardé), ou None."""
     if not isinstance(cible, str):
         return None
     if cible.startswith(("./", "../")):
         chemin = posixpath.join(base, cible)
     elif cible.startswith("/") and not cible.startswith("//"):
-        chemin = cible[1:]
+        chemin = sous_racine(cible[1:], servie)
+        if chemin is None:
+            return None
     else:
         return None
     chemin = posixpath.normpath(chemin) if chemin else "."
@@ -186,20 +220,26 @@ def lire_cartes(texte):
             yield imports
 
 
-def cartes_d_import(textes):
-    """textes : chemin -> texte. Réunit les cartes d'import des HTML, par ordre de chemin."""
-    exactes, prefixes = {}, {}
+def cartes_d_import(textes, servie=None):
+    """textes : chemin -> texte. Réunit les cartes d'import des HTML, par ordre de chemin ;
+    bornes : les préfixes à cible « / » sous une racine servie, dont rien ne sort."""
+    exactes, prefixes, bornes = {}, {}, set()
     for rel in sorted(r for r in textes if r.lower().endswith(EXT_HTML)):
         for imports in lire_cartes(textes[rel]):
             for cle, cible in imports.items():
-                chemin = cible_de_carte(posixpath.dirname(rel), cible)
+                chemin = cible_de_carte(posixpath.dirname(rel), cible, servie)
                 if not cle or chemin is None:
                     continue
+                servi = servie is not None and cible.startswith("/")
                 if not cle.endswith("/"):
-                    exactes.setdefault(cle, chemin)
-                elif chemin.endswith("/"):
-                    prefixes.setdefault(cle, chemin)
-    return {"exactes": exactes,
+                    # La racine servie elle-même n'est pas un module : clé prise, sans cible.
+                    seule = servi and not dedans(chemin, servie)
+                    exactes.setdefault(cle, None if seule else chemin)
+                elif chemin.endswith("/") and cle not in prefixes:
+                    prefixes[cle] = chemin
+                    if servi:
+                        bornes.add(cle)
+    return {"exactes": exactes, "bornes": bornes,
             "prefixes": sorted(prefixes.items(), key=lambda e: (-len(e[0]), e[0]))}
 
 
@@ -225,7 +265,7 @@ def fichiers_py(chemin):
     return [posixpath.normpath(chemin + s) for s in (".py", "/__init__.py")]
 
 
-def imports_py(rel, texte, ensemble, carte=None):
+def imports_py(rel, texte, ensemble, carte=None, servie=None):
     rendus = []
     for numero, ligne in enumerate(texte.split("\n"), 1):
         m = PY_FROM.match(ligne)
@@ -248,8 +288,8 @@ def analysable(rel):
     return posixpath.splitext(rel)[1].lower() in ANALYSEURS
 
 
-def analyser(rel, texte, ensemble, carte=None):
+def analyser(rel, texte, ensemble, carte=None, servie=None):
     """Rend [(ligne, fichier visé)] pour un fichier dont l'extension est connue, sinon [] ;
-    carte : celle de cartes_d_import, pour les spécificateurs nus."""
+    carte : celle de cartes_d_import, pour les spécificateurs nus ; servie : racine servie."""
     fonction = ANALYSEURS.get(posixpath.splitext(rel)[1].lower())
-    return fonction(rel, texte, ensemble, carte) if fonction else []
+    return fonction(rel, texte, ensemble, carte, servie) if fonction else []

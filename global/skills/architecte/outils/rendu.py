@@ -8,6 +8,9 @@ plus faible), poids servi par entrée, les cinq plus proches, hors carte, dépen
 doublons, hotspots de --depuis.
 """
 
+NON_COMPTE = ("Racine servie : %s. Non compté : fichiers ajoutés par un script "
+              "d'enregistrement (manifeste, icônes, service worker) ; le contrôle de poids du "
+              "projet fait foi.")
 SANS_GIT = "--depuis : aucun dépôt git lu, modifications non comptées."
 
 
@@ -42,7 +45,7 @@ def section_blocs(blocs):
     return lignes
 
 
-def section_servi(blocs):
+def section_servi(blocs, servie=None):
     servis = [b for b in blocs if b.get("servi")]
     if not servis:
         return []
@@ -54,6 +57,8 @@ def section_servi(blocs):
         lignes.append("  %s : %d%s, %d fichier(s), socle %d %%, plus lourds : %s"
                       % (b["nom"], s["octets"], " gz" if b["compression"] == "gzip" else "",
                          s["fichiers"], s["socle_pct"], lourds))
+    if servie:
+        lignes.append(NON_COMPTE % (". (racine du dépôt)" if servie == "." else servie))
     return lignes
 
 
@@ -124,7 +129,8 @@ def rendre_texte(carte, erreur_git=None):
         lignes.append("Aucun fichier de blocs : un bloc par dossier de premier niveau. "
                       "Déclarez les blocs et leurs budgets dans blocs.json (format : en-tête "
                       "de carte.py).")
-    sections = [section_blocs(carte["blocs"]), section_servi(carte["blocs"]),
+    sections = [section_blocs(carte["blocs"]),
+                section_servi(carte["blocs"], carte.get("racine_servie")),
                 sections_courtes(carte), section_dependances(carte),
                 section_doublons(carte["doublons"])]
     if "depuis" in carte:
