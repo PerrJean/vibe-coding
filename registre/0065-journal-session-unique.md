@@ -88,7 +88,8 @@ contradiction, pas de changement.
 - C2. Session de lecture ou de question, ou travail déjà couvert par le dernier bloc : rien d'écrit.
 - C3. Journal absent : il n'est pas créé.
 - C4. Session à part et session maître : leurs règles inchangées (`git diff -U0` sur la skill).
-- C5. Le texte exige des puces vides à « aucun », des constats non inventés et une commande par chiffre.
+- C5. Le texte exige des puces vides à « aucun », des constats non inventés et une commande par
+  chiffre, sauf le compte des allers-retours, que l'en-tête demande et qu'aucune commande ne donne.
 - C6. Essais sur une copie jetable : un premier bloc s'écrit dans un journal qui n'en a aucun, et
   `outils/lire_projets.py` en compte 1 là où il en comptait 0, ses constats à leur niveau ; une
   seconde passation sans travail livré laisse 1 bloc ; un journal retiré n'est pas recréé.
