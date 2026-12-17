@@ -353,6 +353,15 @@ if [ -f PASSATION.md ]; then
   fi
 fi
 
+# Ligne « Prochain sujet dû » : un avertissement, jamais un échec (registre/0068 du modèle).
+if [ -f SUJETS.md ] && [ -f outils/prochain_sujet.py ] && { [ "$MODE" = fusion ] || [ "$MODE" = complet ] ||
+   printf '%s\n' ${fichiers[@]+"${fichiers[@]}"} | grep -qxE 'SUJETS\.md|PASSATION\.md'; }; then
+  sujet=$("$PY" outils/prochain_sujet.py SUJETS.md --controle PASSATION.md 2>/dev/null); r=$?
+  if [ $r -eq 1 ] && [ -n "$sujet" ]; then avert "$sujet"
+  elif [ $r -ne 0 ]; then avert "PASSATION.md : ligne « Prochain sujet dû » non contrôlée : outils/prochain_sujet.py en erreur (code $r)"
+  fi
+fi
+
 if [ "$MODE" = rapide ]; then
   etape "Taille du diff (plafond $PLAFOND_DIFF lignes par fichier existant)"
   while IFS=$'\t' read -r ajout suppr f; do

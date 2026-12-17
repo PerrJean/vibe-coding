@@ -180,11 +180,11 @@ class SujetDu(Projet):
 class AucunSujetDu(Projet):
     """Critère 18 : le prochain déclencheur, ou rien."""
 
-    def test_dernier_evenement_non_atteint_du_premier_sujet_dans_l_ordre_des_butoirs(self):
+    def test_le_premier_evenement_a_venir_quel_que_soit_le_butoir(self):
         lignes = [("a", "SPEC validée", "mise en ligne", "ouvert"),
                   ("b", "parcours écrit", "premier écran codé", "ouvert")]
         self.assertEqual(self.du(["ouverture", "destination connue"], lignes),
-                         "Prochain sujet dû : aucun, prochain déclencheur parcours écrit")
+                         "Prochain sujet dû : aucun, prochain déclencheur SPEC validée")
 
     def test_sujet_reporte_son_evenement_de_report(self):
         lignes = [("r", "ouverture", "mise en ligne", "reporté jusqu'à mise en usage")]
@@ -295,6 +295,17 @@ class Signalements(Projet):
         self.signale([("x", "ouverture", "mise en ligne", "reporté jusqu'à un jour inventé")],
                      attendu="un jour inventé")
 
+    def test_rien_pour_un_sujet_tranche_ou_sans_objet(self):
+        lignes = [self.STABLE, ("x", "faute", "butoir inventé", "tranché"),
+                  ("y", "faute", "butoir inventé", "sans objet")]
+        self.assertEqual(self.du(["ouverture"], lignes),
+                         DEBUT + "stable, butoir premier fichier de code")
+
+    def test_butoir_hors_liste_atteint_sans_sa_parenthese(self):
+        ligne, erreur = self.ligne(["ouverture", "- ouverture de la V2 (décidée) : %s" % DATE],
+                                   [("x", "ouverture", "ouverture de la V2", "ouvert")])
+        self.assertEqual((ligne, erreur), (DEBUT + "x, butoir ouverture de la V2", ""))
+
     def test_puce_d_evenement_sans_date_valide(self):
         self.signale([], atteints=("ouverture", "- mise en usage : un jour"), attendu="mise en usage")
 
@@ -324,6 +335,27 @@ class Signalements(Projet):
                           if not l.startswith("Événements reconnus"))
         self.ecrire("SUJETS.md", texte)
         self.assertEqual(self.lancer(self.chemin("SUJETS.md"))[:2], (2, ""))
+
+    def test_carte_sans_aucun_sujet(self):
+        self.assertEqual(self.du(["ouverture"], []), DEBUT + "aucun")
+
+    def test_liste_des_evenements_coupee_en_plusieurs_lignes(self):
+        texte = sujets_md(["ouverture", "parcours écrit"],
+                          [("a", "parcours écrit", "mise en ligne", "ouvert")])
+        self.ecrire("SUJETS.md", texte.replace("parcours écrit, ", "parcours écrit,\n"))
+        self.assertEqual(self.lancer(self.chemin("SUJETS.md")),
+                         (0, DEBUT + "a, butoir mise en ligne\n", ""))
+
+    def test_barre_echappee_dans_une_cellule(self):
+        self.assertEqual(self.du(["ouverture"], [("a \\| b", "ouverture", "mise en ligne", "ouvert")]),
+                         DEBUT + "a \\| b, butoir mise en ligne")
+
+    def test_ligne_incomplete_signalee(self):
+        self.ecrire("SUJETS.md", sujets_md(["ouverture"], [self.STABLE]) + "| faute | ouverture |\n")
+        code, sortie, erreur = self.lancer(self.chemin("SUJETS.md"))
+        self.assertEqual((code, sortie), (0, DEBUT + "stable, butoir premier fichier de code\n"))
+        self.assertEqual(len(erreur.splitlines()), 1)
+        self.assertIn("faute", erreur)
 
 
 class Controle(Projet):
@@ -390,6 +422,9 @@ class Controle(Projet):
     def test_ligne_dans_un_bloc_de_code_ne_compte_pas(self):
         self.assertRien("%s\n\n```\nProchain sujet dû : besoin, butoir SPEC validée\n```\n" % self.JUSTE)
         self.assertRien("```\nProchain sujet dû : besoin, butoir SPEC validée\n```\n")
+
+    def test_controle_sans_fichier_code_2(self):
+        self.assertEqual(self.lancer(self.chemin("SUJETS.md"), "--controle")[:2], (2, ""))
 
 
 if __name__ == "__main__":

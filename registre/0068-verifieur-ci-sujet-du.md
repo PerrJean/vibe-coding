@@ -187,8 +187,8 @@ Fichiers : `modele/outils/prochain_sujet.py` (créé), `modele/verifier`, `outil
     jamais atteint sans date (`<AAAA-MM-JJ>` du gabarit). Comparaison sans casse, mise en forme
     Markdown, parenthèse finale, forme des accents ou des espaces, ni différence entre « ' » et « ’ ».
     Colonnes lues par leur nom.
-20. Signalé par une ligne sur la sortie d'erreur, code 0 : un déclencheur, un butoir ou un report ni
-    reconnu ni atteint ; une puce d'événement sans date valide ; un état inconnu, compté `ouvert`.
+20. Signalé par une ligne sur la sortie d'erreur, code 0 : un déclencheur, un butoir ou un report d'un
+    sujet ouvert ou reporté, ni reconnu ni atteint ; une ligne de la carte incomplète ; une puce d'événement sans date valide ; un état inconnu, compté `ouvert`.
     Les états se lisent par leur début (`tranché 2026-12-10`). Fichier absent, carte ou liste des
     événements introuvable : code 2, rien sur la sortie.
 21. `--controle PASSATION.md` : fichier ou ligne absents, ou ligne juste (mêmes règles de
