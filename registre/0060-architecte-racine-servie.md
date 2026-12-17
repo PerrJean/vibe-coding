@@ -169,3 +169,18 @@ Critères d'acceptation, texte (lecture du fichier) :
     (des dépendances peuvent apparaître ou disparaître) et `M60-1` : écrans servis depuis un
     sous-dossier : déclarer `racine_servie`, relancer la carte. Mesure attendue : pour chaque
     écran, octets servis selon la carte, selon le contrôle du projet, écart et fichiers en cause.
+
+## Tranché
+
+Questionnaire du 2026-12-17, l'auteur, « Tout tel quel » : l'option recommandée aux trois questions.
+
+1. 2026-12-17, l'auteur (imports JS « / ») : **oui, si déclaré** : lus depuis la racine servie,
+   comme le navigateur ; ignorés sans le champ.
+2. 2026-12-17, l'auteur (racines servies) : **une par projet**.
+3. 2026-12-17, l'auteur : spec **validée** telle qu'écrite.
+
+## Réalisation
+
+Scission (critère 30), par la session, déplacement joué par un script : `blocs.py` 116 lignes,
+`carte.py` 299 (`wc -l`) ; `Ran 120 tests in 8.201s`, `OK (skipped=3)` ; sorties texte et `--json`
+de la carte sur ce dépôt, avant et après, comparées par `cmp` : identiques.
