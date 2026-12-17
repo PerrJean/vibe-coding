@@ -24,6 +24,7 @@ La skill [verification-prealable](../global/skills/verification-prealable/SKILL.
 | Fichier | Ce qui change | Comment l'adopter |
 | --- | --- | --- |
 | `outils/cout_chantier.py` | Le relevé sépare les modèles : après la part de reprise, les tokens par modèle et par rôle et modèle, puis leur prix en dollars par modèle et par rôle, lectures de cache comprises, lu dans une table à côté du script ; `--prix-comme <modèle>` met chaque réponse au prix d'un seul modèle. Les lignes d'avant, `cout_reel` compris, ne changent pas. Le mode `--ecart` passe dans `outils/ecart_chantier.py`, le prix dans `outils/prix_chantier.py` et sa table `outils/prix_chantier.json` : `cout_chantier.py` ne se lance plus sans eux. Table absente ou illisible : le relevé donne tout le reste, sans prix. | Copier les quatre fichiers ensemble dans `outils/`. Ses tests restent dans le dépôt du modèle : `./verifier` avertit une fois « aucun test à son nom » pour chacun des trois `.py`, sans bloquer. Les prix de la table sont ceux du jour de son relevé : un prix qui change se corrige dans la table. |
+| `blocs.json` | Skill architecte 1.2 : un champ de tête facultatif, `racine_servie`, nomme le dossier que le serveur sert en « / ». Les liens, les cartes d'import et les imports JS en « / » se lisent alors depuis ce dossier, sans repli sur la racine du dépôt : le poids servi des écrans monte, et des dépendances entre blocs, donc des lignes « hors du sens déclaré », peuvent apparaître ou disparaître. Sans ce champ, rien ne change. | Écrans servis depuis la racine du dépôt, ou liens relatifs : rien. Servis depuis un sous-dossier : ajouter `"racine_servie": "<dossier>"` à côté de `"blocs"`, relancer la carte, relire les lignes « hors du sens déclaré », puis comparer chaque écran au contrôle de poids du projet, qui fait foi : la carte ne compte pas les fichiers ajoutés par un script d'enregistrement (manifeste, icônes, service worker). |
 
 Dans ce dépôt, la convention des identifiants est celle de la section « De 4.7 à 4.8 ».
 
@@ -31,6 +32,7 @@ Actions à noter au journal :
 
 | Action | À faire dans le projet | Mesure attendue en retour |
 | --- | --- | --- |
+| `M60-1` | Projet dont les écrans sont servis depuis un sous-dossier : déclarer `"racine_servie": "<dossier>"` en tête de `blocs.json`, ligne `blocs.json` du tableau, puis relancer la carte. | Pour chaque écran : octets servis selon la carte, selon le contrôle de poids du projet, l'écart et les fichiers en cause. |
 | `M62-1` | Copier `outils/cout_chantier.py`, `outils/ecart_chantier.py`, `outils/prix_chantier.py` et `outils/prix_chantier.json` ensemble, ligne `outils/cout_chantier.py` du tableau. | À la clôture du chantier suivant : les blocs `modèles :`, `rôles par modèle :` et de prix collés sous le tableau de la fiche. |
 
 Une mesure autre que « aucune » revient au bloc de vague, puce « Mesures pour le modèle », l'identifiant de l'action en tête de son premier champ.

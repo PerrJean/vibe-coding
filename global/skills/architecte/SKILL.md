@@ -5,7 +5,7 @@ description: Proposer la structure du code avant de l'écrire, et auditer celle 
 
 # Architecte
 
-Version 1.1
+Version 1.2
 
 Les règles du projet et les décisions de son registre priment sur cette skill.
 `<skill>` : le dossier de ce fichier. `<python>` : l'interpréteur Python que nomme la section Environnement.
@@ -17,15 +17,19 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 - **Marche mal quand** : imports calculés, alias de bundler ou de `tsconfig`, paquets Python sous `src/`, `@import`
   et `url()` de CSS, expressions régulières littérales en JS, langage autre que JS, TS, HTML et Python : ces
   dépendances manquent à la carte. `import()` compte comme servi d'emblée : le poids servi est un majorant. Hors
-  dépôt git, le disque ne suit pas `.gitignore`. Un regard neuf par décision en audit double son coût (E-88).
-- **Conflits connus** : un contrôle que le projet a déjà mesure deux fois ; le sien fait foi.
+  dépôt git, le disque ne suit pas `.gitignore`. Les fichiers ajoutés par un script d'enregistrement (manifeste,
+  icônes, service worker) ne sont jamais comptés. Plusieurs dossiers servis : un seul se déclare. Un regard neuf par
+  décision en audit double son coût (E-88).
+- **Conflits connus** : un contrôle que le projet a déjà mesure deux fois ; le sien fait foi. Poids d'un écran : la
+  carte donne moins que lui, des fichiers qu'ajoute un script d'enregistrement.
 - **Prérequis** : Python 3, bibliothèque standard seule ; git facultatif, requis pour `--depuis`.
 - **Coût** : la carte se calcule en une commande ; sa mémoire croît avec le nombre de lignes du projet. En chantier,
   un sous-agent neuf par décision groupée ; en audit, au plus un.
 - **Preuves** : tests du script (`evals/`). Essai au projet A (registre/0050 du dépôt vibe-coding) : la 1.0 donnait
   un écran à 66 % de son budget, 33 379 octets concaténés, quand le contrôle du projet en servait 44 246, 94,3 %
   (E-87) ; un audit avec la skill a coûté 362 milliers de tokens contre 166 sans, et manqué cinq écarts (E-88).
-  La 1.1 n'est pas encore essayée.
+  La 1.1 y donnait 402 à 416 octets par écran, la page seule, ses liens « / » lus depuis la racine du dépôt (E-93).
+  La 1.2 : mesure dans registre/0060 du même dépôt.
 
 ## Quand
 
@@ -48,6 +52,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
   (`"compression": "gzip"` pour un poids servi compressé), `depend_de`, et pour un bloc d'écran son `entree`, le
   fichier que le navigateur charge en premier. Plafonds par extension ou par bloc, doublons écartés d'un bloc :
   en-tête de `outils/carte.py`.
+- Écrans servis depuis un sous-dossier : déclarer en tête de `blocs.json` `"racine_servie": "<dossier>"`, le dossier
+  que le serveur sert en « / ». Sans lui, un lien « / » se lit depuis la racine du dépôt.
 - Un budget de bloc reprend le plafond qui s'applique à ce qu'il produit (poids d'un écran, lignes d'un module).
 
 ## 2. Mesurer
