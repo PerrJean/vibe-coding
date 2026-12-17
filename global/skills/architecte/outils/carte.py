@@ -14,11 +14,18 @@ l'en-tête de imports.py (import maps, commentaires, imports de types compris).
 
 Fichier des blocs, JSON ; tout champ est facultatif sauf nom et chemins ; null vaut absent,
 sauf plafond_lignes d'un bloc :
-    {"plafond_lignes": {".js": 400, ".css": null},
+    {"plafond_lignes": {".js": 400, ".css": null}, "racine_servie": "app/ecrans",
      "blocs": [{"nom": "accueil", "role": "écran d'accueil", "chemins": ["app/accueil/**"],
                 "lignes": 1500, "octets": 60000, "compression": "gzip",
                 "entree": "app/accueil/index.html", "plafond_lignes": 300,
                 "doublons": false, "depend_de": ["commun"]}]}
+- racine_servie : dossier que le serveur sert en « / », chemin relatif en « / », mis en forme
+  (« app/ecrans/ » vaut « app/ecrans » ; « . » : la racine du dépôt) ; au moins un fichier lu
+  dessous. Avec lui, tout « / » d'un lien HTML, d'une cible de carte d'import ou d'un import JS
+  se lit depuis ce dossier, quelle que soit la page, sans repli sur la racine du dépôt (détail :
+  en-tête de imports.py). Sans lui, ou à null : rien ne change. Non compté : les fichiers
+  qu'ajoute un script d'enregistrement (manifeste, icônes, service worker) ; le contrôle de poids
+  du projet fait foi.
 - plafond_lignes de tête : entier positif, ou objet extension (« . » suivi d'au moins un
   caractère, comparée en minuscules au dernier suffixe du fichier, ".js") -> entier positif ou
   null. De bloc : entier positif, ou null (fichiers du bloc non confrontés). Plafond d'un
@@ -51,10 +58,12 @@ Sortie : une page (blocs du plus fort pourcentage au plus faible, poids servi pa
 cinq plus proches de leur budget, hors carte, dépendances hors du sens déclaré, doublons de six
 lignes, hotspots). --json rend les mêmes données : blocs (entree et servi pour un bloc à entrée, commits avec --depuis), plus_proches,
 hors_carte, dependances, doublons (null avec --paires 0), sans_blocs, fichiers, plafond_lignes,
-seuil, source, et depuis (date, git, hotspots) avec --depuis.
+seuil, source, racine_servie (mise en forme) si elle est déclarée, et depuis (date, git,
+hotspots) avec --depuis.
 Codes : 0 carte rendue, quels que soient les pourcentages ; 2 erreur d'usage (racine absente,
-JSON illisible, bloc ou champ mal formé, nom en double, depend_de ou bloc inconnu, entree hors
-du bloc, seuil négatif, --paires négatif, date invalide).
+JSON illisible, bloc ou champ mal formé, racine_servie mal formée ou sans fichier lu, nom en
+double, depend_de ou bloc inconnu, entree hors du bloc, seuil négatif, --paires négatif, date
+invalide).
 """
 import argparse
 import datetime
@@ -68,7 +77,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 if ICI not in sys.path:
     sys.path.insert(0, ICI)
 from blocs import (BUDGETS, ErreurUsage, blocs_par_defaut, charger_blocs,  # noqa: E402
-                   entier_positif, verifier_entrees)
+                   entier_positif, verifier_entrees, verifier_racine_servie)
 from doublons import doublons, fenetres, garde  # noqa: E402
 from fichiers import journal_git, lire, lister_fichiers  # noqa: E402
 from imports import analysable, analyser, cartes_d_import  # noqa: E402
@@ -110,7 +119,7 @@ def lire_arguments(argv):
     return options
 
 
-def parcourir(racine, fichiers, blocs, garde_doublons):
+def parcourir(racine, fichiers, blocs, garde_doublons, servie=None):
     """Lit chaque fichier une fois. Rend (mesures, imports, empreintes) ; garde_doublons :
     fonction rang -> fichier gardé pour les doublons, ou None (doublons non calculés)."""
     ensemble, mesures, textes, empreintes = set(fichiers), {}, {}, {}
@@ -128,8 +137,9 @@ def parcourir(racine, fichiers, blocs, garde_doublons):
             textes[rel] = texte
         if garde_doublons and garde_doublons(rang):
             empreintes[rel] = fenetres(texte)
-    carte = cartes_d_import(textes)
-    imports_par_fichier = {rel: analyser(rel, t, ensemble, carte) for rel, t in textes.items()}
+    carte = cartes_d_import(textes, servie)
+    imports_par_fichier = {rel: analyser(rel, t, ensemble, carte, servie)
+                           for rel, t in textes.items()}
     return mesures, imports_par_fichier, empreintes
 
 
@@ -246,7 +256,7 @@ def construire_carte(options):
     if options.blocs and not os.path.isfile(chemin_blocs):
         raise ErreurUsage("fichier des blocs absent : %s" % chemin_blocs)
     sans_blocs = not os.path.isfile(chemin_blocs)
-    tete, blocs = (None, None) if sans_blocs else charger_blocs(chemin_blocs)
+    tete, blocs, servie = (None, None, None) if sans_blocs else charger_blocs(chemin_blocs)
     fichiers, source, erreur_git = lister_fichiers(racine)
     blocs = blocs_par_defaut(fichiers) if sans_blocs else blocs
     choisis, noms = options.doublons_blocs, [b["nom"] for b in blocs]
@@ -254,7 +264,9 @@ def construire_carte(options):
     if inconnus:
         raise ErreurUsage("--doublons-blocs : bloc inconnu : %s" % ", ".join(inconnus))
     garde_doublons = (lambda rang: garde(rang, blocs, choisis)) if options.paires else None
-    mesures, imports_par_fichier, empreintes = parcourir(racine, fichiers, blocs, garde_doublons)
+    mesures, imports_par_fichier, empreintes = parcourir(racine, fichiers, blocs, garde_doublons,
+                                                         servie)
+    verifier_racine_servie(servie, mesures)
     verifier_entrees(blocs, mesures)
     fixer_plafonds(mesures, blocs, options.plafond_lignes, tete)
     blocs_mesures = []
@@ -271,6 +283,8 @@ def construire_carte(options):
              "sans_blocs": sans_blocs, "fichiers": len(fichiers),
              "plafond_lignes": options.plafond_lignes or tete, "seuil": options.seuil,
              "source": source}
+    if servie:
+        carte["racine_servie"] = servie
     if options.depuis:
         carte["depuis"] = modifications(racine, options.depuis, source, mesures, blocs_mesures)
     return carte, erreur_git

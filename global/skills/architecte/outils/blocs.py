@@ -1,14 +1,20 @@
 """Lecture et validation de blocs.json : les blocs déclarés, leurs budgets. Module de carte.py.
 
-    from blocs import ErreurUsage, charger_blocs, blocs_par_defaut, verifier_entrees
-    charger_blocs(chemin)  ->  (plafond_lignes de tête, blocs validés)
+    from blocs import (ErreurUsage, charger_blocs, blocs_par_defaut, verifier_entrees,
+                       verifier_racine_servie)
+    charger_blocs(chemin)  ->  (plafond_lignes de tête, blocs validés, racine servie)
     blocs_par_defaut(fichiers)  ->  un bloc par dossier de premier niveau
     verifier_entrees(blocs, mesures)  ->  rien, ou ErreurUsage
+    verifier_racine_servie(servie, mesures)  ->  rien, ou ErreurUsage
+
+Racine servie : champ de tête « racine_servie », mis en forme par posixpath.normpath (« . » : la
+racine du dépôt), None si absent ou null.
 
 Format du fichier et règles de chaque champ : en-tête de carte.py. Toute déclaration mal formée
 lève ErreurUsage, que carte.py rend en code 2.
 """
 import json
+import posixpath
 import re
 
 BUDGETS = ("lignes", "octets")
@@ -71,8 +77,20 @@ def valider_bloc(bloc, rang):
     return propre
 
 
+def racine_servie_valide(valeur):
+    if valeur is None:
+        return None
+    if (not isinstance(valeur, str) or not valeur or "\\" in valeur
+            or valeur.startswith("/")):
+        raise ErreurUsage("racine_servie doit être un chemin relatif non vide en « / »")
+    forme = posixpath.normpath(valeur)
+    if forme == ".." or forme.startswith("../"):
+        raise ErreurUsage("racine_servie ne doit pas sortir de la racine du dépôt : %s" % valeur)
+    return forme
+
+
 def charger_blocs(chemin):
-    """Rend (plafond_lignes de tête, tel que déclaré ; blocs validés)."""
+    """Rend (plafond_lignes de tête, tel que déclaré ; blocs validés ; racine servie)."""
     try:
         with open(chemin, encoding="utf-8-sig") as f:
             donnees = json.load(f)
@@ -81,6 +99,7 @@ def charger_blocs(chemin):
     if not isinstance(donnees, dict) or not isinstance(donnees.get("blocs"), list):
         raise ErreurUsage("fichier des blocs : un objet avec une liste « blocs » est attendu")
     plafond = plafond_de_tete(donnees.get("plafond_lignes"))
+    servie = racine_servie_valide(donnees.get("racine_servie"))
     blocs = [valider_bloc(b, i + 1) for i, b in enumerate(donnees["blocs"])]
     noms = [b["nom"] for b in blocs]
     doubles = sorted({n for n in noms if noms.count(n) > 1})
@@ -91,7 +110,7 @@ def charger_blocs(chemin):
         if inconnus:
             raise ErreurUsage("bloc %s : depend_de vise un bloc inconnu : %s"
                               % (b["nom"], ", ".join(inconnus)))
-    return plafond, blocs
+    return plafond, blocs, servie
 
 
 def motif_en_regex(motif):
@@ -114,3 +133,9 @@ def verifier_entrees(blocs, mesures):
         if b["entree"] is not None and mesures.get(b["entree"], {}).get("bloc", -1) != rang:
             raise ErreurUsage("bloc %s : entree n'est pas un fichier lu rangé dans ce bloc : %s"
                               % (b["nom"], b["entree"]))
+
+
+def verifier_racine_servie(servie, mesures):
+    if servie is not None and not any(servie == "." or f.startswith(servie + "/")
+                                      for f in mesures):
+        raise ErreurUsage("racine_servie : aucun fichier lu sous ce dossier : %s" % servie)
