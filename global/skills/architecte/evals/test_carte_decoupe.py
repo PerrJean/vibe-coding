@@ -1,6 +1,6 @@
 """Tests de la découpe de outils/ (critère 11 de registre/0049), lue sur le disque.
 
-Six modules ; aucun n'importe carte.py ; rendu.py n'importe aucun module local ; 400 lignes au
+Sept modules ; aucun n'importe carte.py ; rendu.py n'importe aucun module local ; 400 lignes au
 plus par fichier, 80 par fonction ; en-têtes de carte.py et imports.py à jour.
 """
 import ast
@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 OUTILS = Path(__file__).resolve().parent.parent / "outils"
-MODULES = ("carte", "imports", "fichiers", "doublons", "poids", "rendu")
+MODULES = ("carte", "blocs", "imports", "fichiers", "doublons", "poids", "rendu")
 LIGNES_MAX, FONCTION_MAX = 400, 80
 
 
@@ -35,7 +35,7 @@ class Decoupe(unittest.TestCase):
         self.assertEqual(absents, [], f"modules absents de {OUTILS}")
         return {m: (OUTILS / f"{m}.py").read_text(encoding="utf-8") for m in MODULES}
 
-    def test_six_modules(self):
+    def test_sept_modules(self):
         self.assertEqual(sorted(self.sources()), sorted(MODULES))
 
     def test_aucun_module_n_importe_carte(self):
