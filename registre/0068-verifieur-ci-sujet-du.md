@@ -237,3 +237,31 @@ Questionnaire du 2026-12-17, l'auteur, question par question, chaque recommandat
 Décidé par la session, dans la spec : JavaScript et Python tous deux couverts ; l'avertissement ne
 sort, en rapide et à l'envoi, que si l'un des deux fichiers est dans le lot : répété à chaque commit
 d'une session à part, qui n'a pas le droit d'écrire PASSATION.md, il ne servirait à rien.
+
+## Réalisation
+
+- Tests (Sonnet) : 102 tests Python et 78 contrôles de banc, rouges avant le code par comportement
+  absent ; les critères I1, F1 et S1 vont dans `outils/tester_verifier_modules.sh`, le banc existant
+  ne tenant plus sous 500 lignes. Code (Sonnet) : aucune remontée au modèle de plan.
+- Un test avait mal lu le critère 18 (le sujet au premier butoir, au lieu du premier événement à
+  venir) et le code a suivi le test : trouvé par le contrôle au hasard, corrigé par la session, test
+  compris, avant la revue. La session a aussi retiré une liste de 297 modules de la bibliothèque
+  standard recopiée dans le script (Python la donne depuis la 3.10), et ajouté sept tests : liste
+  d'événements sur plusieurs lignes, carte vide, barre échappée, ligne incomplète, `--controle` sans
+  fichier, sujets tranchés non signalés, butoir hors liste atteint.
+
+Contrôles au hasard, scripts jetables, résultat attendu calculé sans lire le texte produit :
+
+| Contrôle | Tirages | Écarts |
+|---|---|---|
+| tests les plus proches, JavaScript et Python, arêtes tirées (critères 8 à 11) | 1 000 projets, 4 756 fichiers touchés | 0 |
+| identité avec l'ancienne fonction bash, noms simples (critère 8) | 40 projets, 645 fichiers touchés | 0 |
+| ligne « Prochain sujet dû » et son contrôle (critères 16 à 21) | 600 fichiers | 0 |
+
+Durée du choix des tests sur la copie du projet A, 533 fichiers lus, trois modules touchés : 0,44 à
+0,48 s (critère 15 : 2 s). `wc -l modele/verifier` : 496.
+
+Rejeu du sujet dû (critère 23), dix commits du projet C : la ligne écrite est juste aux deux premiers,
+fausse de `f5215ff` (incrément 1) à `ffce214`, sept commits de suite, et juste au dernier, `72b523d`.
+Le contrôle rend 0, 1, puis 0 aux mêmes commits : `./verifier` aurait averti dès l'incrément 1. Projet
+A, six derniers commits : ligne juste, trois événements propres au projet signalés hors liste.
