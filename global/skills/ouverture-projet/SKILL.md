@@ -4,7 +4,7 @@ description: Ouvrir un projet selon le modèle vibe-coding : type de projet, cop
 ---
 # Ouverture de projet
 
-Version 2.0
+Version 2.1
 
 Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec une option recommandée et sa raison ; une question ouverte (chemin, nom, besoin) n'en a pas.
 
@@ -70,7 +70,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
 1. Ajouter à la section « Avant d'agir » du CLAUDE.md, si elles manquent :
    - `En début de session, lis la ligne « Prochain sujet dû » de PASSATION.md.`
    - `Avant tout écran, lis CHARTE_DESIGN.md s'il existe.`
-2. En tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding », la ligne `Prochain sujet dû : <sujet>, butoir <événement>`. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur est atteint ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte.
+2. En tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding », la ligne `Prochain sujet dû : <sujet>, butoir <événement>`. Le projet a un script qui la calcule (au modèle : `outils/prochain_sujet.py`) : le lancer et recopier sa ligne telle quelle. Sinon, le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur est atteint ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte.
 
 ## 6. Fin
 1. Deux commits. D'abord les scripts seuls : vérifier que l'index est vide, `git add --chmod=+x .githooks/pre-commit .githooks/pre-merge-commit .githooks/pre-push verifier`, `git commit` sans chemin, puis `git ls-files -s` doit afficher 100755 pour chacun. Ensuite les autres fichiers de l'ouverture : `git add` de chacun, nommé, puis `git commit` sans chemin. Un hook qui refuse se corrige ou se signale, jamais `--no-verify`.

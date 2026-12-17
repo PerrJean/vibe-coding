@@ -4,7 +4,7 @@ description: Fin de session dans n'importe quel projet : committer les seuls fic
 ---
 # Passation de session
 
-Version 4.11
+Version 4.12
 
 ## 0. Lire les règles du projet courant
 - Son `CLAUDE.md` : le registre des points s'il en nomme un, la section des fichiers à ne jamais committer, sa règle de commit et de push. Une règle absente se dit à l'utilisateur, elle ne s'invente pas.
@@ -58,7 +58,7 @@ Le projet a un `blocs.json` (à l'essai) : la troisième ligne, après « Mesure
     - Architecte : <les cinq mesures les plus proches de leur budget, bloc ou fichier et pourcentage>, <n> paires de doublons (cinq au plus), <n> dépendances hors du sens déclaré (<commande de la carte>).
 
 Sa prochaine commande est la lecture de la CI qui compte (avec gh : `gh run view <numéro> --exit-status`) ; sans CI, elle vient du « Reste ». Pas de session maître : ni « Main rendue », ni « Mesures », ni « Architecte ».
-Le projet a un `SUJETS.md` : une seule ligne `Prochain sujet dû : <sujet>, butoir <événement>` en tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding » s'il y en a une, remplacée à chaque passation, calculée sur SUJETS.md relu à ce moment. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur figure dans « Événements atteints » ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte. Aucun : `Prochain sujet dû : aucun, prochain déclencheur <événement>`.
+Le projet a un `SUJETS.md` : une seule ligne `Prochain sujet dû : <sujet>, butoir <événement>` en tête de PASSATION.md, après le titre et la ligne « Modèle vibe-coding » s'il y en a une, remplacée à chaque passation. Le projet a un script qui la calcule (au modèle : `outils/prochain_sujet.py`) : le lancer à ce moment, recopier sa ligne telle quelle, jamais de mémoire, et dire à l'utilisateur ce qu'il signale sur la sortie d'erreur. Sans script : la calculer sur SUJETS.md relu à ce moment. Le sujet dû : état `ouvert`, ou `reporté jusqu'à` un événement atteint, dont le déclencheur figure dans « Événements atteints » ; entre plusieurs, celui dont le butoir vient le premier dans la liste des événements reconnus, puis le premier de la carte. Aucun : `Prochain sujet dû : aucun, prochain déclencheur <événement>`.
 La prochaine commande ne se recopie pas d'une passation précédente : jouer `git fetch` puis `git log '@{u}..HEAD' --oneline` (en PowerShell, `@{u}` entre guillemets) juste avant d'écrire. Des commits non poussés : la commande est le push, à valider par l'utilisateur. Aucun : la suivante vient du « Reste ». Une seconde fois après le commit de l'étape 3 : si la ligne écrite ne vaut plus, la corriger.
 
 ### Journal de méthode d'une session unique (à l'essai)
