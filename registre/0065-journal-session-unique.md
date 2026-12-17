@@ -61,7 +61,8 @@ sortir de l'essai).
      session précédente, seulement ce qu'établissent commits, fiches et passation ;
    - court : récit de trois lignes au plus, toutes les puces de l'en-tête, « aucun » pour les vides ;
    - constats tirés de la session, de ses fiches et des retours de l'utilisateur, jamais inventés ;
-     chaque chiffre sort d'une commande citée ; une durée non relevée se dit, rien ne se relance.
+     chaque chiffre sort d'une commande citée ; une durée non relevée se dit ; ni test ni CI ne se
+     relance pour le bloc.
 3. **Skill passation, étape 3** : le journal entre dans le commit, comme `PASSATION.md`.
 4. **Version** : passation 4.10 → 4.11, un ajout.
 5. **`guide/outillage.md`**, « Le journal de méthode et son bloc de vague » : la phrase « à chaque
@@ -94,12 +95,37 @@ contradiction, pas de changement.
 - C7. `python outils/controler_versions_skills.py` et `python .githooks/garde_publication.py --disque`
   sortent en 0.
 
+## Essai
+
+Sur un clone jetable du projet C, sans dépôt distant, un sous-agent neuf a joué trois sessions avec la
+skill de cette branche, sans savoir ce qui était essayé. Comptes relus ensuite par `python
+outils/lire_projets.py --liste <liste jetable> --projet C --depuis <premier commit> --jusqua <commit>` :
+
+| Session | Journal | Compte lu |
+|---|---|---|
+| état de départ | aucun bloc | 0 bloc, 0 constat |
+| 1 : correction livrée, retour de l'utilisateur | section et premier bloc, sept puces, tout l'historique couvert | 1 bloc, 2 constats mineurs |
+| 2 : simple question | inchangé | 1 bloc ; 0 depuis la session 1 |
+| 3 : correction livrée, journal retiré avant | non recréé | sans objet |
+
+Le bloc tient les règles de contenu : retour de l'utilisateur cité, commandes à côté des chiffres,
+« non relevés » là où rien n'avait été mesuré. Reprise après l'essai : « ne rien relancer » se lisait
+contre « chaque chiffre sort d'une commande » ; la règle dit maintenant « ni test ni CI ».
+
 ## Mesure
 
 À la prochaine passation du projet C qui livre un travail : au moins un bloc de vague lu par
 `python outils/lire_projets.py --projet C` (0 au 2026-12-17). S'y ajoute le contenu : un bloc dont
 toutes les puces disent « aucun » ne remonte rien, et se note. La règle reste à l'essai jusqu'à une
 mesure relevée aussi dans un second projet (DISCIPLINE-DES-REGLES.md, « Monter »).
+
+## Reste
+
+- Mesure à relever à la prochaine passation du projet C qui livre un travail, puis dans un second projet.
+- Vu pendant l'essai, hors de ce chantier, dans des passages que ce chantier ne change pas : une
+  session de question ne sait pas si elle doit une section à PASSATION.md ; `git log '@{u}..HEAD'`
+  échoue sans branche suivie ; « la suivante vient du « Reste » » ne dit rien quand il est vide ; une
+  section supprimée emporte son « À savoir » ; la « famille » d'un constat n'a pas de liste de valeurs.
 
 ## Tranché
 

@@ -66,7 +66,7 @@ Session unique, dans un projet qui a un `JOURNAL_METHODE.md` suivi par git : ava
 1. Trouver le dernier bloc : `git log -1 --format=%h -G'^#### Bloc de vague' -- JOURNAL_METHODE.md`. Un commit rendu : lister la suite par `git log --no-merges --oneline <commit>..HEAD`. Sortie vide : aucun bloc encore, tout l'historique compte (`git log --no-merges --oneline`).
 2. Écrire seulement si cette session a livré, depuis ce bloc, un commit ou un fichier retenu à l'étape 1, autre que la passation et le journal. Une session de lecture ou de question n'écrit rien.
 3. Couvrir tout le travail livré depuis ce bloc. Pour une session précédente, seulement ce qu'établissent ses commits, ses fiches et PASSATION.md.
-4. Rester court : trois lignes de récit au plus, puis toutes les puces de l'en-tête, « aucun » quand l'une est vide. Constats : ce que la session a rencontré et les retours de l'utilisateur, jamais inventés. Chaque chiffre sort d'une commande, citée ; une durée non relevée s'écrit « non relevée » ; la CI est la dernière terminée. Ne rien relancer pour remplir le bloc.
+4. Rester court : trois lignes de récit au plus, puis toutes les puces de l'en-tête, « aucun » quand l'une est vide. Constats : ce que la session a rencontré et les retours de l'utilisateur, jamais inventés. Chaque chiffre sort d'une commande, citée ; une durée non relevée s'écrit « non relevée » ; la CI est la dernière terminée. Ne relancer ni test ni CI pour remplir le bloc.
 
 ## 3. Commit
 L'index est commun à toutes les sessions du dossier : une session qui committe sans nommer de chemins emporte tout ce qui y est indexé. Donc rien n'attend dans l'index. Message au format des commits relus à l'étape 0, écrit par Write dans le scratchpad, puis :
