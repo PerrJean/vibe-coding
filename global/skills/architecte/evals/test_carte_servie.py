@@ -330,6 +330,10 @@ class CartesDImport(BaseServie):
         self.assertEqual(self.viser("k", "./k.js", "k", f"{SERVIE}/a/k.js", f"{SERVIE}/k.js"),
                          [f"{SERVIE}/a/k.js"])
 
+    def test_cible_relative_d_une_page_hors_de_la_racine_servie(self):
+        self.assertEqual(self.viser("k", "./k.js", "k", "essais/k.js", f"{SERVIE}/k.js",
+                                    page="essais/i.html", source="essais/a.js"), ["essais/k.js"])
+
     def test_prefixe_relatif_inchange_par_le_champ(self):
         self.assertEqual(self.viser("n/", "./b/", "n/../../../x.js", "app/x.js"), ["app/x.js"])
 
