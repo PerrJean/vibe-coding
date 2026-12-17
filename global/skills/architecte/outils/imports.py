@@ -110,6 +110,14 @@ def sous_racine(chemin, servie):
     return posixpath.normpath(posixpath.join(servie, forme)) if servie else forme
 
 
+def dedans(chemin, dossier):
+    """Vrai si chemin, une fois mis en forme, est strictement sous dossier."""
+    forme, base = posixpath.normpath(chemin), posixpath.normpath(dossier)
+    if base == ".":
+        return forme not in (".", "..") and not forme.startswith(("../", "/"))
+    return forme.startswith(base + "/")
+
+
 def par_la_carte(carte, specificateur):
     """Cible d'un spécificateur nu par la carte d'import, relative à la racine, ou None."""
     if not carte:
@@ -118,10 +126,8 @@ def par_la_carte(carte, specificateur):
         return carte["exactes"][specificateur]
     for cle, cible in carte["prefixes"]:
         if specificateur.startswith(cle):
-            suite = specificateur[len(cle):]
-            if cle in carte["bornes"] and sous_racine(suite, None) in (None, "."):
-                return None
-            return cible + suite
+            chemin = cible + specificateur[len(cle):]
+            return None if cle in carte["bornes"] and not dedans(chemin, cible) else chemin
     return None
 
 
@@ -224,11 +230,14 @@ def cartes_d_import(textes, servie=None):
                 chemin = cible_de_carte(posixpath.dirname(rel), cible, servie)
                 if not cle or chemin is None:
                     continue
+                servi = servie is not None and cible.startswith("/")
                 if not cle.endswith("/"):
-                    exactes.setdefault(cle, chemin)
+                    # La racine servie elle-même n'est pas un module : clé prise, sans cible.
+                    seule = servi and not dedans(chemin, servie)
+                    exactes.setdefault(cle, None if seule else chemin)
                 elif chemin.endswith("/") and cle not in prefixes:
                     prefixes[cle] = chemin
-                    if servie and cible.startswith("/"):
+                    if servi:
                         bornes.add(cle)
     return {"exactes": exactes, "bornes": bornes,
             "prefixes": sorted(prefixes.items(), key=lambda e: (-len(e[0]), e[0]))}

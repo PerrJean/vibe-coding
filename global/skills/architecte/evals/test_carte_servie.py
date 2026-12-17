@@ -5,6 +5,7 @@ Le champ de tête « racine_servie » de blocs.json se déclare par declarer(blo
 Sous « app/ecrans/ », un « / » d'une page se lit depuis ce dossier ; sans le champ, depuis la
 racine du dépôt. Les octets des fichiers sont écrits exacts (rempli), compression absente.
 """
+import json
 import unittest
 
 from aide_carte import BaseEnProcessus
@@ -338,6 +339,54 @@ class CartesDImport(BaseServie):
                 self.assertEqual(
                     self.viser("k", "/k.js", specificateur, f"{SERVIE}/k.js", "k.js",
                                page="essais/i.html", source="essais/a.js"), [f"{SERVIE}/k.js"])
+
+
+class BornesDesPrefixes(BaseServie):
+    """Critère 35, revue, tour 2 : un préfixe à cible « / » borne sa suite à sa cible ; lui seul."""
+
+    SOURCE = f"{SERVIE}/a/s.js"
+
+    def viser(self, cartes, specificateur, *fichiers, servie=SERVIE):
+        """Cibles de SOURCE ; cartes : une carte d'import par page, a/i.html puis b/i.html."""
+        for dossier, carte in zip("ab", cartes):
+            self.ecrire(f"{SERVIE}/{dossier}/i.html", "<script type=\"importmap\">%s</script>\n"
+                        % json.dumps({"imports": carte}))
+        self.ecrire(self.SOURCE, "import \"%s\";\n" % specificateur)
+        for f in fichiers:
+            self.ecrire(f, "export const x = 1;\n")
+        self.declarer([{"nom": "src", "chemins": [self.SOURCE]}]
+                      + [{"nom": f, "chemins": [f]} for f in fichiers], racine_servie=servie)
+        return sorted(vers for de, vers in couples(self.carte()) if de == "src")
+
+    def test_cle_exacte_vers_la_racine_servie_ne_vise_pas_son_voisin(self):
+        for cible in ("/", "/.", "/noyau/.."):
+            with self.subTest(cible=cible):
+                self.assertEqual(self.viser([{"k": cible}], "k", f"{SERVIE}.js"), [])
+
+    def test_double_barre_apres_un_prefixe_ne_sort_pas(self):
+        self.assertEqual(self.viser([{"n/": "/noyau/"}], "n//../../hors.js", "app/hors.js"), [])
+
+    def test_suite_bornee_a_la_cible_pas_a_la_racine_servie(self):
+        self.assertEqual(self.viser([{"n/": "/l/"}], "n/../z.js", f"{SERVIE}/z.js"), [])
+        self.assertEqual(self.viser([{"n/": "/l/"}], "n/../z.js", "z.js", servie="."), [])
+
+    def test_sans_le_champ_la_suite_n_est_pas_bornee(self):
+        self.assertEqual(self.viser([{"n/": "/l/"}], "n/../z.js", "z.js", servie=None), ["z.js"])
+
+    def test_la_premiere_page_l_emporte_avec_sa_borne(self):
+        cartes = [{"n/": "./l/"}, {"n/": "/l/"}]
+        propre, commun = f"{SERVIE}/a/l/k.js", f"{SERVIE}/l/k.js"
+        self.assertEqual(self.viser(cartes, "n/k.js", propre, commun), [propre])
+        self.assertEqual(self.viser(cartes, "n/../z.js", f"{SERVIE}/a/z.js"),
+                         [f"{SERVIE}/a/z.js"])
+
+    def test_une_borne_ne_vaut_que_pour_son_prefixe(self):
+        self.assertEqual(self.viser([{"n/": "./l/", "m/": "/m/"}], "n/../z.js",
+                                    f"{SERVIE}/a/z.js"), [f"{SERVIE}/a/z.js"])
+
+    def test_pas_de_repli_sur_un_prefixe_plus_court(self):
+        self.assertEqual(self.viser([{"n/": "./l/", "n/x/": "/q/"}], "n/x/../z.js",
+                                    f"{SERVIE}/a/l/z.js", f"{SERVIE}/z.js"), [])
 
 
 class Sortie(BaseServie):

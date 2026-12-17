@@ -191,7 +191,7 @@ en ajoute un, la garde « jamais hors de la racine servie » pour un import JS. 
 passaient déjà, le champ étant ignoré. Code par un sous-agent (Sonnet), sans remontée ni test
 modifié ; la session a seulement raccourci la construction du JSON et coupé deux lignes trop
 longues. `python -m unittest discover -s global/skills/architecte/evals` : `Ran 145 tests in
-7.575s`, `OK (skipped=3)`. `wc -l` : `blocs.py` 141, `carte.py` 313, `imports.py` 277, `rendu.py` 141.
+7.575s`, `OK (skipped=3)`. `wc -l` : `blocs.py` 141, `carte.py` 313, `imports.py` 277, `rendu.py` 141 (avant la revue).
 
 Identité sans le champ (critère 32), `carte.py` de `5960195` contre la nouvelle, `cmp` : ce dépôt,
 texte (2 300 octets) et `--json` (6 101) identiques ; projet A et son `blocs.json` tel quel, texte
@@ -251,6 +251,19 @@ copie : onze vues ; la douzième, le contrôle « // » retiré, ne change aucun
 
 Le relecteur a aussi comparé l'ancien et le nouveau `carte.py` sans le champ sur 120 projets tirés
 au hasard, 600 comparaisons : 0 différence.
+
+Tour 2 (autre sous-agent neuf, Opus), sur la CI verte verifier-depot 50089795521 (`08251ff`) : NE
+PASSE PAS, un bloquant de la même famille et sept cassures non vues.
+- On sortait encore par une clé exacte à cible « / » (`{"k": "/"}` comptait le voisin du dossier
+  servi) et par une double barre après un préfixe (`n//../../hors.js`). Corrigé à la racine du
+  défaut : la borne porte sur le chemin final, plus sur la suite du spécificateur.
+- Sept tests ajoutés, deux pages et clés multiples compris.
+
+Après correction, par la session : `Ran 160 tests in 7.744s`, `OK (skipped=3)` ; onze cassures des
+corrections jouées sur une copie, onze vues ; identité sans le champ et poids du projet A rejoués :
+inchangés. Contrôle au hasard (script jetable, 200 000 tirages de cartes, pages et imports) : 0
+différence sans le champ avec l'ancien `imports.py` ; avec lui, 0 cible hors de la racine servie sur
+342 374. Le même contrôle sur la version du tour 1 en trouve.
 
 ## Reste
 
