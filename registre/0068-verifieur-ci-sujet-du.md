@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `en cours` | 702 | | `claude-opus-5-5`, `claude-sonnet-5-5` |
+| `chantier` | `modele` | `clos 2026-12-18` | 702 | 2271 | `claude-opus-5-5`, `claude-sonnet-5-5` |
 
 Ouverte le 2026-12-17 depuis registre/0067 (« Tri », « Chantiers », « Tranché ») et E-97, E-98, sur
 consigne de la session maître ; menée le même jour en session à part, skill chantier 1.13, branche
@@ -325,3 +325,85 @@ choix des tests sur les projets A et C avant et après le tour 2 ; 5 cassures su
 - Mineurs : limites de la reconnaissance des expressions régulières, écrites dans « Laissé dehors ».
 - Trois tours atteints (skill chantier, étape 7) : corrections faites par la session, un test chacune,
   134 tests ; la suite est posée à l'auteur.
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0068`, relevé avant le commit de
+clôture (l'envoi, la CI finale et « prêt » n'y sont pas) :
+
+```
+total : 2271 (2270912 tokens : entrée, création de cache, sortie)
+cache : 45304 (45304268 tokens lus en cache, hors total)
+contexte le plus long : 443 (443343 tokens), session
+rôles :
+  session : 861 (861226)
+  spec : 237 (236811)
+  tests : 334 (334067)
+  code : 177 (176685)
+  revue : 662 (662123)
+reprise : 39 % après la coupure du 2026-12-17T18:41:05Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0068, tour 1
+modèles :
+  claude-haiku-5-5 : 45 (45037), cache 34 (33584)
+  claude-opus-5-5 : 1715 (1715123), cache 31269 (31268927)
+  claude-sonnet-5-5 : 511 (510752), cache 14002 (14001757)
+rôles par modèle :
+  session, claude-opus-5-5 : 861 (861226)
+  spec, claude-haiku-5-5 : 45 (45037)
+  spec, claude-opus-5-5 : 192 (191774)
+  tests, claude-sonnet-5-5 : 334 (334067)
+  code, claude-sonnet-5-5 : 177 (176685)
+  revue, claude-opus-5-5 : 662 (662123)
+prix (table du 2026-12-11) :
+  claude-haiku-5-5 : 0,01 $
+  claude-opus-5-5 : 20,81 $
+  claude-sonnet-5-5 : 3,80 $
+  total : 24,62 $
+prix par rôle :
+  session : 12,50 $
+  spec : 1,52 $
+  tests : 2,70 $
+  code : 1,10 $
+  revue : 6,80 $
+```
+
+2271 / 702 = ×3,24 (`python -c "print(round(2271/702,2))"`). Cause de l'écart : `défaut évitable par le
+processus`. Revue 662 pour 120 estimés brut, trois tours : les corrections du tour 1 ont apporté deux
+régressions (un second tableau lu comme la carte, une division après `++`), que les contrôles au
+hasard de la session ne tiraient pas ; le tour 3 en a trouvé une troisième, de la même famille que le
+critère 11. Session 856 pour 140, et tests 334 pour 110 : contrôles au hasard, rejeux et projet
+d'essai de 1 500 fichiers, absents de l'estimation (E-102). Coupure par la limite d'usage le
+2026-12-17 (E-100, E-101) : 39 % du coût après la reprise. La convention demande une fiche `defaut` :
+numéro à réserver par la session maître ; E-102 en couvre une partie.
+
+Remontées au modèle de plan : 1, au retour du code (critère 18, test et code faux ensemble, tranché
+par la spec). Petites corrections de revue par la session, sans sous-agent. Questionnaires : deux
+(spec ; quatrième tour de revue : « Clôturer »).
+
+Décisions prises hors spec : liste de la bibliothèque standard lue dans Python, plus recopiée ; scripts
+lancés par `python -I` ; `__init__.py` des paquets parents comptés ; tableaux de la carte reconnus
+par leur en-tête ; `pyramide` lit aussi les noms accentués.
+Écart médian recalculé, `python -I modele/outils/cout_chantier.py --ecart registre`, 0068 comprise
+(retenus : 0049 ×2,91, 0056 ×5,10, 0060 ×1,20, 0062 ×0,79, 0068 ×3,24) : ×2,91, contre ×1,21 à
+l'ouverture.
+
+Bilan : 134 tests Python (`outils/test_version_node.py`, `test_tests_modules.py`,
+`test_prochain_sujet.py`, `test_fonctions_longues.py`), 79 contrôles du banc
+`outils/tester_verifier_modules.sh`, K4 complété ; trois tours de revue ; CI verifier-depot verte à
+chaque tour.
+
+## Reste
+
+- Action `M68-1` : la version de Node installée n'a été vérifiée qu'à la lecture du code de
+  actions/setup-node v5 ; la mesure attendue en retour (journal de l'étape « Version de Node » à la
+  première CI d'un projet) la confirmera. Au projet C, `engines.node` vaut `>=26` : sa prochaine CI
+  installera une version qui le satisfait, au lieu de `lts/*`.
+- Actions `M68-2` et `M68-3` à noter par les projets A et C à leur prochain relais ; le projet A garde
+  71 modules sans test que rien n'importe (écrans ouverts par une page) : l'avertissement y reste.
+- `./verifier --fusion` lance plusieurs processus par fichier suivi (poids, taille, secrets) : 1 510 s
+  sous Windows pour un projet jetable de 1 500 fichiers. Défaut ancien, hors de ce chantier : à
+  mesurer sur un vrai projet avant d'ouvrir une fiche.
+- `modele/verifier` est à 496 lignes, `modele/.githooks/lancer_tests.py` à 500 : le prochain ajout
+  sort `pyramide` (option chiffrée au regard neuf : 488).
+- Fiche `defaut` de la cause de l'écart : numéro à réserver par la session maître.
+- Limites écrites dans « Laissé dehors » : expressions régulières JavaScript après `)`, `}`, `<`,
+  `>`, ou longues ; `main` de `package.json` ; `conftest.py`.
