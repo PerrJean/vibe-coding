@@ -3,7 +3,7 @@
 Le CLAUDE.md du projet prime.
 
 ## Environnement
-L'agent ne devine rien de cette section. Une valeur absente se demande, puis se propose ici.
+Ne devine rien : une valeur absente se demande, puis se propose ici.
 - Système : <…>
 - Shell de l'agent : <…>. N'écris aucune commande d'un autre shell.
 - Dossier des projets : <…>
@@ -20,18 +20,18 @@ L'agent ne devine rien de cette section. Une valeur absente se demande, puis se 
 
 ## Avant d'agir
 - Une tâche par demande. Plus de deux fichiers touchés : dis-le d'abord.
-- Avant de me poser une question, cherche la décision dans le projet (registre/, SPEC.md, CONTRAT.md).
+- Avant de me questionner, cherche la décision dans le projet (registre/, SPEC.md, CONTRAT.md).
 - Ce que la donnée ne tranche pas est une question pour moi, jamais une hypothèse.
 
 ## Preuve
-- Avant de déclarer une tâche finie, lance la vérification de ton niveau et colle sa sortie. La suite complète est la CI, quand le projet en a une.
+- Avant de déclarer une tâche finie, lance la vérification de ton niveau et colle sa sortie. La suite complète est la CI, s'il y en a une.
 - Tout chiffre cité sort d'une commande.
 
 ## Git
 - Toute session qui écrit travaille dans son propre worktree, et signale un réglage git d'une autre session sans le défaire.
 - Commit après chaque étape qui marche, avec tes seuls fichiers.
 - Tout refus de hook se corrige ou se signale, jamais contourné (--no-verify, shell), même sur demande.
-- Rien n'est envoyé au dépôt distant sans ma demande.
+- Rien n'est envoyé au dépôt distant sans ma demande ou la règle d'envoi du projet.
 
 ## Commandes longues
 - Une commande qui peut dépasser le délai de l'outil (envoi, commit dont le hook vérifie, suite complète) se lance en arrière-plan, sortie dans un fichier. Délai dépassé : vérifie qu'elle ne tourne plus et relis l'état visé avant de relancer.

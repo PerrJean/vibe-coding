@@ -118,75 +118,122 @@ Quatre règles, chacune « à l'essai ».
 | 5. Forme | impératif | impératif | impératif | impératif |
 
 Budget : `global/CLAUDE.md` est à 400 mots ; G-17 complétée y ajoute 6 mots, repris par trois
-reformulations sans changement de sens (spec, point 4).
+reformulations sans changement de sens (spec, point 5), mesurées sur une copie jetable : 400
+(`wc -w`).
 
 ## Spec
 
 Écrite par la session à partir de la fiche et de la consigne, avec l'option recommandée de chaque
-question du questionnaire ; une autre réponse change le point qu'elle nomme.
+question du questionnaire ; une autre réponse change le point qu'elle nomme. Spec relue par un
+sous-agent neuf : 12 points, 12 repris (compte de mots faux, étape 9 oubliée, principale distante en
+retard, ancien « prêt » encore fusionnable, relance sans repli quand la session maître est arrêtée,
+session « arrêtée par la limite » non définie, compte du plafond sous-estimé, règles hors de la
+lecture de la session maître, réveil non essayé, G-17 élargie sans le dire, points sans critère,
+fichiers ajoutés sans le dire).
+
+Fichiers ajoutés à la liste « À faire » de la fiche : le `CLAUDE.md` de ce dépôt, qui porte les
+mêmes règles de session maître que `modele/SESSIONS_PARALLELES.md`, et `ECHECS.md`, dont la
+réponse retenue pointe vers cette fiche.
 
 1. **Skill chantier, section « Session à part », puce « À la fin »** : « intégrer la branche
-   principale (`git merge --no-ff <principale>`) » devient « intégrer la branche principale distante
-   à jour (`git fetch`, puis `git merge --no-ff origin/<principale>`), puis rejouer la vérification
-   de son niveau et les tests du chantier ». Une phrase s'ajoute : « Tout essai de fusion
-   (`git merge-tree`) se fait contre `origin/<principale>` à jour. »
-2. **Même section, puce « Côté session maître »** : « dire aux sessions ouvertes dont la branche
-   touche les mêmes fichiers d'intégrer la branche principale avant leur « prêt », ou de le redire »
-   devient « dire à chaque session à part ouverte, mêmes fichiers ou non, d'intégrer la branche
-   principale et de rejouer sa vérification avant son « prêt », ou de le redire s'il est déjà
-   donné ». S'ajoute : « Sa propre branche suit la même voie : envoyée, CI verte, puis fusionnée. »
+   principale (`git merge --no-ff <principale>`) » devient « intégrer la branche principale à jour
+   (`git fetch`, puis `git merge --no-ff origin/<principale>` ; si `<principale>` locale porte des
+   commits absents d'`origin/<principale>`, intégrer `<principale>` et le dire à la session maître),
+   puis rejouer la vérification de son niveau et les tests du chantier ». S'ajoute : « Tout essai de
+   fusion (`git merge-tree`) se fait contre cette même principale à jour. »
+2. **Même section, puce « Côté session maître »**, trois changements :
+   - « dire aux sessions ouvertes dont la branche touche les mêmes fichiers d'intégrer la branche
+     principale avant leur « prêt », ou de le redire s'il est déjà donné » devient « envoyer la
+     branche principale selon la règle d'envoi du projet, puis dire à chaque session à part ouverte,
+     mêmes fichiers ou non, de l'intégrer et de rejouer sa vérification avant son « prêt », ou de le
+     redire s'il est déjà donné » ;
+   - « fusionner une branche seulement si sa dernière CI est verte » devient « fusionner une branche
+     seulement si sa dernière CI est verte et qu'elle contient la branche principale courante
+     (`git merge-base --is-ancestor <principale> <branche>`) ; sinon, lui demander de l'intégrer » ;
+   - s'ajoute : « Sa propre branche suit la même voie : envoyée, CI verte, puis fusionnée. »
 3. **Même section, deux puces nouvelles, côté session maître, « (à l'essai) »** :
    - **Plafond** : avant de lancer une session à part, compter par la liste des sessions de
-     l'application les sessions au travail sur le poste, tous projets confondus, celle-ci comprise.
-     À 3 ou plus, n'en lancer aucune : attendre qu'une finisse, et le dire à l'utilisateur. Une
-     session dont l'état ne se lit pas compte comme au travail. Sans liste des sessions : le dire, et
-     demander à l'utilisateur avant de lancer.
-   - **Relance** : tant qu'une session à part est ouverte, garder un réveil programmé récurrent,
-     environ toutes les heures. À chaque réveil, et à toute reprise après la limite d'usage, relancer
-     d'abord, par un message, chaque session à part arrêtée par la limite ; le réveil s'efface quand
-     plus aucune n'est ouverte. Sans réveil programmé : dire à l'utilisateur l'heure de réouverture
-     (outil d'usage de l'application) et les sessions à relancer.
-4. **`global/CLAUDE.md`**, section Git, G-17 : « Rien n'est envoyé au dépôt distant sans ma
+     l'application les sessions au travail sur le poste, tous projets confondus, celle-ci comprise :
+     état au travail ou en attente d'une réponse de l'utilisateur, plus chaque session à part de
+     cette session maître qui n'a pas dit « prêt ». Une session dont l'état ne se lit pas compte.
+     À 3 ou plus, n'en lancer aucune : attendre qu'une finisse, et le dire à l'utilisateur. Sans
+     liste des sessions : le dire, et demander à l'utilisateur avant de lancer.
+   - **Relance** : une session arrêtée par la limite est une session à part dont le dernier tour
+     s'est terminé sur l'erreur de limite d'usage, lue dans la session ; une session que
+     l'utilisateur a arrêtée ou mise en pause n'en est pas une. Dès le lancement de la première
+     session à part, et tant qu'une est ouverte, garder un réveil programmé récurrent, environ toutes
+     les heures, qui s'efface quand plus aucune n'est ouverte. À chaque réveil, et à toute reprise
+     après la limite, relancer d'abord par un message chaque session arrêtée par la limite, la plus
+     ancienne d'abord, dans la limite du plafond. Sans réveil programmé : au lancement de la première
+     session à part, le dire à l'utilisateur, avec la conduite : relancer les sessions arrêtées à
+     l'heure de réouverture que donne l'outil d'usage de l'application.
+4. **Skill chantier, étape 9, puce « Sinon »** : avant la fusion, s'ajoute l'envoi de la branche
+   selon la règle d'envoi du projet et l'attente de la CI qui compte, verte, comme à l'étape 7 ;
+   projet sans CI : la vérification complète, comme aujourd'hui.
+5. **`global/CLAUDE.md`**, section Git, G-17 : « Rien n'est envoyé au dépôt distant sans ma
    demande. » devient « Rien n'est envoyé au dépôt distant sans ma demande ou la règle d'envoi du
-   projet. ». Pour rester à 400 mots : « L'agent ne devine rien de cette section. Une valeur absente
-   se demande, puis se propose ici. » devient « Rien ne s'y devine : une valeur absente se demande,
-   puis se propose ici. » ; « Avant de me poser une question, cherche » devient « Avant de me
-   questionner, cherche » ; « par leur numéro noté » devient « par leur numéro ».
-5. **`modele/SESSIONS_PARALLELES.md`** : la première puce garde la fusion au fil de l'eau ; son
-   exception devient « Après chaque fusion, toute autre branche ouverte, mêmes fichiers ou non,
-   intègre la branche principale distante à jour et rejoue sa vérification avant de dire « prêt »,
-   ou le redit. Deux branches sur les mêmes fichiers : fusionne d'abord celle dont l'autre
-   dépend. » La deuxième puce : « chaque branche, celle de la session maître comprise, va dans la
-   branche principale par la voie normale (envoyée, CI verte, git merge --no-ff) ». Tampon de
-   version inchangé (il change à la publication).
-6. **`CLAUDE.md` de ce dépôt**, section Git : les deux puces de la session maître suivent le
-   point 5, mot pour mot.
-7. **Skill chantier, étape 5** : une phrase « (à l'essai) » : « Un test qui compare à une sortie de
-   référence nomme dans son code les fichiers qu'il lit. »
-8. **Version** : skill chantier 1.13 → 1.14.
-9. **`guide/migration.md`**, section à paraître : une ligne `SESSIONS_PARALLELES.md` au tableau et
-   une action `M61-1` ; la ligne G-17 à reporter à la main dans `~/.claude/CLAUDE.md` est dite au
-   CHANGELOG, comme pour 0056. **`CHANGELOG.md`**, « À paraître » : une entrée. **`ECHECS.md`** :
-   la réponse retenue de E-94, E-100 et E-101 pointe registre/0061 « à l'essai ».
+   projet. » (à l'essai, à noter dans l'inventaire de registre/0032 au prochain passage). La
+   fiche ne visait que la branche d'une session à part : l'élargissement à tout envoi que permet la
+   règle du projet se tranche au questionnaire. Pour rester à 400 mots : « L'agent ne devine rien
+   de cette section. Une valeur absente se demande, puis se propose ici. » devient « Ne devine
+   rien : une valeur absente se demande, puis se propose ici. » ; « Avant de me poser une question,
+   cherche » devient « Avant de me questionner, cherche » ; « La suite complète est la CI, quand le
+   projet en a une. » devient « La suite complète est la CI, s'il y en a une. ».
+6. **`modele/SESSIONS_PARALLELES.md`** : l'exception de la première puce devient « Après chaque
+   fusion, envoie la branche principale selon la règle d'envoi du projet ; toute autre branche
+   ouverte, mêmes fichiers ou non, l'intègre et rejoue sa vérification avant de dire « prêt », ou le
+   redit. Deux branches sur les mêmes fichiers : fusionne d'abord celle dont l'autre dépend. » La
+   deuxième puce : « chaque branche, celle de la session maître comprise, va dans la branche
+   principale par la voie normale (envoyée, CI verte, git merge --no-ff) ». Une puce s'ajoute :
+   « Avant de lancer une session à part, et tant qu'une est ouverte : skill chantier, « Côté
+   session maître ». » Tampon de version inchangé (il change à la publication).
+7. **`CLAUDE.md` de ce dépôt**, section Git : ses deux puces de session maître deviennent mot pour
+   mot celles du point 6, et la puce de renvoi s'y ajoute.
+8. **Test qui compare à une sortie de référence** : sorti. Il servait à rendre applicable la règle
+   « mêmes fichiers » ; la casse ne dépendant plus des fichiers communs, il ne servirait qu'au
+   diagnostic. Le garder (étape 5 de la skill) se tranche au questionnaire.
+9. **Version** : skill chantier 1.13 → 1.14.
+10. **`guide/migration.md`**, section à paraître : une ligne `SESSIONS_PARALLELES.md` au tableau,
+    une action `M61-1` ; la ligne G-17 et les trois reformulations à reporter à la main dans
+    `~/.claude/CLAUDE.md` sont dites au CHANGELOG, comme pour 0056. **`CHANGELOG.md`**, « À
+    paraître » : une entrée. **`ECHECS.md`** : la réponse retenue de E-91, E-94, E-100 et E-101
+    pointe vers registre/0061, à l'essai.
+
+Retiré de la fiche : « Session maître arrêtée elle aussi : la passation porte l'heure et la commande
+de relance. » Une session arrêtée par la limite ne peut rien écrire ; le réveil posé dès le
+lancement et la relance à toute reprise (point 3) tiennent ce cas.
 
 Hors du changement : la section « Sorti », 0054 et 0066 ; le reste de la skill chantier, mot pour
 mot.
 
 ### Critères
 
-- C1. `git diff -U0` sur la skill chantier ne touche que l'en-tête de version, l'étape 5 et la
-  section « Session à part ».
-- C2. La règle de casse ne dépend plus des fichiers communs, dans la skill, `SESSIONS_PARALLELES.md`
-  et le `CLAUDE.md` du dépôt, et chaque intégration ou essai de fusion vise `origin/<principale>` à
-  jour.
-- C3. Plafond : un nombre, un compte qui comprend tous les projets et la session qui compte, une
-  conduite à l'atteinte, une conduite sans outil.
-- C4. Relance : tient sans que la session maître ait vu l'arrêt (réveil posé avant), et dit quoi faire
-  sans réveil programmé.
-- C5. `wc -w global/CLAUDE.md` rend 400 au plus.
-- C6. Aucune commande ni aucun chemin propre à un système dans la skill ; aucun nom d'outil de
-  l'application.
-- C7. `python outils/controler_versions_skills.py` accepte (1.13 → 1.14) ; `python
+Chacun se vérifie par la commande citée, dans le worktree.
+
+- C1. `git diff -U0 main -- global/skills/chantier/SKILL.md` ne touche que l'en-tête de version,
+  l'étape 9 et la section « Session à part ».
+- C2. Casse : `grep -n "mêmes fichiers ou non"` trouve la règle dans la skill,
+  `modele/SESSIONS_PARALLELES.md` et `CLAUDE.md` ; `grep -n "touche les mêmes fichiers"` n'y trouve
+  plus l'ancienne condition ; `grep -n "origin/<principale>"` trouve l'intégration et l'essai de
+  fusion dans la skill ; `grep -n "is-ancestor"` trouve la condition de fusion de la session maître.
+- C3. Envoi de la session maître : `grep -n "envoyée, CI verte"` trouve la voie de sa propre branche
+  dans la skill et dans `modele/SESSIONS_PARALLELES.md` ; l'étape 9, puce « Sinon », nomme l'envoi et
+  la CI avant `git merge --no-ff`.
+- C4. G-17 : `grep -n "règle d'envoi du projet" global/CLAUDE.md` rend une ligne ; `wc -w
+  global/CLAUDE.md` rend 400 au plus.
+- C5. Plafond : la puce donne le nombre 3, le compte (tous projets, celle-ci comprise, états
+  comptés, sessions à part sans « prêt »), la conduite au plafond et sans liste des sessions.
+- C6. Relance : la puce définit la session arrêtée par la limite et exclut celle que l'utilisateur
+  a arrêtée ; le réveil est posé dès le lancement de la première session à part ; la relance se fait
+  la plus ancienne d'abord, dans le plafond ; la conduite sans réveil est dite au lancement.
+- C7. Renvoi : `grep -n "Côté session maître"` le trouve dans `modele/SESSIONS_PARALLELES.md` et
+  `CLAUDE.md` ; les deux puces de session maître de `CLAUDE.md` et de `SESSIONS_PARALLELES.md` sont
+  identiques (`diff` des puces extraites par `grep`).
+- C8. Aucune commande ni aucun chemin propre à un système, aucun nom d'outil de l'application, dans
+  la skill : `git diff main -- global/skills/chantier/SKILL.md` relu.
+- C9. Migration et historique : `grep -n "M61-1" guide/migration.md` rend la ligne de l'action ;
+  `grep -n "registre/0061" CHANGELOG.md ECHECS.md` rend l'entrée et les quatre échecs.
+- C10. `python outils/controler_versions_skills.py` accepte (1.13 → 1.14) ; `python
   .githooks/garde_publication.py --disque` sort en 0.
 
 ## Mesure
@@ -199,6 +246,8 @@ règle par règle (« À décider » de la passation du 2026-12-18). Pour 0061, 
   attendue) ;
 - sessions au travail en même temps sur le poste, au plus, contre le plafond ; minutes d'attente du
   verrou (25 pour 0068).
+- réveils de relance partis, sessions relancées par eux, et leur coût (tokens de la session maître
+  par réveil, nuit comprise).
 
 ## Quand la lancer
 
@@ -228,3 +277,9 @@ Points de registre/0059 marqués 0061, laissés pour une fiche à part :
   fini ».
 - 2026-12-18, nouvelle discussion maître : 0061 réduite proposée en premier, puis 0054 avec 0066, en
   deux chantiers à la suite ; « Oui, écris-la ».
+- 2026-12-18, l'auteur, au questionnaire du chantier, « Question par question », chaque fois
+  l'option recommandée : découpage, « Garder 0061 entière » ; plafond, « 3 » sessions au travail sur
+  le poste, celle qui compte comprise ; lieu du plafond et de la relance, « Skill chantier + renvois »
+  (rien dans `global/CLAUDE.md`) ; relance, « Réveil horaire dès le lancement » ; envoi, G-17
+  couvre « Tout envoi qu'elle permet », la règle d'envoi du projet ; test qui compare à une sortie de
+  référence, « Sortir » ; spec « Telle qu'écrite ».
