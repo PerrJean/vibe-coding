@@ -21,8 +21,9 @@ COLONNES = ("sujet", "déclencheur", "butoir", "état")
 PAREN_FINALE = re.compile(r"\s*\([^()]*\)\s*$")
 PAREN = re.compile(r"\s*\([^()]*\)")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}(?!\d)")
-LIGNE_PASSATION = re.compile(r"[\s>#_-]*prochain sujet dû\s*:(.*)", re.I)
-SEPARATEUR = re.compile(r"[\s|:-]+")
+LIGNE_PASSATION = re.compile(r"[\s>#_-]*prochain sujet dû[\s_]*:(.*)", re.I)
+SEPARATEUR = re.compile(r"\s*\|?[\s|:]*-[\s|:-]*")
+CLOTURE = ("```", "~~~")
 ETAT = re.compile(r"(ouvert|tranché|sans objet|reporté jusqu'à)\b")
 
 
@@ -101,25 +102,41 @@ def lire_reconnus(lignes):
     raise Introuvable("liste « Événements reconnus » introuvable")
 
 
+def tableaux(lignes):
+    """Tableaux Markdown hors blocs de code : chacun, son en-tête (ligne suivie d'un séparateur)
+    puis ses lignes ; une ligne vide ne ferme pas un tableau, un nouvel en-tête si."""
+    trouves, code = [], False
+    for i, ligne in enumerate(lignes):
+        if ligne.lstrip().startswith(CLOTURE):
+            code = not code
+        if code or not ligne.lstrip().startswith("|") or SEPARATEUR.fullmatch(ligne):
+            continue
+        cellules = [c.strip() for c in re.split(r"(?<!\\)\|", ligne.strip())[1:]]
+        suivante = lignes[i + 1] if i + 1 < len(lignes) else ""
+        if "|" in suivante and SEPARATEUR.fullmatch(suivante):
+            trouves.append([cellules])
+        elif trouves:
+            trouves[-1].append(cellules)
+    return trouves
+
+
 def lire_carte(lignes, signaux):
-    """Sujets de la carte : liste de dict sujet, declencheur, butoir, etat (colonnes par leur nom)."""
-    tableau = []
-    for ligne in lignes:
-        # Une ligne vide ou un second tableau n'arrêtent pas la carte.
-        if ligne.lstrip().startswith("|") and not SEPARATEUR.fullmatch(ligne):
-            cellules = [c.strip() for c in re.split(r"(?<!\\)\|", ligne.strip())[1:]]
-            if not tableau or cellules != tableau[0]:
-                tableau.append(cellules)
-    if not tableau:
+    """Sujets des tableaux qui ont les colonnes sujet, déclencheur, butoir, état, chacun lu par les
+    noms de ses colonnes ; les autres tableaux de la section sont ignorés."""
+    sujets, trouve = [], False
+    for tableau in tableaux(lignes):
+        noms = [norme(c) for c in tableau[0]]
+        if any(c not in noms for c in COLONNES):
+            continue
+        trouve, rangs = True, [noms.index(c) for c in COLONNES]
+        for r in tableau[1:]:
+            if len(r) <= max(rangs):
+                signaux.append("ligne de la carte incomplète, ignorée : « %s »" % r[0])
+            else:
+                sujets.append(dict(zip(("sujet", "declencheur", "butoir", "etat"), (r[i] for i in rangs))))
+    if not trouve:
         raise Introuvable("carte des sujets introuvable")
-    noms = [norme(c) for c in tableau[0]]
-    if any(c not in noms for c in COLONNES):
-        raise Introuvable("colonnes de la carte introuvables")
-    rangs = [noms.index(c) for c in COLONNES]
-    signaux += ["ligne de la carte incomplète, ignorée : « %s »" % r[0] for r in tableau[1:]
-                if len(r) <= max(rangs)]
-    return [dict(zip(("sujet", "declencheur", "butoir", "etat"), (r[i] for i in rangs)))
-            for r in tableau[1:] if len(r) > max(rangs)]
+    return sujets
 
 
 def lire(chemin):
@@ -216,7 +233,7 @@ def lignes_passation(texte):
     """Textes qui suivent « Prochain sujet dû : », hors blocs de code."""
     trouvees, code = [], False
     for ligne in texte.splitlines():
-        if ligne.lstrip().startswith("```"):
+        if ligne.lstrip().startswith(CLOTURE):
             code = not code
         elif not code:
             m = LIGNE_PASSATION.fullmatch(propre(ligne))

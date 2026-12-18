@@ -173,7 +173,7 @@ contenu() {
 est_livre() { [ "$(git check-attr livre -- "$1" | sed 's/.*: //')" = set ]; }
 
 # Fonctions Python au-delà du plafond $1, dans les fichiers qui suivent.
-fonctions_longues() { "$PY" .githooks/fonctions_longues.py "$@"; }
+fonctions_longues() { printf '%s\n' "${@:2}" | "$PY" .githooks/fonctions_longues.py "$1"; }   # noms : entrée standard
 
 # Déjà-vu rangé en 256 seaux (tableaux indexés : bash 3.2), pour que chaque recherche reste courte
 # sur une longue plage. Seau d'un chemin, dans $seau : sa longueur et son dernier caractère.

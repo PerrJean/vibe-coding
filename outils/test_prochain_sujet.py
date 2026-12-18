@@ -364,6 +364,19 @@ class Signalements(Projet):
                 self.ecrire("SUJETS.md", texte)
                 self.assertEqual(self.lancer(), (0, DEBUT + "z, butoir mise en ligne\n", ""))
 
+    def test_seuls_les_tableaux_qui_ont_les_colonnes_de_la_carte(self):
+        debut = sujets_md(["ouverture"], [("besoin", "ouverture", "mise en usage", "ouvert")])
+        autre = "| date | qui | quoi | pourquoi |\n|---|---|---|---|\n| 2026 | ouverture | SPEC validée | note |\n"
+        exemple = "```\n| sujet | déclencheur | butoir | état |\n|---|---|---|---|\n| ex | ouverture | ouverture | ouvert |\n```\n"
+        inverse = "| état | butoir | déclencheur | sujet |\n|---|---|---|---|\n| ouvert | SPEC validée | ouverture | z |\n"
+        for texte, attendu in ((debut + "\n" + autre, "besoin, butoir mise en usage"),
+                               (debut + "\n" + exemple.replace("```", "~~~"), "besoin, butoir mise en usage"),
+                               (debut + "\n" + exemple, "besoin, butoir mise en usage"),
+                               (debut + "\n" + inverse, "z, butoir SPEC validée")):
+            with self.subTest(texte=texte):
+                self.ecrire("SUJETS.md", texte)
+                self.assertEqual(self.lancer(self.chemin("SUJETS.md"))[:2], (0, DEBUT + attendu + "\n"))
+
     def test_bom_et_puce_etoile(self):
         texte = sujets_md(["ouverture"], [self.STABLE]).replace("- ouverture", "* ouverture")
         self.ecrire("SUJETS.md", "\ufeff" + texte)
@@ -433,6 +446,10 @@ class Controle(Projet):
             with self.subTest(forme=forme):
                 self.assertRien(forme % self.JUSTE[len(DEBUT):] + "\n")
                 self.assertEqual(self.controle(forme % "besoin, butoir SPEC validée" + "\n")[0], 1)
+
+    def test_soulignes_et_bloc_tilde(self):
+        self.assertEqual(self.controle("__Prochain sujet dû__ : besoin, butoir SPEC validée\n")[0], 1)
+        self.assertRien("%s\n\n~~~\nProchain sujet dû : besoin, butoir SPEC validée\n~~~\n" % self.JUSTE)
 
     def test_ligne_aucun_alors_qu_un_sujet_est_du(self):
         code, sortie, _ = self.controle("Prochain sujet dû : aucun\n")

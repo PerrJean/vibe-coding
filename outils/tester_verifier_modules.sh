@@ -200,13 +200,15 @@ cas s1-gabarit fusion
 verifie "S1 gabarit sans ligne : code 0" test "$code_brut" = 0
 verifie "S1 gabarit sans ligne : aucun AVERT sur les sujets" eval '! ligne_avec s1-gabarit AVERT sujet'
 verifie "S1 gabarit sans ligne : aucun « non contrôlé »" absent s1-gabarit "non contrôlé"
-# Faux script : il note ses appels, parle sur la sortie d'erreur, et rend le code de FAUX_PS_CODE.
+# Faux script : il note ses appels, parle sur la sortie d'erreur, rend le code de FAUX_PS_CODE ;
+# avec FAUX_PS_MUET, il n'écrit pas sa phrase.
 cat > outils/prochain_sujet.py <<'E'
 import os, sys
 open("ps-appels", "a").write(" ".join(sys.argv[1:]) + "\n")
 sys.stderr.write("signalement du critère 20\n")
 code = int(os.environ.get("FAUX_PS_CODE", "0"))
-if code == 1:
+sys.stdout.reconfigure(encoding="utf-8")   # lancé par python -I, qui ignore PYTHONIOENCODING
+if code == 1 and not os.environ.get("FAUX_PS_MUET"):
     print("La ligne de PASSATION.md est fausse : elle dit « besoin », SUJETS.md donne « juste »")
 sys.exit(code)
 E
@@ -227,7 +229,10 @@ cas s1-erreur fusion
 verifie "S1 script en erreur : code 0" test "$code_brut" = 0
 verifie "S1 script en erreur : AVERT « non contrôlé »" ligne_avec s1-erreur "AVERT" "non contrôlé"
 verifie "S1 script en erreur : jamais un échec" absent s1-erreur "ÉCHEC"
-export FAUX_PS_CODE=1
+export FAUX_PS_CODE=1 FAUX_PS_MUET=1   # plantage : code 1, rien sur la sortie
+cas s1-muet fusion
+verifie "S1 script qui plante, code 1 sans phrase : AVERT « non contrôlé »" ligne_avec s1-muet "AVERT" "non contrôlé"
+unset FAUX_PS_MUET
 cas s1-rapide-passation rapide PASSATION.md
 verifie "S1 --rapide, PASSATION.md indexé : AVERT avec la phrase" ligne_avec s1-rapide-passation "AVERT" "SUJETS.md donne « juste »"
 cas s1-rapide-sujets rapide SUJETS.md

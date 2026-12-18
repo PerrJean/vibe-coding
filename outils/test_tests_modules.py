@@ -337,6 +337,14 @@ class ImportsJavaScript(ProjetJetable):
                 self.assertTrue(self.importe(debut + " await import('../src/a.mjs');"))
         self.assertFalse(self.importe("const q = a / b; // import('../src/a.mjs') / 2"))
 
+    def test_division_apres_incrementation(self):
+        self.assertFalse(self.importe('n++ / 2; // require("../src/a.mjs")'))
+        self.assertTrue(self.importe('i++/2,u="a/b",v="https://x",import("../src/a.mjs")'))
+        self.assertTrue(self.importe('j--/2; const s = "//"; import("../src/a.mjs")'))
+        for debut in ("if (x) f(); else /[/*]/.test(s);", "throw /['/*]/;"):
+            with self.subTest(debut=debut):
+                self.assertTrue(self.importe(debut + "\nimport('../src/a.mjs');"))
+
     def test_fichier_absent_du_disque_ou_non_utf8(self):
         self.ecrire("src/a.mjs")
         self.ecrire("tests/parti.test.mjs", 'import "../src/a.mjs";')
@@ -458,6 +466,14 @@ class ImportsPython(ProjetJetable):
 
     def test_repli_sur_un_paquet(self):
         self.assertTrue(self.importe("import paquet\n", module="src/paquet/__init__.py"))
+
+    def test_le_paquet_parent_compte_aussi(self):
+        self.neuf()
+        self.ecrire("pkg/__init__.py", "X = 1\n")
+        self.ecrire("pkg/sous/__init__.py")
+        self.ecrire("pkg/sous/mod.py")
+        self.ecrire("tests/test_t.py", "from pkg.sous import mod\n")
+        self.assertEqual(self.choisir(["pkg/__init__.py", "pkg/sous/__init__.py"]), {"tests/test_t.py"})
 
     def test_avertissement_de_syntaxe_tu(self):
         self.assertTrue(self.importe("import pkg.mod\nx = '\\d'\ny = 1 is 1\n"))

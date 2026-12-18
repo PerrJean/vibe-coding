@@ -73,7 +73,7 @@ jobs:
         run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_verrou_poste.py outils/test_verrou_poste_contrat.py outils/test_lancer_tests.py outils/test_lancer_tests_etapes.py
 
       - name: Choix des tests, version de Node, sujet dû
-        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_version_node.py outils/test_tests_modules.py outils/test_prochain_sujet.py
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_version_node.py outils/test_tests_modules.py outils/test_prochain_sujet.py outils/test_fonctions_longues.py
 
       # T1 (registre/0033) : durée du banc sous 30 s ; au-delà, un avertissement, pas un échec.
       - name: ./verifier du modèle, bash du système

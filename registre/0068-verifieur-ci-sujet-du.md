@@ -153,6 +153,7 @@ Fichiers : `modele/.githooks/fonctions_longues.py` (créé, refacto), `modele/.g
     de commentaire.
 11. Python : `import a.b`, `from a.b import c`, relatifs compris, à toute profondeur, sur plusieurs
     lignes, lus par `ast` depuis les octets (BOM compris). `c` se cherche comme module, sinon `a.b`.
+    Le `__init__.py` de chaque paquet parent compte aussi : Python l'exécute.
     Un import absolu se cherche depuis la racine, puis le dossier du fichier, puis tous les fichiers
     suivis dont le chemin finit par ce module, à une frontière de dossier (`src/`, `sys.path`) ;
     jamais ce dernier repli pour un module de la bibliothèque standard (liste de Python 3.10 et
@@ -226,8 +227,10 @@ Fichiers : `modele/outils/prochain_sujet.py` (créé), `modele/verifier`, `outil
 - Version de Node déclarée par `.tool-versions`, `volta` ou `devEngines` : `lts/*`. Aucun projet suivi
   ne s'en sert.
 - Un nom de fichier avec un saut de ligne.
-- Une expression régulière en début de ligne, ou après « } » ou « ) », n'est pas reconnue comme
-  telle : un « /* » en son sein peut masquer l'import qui suit.
+- Une expression régulière en début de ligne, ou après « } », « ) » ou « > », ou un gabarit
+  imbriqué, n'est pas reconnue comme telle : un « /* » ou un guillemet en son sein peut masquer
+  l'import qui suit.
+- `require('..')` vers le `main` d'un `package.json` : seul `index` est essayé.
 
 ## Tranché
 
@@ -280,11 +283,32 @@ C, avec un analyseur JavaScript indépendant.
   une façon de s'assurer que l'avertissement sort. Rejoué par la session sur une copie du projet C,
   morceau par morceau : `src/boucle.mjs` testé en rapide, ligne fausse signalée, fichier absent nommé ;
   Node y suit `engines.node`, `>=26`, au lieu de `lts/*`.
-- Code : import du dossier racine (`require('..')`) ; ligne « Prochain sujet dû » reconnue quelle que
-  soit sa mise en forme, en comparant le texte normalisé ; expressions régulières JavaScript reconnues
+- Code : import du dossier racine (`require('..')`) ; ligne « Prochain sujet dû » reconnue sous sa mise
+  en forme courante (gras, titre, citation, puce), en comparant le texte normalisé ; expressions régulières JavaScript reconnues
   comme des jetons ; carte coupée par une ligne vide ; `package.json` trop profond ; sortie d'erreur en
   UTF-8 ; scripts lancés par `python -I` ; noms accentués dans la pyramide.
 - Tests : quinze ajoutés ; 22 cassures jouées par la session, dont toutes celles que le relecteur
   disait non vues et qui comptent : 21 vues, la dernière retire un seul mot d'une liste.
 - Contrôles au hasard rejoués après correction, 500 projets de plus avec des expressions régulières
   (2 335 fichiers touchés) : 0 écart.
+
+Tour 2 (autre sous-agent neuf, Opus), sur la CI verte verifier-depot 50131819576 (`e58c75e`) : NE
+PASSE PAS, un bloquant, trois points à corriger, six mineurs. Migration rejouée par lui sur le projet
+A, dont le `verifier` est très adapté : 0 échec.
+- Bloquant, du critère 6 : sous Windows, un projet de 610 fichiers Python dépassait la longueur de la
+  ligne de commande ; l'ancien contrôle se taisait, le nouveau échouait. Corrigé à la cause : les noms
+  passent par l'entrée standard ; 1 500 fichiers essayés.
+- Régressions du tour 1 : un autre tableau de la section « Carte » était lu comme la carte, et une
+  division après `++` ou `--` comme une expression régulière. Corrigé à la cause : un tableau se
+  reconnaît à son en-tête suivi d'un séparateur, chacun lu par les noms de ses colonnes, hors blocs
+  de code ; `++` et `--` ne précèdent plus une expression régulière, `else` et `throw` oui, et sa
+  longueur est bornée (temps linéaire).
+- Banc S1 rouge sous Windows : le faux script écrivait sans UTF-8 sous `python -I`. Corrigé, et un cas
+  ajouté : script qui plante, code 1 sans phrase.
+- Mineurs repris : le `__init__.py` des paquets parents compte ; blocs `~~~` ; `__Prochain sujet dû__`.
+  Laissé dehors, écrit : `main` de `package.json`, expression régulière après `)`, `}` ou `>`.
+- Tests : 132 (`outils/test_fonctions_longues.py` créé) ; 11 cassures des corrections, 11 vues.
+  Contrôles au hasard rejoués : 600 projets (2 774 fichiers touchés) et 300 fichiers de sujets, 0 écart ;
+  rejeu des deux projets inchangé.
+- Essai, projet jetable de 1 500 fichiers Python sous Windows, `CI=true ./verifier --fusion` : 0 échec,
+  la fonction de 91 lignes signalée. Banc `tester_verifier_modules.sh` entier sous Windows : 0 échec.

@@ -23,13 +23,17 @@ export … from ; sans extension, ou « /index » ; « ?… » et « #… » ret
 Python, par ast : import a.b, from a.b import c, relatifs compris ; « c » se cherche comme
 module, sinon « a.b » ; un import absolu se cherche depuis la racine, puis le dossier du fichier,
 puis parmi les fichiers suivis dont le chemin finit par ce module à une frontière de dossier
-(src/, sys.path), sauf pour un module de la bibliothèque standard (Python 3.10 et plus).
+(src/, sys.path), sauf pour un module de la bibliothèque standard (Python 3.10 et plus) ; le
+« __init__.py » de chaque paquet parent compte aussi, Python l'exécutant.
 Une chaîne JavaScript qui a la forme d'un import compte comme un import : un test de trop.
 
 Laissé dehors : un module lancé par une commande, ouvert par une page HTML, ou chargé par un
-chemin « / », un gabarit ${}, un alias, new URL(…) ou un conftest.py n'est pas lu comme un import,
+chemin « / », un gabarit ${}, un alias, new URL(…), le « main » de package.json ou un conftest.py
+n'est pas lu comme un import,
 et garde l'avertissement. Un fichier d'aide modifié dans tests/ ne joue rien. .ts, .jsx, .vue :
-non lus. Un nom de fichier avec un saut de ligne. Un fichier illisible est ignoré.
+non lus. Un nom de fichier avec un saut de ligne. Un fichier illisible est ignoré. Une expression
+régulière en début de ligne ou après « ) », « } », « > », ou un gabarit imbriqué, peut masquer
+l'import qui suit, si elle contient « /* » ou un guillemet.
 """
 import ast
 import posixpath
@@ -52,8 +56,9 @@ JS_IMPORTS = [
 # après un signe ou un mot qui attend une valeur), pour qu'un « /* » ou un guillemet n'y ouvre rien.
 JS_JETONS = re.compile(r"//[^\n]*|/\*.*?(?:\*/|\Z)|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
                        r"|`(?:\\.|[^`\\])*`"
-                       r"|(?:[(,=:\[!&|?{;+*%~^-]|=>|\b(?:return|typeof|case|in|of|void|delete|await|yield))"
-                       r"\s*/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/", re.S)
+                       r"|(?:[(,=:\[!&|?{;*%~^]|(?<!\+)\+|(?<!-)-|=>"
+                       r"|\b(?:return|typeof|case|in|of|void|delete|await|yield|else|throw))"
+                       r"\s*/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[]){1,400}/", re.S)
 # Sans repli par suffixe ; liste absente avant Python 3.10 : le repli vaut alors pour tous.
 BIBLIOTHEQUE_STANDARD = getattr(sys, "stdlib_module_names", frozenset())
 ERREURS_LECTURE_PY = (SyntaxError, ValueError, RecursionError, MemoryError, OSError)
@@ -187,6 +192,11 @@ class ResolveurPython:
             for nom in noms:
                 sous = self.module(importeur, niveau, dotted + "." + nom if dotted else nom)
                 cibles.update(sous or self.module(importeur, niveau, dotted))
+        for cible in list(cibles):   # importer a.b exécute aussi a/__init__.py
+            dossier = posixpath.dirname(cible)
+            while dossier and posixpath.join(dossier, "__init__.py") in self.fichiers:
+                cibles.add(posixpath.join(dossier, "__init__.py"))
+                dossier = posixpath.dirname(dossier)
         cibles.discard(importeur)
         return cibles
 
