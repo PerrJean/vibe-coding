@@ -107,6 +107,9 @@ La lecture ne compte aucune action due : le projet est en 4.8, comme le modèle.
   chantier, `modele/SESSIONS_PARALLELES.md`, guide de migration, `budget.mjs` de construire-ecran,
   CI du modèle : les points marqués 0061 plus haut. Plus de deux mécanismes : le découpage se
   propose au questionnaire du chantier.
+  Complété le 2026-12-18 (E-100, E-101) : un plafond de sessions actives sur le poste, tous
+  projets confondus ; la session maître relance une session arrêtée par la limite d'usage à l'heure
+  de réouverture.
 - **0062 — Mesurer l'essai Sonnet : coût et qualité**, outil de coût du modèle : le coût par modèle
   et par rôle, en tokens et en prix ; la qualité par la revue au premier tour, le nombre de tours,
   les remontées, les CI rouges et les cassures trouvées par le relecteur ; les chantiers du projet A
