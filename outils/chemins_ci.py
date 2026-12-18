@@ -20,6 +20,7 @@ PRINCIPALE = "origin/main"
 BANCS_DOSSIERS = ("modele/", ".githooks/")
 BANCS_FICHIERS = (
     "outils/tester_verifier.sh",
+    "outils/tester_verifier_modules.sh",
     "outils/tester_crochets.sh",
     "outils/tester_crochets_plage.sh",
     "outils/crochets_commun.sh",

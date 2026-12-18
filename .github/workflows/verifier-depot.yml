@@ -81,6 +81,7 @@ jobs:
           docker run --rm -e CI -v "$PWD:/depot" -w /depot bash:3.2 sh -c '
             apk add --no-cache -q git python3 grep sed gawk coreutils findutils diffutils &&
             bash ./outils/tester_verifier.sh bash &&
+            bash ./outils/tester_verifier_modules.sh bash &&
             bash ./outils/tester_crochets.sh bash &&
             bash ./outils/tester_crochets_plage.sh bash'
 

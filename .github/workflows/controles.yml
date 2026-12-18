@@ -4,7 +4,8 @@
 # les tests de la carte de structure de la skill architecte, ceux du relevé du coût des
 # chantiers (registre/0034), ceux du signal au démarrage et du hook maj-main (registre/0052),
 # ceux de la section « Migrations » de la lecture des projets (registre/0053),
-# ceux du verrou du poste et de lancer_tests.py (registre/0033 et 0045), puis ./verifier et les
+# ceux du verrou du poste et de lancer_tests.py (registre/0033 et 0045), ceux du choix des tests,
+# de la version de Node et du sujet dû du modèle (registre/0068), puis ./verifier et les
 # crochets du modèle dans un projet jetable, avec le bash du système
 # (sous macOS, /bin/bash est le 3.2, celui que trouvent les projets du modèle).
 # L'entrée bancs, vraie par défaut, saute ./verifier et les crochets du modèle quand
@@ -71,6 +72,9 @@ jobs:
       - name: Tests du verrou du poste et de lancer_tests.py
         run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_verrou_poste.py outils/test_verrou_poste_contrat.py outils/test_lancer_tests.py outils/test_lancer_tests_etapes.py
 
+      - name: Choix des tests, version de Node, sujet dû
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_version_node.py outils/test_tests_modules.py outils/test_prochain_sujet.py outils/test_fonctions_longues.py
+
       # T1 (registre/0033) : durée du banc sous 30 s ; au-delà, un avertissement, pas un échec.
       - name: ./verifier du modèle, bash du système
         if: inputs.bancs
@@ -83,6 +87,13 @@ jobs:
           if [ "$duree" -gt 30 ]; then
             echo "::warning::outils/tester_verifier.sh en $duree s, au-delà de 30 s (registre/0033, T1)"
           fi
+
+      # I1, F1 et S1 (registre/0068) : suite du banc de ./verifier.
+      - name: ./verifier du modèle, modules et sujet dû, bash du système
+        if: inputs.bancs
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then b=/bin/bash; else b=bash; fi
+          "$b" ./outils/tester_verifier_modules.sh "$b"
 
       # Crochets du modèle (pre-push, pre-commit, pre-merge-commit) joués par git dans un projet
       # jetable, avec un dépôt distant nu local et de faux node et gh.

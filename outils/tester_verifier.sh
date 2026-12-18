@@ -13,13 +13,17 @@
 # conflit (MERGE_HEAD) attend, comme --fusion. Journal : --mesures après deux
 # passages en fusion rend 2 pour ce mode. K4 : le gabarit verifier.yml porte un job d'envoi
 # (./verifier --fusion) et un job de nuit et à la main (./verifier complet) ; un test nommé dans
-# tests/lents.txt ne tourne pas en --fusion, il tourne en complet. L1 : touché, il ne tourne ni
+# tests/lents.txt ne tourne pas en --fusion, il tourne en complet. K4 (registre/0068, critère 5) : plus de
+# hashFiles ; dans chaque job, après setup-python, une étape id: node lance .githooks/version_node.py vers
+# $GITHUB_OUTPUT, puis setup-node ne joue que si steps.node.outputs.version est non vide, avec cette
+# version ; les étapes des deux jobs sont identiques jusqu'à ./verifier. L1 : touché, il ne tourne ni
 # en --rapide ni en --plage, et y est annoncé sauté. P1 (registre/0040) : un python en tête du PATH
 # qui répond à command -v et échoue à --version est absent : en CI, --fusion le dit pour le contrôle
 # des fonctions Python et pour le lancement des tests. E1 (registre/0045) : --rapide au-delà de son
 # budget (abaissé à 1 s, faux contrôle des termes interdits qui dort 2 s) nomme, sur son unique
 # ligne AVERT, les étapes hors tests les plus lentes, Termes interdits en tête ; --mesures lit une
 # ligne ancienne du journal (sept colonnes) et donne une ligne par étape.
+# I1, F1 et S1 (registre/0068) : outils/tester_verifier_modules.sh.
 # Lancé en entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
@@ -272,6 +276,48 @@ verifie "K4 : job de nuit, timeout-minutes 30" test "$(champ "$job_nuit" timeout
 verifie "K4 : job d'envoi réservé à push (if)" eval 'case "$(champ "$job_envoi" if)" in *event_name*push*) true ;; *) false ;; esac'
 verifie "K4 : job de nuit réservé à schedule et workflow_dispatch (if)" eval \
   'case "$(champ "$job_nuit" if)" in *event_name*schedule*workflow_dispatch*|*event_name*workflow_dispatch*schedule*) true ;; *) false ;; esac'
+
+# Étapes d'un job (« - » à six espaces), une par ligne, leurs lignes jointes par « @@ » ; la
+# dernière, celle de ./verifier, n'est pas rendue.
+etapes_job() {
+  awk -v j="$1" '
+    /^jobs:/ { dans = 1; next }
+    dans && /^[^ \t#]/ { dans = 0 }
+    !dans { next }
+    /^  [A-Za-z0-9_-]+:[ \t]*$/ { c = $1; sub(/:$/, "", c); mon = (c == j); st = 0; next }
+    mon && /^    steps:/ { st = 1; next }
+    mon && st && /^      - / { if (n) print cur; cur = $0; n = 1; next }
+    mon && st && n { cur = cur "@@" $0 }
+  ' "$wf"
+}
+numero() { grep -nE "$2" <<EOF | head -1 | cut -d: -f1
+$1
+EOF
+}
+etape_node_ok() { # $1 : job ; setup-python, puis id: node qui lance le script, puis setup-node conditionnel
+  local e py nd sn
+  e=$(etapes_job "$1")
+  py=$(numero "$e" 'actions/setup-python'); sn=$(numero "$e" 'actions/setup-node')
+  nd=$(numero "$e" '(^|@@)[ ]*(- )?id:[ ]*node[ ]*(@@|$)')
+  [ -n "$py" ] && [ -n "$nd" ] && [ -n "$sn" ] && [ "$py" -lt "$nd" ] && [ "$nd" -lt "$sn" ] || return 1
+  sed -n "${nd}p" <<EOF | grep -q 'version_node\.py.*GITHUB_OUTPUT\|GITHUB_OUTPUT.*version_node\.py'
+$e
+EOF
+}
+setup_node_ok() { # $1 : job ; if et node-version lisent steps.node.outputs.version
+  local e sn
+  e=$(etapes_job "$1"); sn=$(numero "$e" 'actions/setup-node')
+  [ -n "$sn" ] && sed -n "${sn}p" <<EOF | grep -q '@@[ ]*if:[^@]*steps\.node\.outputs\.version[^@]*!=.*@@[ ]*node-version:[^@]*steps\.node\.outputs\.version'
+$e
+EOF
+}
+verifie "K4 : plus aucun hashFiles('package.json')" eval '! grep -qF "hashFiles(" "$wf"'
+verifie "K4 : job d'envoi, id: node lance version_node.py vers GITHUB_OUTPUT après setup-python" etape_node_ok "$job_envoi"
+verifie "K4 : job de nuit, id: node lance version_node.py vers GITHUB_OUTPUT après setup-python" etape_node_ok "$job_nuit"
+verifie "K4 : job d'envoi, setup-node sur steps.node.outputs.version non vide, avec cette version" setup_node_ok "$job_envoi"
+verifie "K4 : job de nuit, setup-node sur steps.node.outputs.version non vide, avec cette version" setup_node_ok "$job_nuit"
+verifie "K4 : les étapes des deux jobs sont identiques jusqu'à ./verifier" \
+  eval '[ -n "$(etapes_job "$job_envoi")" ] && [ "$(etapes_job "$job_envoi")" = "$(etapes_job "$job_nuit")" ]'
 
 echo "== K4 : un test de tests/lents.txt ne tourne pas au niveau CI (--fusion)"
 printf "import test from 'node:test';\ntest('lent', () => {});\n" > tests/lent.test.mjs
