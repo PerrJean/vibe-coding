@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | | | |
+| `chantier` | `global` | `clos 2026-12-18` | 570 | 418 | `claude-opus-5-5` |
 
 Réservée le 2026-12-11 dans registre/0059 (« Chantiers »), complétée le 2026-12-18 (E-100, E-101) ;
 écrite le 2026-12-18, réduite à ce qui coûte, non lancée. Liens : E-91, E-94, E-100, E-101,
@@ -100,6 +100,11 @@ réouverture. Relevé le 2026-12-18 vers 10 h 47 (UTC), depuis cette session :
   réouverture (11 h 30 UTC) ;
 - un réveil programmé de l'application existe, propre à la session qui le crée, et ne part que si
   elle est inactive.
+
+Essai court du réveil : un réveil unique posé à 11 h 52 (heure locale) pour 11 h 56 est parti à
+12 h 06 min 02 s (`Get-Date`), soit dès que la session est redevenue inactive, après deux
+questionnaires et l'écriture : un réveil ne coupe pas un tour, il attend sa fin. Non essayé : un
+réveil qui part pendant la limite, et la suite d'un réveil récurrent après un tour échoué.
 
 Une session arrêtée par la limite ne peut rien faire avant la réouverture, et la session maître, sur
 le même compte, est arrêtée elle aussi : un réveil posé seulement à l'arrêt risque de ne jamais être
@@ -236,6 +241,19 @@ Chacun se vérifie par la commande citée, dans le worktree.
 - C10. `python outils/controler_versions_skills.py` accepte (1.13 → 1.14) ; `python
   .githooks/garde_publication.py --disque` sort en 0.
 
+## Revue
+
+Tour 1, après la CI de la branche verte (verifier-depot 50282310131, sur 56e5a04) : PASSE, critères
+C1 à C10 rejoués, aucun point bloquant. Sept remarques ; six reprises après coup, sans nouvelle revue :
+- « ne pas attendre une CI en cours » ne vise plus que la CI d'une session à part, et la branche de
+  la session maître attend la sienne (étape 9) ;
+- étape 9 : « envoi refusé » devient « envoi non permis par la règle du projet » (un refus du
+  `pre-push` se corrige, il ne se remplace pas) ;
+- plafond : une même session ne compte pas deux fois ; relance : « dans la limite du plafond » sort,
+  les sessions arrêtées y étant déjà comptées ;
+- réveil : « l'effacer », à l'infinitif ; CHANGELOG : « à 3 ou plus » ; `ECHECS.md`, E-94 : « G-17 ».
+La septième va au « Reste ».
+
 ## Mesure
 
 Le lot 0061 puis 0054 (avec 0066) se mesure en entier sur la vague qui suit leurs deux fusions, pas
@@ -248,6 +266,57 @@ règle par règle (« À décider » de la passation du 2026-12-18). Pour 0061, 
   verrou (25 pour 0068).
 - réveils de relance partis, sessions relancées par eux, et leur coût (tokens de la session maître
   par réveil, nuit comprise).
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0061`, relevé avant le commit de
+clôture :
+
+```
+sessions de la branche chantier/0061 : 1
+  a15994cb-a6a0-4a66-b70d-1be001c31f2c : 2026-12-18T10:44:59Z → 2026-12-18T11:11:15Z, branches claude/chantier-0061-bf7ff7, chantier/0061 ; coût 418 (417709)
+fichiers lus : 1 session, 2 sous-agents, 0 ligne illisible
+période : du 2026-12-18T10:45:01Z au 2026-12-18T11:11:15Z
+total : 418 (417709 tokens : entrée, création de cache, sortie)
+cache : 10934 (10934126 tokens lus en cache, hors total)
+contexte le plus long : 219 (219492 tokens), session
+rôles :
+  session : 231 (231408)
+  spec : 117 (116659)
+  revue : 70 (69642)
+reprise : 0 %, aucune revue NE PASSE PAS
+modèles :
+  claude-opus-5-5 : 418 (417709), cache 10934 (10934126)
+rôles par modèle :
+  session, claude-opus-5-5 : 231 (231408)
+  spec, claude-opus-5-5 : 117 (116659)
+  revue, claude-opus-5-5 : 70 (69642)
+prix (table du 2026-12-11) :
+  claude-opus-5-5 : 6,04 $
+  total : 6,04 $
+prix par rôle :
+  session : 4,54 $
+  spec : 0,89 $
+  revue : 0,61 $
+```
+
+Sous l'estimation (×0,73) : pas de ligne de cause. Écart médian recalculé, `python -I modele/outils/cout_chantier.py
+--ecart registre`, 0061 comprise : ×1,20 (×2,91 avant ; 0049 sort des cinq derniers). Tests : aucun (texte seul) ; contrôles : garde
+`--disque` code 0, `outils/controler_versions_skills.py` accepté (1.13 → 1.14), `wc -w
+global/CLAUDE.md` 400. Tours de revue : 1, PASSE. Remontées : 0, un seul modèle. Décisions hors spec,
+prises à la revue : l'étape 9 garde la vérification complète quand l'envoi n'est pas permis par la
+règle du projet ; « dans la limite du plafond » sort de la relance.
+
+## Reste
+
+- Redite dans `modele/SESSIONS_PARALLELES.md` et `CLAUDE.md`, deuxième puce : « Une branche encore
+  en cours intègre la branche principale avant de dire « prêt ». » répète la première, sans la
+  contredire ; à retirer à la prochaine révision.
+- Non essayé : un réveil qui part pendant la limite d'usage, et la suite d'un réveil récurrent après
+  un tour échoué ; à relever à la première limite de la vague qui suit le lot.
+- Inventaire de registre/0032 : G-17 complétée, à l'essai, et les deux puces nouvelles de la skill
+  chantier, à noter à la prochaine révision mensuelle.
+- Quatre lignes de `global/CLAUDE.md` à reporter à la main dans `~/.claude/CLAUDE.md` (CHANGELOG).
 
 ## Quand la lancer
 
