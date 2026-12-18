@@ -18,8 +18,9 @@ Ce dépôt est public. Tout ce qui y entre devient public, et reste dans l'histo
 - Fichier entièrement à toi et déjà suivi : git commit -- <chemins>. Nouveau script, ou fichier dont le mode change : vérifie que l'index ne contient rien d'autre, git add --chmod=+x <fichier>, puis git commit sans chemin, puis git ls-files -s <fichier> doit afficher 100755.
 - Ne défais jamais un réglage git fait par une autre session : signale-le.
 - Fusionne avec git merge --no-ff : une avance rapide ne joue aucun hook.
-- Session maître : fusionne une branche dans la branche principale dès qu'elle est prête et son diff relu, sans attendre les autres chantiers. Exception : une autre branche ouverte touche les mêmes fichiers ; fusionne d'abord celle dont l'autre dépend, puis l'autre intègre la branche principale et redit « prêt ».
-- Pas de branche de vague : chaque branche va dans la branche principale par la voie normale (CI verte, git merge --no-ff). Une branche encore en cours intègre la branche principale avant de dire « prêt ».
+- Session maître : fusionne une branche dans la branche principale dès qu'elle est prête et son diff relu, sans attendre les autres chantiers. Après chaque fusion, envoie la branche principale selon la règle d'envoi du projet ; toute autre branche ouverte, mêmes fichiers ou non, l'intègre et rejoue sa vérification avant de dire « prêt », ou le redit. Deux branches sur les mêmes fichiers : fusionne d'abord celle dont l'autre dépend.
+- Pas de branche de vague : chaque branche, celle de la session maître comprise, va dans la branche principale par la voie normale (envoyée, CI verte, git merge --no-ff). Une branche encore en cours intègre la branche principale avant de dire « prêt ».
+- Avant de lancer une session à part, et tant qu'une est ouverte : skill chantier, « Côté session maître ».
 
 ## Envoi
 - Push libre quand : le pre-push passe (garde sur la plage), les tests passent, et le diff relu ne contient aucune donnée personnelle, même absente des listes.
