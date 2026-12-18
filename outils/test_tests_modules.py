@@ -475,6 +475,13 @@ class ImportsPython(ProjetJetable):
         self.ecrire("tests/test_t.py", "from pkg.sous import mod\n")
         self.assertEqual(self.choisir(["pkg/__init__.py", "pkg/sous/__init__.py"]), {"tests/test_t.py"})
 
+    def test_le_paquet_parent_compte_meme_sans_init_intermediaire(self):
+        self.neuf()
+        self.ecrire("a/__init__.py")
+        self.ecrire("a/b/c.py")
+        self.ecrire("tests/test_t.py", "import a.b.c\n")
+        self.assertEqual(self.choisir(["a/__init__.py"]), {"tests/test_t.py"})
+
     def test_avertissement_de_syntaxe_tu(self):
         self.assertTrue(self.importe("import pkg.mod\nx = '\\d'\ny = 1 is 1\n"))
 

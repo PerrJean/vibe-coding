@@ -33,7 +33,8 @@ n'est pas lu comme un import,
 et garde l'avertissement. Un fichier d'aide modifié dans tests/ ne joue rien. .ts, .jsx, .vue :
 non lus. Un nom de fichier avec un saut de ligne. Un fichier illisible est ignoré. Une expression
 régulière en début de ligne ou après « ) », « } », « > », ou un gabarit imbriqué, peut masquer
-l'import qui suit, si elle contient « /* » ou un guillemet.
+l'import qui suit, si elle contient « /* » ou un guillemet ; de même une expression régulière de
+plus de 400 caractères, ou après « < », et une division après un mot-clé pris comme nom (o.in / 2).
 """
 import ast
 import posixpath
@@ -192,10 +193,11 @@ class ResolveurPython:
             for nom in noms:
                 sous = self.module(importeur, niveau, dotted + "." + nom if dotted else nom)
                 cibles.update(sous or self.module(importeur, niveau, dotted))
-        for cible in list(cibles):   # importer a.b exécute aussi a/__init__.py
+        for cible in list(cibles):   # importer a.b exécute aussi a/__init__.py, même sans a/b/__init__.py
             dossier = posixpath.dirname(cible)
-            while dossier and posixpath.join(dossier, "__init__.py") in self.fichiers:
-                cibles.add(posixpath.join(dossier, "__init__.py"))
+            while dossier:
+                if posixpath.join(dossier, "__init__.py") in self.fichiers:
+                    cibles.add(posixpath.join(dossier, "__init__.py"))
                 dossier = posixpath.dirname(dossier)
         cibles.discard(importeur)
         return cibles

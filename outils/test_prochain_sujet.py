@@ -377,6 +377,11 @@ class Signalements(Projet):
                 self.ecrire("SUJETS.md", texte)
                 self.assertEqual(self.lancer(self.chemin("SUJETS.md"))[:2], (0, DEBUT + attendu + "\n"))
 
+    def test_ligne_vide_de_tableau_ignoree(self):
+        texte = sujets_md(["ouverture"], [("a", "ouverture", "mise en ligne", "tranché")])
+        self.ecrire("SUJETS.md", texte + "| | | | | |\n")
+        self.assertEqual(self.lancer(self.chemin("SUJETS.md")), (0, DEBUT + "aucun\n", ""))
+
     def test_bom_et_puce_etoile(self):
         texte = sujets_md(["ouverture"], [self.STABLE]).replace("- ouverture", "* ouverture")
         self.ecrire("SUJETS.md", "\ufeff" + texte)

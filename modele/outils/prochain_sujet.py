@@ -112,6 +112,8 @@ def tableaux(lignes):
         if code or not ligne.lstrip().startswith("|") or SEPARATEUR.fullmatch(ligne):
             continue
         cellules = [c.strip() for c in re.split(r"(?<!\\)\|", ligne.strip())[1:]]
+        if not any(cellules):   # ligne vide de tableau
+            continue
         suivante = lignes[i + 1] if i + 1 < len(lignes) else ""
         if "|" in suivante and SEPARATEUR.fullmatch(suivante):
             trouves.append([cellules])

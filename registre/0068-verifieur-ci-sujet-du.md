@@ -229,7 +229,8 @@ Fichiers : `modele/outils/prochain_sujet.py` (créé), `modele/verifier`, `outil
 - Un nom de fichier avec un saut de ligne.
 - Une expression régulière en début de ligne, ou après « } », « ) » ou « > », ou un gabarit
   imbriqué, n'est pas reconnue comme telle : un « /* » ou un guillemet en son sein peut masquer
-  l'import qui suit.
+  l'import qui suit. De même une expression régulière de plus de 400 caractères, ou après « < »,
+  et une division après un mot-clé pris comme nom (`o.in / 2`).
 - `require('..')` vers le `main` d'un `package.json` : seul `index` est essayé.
 
 ## Tranché
@@ -312,3 +313,15 @@ A, dont le `verifier` est très adapté : 0 échec.
   rejeu des deux projets inchangé.
 - Essai, projet jetable de 1 500 fichiers Python sous Windows, `CI=true ./verifier --fusion` : 0 échec,
   la fonction de 91 lignes signalée. Banc `tester_verifier_modules.sh` entier sous Windows : 0 échec.
+
+Tour 3 (autre sous-agent neuf, Opus), sur la CI verte verifier-depot 50263120243 (`8d48da7`) : NE
+PASSE PAS, deux défauts d'une ligne. Corrections du tour 2 jugées traitées à la cause ; 0 écart du
+choix des tests sur les projets A et C avant et après le tour 2 ; 5 cassures sur 7 vues.
+- Critère 11 : la remontée des `__init__.py` s'arrêtait au premier dossier sans `__init__.py` ; Python
+  exécute pourtant le paquet parent (paquet d'espace de noms intermédiaire). Corrigé : tous les
+  dossiers parents. Contrôle au hasard de la session, dossiers avec ou sans `__init__.py` : 300
+  projets, 915 `__init__.py` touchés, 0 écart.
+- Régression du tour 2 : une ligne vide de tableau (`| | | |`) était lue comme un sujet. Corrigé.
+- Mineurs : limites de la reconnaissance des expressions régulières, écrites dans « Laissé dehors ».
+- Trois tours atteints (skill chantier, étape 7) : corrections faites par la session, un test chacune,
+  134 tests ; la suite est posée à l'auteur.
