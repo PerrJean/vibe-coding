@@ -81,3 +81,7 @@ la fusion s'applique aussitôt au projet A : fusionner entre deux vagues.
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche.
 - 2026-12-17, l'auteur du dépôt : « ok pour ces deux chantiers », dont la réécriture de cette fiche,
   sans la lancer.
+- 2026-12-18, l'auteur du dépôt : 0061 et 0054 ensemble, mesure du lot entier ; deux chantiers à la
+  suite, 0061 d'abord (fusionnée, 31156a1), puis cette fiche avec 0066, en un chantier.
+- 2026-12-20, l'auteur du dépôt, au questionnaire de la passation de vague : « 0066 écrite, lot après
+  A » : lancée quand le projet A aura clos son cinquième chantier sous son `CLAUDE.md` de 400 mots.
