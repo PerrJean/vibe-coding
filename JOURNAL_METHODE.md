@@ -127,3 +127,40 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Correctifs livrés : skill chantier 1.12 (0055) ; G-15 dans `global/CLAUDE.md` (0056), reportée
   dans la configuration du poste. Mesure : à la vague suivante (« prêt » sur CI non terminée,
   contournements après refus).
+
+### 2026-12-18 au 2026-12-20 — Vague de la nouvelle session maître : 0061, ce qui coûte en sessions parallèles
+
+- Méthode : reprise par une nouvelle discussion maître pendant que 0068 finissait ; 0068 fusionnée par
+  l'ancienne (ec089a4), puis le lot de méthode tranché : 0061 réduite à ce qui coûte, écrite ici,
+  menée en session à part, fusionnée au « go » de l'auteur, après une attente de la vague du projet A.
+- Retours : 0068 annoncée finie alors que les corrections de sa revue 2 n'étaient pas committées ;
+  l'auteur a choisi de ne pas fusionner une skill reliée à `~/.claude` pendant une vague d'un autre
+  projet ; 0066 écrite au questionnaire de cette passation.
+
+#### Bloc de vague
+- Lu : PASSATION.md, registre/0059 (« Chantiers »), ECHECS.md (E-94, E-100, E-101), registre/0060 et
+  0068 (« Clôture ») ; `outils/lire_projets.py` non lancé (projet A en vague).
+- Constats :
+  - mineur | sessions parallèles | une session annoncée finie avait encore 10 fichiers non committés
+    et un banc en cours | l'annonce venait d'ailleurs que de son « prêt » | aucune : un « prêt » sur CI
+    terminée (0055) l'aurait dit | aucun
+  - mineur | crochets | la garde de worktree refuse git et l'écriture sur le dossier principal depuis
+    un worktree | voulu | fusion sur main détachée dans le worktree, envoi `HEAD:main` | aucun
+  - majeur | sessions parallèles | au « prêt » de 0061, le projet A avait 3 sessions au travail ou en
+    attente (liste des sessions) : le plafond de 0061 était déjà atteint | E-100 | 0061 | aucun
+  - mineur | worktree | dossier d'un worktree retenu par sa session encore ouverte (Permission denied)
+    | processus vivant | archivage, puis suppression | aucun
+- Fiches closes : 0061, estimé 570, réel 418, ×0,73 ; 0068, estimé 702, réel 2271, ×3,24 ; écart
+  médian ×1,20 (`python -I modele/outils/cout_chantier.py --ecart registre`).
+- Vérification et CI : 4 fusions dans main depuis le 2026-12-18 (`git log --merges --first-parent
+  --since=2026-12-18T00:00 origin/main`) ; `verifier-depot` 13 passages, 13 verts (`gh run list
+  --workflow verifier-depot.yml --created '>=2026-12-18'`), avant cette passation.
+- Allers-retours : lot tranché en une réponse ; questionnaire de 0061 répondu question par question,
+  options recommandées ; fusion repoussée une fois ; passation question par question.
+- Leçons : une skill reliée au poste change tous les projets à la fusion ; la fusion attend la fin de
+  leur vague. Le plafond de sessions se lit sur tout le poste, pas sur le seul projet.
+- Fiches ouvertes : 0054 et 0066 (un chantier, après le cinquième chantier du projet A sous son
+  nouveau `CLAUDE.md`), 0057, 0058.
+- Correctifs livrés : skill chantier 1.14, quatre règles à l'essai (0061) ; G-17 complétée, reportée
+  dans la configuration du poste. Mesure : à la vague suivante (envois relayés, casses après fusion,
+  sessions au travail au plus, heures d'arrêt après la limite).
