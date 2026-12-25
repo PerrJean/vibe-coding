@@ -42,6 +42,11 @@ chantier, mené avec 0054.
   famille) : un seul chantier, une seule mesure.
 - Passer par `DISCIPLINE-DES-REGLES.md` : entrée « à l'essai ».
 
+- Complété par registre/0070 (E-106) : pour une règle de dates ou de périodes, le contrôle balaie les cas
+  de bord par la vraie tâche, avant la première revue puis après chaque correctif ; une suite de passages
+  d'une chaîne quotidienne traverse un changement de mois et toute bascule prévue.
+- Référence de la mesure : celle de registre/0070, comme 0054.
+
 ## Mesure
 
 Avec 0054, sur les cinq chantiers de code suivants du projet A, contre les douze de registre/0063 :

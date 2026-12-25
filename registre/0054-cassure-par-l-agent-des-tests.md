@@ -61,6 +61,14 @@ Risque de A : un défaut de code que seul un tour de plus aurait vu. Garde-fou :
 explicitement « code juste » pour rendre PASSE SOUS RÉSERVE, et la mesure compte les défauts trouvés
 après la clôture.
 
+- Complété par registre/0070 (E-105) : une doublure d'une API du navigateur se vérifie une fois contre le
+  vrai navigateur avant les tests ; une spec qui réutilise une règle existante liste les cas de cette
+  règle. L'agent des tests n'écrit pas de version complète pour valider ses tests : la version naïve de
+  l'option C suffit, et chaque série de tests prend un agent neuf (472 pour 170 et 815 pour 266 estimés).
+- Complété par registre/0070 : la référence de la mesure devient les onze chantiers de sa section
+  « Référence de 0054 » (médiane 2 tours, 2 sur 11 au premier tour), le projet A ayant changé sa revue
+  et ses modèles depuis registre/0063.
+
 ## Mesure
 
 Sur les cinq chantiers de code suivants du projet A, contre les douze de registre/0063 : tours de revue
