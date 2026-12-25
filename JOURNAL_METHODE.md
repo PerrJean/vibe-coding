@@ -191,3 +191,19 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
   attendue longtemps se compare à une référence relevée juste avant.
 - Fiches ouvertes : 0070 ; numéros réservés 0071 à 0074 ; 0054, 0058 et 0066 complétées.
 - Correctifs livrés : aucun.
+
+### 2026-12-26 — Projet A, fin de la vague du 25 décembre (session maître)
+
+- Méthode : seconde lecture au signal de la session maître du projet A ; tri ajouté à registre/0070.
+
+#### Bloc de vague
+- Lu : projet A de `bd4447b` à `4995dac`, 66 commits, 1 bloc de vague, 4 constats, 0 mesure
+  (`python outils/lire_projets.py --projet A`).
+- Constats : aucun nouveau pour ce dépôt.
+- Fiches closes : aucune.
+- Vérification et CI : garde `--disque` code 0 ; CI de la branche non relevée à l'écriture.
+- Allers-retours : aucun, chaque suite rejoint un chantier retenu.
+- Leçons : le nombre de tours de revue baisse aussi quand un chantier se clôt sur un refus repris sans
+  relecture ; seul le taux de PASSE au premier tour reste comparable (3 sur 19).
+- Fiches ouvertes : 0054 complétée ; 0054 et 0066 partent en un chantier.
+- Correctifs livrés : aucun.
