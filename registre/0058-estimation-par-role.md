@@ -39,6 +39,9 @@ registre, fiche de tri du 2026-12-10), collé par l'auteur.
 - Ordre : ne pas lancer le même jour que 0054, ni le même jour que le premier chantier sous le
   modèle d'exécution Sonnet, pour que chaque mesure dise ce qui agit.
 
+- Complété par registre/0070 : neuf fiches closes du projet A au-delà du double de leur estimé ; sur ses
+  onze derniers chantiers de code, écart médian ×1,35, trois au-delà de ×1,5, la revue à 30 % du total.
+
 ## Mesure
 
 `cout_reel / cout_estime` sous 1,5 sur les cinq chantiers suivants, au projet A et dans ce dépôt.
