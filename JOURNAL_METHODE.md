@@ -164,3 +164,30 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Correctifs livrés : skill chantier 1.14, quatre règles à l'essai (0061) ; G-17 complétée, reportée
   dans la configuration du poste. Mesure : à la vague suivante (envois relayés, casses après fusion,
   sessions au travail au plus, heures d'arrêt après la limite).
+
+### 2026-12-25 — Retour du projet A, vagues du 11 au 25 décembre (session unique)
+
+- Méthode : lecture par la skill prendre-en-compte pendant que la vague du projet A tournait encore, à la
+  demande de l'auteur ; tri en une fiche (registre/0070), sans toucher aux skills.
+- Retours : l'auteur a demandé les avantages et inconvénients de chaque voie avant de trancher 0071, et si
+  les branches ont un enjeu quand on est seul : oui, par les sessions parallèles.
+
+#### Bloc de vague
+- Lu : projet A de `3b99d34` à `bd4447b`, 549 commits, 4 blocs de vague, 26 constats, 2 mesures
+  (`python outils/lire_projets.py --projet A`).
+- Constats :
+  - majeur | sessions parallèles | deux règles du modèle (0043, 0061) contredites par le projet A, faute de
+    minutes de CI | ce dépôt est public, il n'en voit pas le coût | 0071 | aucun
+  - mineur | questionnaire | la question sur 0071 présentait « une CI par branche » comme déjà appliquée par
+    le projet A, alors qu'il tourne sans CI d'envoi depuis le 17 décembre ; corrigé avant la réponse
+    | règle écrite prise pour une règle jouée | vérifier l'usage réel avant de poser la question | aucun
+  - mineur | questionnaire | trois options sans tableau temps, qualité, minutes, tokens : l'auteur n'a pas pu
+    trancher | arbitrage récurrent, jamais présenté sous la même forme | proposé à l'auteur : ces colonnes
+    dans tout questionnaire de méthode, sans réponse encore | aucun
+- Fiches closes : aucune.
+- Vérification et CI : garde `--disque` code 0 ; CI de la branche en cours à l'écriture.
+- Allers-retours : un questionnaire de trois questions, deux échanges de plus pour 0071.
+- Leçons : la référence de 0054 a changé avant son lancement (revue sans CI, modèles nouveaux) : une mesure
+  attendue longtemps se compare à une référence relevée juste avant.
+- Fiches ouvertes : 0070 ; numéros réservés 0071 à 0074 ; 0054, 0058 et 0066 complétées.
+- Correctifs livrés : aucun.
