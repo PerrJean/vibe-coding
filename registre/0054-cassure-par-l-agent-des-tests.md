@@ -68,6 +68,9 @@ après la clôture.
 - Complété par registre/0070 : la référence de la mesure devient les onze chantiers de sa section
   « Référence de 0054 » (médiane 2 tours, 2 sur 11 au premier tour), le projet A ayant changé sa revue
   et ses modèles depuis registre/0063.
+- Complété par registre/0070, « Seconde lecture » : huit chantiers de plus, 3 sur 19 au premier tour en tout.
+  Trois se sont clos sur un NE PASSE PAS repris sans second tour, dont deux avec des défauts de code : dire
+  dans la skill quand un second tour est dû. Le brief de l'agent des tests donne le dossier de ses sorties.
 
 ## Mesure
 
@@ -86,6 +89,8 @@ la fusion s'applique aussitôt au projet A : fusionner entre deux vagues.
 
 ## Tranché
 
+- 2026-12-25, l'auteur : premier chantier de méthode une fois la vague du projet A finie (registre/0070) ;
+  « Tu peux lancer dès que tu as la main ». Vague finie à `4995dac`.
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche.
 - 2026-12-17, l'auteur du dépôt : « ok pour ces deux chantiers », dont la réécriture de cette fiche,
   sans la lancer.

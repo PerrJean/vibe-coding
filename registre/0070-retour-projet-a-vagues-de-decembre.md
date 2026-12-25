@@ -94,6 +94,48 @@ Réserve : du 2026-12-17 au 2027-01-01, le projet A est en mode poste, sans CI d
 dans son `.githooks/mode-poste.txt`). Ces onze chantiers mesurent donc une revue sans aucune CI ; la règle
 « une CI par branche » de registre/0106 du projet n'a pas encore tourné, elle commence en janvier.
 
+## Seconde lecture, fin de vague du 25 décembre
+
+Lu le 2026-12-26 : `python outils/lire_projets.py --projet A`, de `bd4447b` à `4995dac`, 66 commits, sans
+ligne « Attention ». Blocs de vague ajoutés : 1 ; constats : majeur 2, mineur 2 ; mesures pour le modèle : 0.
+Migrations : 6 dues, 6 non notées, 6 mesures non revenues, comme plus haut.
+
+| Point | Mesure | Fiche qui le couvre | Suite |
+|---|---|---|---|
+| Majeur : la session à part intègre la principale avant « prêt », puis la session maître la réunit encore | une vérification complète de plus pour trois chantiers, une dizaine de minutes d'attente pour une fusion | 0071 (Tranché : une seule intégration) | chantier 0071 : dire qui intègre ; le projet propose la session maître seule, son bloc le demande au modèle |
+| Majeur : deux chantiers parallèles ajoutent une ligne au même endroit d'une fonction du moteur | 1 conflit de code, invisible au premier essai de fusion | 0074 | chantier 0074 : au lancement, croiser aussi le moteur et les documents, pas les seuls écrans ; rejouer l'essai de fusion aux derniers commits |
+| Même question posée par la session à part et par la session maître | 2 questions en double | aucune | chantier 0074 : une question reste dans la session qui la pose, la session maître y renvoie par un lien |
+| Un sous-agent de tests écrit une sortie hors du projet, puis la déplace | 1 fichier | règle des fichiers temporaires de la configuration du poste | chantier 0054 : le brief de l'agent des tests donne le dossier des sorties, en chemin absolu |
+| Lu ailleurs : fiche close au-delà du double de son estimé | 0122 ×2,23, revue en trois tours | 0058, 0054 | rien de plus |
+
+Aucune suite à trancher : chacune rejoint un chantier déjà retenu.
+
+### Huit chantiers de plus pour la référence de 0054
+
+Sections « Revue » et « Clôture » de chaque fiche, `git show 4995dac:<fiche>`.
+
+| | 0118 | 0122 | 0123 | 0124 | 0125 | 0126 | 0127 | 0128 |
+|---|---|---|---|---|---|---|---|---|
+| Tours de revue du code | 2 | 3 | 1 | 1 | 1 | 2 | 1 | 3 |
+| PASSE au premier tour | non | non | non | non | non | non | oui | non |
+| Revue, milliers de tokens | 179 | 493 | 275 | avec 0125 | 543 | 299 | 390 | 510 |
+
+- Premier tour : 1 sur 8 ; avec les onze d'avant, 3 sur 19. C'est la mesure à suivre.
+- Nombre de tours : à ne plus comparer seul. 0123, 0124 et 0125 se sont clos sur un NE PASSE PAS repris,
+  sans second tour : le projet applique déjà, sans règle, une forme de l'option A de 0054, et l'étend à des
+  défauts de code (0124, 0125), ce que l'option A refuse.
+- Neuf refus : deux ne portent que sur des tests manquants, le code étant dit juste (0118, 0123) ; les sept
+  autres comptent au moins un défaut. L'option A seule en aurait évité deux ; B et 0066 visent les autres.
+- 0128 : le tour 2 trouve un double compte, comme le tour 1 : la famille de 0066.
+- Revue : 2 689 milliers de tokens sur 8 281, 32 %.
+
+### Mesures de 0061
+
+- Casses révélées par une fusion voisine : aucune notée ; un conflit réglé avant la fusion, 0 branche de réparation.
+- Attente du verrou : une dizaine de minutes pour une fusion (25 pour 0068).
+- Interventions pour un envoi relayé, sessions au travail au plus, heures d'arrêt après la limite, réveils :
+  non relevées, le bloc du projet n'en dit rien.
+
 ## Actions de migration
 
 | Action | Statut lu | Mesure | Suite |
@@ -133,8 +175,7 @@ fin de la vague du projet A.
 
 - `budget.mjs` de construire-ecran : action fixée en bas comptée à tort, avec le dossier servi non
   vérifié (registre/0061, « Sorti ») : une fiche `defaut` au prochain chantier qui touche la skill.
-- Seconde lecture du projet A à la fin de sa vague, depuis `bd4447b`.
-- Mesures de 0061 au projet A : non relevées, sa vague n'est pas close.
+- Mesures de 0061 au projet A : relevées en partie (« Seconde lecture ») ; le reste à la vague suivante.
 
 ## Tranché
 
