@@ -43,7 +43,7 @@ suivra sa fin.
 | Point | Mesure | Fiche qui le couvre | Suite |
 |---|---|---|---|
 | Majeur : une seule place au verrou du poste | trois vérifications en file, processeur à 23 % | E-100, 0061 | rien au code : le fichier `places` existe déjà ; chantier 0074 : dire quand passer à deux |
-| Majeur : chaque fusion fait intégrer main par toutes les branches, donc une vérification et une CI chacune | 25 intégrations en décembre, 129 minutes | 0061, règle à l'essai | **contredit 0061** : chantier 0071, question 1 |
+| Majeur : chaque fusion fait intégrer main par toutes les branches, donc une vérification et une CI chacune | 25 intégrations en décembre, 129 minutes | 0061, règle à l'essai | **contredit 0061** : chantier 0071 (Tranché) |
 | Majeur : trois chantiers sur le même fichier, sans carte au lancement | 1 conflit, 2 changements de point de départ | 0008, 0061 | chantier 0074 : fichiers de chaque chantier et ordre de fusion dans le brief |
 | Majeur : premier tour de revue en NE PASSE PAS, surtout pour des tests absents | 8 sur 8 | 0054, 0066 | 0054 complétée |
 | Agent des tests qui écrit une version complète pour valider ses tests, puis la jette | 472 pour 170, 815 pour 266 | 0054, option C | 0054 complétée |
@@ -51,7 +51,7 @@ suivra sa fin.
 | Majeur : quota de CI vide, et les crochets refusent toute fusion, réparation comprise | 1 803 minutes sur 2 000 le 17 décembre | aucune | chantier 0071 ; E-103 |
 | CI annulée à son délai pendant l'installation du navigateur | 2 passages | aucune | chantier 0071 : navigateur en cache, ou délai à part |
 | Hypothèse de la session maître transmise comme un fait | 1 cas, deux fois | « Ce que la donnée ne tranche pas est une question » | chantier 0074 : dire « mesuré » ou « supposé » dans un message aux sessions |
-| Majeur : une CI par tour de revue | 233 envois pour 75 branches ; 47 tours (249 minutes), 86 commits intermédiaires (433) | 0043 | **revient sur 0043** : chantier 0071, question 1 |
+| Majeur : une CI par tour de revue | 233 envois pour 75 branches ; 47 tours (249 minutes), 86 commits intermédiaires (433) | 0043 | **revient sur 0043** : chantier 0071 (Tranché) |
 | Majeur : coût de la CI d'un dépôt privé, invisible depuis ce dépôt public | 1 887 minutes du 1er au 17 décembre | aucune | chantier 0071 |
 | Majeur : architecte non requis au cadrage, bloc déjà au-dessus de l'alerte de 80 % | 81 183 octets pour 100 000 ; chantier fini à 82 996 pour un plafond de 83 000, commentaires raccourcis | 0042, 0049, 0060 (« Reste ») | chantier 0072 ; E-104 |
 | Majeur : documents de la session maître gardés sur sa branche jusqu'à la relève | 11 commits, une vingtaine de minutes d'attente pour l'auteur | 0061 | chantier 0074 ; E-107 |
@@ -103,7 +103,7 @@ dans son `.githooks/mode-poste.txt`). Ces onze chantiers mesurent donc une revue
 | M68-1 | non notée | non revenue | rien : le signal la rappelle |
 | M68-2 | non notée | non revenue | rien : le signal la rappelle |
 | M68-3 | non notée | non revenue | rien : le signal la rappelle |
-| M61-1 | non notée | non revenue | attendre 0071 : le projet a écrit la règle inverse (question 1) |
+| M61-1 | non notée | non revenue | attendre 0071 : le projet a écrit la règle inverse, retenue (Tranché) |
 
 ## Chantiers
 
@@ -142,4 +142,9 @@ fin de la vague du projet A.
   fois la vague du projet A finie : « 0054 avec 0066 ». Direction de 0071 : non tranchée, l'auteur demande
   les scénarios avec avantages et inconvénients (« j'ai l'impression que c'est un sujet récurrent de faire
   un choix équilibré entre temps, qualité et cout token »).
-
+- 2026-12-25, l'auteur, après comparaison de quatre voies (règle actuelle, une CI par branche, poste seul,
+  selon le dépôt) : « oui, une CI par branche pour 0071 », pour tous les projets. Revue jugée sur le poste,
+  une intégration de la principale juste avant l'envoi, une CI avant « prêt » ; une fusion dont l'arbre
+  diffère du commit vert se revérifie sur le poste. Le poste seul reste le secours quand le quota est vide.
+  Contexte donné par l'auteur : il est seul sur ses projets ; le risque entre branches vient des sessions
+  parallèles, une session seule se réduit à une branche, une CI, une fusion.
