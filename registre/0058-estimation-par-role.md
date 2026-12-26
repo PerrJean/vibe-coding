@@ -227,6 +227,8 @@ description (C6) ; trois causes de renvoi et tour ciblé après conflit (point 3
 
 ## Tranché
 
+- 2026-12-26, l'auteur, après le troisième NE PASSE PAS : « Corriger, un tour de plus ».
+- 2026-12-26, l'auteur, dans la discussion : « lance 0072 dès que 0077 est fusionné ».
 - 2026-12-26, l'auteur, au questionnaire du chantier, « Question par question », chaque fois l'option
   recommandée : découpage, « Un seul chantier » ; estimation, « Somme par rôle », sans multiplier par l'écart ;
   chiffres, « Calculés par l'outil » ; défaut dans un texte, « Chercher partout » ; geste conseillé, « Avant de
@@ -353,3 +355,7 @@ D'où une phrase de plus au point 2, hors spec : un geste qui lit un état se jo
   - Piste essayée hors du dépôt, règle écrite pas à pas dans un script, deux fusions de suite : lire HEAD, ce que
     la fusion fait avancer, au lieu de `<principale>`, et exiger la CI verte du commit de tête. 48 cas, 0 faute,
     16 arrêts, tous dus à un fichier modifié par une autre session, gardé chaque fois.
+  - Corrigé tel qu'essayé : HEAD au lieu de `<principale>` ; CI verte du commit de tête ; refus pour un fichier
+    modifié, arrêt, distinct de la divergence ; divergence nommée parmi les causes de renvoi ; envoi et lot en tête
+    détachée ; « deux fois de suite » ajouté au geste conseillé. Autres endroits (`git grep -nE
+    "is-ancestor|HEAD:|dernière CI est verte|tête détachée" -- global modele guide CLAUDE.md`) : aucun autre à changer.
