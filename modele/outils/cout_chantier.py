@@ -4,7 +4,7 @@
 
 Total : entrée + création de cache + sortie, chaque réponse (message.id) comptée une fois, sur la
 session et ses sous-agents ; lectures de cache à part. Rôles, part de reprise ; --ecart : écart
-médian des cinq derniers chantiers clos du registre.
+médian et coût par rôle des cinq derniers chantiers clos de chaque méthode.
 """
 import argparse
 import datetime
@@ -19,9 +19,10 @@ import ecart_chantier
 import prix_chantier
 
 USAGE = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
-ROLES = ("session", "spec", "tests", "code", "revue", "corrections", "autre")
+ROLES = ("session", "spec", "tests", "code", "revue", "corrections", "essai", "autre")
 MOTS_CLES = (("revue", "revue"), ("relecture", "revue"), ("corrig", "corrections"),
-             ("correct", "corrections"), ("spec", "spec"), ("test", "tests"), ("cod", "code"))
+             ("correct", "corrections"), ("spec", "spec"), ("test", "tests"), ("cod", "code"),
+             ("essai", "essai"))
 VERDICT = "NE PASSE PAS"
 FORMES = ("%Y-%m-%dT%H:%M:%S.%f%z", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M%z")
 JOUR = re.compile(r"(\d{4})-(\d\d)-(\d\d)$")
@@ -416,7 +417,9 @@ def lire_arguments(argv):
     parseur.add_argument("--branche", help="sessions dont une ligne porte cette branche git")
     parseur.add_argument("--racine", help="dossier des projets (défaut : ~/.claude/projects)")
     parseur.add_argument("--prix-comme", metavar="MODELE", help="tout au prix de ce modèle")
-    parseur.add_argument("--ecart", metavar="REGISTRE", help="écart médian des chantiers clos")
+    parseur.add_argument("--ecart", metavar="REGISTRE",
+                         help="écart médian et coût par rôle des cinq derniers "
+                              "chantiers clos de chaque méthode")
     return parseur.parse_args(argv)
 
 def verifier_releve(args):
@@ -447,7 +450,7 @@ def executer(args):
             raise ErreurUsage("--ecart s'emploie seul")
         if not os.path.isdir(args.ecart):
             raise ErreurUsage("--ecart : dossier absent : %s" % args.ecart)
-        return ecart_chantier.mode_ecart(args.ecart)
+        return ecart_chantier.mode_ecart(args.ecart, ROLES)
     bornes, forcee = verifier_releve(args)
     if args.branche is None:
         return releve(args.transcriptions, bornes, forcee, comme=args.prix_comme)
