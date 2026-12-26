@@ -49,7 +49,7 @@ Ce dépôt est public. Tout ce qui y entre devient public, et reste dans l'histo
 
 ## Preuve
 - Avant de déclarer une tâche finie : python .githooks/garde_publication.py --disque. Colle sa sortie.
-- Vérification complète, avant un tour de revue et pour une fusion quand main a avancé : la garde ci-dessus, python outils/controler_versions_skills.py, python -m unittest des outils/test_*.py ; modele/ ou .githooks/ touchés : aussi les quatre bancs outils/tester_verifier*.sh et outils/tester_crochets*.sh ; construire-ecran touché : aussi ses evals/. Restent à la CI : bash 3.2, Linux. Aucun crochet d'ici ne compare les arbres : fusion par git merge --no-ff --no-commit, vérification, git commit --no-edit.
+- Vérification complète, avant un tour de revue et pour une fusion quand main a avancé : la garde ci-dessus, python outils/controler_versions_skills.py, python -m unittest des outils/test_*.py ; modele/ ou .githooks/ touchés : aussi les quatre bancs outils/tester_verifier*.sh et outils/tester_crochets*.sh ; construire-ecran ou architecte touchés : aussi leurs evals/ ; global/ touché : aussi outils/tester_installateur.sh ; lire_projets.py ou lecture_projet.py touchés : aussi outils/tester_lire_projets.py. Un banc à la fois : ils prennent le verrou du poste. Restent à la CI : bash 3.2, Linux, et les bancs dont les chemins ne sont pas touchés. Aucun crochet d'ici ne compare les arbres : fusion par git merge --no-ff --no-commit, vérification, git commit --no-edit.
 - Tout chiffre cité sort d'une commande. Jamais de compte de mémoire.
 
 ## Fin de session

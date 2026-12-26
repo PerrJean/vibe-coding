@@ -117,7 +117,7 @@ arbre_deja_juge() {
 # l'un à l'autre. Un fichier ni suivi ni ignoré avertit : il peut cacher un oubli.
 disque_a_jour() {
   local ecarts neufs
-  ecarts=$(git diff --name-only 2>&1) || ecarts="(état illisible) $ecarts"
+  ecarts=$(git diff --name-only 2>/dev/null) || ecarts="(état illisible, voir git status)"
   neufs=$(git ls-files --others --exclude-standard | head -5)
   [ -n "$neufs" ] && echo "AVERT : fichiers ni suivis ni ignorés, lus par les tests, absents du commit :" &&
     printf '%s\n' "$neufs" | sed 's/^/  /'
@@ -125,6 +125,19 @@ disque_a_jour() {
   echo "REFUS : le disque diffère de l'index, les tests jugeraient un autre contenu que le commit :"
   printf '%s\n' "$ecarts" | head -5 | sed 's/^/  /'
   echo "  Ranger ces fichiers (commit sur une branche, ou les remettre en état), puis refaire la fusion."
+  return 1
+}
+
+# ./verifier --fusion sur le poste, sous le verrou, sur le contenu exact du commit à venir : l'index
+# et le disque se relisent après, car git relit l'index quand le crochet rend la main.
+juger_sur_le_poste() {
+  local arbre
+  disque_a_jour && arbre=$(git write-tree) || return 1
+  bash ./verifier --fusion </dev/null || return
+  disque_a_jour || return 1
+  [ "$(git write-tree 2>/dev/null)" = "$arbre" ] && return 0
+  echo "REFUS : l'index a changé pendant la vérification, le commit prendrait un contenu non jugé."
+  echo "  git merge --abort, puis refaire la fusion sans rien changer dans ce dossier."
   return 1
 }
 
@@ -162,6 +175,5 @@ fusion_principale() {
   else
     echo "== Le résultat de la fusion n'est pas ce que la CI a jugé (arbre différent) : ./verifier --fusion sur le poste."
   fi
-  disque_a_jour || return 1
-  bash ./verifier --fusion </dev/null
+  juger_sur_le_poste
 }

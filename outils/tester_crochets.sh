@@ -191,31 +191,6 @@ committer "retrait du défaut ancien"
 git branch travail/cible main
 fi
 
-# Fusion de $1 dans $2 arrêtée en conflit sur conflit.txt, puis résolue et indexée : le commit
-# qui la conclut reste à faire.
-conflit() {
-  local source=$1 cible=$2 n=$3
-  git checkout -q "$cible" && git checkout -q -b "$source" &&
-    echo "source $n" > conflit.txt && git commit -qam "source $n" > /dev/null 2>&1 &&
-    git checkout -q "$cible" &&
-    echo "cible $n" > conflit.txt && git commit -qam "cible $n" > /dev/null 2>&1
-  git merge "$source" > /dev/null 2>&1
-  if en_fusion; then echo "résolu $n" > conflit.txt; git add conflit.txt
-  else ko "préalable : la fusion de $source dans $cible ne s'arrête pas en conflit"; fi
-}
-# Branche $1 tirée de main avec un fichier à elle, committé ; retour sur main.
-branche_fichier() {
-  git checkout -q -b "$1" main; echo "$1" > "$2"; git add "$2"; committer "$1"; git checkout -q main
-}
-# Fusion en conflit sur main, conclue par git commit (K2 et K3).
-# $1 : nom, $2 : numéro du conflit, puis les variables du faux gh ; MERGE_HEAD dans $fusionne.
-k2_conflit() {
-  local nom=$1 n=$2; shift 2
-  conflit "travail/$nom" main "$n"
-  fusionne=$(git rev-parse -q --verify MERGE_HEAD)
-  operation "$nom" env FAUX_GH_ETAT="success 124" "$@" git commit --no-edit
-}
-
 if critere_actif C5; then
 echo "== C5 : fusion en conflit conclue sur main, CI rouge"
 conflit travail/c5a main 1
@@ -466,7 +441,8 @@ echo "== K3 : fichier suivi du disque différent de l'index"
 k3_disque() {
   local nom=$1 cas=$2; shift 2
   k3_avancee "$nom"
-  verifie "préalable : disque conforme à l'index ($nom)" git diff --quiet; echo "modifié sur le disque" >> conflit.txt
+  verifie "préalable : disque conforme à l'index ($nom)" git diff --quiet
+  if [ "$nom" = k3s ]; then rm conflit.txt; else echo "modifié sur le disque" >> conflit.txt; fi
   k3_fusion "$nom" ${1+"$@"}
   refuse "K3 $cas : fusion refusée" "$nom"
   verifie "K3 $cas : main inchangée" main_inchangee
@@ -476,6 +452,7 @@ k3_disque() {
   git merge --abort 2>/dev/null; git checkout -q -- conflit.txt
 }
 k3_disque k3g g
+k3_disque k3s "g (fichier supprimé)"
 k3_disque k3h "h (gh absent)" PATH="$PATH_SANS_GH"
 echo "== K3 : octopus, index illisible, commit introuvable, non suivi, arbre identique"
 k3_octo() { operation "$1" git merge --no-ff --no-edit "travail/$2" "travail/$3"; accepte "K3 : octopus $1 accepté" "$1"; }
@@ -494,6 +471,20 @@ accepte "K3 m : fichier non suivi, arbre différent : fusion acceptée" k3n
 verifie "K3 m : neuf.txt averti" dit k3n neuf.txt
 branche_fichier travail/k3q k3q.txt; echo x >> conflit.txt; k3_fusion k3q; git checkout -q -- conflit.txt
 accepte "K3 n : arbre identique, fichier suivi modifié : fusion acceptée" k3q
+
+echo "== K3 : contenu changé pendant la vérification (premier tour de revue)"
+# $1 : nom, $2 : geste joué par le faux node pendant ./verifier --fusion, $3 : texte attendu du refus.
+k3_pendant() {
+  k3_avancee "$1"
+  k3_fusion "$1" FAUX_NODE_GESTE="cd '$projet' && $2"
+  refuse "K3 $1 : changement pendant la vérification, fusion refusée" "$1"
+  verifie "K3 $1 : main inchangée" main_inchangee
+  journal "K3 $1 : tous les tests lancés, verts" "$1" tous_recus "$1"
+  verifie "K3 $1 : le refus dit pourquoi" dit "$1" "$3"
+  git merge --abort 2>/dev/null; git reset -q --hard
+}
+k3_pendant k3-index "echo x > intrus.txt && git add intrus.txt" "l'index a changé"
+k3_pendant k3-pendant "echo x >> conflit.txt" "diffère de l'index"
 fi
 
 echo "== Résultat : $echecs échec(s)"

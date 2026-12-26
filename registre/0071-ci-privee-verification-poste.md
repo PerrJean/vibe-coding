@@ -273,3 +273,19 @@ Premier passage, cinq commandes lancées à la fois avec les cassures : à ne pa
   Prouvé dans les deux sens (`--critere V5`) : témoin de 600 s, cette branche passe ; témoin de 30 s,
   `acc8ab5` échoue de la même façon. À 60 s, `acc8ab5` passe avec 52 s écoulées, cette branche échoue avec 62.
   Le défaut est au banc, d'avant ce chantier, qui n'y change qu'un commentaire de `modele/verifier`.
+
+## Revue
+
+- Tour 1, complet, agent neuf, sur `251cc17` : NE PASSE PAS. Un défaut de code, deux de la skill, un écart à
+  la spec, un test manquant, trois remarques mineures ; quatre cassures hors du tableau, dont une non vue.
+
+| Problème | Garde en défaut, autres chemins cherchés | Correction |
+|---|---|---|
+| Le contenu change pendant la vérification, le commit prend un contenu non jugé | le jugement sur le poste ; deux chemins, l'index et le disque ; même trou dans la voie manuelle de la skill | `juger_sur_le_poste` relit l'index et le disque après ; un test par chemin ; la skill le dit |
+| La session seule faisait sa passation avant la fusion | ordre des étapes 9 et 10 | étape 10 : après la fusion et l'envoi de la principale |
+| Place du verrou non obtenue : « relancer » échoue, la fusion restant ouverte, et `git merge` rend 1 | puce du verrou | abandonner la fusion, puis la refaire |
+| Vérification complète de ce dépôt incomplète | `CLAUDE.md`, « Preuve » | installateur, lecture des projets et tests de l'architecte ajoutés, selon les chemins |
+| Fichier suivi supprimé du disque, sans test | `disque_a_jour` | K3 g, fichier supprimé |
+| Un avertissement de git pris pour un écart | `disque_a_jour` | la sortie d'erreur n'est plus lue, le code de sortie juge |
+| Vérification avant un renvoi non dite | puce « Renvoi » | « Envoi unique » se rejoue depuis son point 1 |
+| Section « Reste » citée et absente | fiche | écrite à la clôture |
