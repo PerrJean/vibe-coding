@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 684 | | `claude-opus-5-6` |
+| `chantier` | `global` | `clos 2026-12-26` | 684 | 1972 | `claude-opus-5-6`, `claude-sonnet-5-6` |
 
 Réservée le 2026-12-25 dans registre/0070 (« Tri », « Seconde lecture », « Chantiers », « Tranché »).
 Écrite et menée le 2026-12-26 en session à part, skill chantier 1.15, branche `chantier/0071`, partie de
@@ -317,3 +317,72 @@ Premier passage, cinq commandes lancées à la fois avec les cassures : à ne pa
     `fusion_principale`, tests rouges et CI rouge compris. Tests : chaque refus de K3 g, h et des changements
     pendant la vérification le cite, et un cas de plus, index et disque changés ensemble (`k3-deux`).
 - CI verifier-depot 51982722082, sur `d8c3845` : verte.
+- Tour 4, ciblé, agent neuf, sur `7cda1c6..016e084`, CI 51983174982 verte : PASSE. Trois remarques mineures,
+  deux reprises sans nouveau tour (l'issue quand un fichier suivi reste modifié ; le conseil exigé aussi après
+  une CI rouge, K3 e), la troisième sans effet (le code 75 du verrou ressort en 1 du crochet).
+
+| Tour | Verdict | Portée | Défauts | Tests manquants | Même famille ou né d'une correction |
+|---|---|---|---|---|---|
+| 1 | NE PASSE PAS | complet | 4 (un de code, deux de la skill, un écart) | 1 | sans objet |
+| 2 | NE PASSE PAS | ciblé | 1 | 0 | 1, plus deux points de texte nés de l'exception |
+| 3 | NE PASSE PAS | ciblé | 1 | 1 | 1 |
+| 4 | PASSE | ciblé | 0 | 0 | 0 |
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0071`, relevé avant le commit de clôture :
+
+```
+sessions de la branche chantier/0071 : 1
+fichiers lus : 1 session, 7 sous-agents, 0 ligne illisible
+période : du 2026-12-26T13:06:05Z au 2026-12-26T17:36:49Z
+total : 1972 (1971741 tokens : entrée, création de cache, sortie)
+cache : 37242 (37242322 tokens lus en cache, hors total)
+contexte le plus long : 447 (447471 tokens), session
+rôles :
+  session : 482 (482452)
+  spec : 182 (182102)
+  tests : 464 (463755)
+  revue : 843 (843432)
+reprise : 28 % après la coupure du 2026-12-26T16:14:21Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0071, tour 1
+modèles :
+  claude-opus-5-6 : 1508 (1507986), cache 32148 (32147702)
+  claude-sonnet-5-6 : 464 (463755), cache 5095 (5094620)
+prix : sans prix pour ces deux modèles (table du 2026-12-11)
+```
+
+Réel sur estimé : ×2,88 ; écart médian recalculé, celui-ci compris : ×1,30. Cause de l'écart : défaut évitable par le processus. Revue 843 pour 110 estimés,
+quatre tours : les tours 2 et 3 portent sur un même conseil, corrigé au premier endroit vu et non à tous.
+Tests et cassures 464 pour 100. S'y ajoute l'exception publique, décidée en cours de route.
+
+Temps : les bancs ont occupé le poste presque sans arrêt de 14 h 57 à 18 h 03, dont une trentaine de minutes
+à attendre un verrou tenu par cette même session. `tester_crochets.sh`, même commit : 1 414 s sous Windows,
+55 s en CI ; la CI entière, quatre bancs et bash 3.2 compris : 3 min 24 s. D'où l'exception (E-109).
+
+Envois et CI de la branche : trois avant la clôture (51979675295, 51982722082, 51983174982, vertes), un à la
+clôture, dont « prêt » porte le numéro. Intégration de la principale : aucune, elle n'a pas avancé depuis
+`acc8ab5`. Remontées : 0. Hors spec : le code écrit par la session et non par un agent ; l'exception (point
+13), confirmée par l'auteur ; le conseil d'abandon, né de la revue. Critères : C1 à C3, C6 à C8 par leurs
+commandes ; C4 et C5 par la CI.
+
+## Reste
+
+- **Mesure** au projet A à partir du 2027-01-02 (« Mesure », actions `M71-1` et `M71-2`) ; la règle n'a pas
+  encore tourné dans un dépôt privé.
+- **0075**, à écrire : mode poste daté, refus de quota reconnu, compteur de minutes. D'ici là, un quota vide
+  bloque encore un projet au crochet du modèle. **0076**, à écrire après janvier : documents seuls, arbre
+  identique, envoi dépassé, délai à part pour le navigateur. Numéros à confirmer par la session maître.
+- Idée de l'auteur, une CI seulement avant une installation : à trancher fin janvier, avec les CI finales
+  rouges après une revue PASSE.
+- Fiche `defaut` de méthode due par la cause de l'écart, numéro à réserver : une correction de texte ou de
+  message se cherche à tous ses endroits avant le tour suivant ; la revue s'estime à plus d'un tour
+  (registre/0058).
+- `outils/tester_verifier.sh`, V5 : le témoin ne vit que 60 s, un poste lent fait rougir le banc. Le faire
+  vivre jusqu'à l'arrêt demandé.
+- D'avant ce chantier : une fusion de plusieurs branches conclue par `git commit` ne lit la CI et la plage que
+  de la première ; la suite joue, l'arbre différant. Un fichier suivi marqué `assume-unchanged` échappe à
+  `disque_a_jour`. `git merge --squash` puis `git commit` ne joue que `--rapide`.
+- Dans un dépôt public, une fusion quand la principale a avancé se vérifie encore sur le poste, donc
+  lentement sous Windows : non tranché.
+- `outils/tester_crochets.sh` à 495 lignes pour 500 : le scinder au prochain ajout.
+- Inventaire de registre/0032 : section « Envoi et CI » de la skill, à noter à la prochaine révision.

@@ -143,8 +143,8 @@ juger_sur_le_poste() {
 # efface ce qu'une autre session a ajouté à l'index entre-temps.
 conseil_abandon() {
   echo "  Avant git merge --abort : lire git status. Tout fichier étranger à la fusion, neuf ou modifié, se"
-  echo "  garde par git restore --staged <fichier> ; sinon l'abandon l'efface. Puis refaire la fusion, sans"
-  echo "  rien changer dans ce dossier pendant qu'elle tourne."
+  echo "  garde par git restore --staged <fichier> ; sinon l'abandon l'efface. Refaire la fusion une fois"
+  echo "  les fichiers suivis committés ou mis à l'abri par leur session, sans rien changer ici entre-temps."
 }
 
 # Fusion dans la principale des commits nommés en arguments (branche, sha, MERGE_HEAD ; ceux que

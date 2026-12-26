@@ -425,6 +425,7 @@ k3_fusion k3e FAUX_GH_COMMIT="completed failure 153"
 refuse "K3 e : CI du commit rouge, main avancée : fusion refusée" k3e
 verifie "K3 e : main inchangée" main_inchangee
 verifie "K3 e : refus de la CI (gh run view 153)" dit k3e "gh run view 153"
+verifie "K3 e : le refus dit de garder les fichiers étrangers" dit k3e "git restore --staged"
 journal "K3 e : aucun test lancé" k3e sans_test k3e
 git merge --abort 2>/dev/null
 branche_fichier travail/k3f k3f.txt
