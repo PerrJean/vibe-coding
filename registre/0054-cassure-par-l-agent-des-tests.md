@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | | | |
+| `chantier` | `global` | `en cours` | 500 | | `claude-opus-5-6, claude-opus-5-5` |
 
 Ouverte le 2026-12-10 sous le titre « La cassure faite par l'agent des tests, avant la revue »,
 réécrite le 2026-12-17, non lancée. Origine : le rapport d'usage de Claude Code (Insights) du
@@ -71,6 +71,100 @@ après la clôture.
 - Complété par registre/0070, « Seconde lecture » : huit chantiers de plus, 3 sur 19 au premier tour en tout.
   Trois se sont clos sur un NE PASSE PAS repris sans second tour, dont deux avec des défauts de code : dire
   dans la skill quand un second tour est dû. Le brief de l'agent des tests donne le dossier de ses sorties.
+
+## Lancement
+
+Lancée le 2026-12-26 avec registre/0066, en session à part, skill chantier 1.14, branche
+`chantier/0054` (worktree du harnais, branche renommée). Texte seul : une skill sans script, guide de
+migration, `ECHECS.md`, CHANGELOG, registre. Étapes 5 et 6 sautées ; à leur place, la garde et le
+contrôle des versions des skills. Découpage : non proposé, « en un chantier » est déjà tranché.
+Backlog : aucun ; aucune ligne « remplacer » ne touche la skill. Architecte : non requis (aucun code).
+
+Estimation brute, sans l'écart médian : 500 (session 240, relecture de la spec 120, revue en deux tours
+140 ; comparable : registre/0061, 418 en un tour). Écart médian pour mémoire, `python -I
+modele/outils/cout_chantier.py --ecart registre` : ×1,20.
+
+État de référence : `python .githooks/garde_publication.py --disque` sort en 0 ; `python
+outils/controler_versions_skills.py` : « aucune skill modifiée, accepté » ; `wc -w
+global/skills/chantier/SKILL.md` : 4185.
+
+Relevé en plus, fiches du projet A à `4995dac` (lecture seule) :
+- un tour de revue coûte 189 milliers de tokens en moyenne (7 383 pour 39 tours, tableaux de registre/0070) ;
+- 0124, clos sur un NE PASSE PAS repris : ses reprises, relues avec 0125, cachaient un défaut de plus ;
+- 0116 : la correction du tour 3 a créé une perte de donnée, vue au tour suivant ;
+- 0118 et 0123 : le relecteur dit « code juste », seuls des tests manquent.
+
+## Discipline (entrer)
+
+| | Verdict et second tour | Cassures par familles | Contrôle de masse | Corriger à la garde | Tests et spec |
+|---|---|---|---|---|---|
+| 1. Échec | E-95 | E-95 | E-106, registre/0066 | registre/0066 (0060, 0068) | E-105 ; 0095, 0099 et 0127 du projet A |
+| 2. Plus léger | aucun script ne juge « code juste » | un outil de mutation dépend du langage et ne vise pas ces familles | dépend du calcul : règle | jugement : règle | jugement : règle |
+| 3. Pour qui | tout chantier de code | tout chantier de code | calcul pur, analyse de texte, dates | tout chantier de code | tout chantier de code |
+| 4. Un seul endroit | étape 7, renvoi à la section nouvelle | étape 6, renvoi | étape 4, renvoi | étape 7, renvoi | étapes 4 et 5 |
+| 5. Forme | impératif | impératif | impératif | impératif | impératif |
+
+Budget : la skill se charge à la demande ; `global/CLAUDE.md` et `modele/CLAUDE.md` ne bougent pas.
+
+## Spec
+
+Écrite avec l'option recommandée de chaque question ; une autre réponse change le point qu'elle nomme.
+
+1. **Section nouvelle « Cassures et verdict (à l'essai) »** dans la skill chantier, avant « Session à
+   part ». Les étapes y renvoient, sans la répéter. Elle porte les points 2 à 7.
+2. **Agent des tests.** Un agent neuf par série de tests : ceux de la spec, puis les cassures, puis ceux
+   d'un tour de revue. Son prompt donne en chemin absolu le dossier de ses sorties : le dossier
+   temporaire de la session, sinon un dossier du worktree ignoré par git. Il n'écrit pas de version
+   complète du code pour valider ses tests ; seule la version naïve du contrôle de masse est permise.
+3. **Doublure.** Une doublure d'une API du navigateur se compare une fois au vrai navigateur, avant les
+   tests qui s'en servent, sorties collées dans la fiche. Pas de vrai navigateur : l'écrire dans la fiche
+   et le dire au relecteur.
+4. **Cassures avant la revue.** Code vert et committé, un agent neuf de rôle tests casse le code réel,
+   une cassure à la fois, la rétablit, par les cinq familles du constat ; une famille sans objet se dit,
+   avec sa raison. Cassure non vue : il ajoute le test, qui doit rougir sur la cassure et passer sur le
+   code intact ; rouge sur le code intact, c'est un défaut, rendu au codeur. Il rend un tableau
+   « famille, cassure (fichier, ligne, remplacement), test qui rougit », collé dans la fiche et donné au
+   relecteur, qui cherche ailleurs. Texte d'installation ou commande : dérouler le geste pas à pas.
+5. **Contrôle de masse**, avant la première revue, dans trois cas que la spec nomme : un calcul pur
+   (version naïve de la spec écrite dans les tests, comparée au code sur des milliers de petits cas à
+   graine fixe) ; une analyse de texte, garde ou parseur (entrées tirées à graine fixe, contre la
+   propriété que la garde promet) ; une règle de dates ou de périodes (balayage des cas de bord par la
+   vraie tâche, une suite de passages traversant un changement de mois et toute bascule prévue). Rejoué
+   après chaque correction, en tirant aussi les entrées qu'elle touche. Nombre de cas, résultat et
+   commande dans la fiche.
+6. **Verdict**, sur la première ligne du rendu : PASSE ; PASSE SOUS RÉSERVE, quand le relecteur écrit
+   « code juste » et qu'il ne manque que des tests : chaque test s'ajoute, la cassure du relecteur
+   rejouée doit rougir, la vérification qui juge le tour repasse au vert, sans nouveau tour ; NE PASSE
+   PAS pour un défaut de code, un écart à la spec, un problème de sécurité ou un doute sur le code. Un
+   test ajouté qui oblige à changer le code vaut NE PASSE PAS.
+7. **Après un NE PASSE PAS.** Corriger à la garde : pour chaque défaut, nommer la garde ou la règle en
+   défaut, chercher les autres chemins qui y mènent, corriger la garde, un test par chemin trouvé. Puis
+   un tour est toujours dû : ciblé (agent neuf, diff des corrections seul, contre la liste des problèmes
+   et leurs chemins), ou complet si la correction sort des fichiers déjà relus, change la spec ou touche
+   la sécurité. Trois tours au plus, tours ciblés compris.
+8. **Étape 4** : une spec qui réutilise une règle existante en liste les cas, lus dans son code et ses
+   tests ; chacun donne un critère, ou « sans objet » avec sa raison. Elle nomme le contrôle de masse dû.
+9. **Étape 6** : un choix pris hors plan, par le codeur ou la session, reçoit son test au moment où il
+   est pris, écrit par l'agent des tests.
+10. **Étape 10** : la fiche porte une ligne par tour de revue : verdict, défauts, tests manquants, et
+    parmi eux ceux de la famille d'un problème du tour d'avant ou nés de sa correction.
+11. **Texte seul** : le relecteur y rend PASSE ou NE PASSE PAS, sans réserve.
+12. **Autour** : skill chantier 1.14 → 1.15 ; CHANGELOG ; `ECHECS.md`, E-95, E-105, E-106 ; action `M54-1`
+    au guide de migration (rien à copier : aligner une règle de revue du projet qui contredit la skill,
+    rendre la mesure sur cinq chantiers de code).
+
+### Critères
+
+- C1. `git diff -U0 main -- global/skills/chantier/SKILL.md` ne touche que la version, les étapes 4, 5, 6,
+  7 et 10, « Texte seul » et la section nouvelle.
+- C2. Chaque point 2 à 11 se retrouve dans la skill ; aucun n'y est en double.
+- C3. L'ancienne phrase « une cassure qu'aucun test ne voit rougir est un problème de la liste » n'y est
+  plus ; les trois verdicts sont définis à un seul endroit.
+- C4. Un relecteur, un agent des tests et une session y trouvent chacun quoi faire dans les cas 0118 (tests
+  seuls), 0124 (défauts et tests), 0128 (même défaut par un autre chemin), sans contradiction.
+- C5. Rien de 0058, 0071, 0072, 0074 ; aucune commande ni aucun chemin propre à un système ou à un projet.
+- C6. `grep -n "M54-1" guide/migration.md CHANGELOG.md` ; `python outils/controler_versions_skills.py`
+  accepte ; la garde `--disque` sort en 0.
 
 ## Mesure
 
