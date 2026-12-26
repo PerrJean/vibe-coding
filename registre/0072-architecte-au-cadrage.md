@@ -74,50 +74,64 @@ fichier ; rien à écrire en script.
    Le cas « déjà dépassé qui grossit » est remplacé, pas complété : il reste quatre cas.
 3. **Pour qui** : chantier de code d'un projet à budgets déclarés. Lieu : skills, rien dans un `CLAUDE.md`.
 4. **Un seul endroit** : quand appeler et quoi faire d'un dépassement, skill chantier ; ce que rend l'avis, skill
-   architecte. construire-ecran renvoie déjà aux cas de la skill chantier : inchangée.
+   architecte. construire-ecran renvoie aux deux.
 5. **Forme** : impératif. Tout entre « à l'essai » (un seul projet).
 
 ## Spec
 
-Fichiers : `global/skills/chantier/SKILL.md` (1.18), `global/skills/architecte/SKILL.md` (1.3), `CHANGELOG.md`,
-`guide/migration.md` (`M72-1`), `ECHECS.md` (E-104), cette fiche. Aucun script.
+Écrite avec l'option recommandée de chaque question. Spec relue par un agent neuf (rôle spec) : 17 points, dont 9
+bloquants, 17 repris.
 
-1. **Mesure et plafond qui font foi.** Chantier, étape 1, « Architecte » : la mesure d'un bloc est celle du contrôle du
-   projet quand il en a un, sinon celle de la carte ; son plafond est le plus bas de ceux qui s'appliquent (budget de
-   `blocs.json`, contrôle ou test du projet, décision du registre). La marge s'en déduit, pour les quatre cas.
-2. **Cas de l'alerte.** Le troisième cas (« un bloc touché déjà « dépassé » grossit ») devient : la mesure d'un bloc
-   touché qui grossit, ajout estimé compris, atteint l'alerte (80 % de ce plafond, lignes ou octets). Il couvre le bloc déjà dépassé, le bloc déjà en alerte et celui que le chantier y fait entrer. Les trois
-   autres cas ne changent pas.
-3. **Avis déjà rendu.** Dans ce seul troisième cas, un avis d'une fiche close vaut encore si l'option qu'il a retenue
-   est en place et si l'ajout de ce chantier, plus ceux faits depuis, tient dans l'ajout qu'il prévoyait : la fiche le
-   cite avec ces chiffres, sans nouvel appel.
+Fichiers : `global/skills/chantier/SKILL.md` (1.18), `global/skills/architecte/SKILL.md` (1.3),
+`global/skills/construire-ecran/SKILL.md` (1.5), `CHANGELOG.md`, `guide/migration.md` (`M72-1`), `ECHECS.md` (E-104),
+cette fiche. Aucun script.
+
+1. **Mesure et plafonds qui font foi.** Chantier, étape 1, « Architecte » : relever chaque plafond qui s'applique à un
+   bloc touché (budget de `blocs.json`, contrôle ou test du projet, décision du registre), chacun avec la mesure de son
+   propre contrôle, celle de la carte à défaut ; le pourcentage le plus haut compte, et la marge de ce plafond-là. Un
+   contrôle qui demande les dépendances se joue après l'étape 1 bis. Un bloc sans aucun de ces plafonds ne compte que
+   par le plafond par fichier.
+2. **Cas de l'alerte.** Le troisième cas (« un bloc touché déjà « dépassé » grossit ») devient : l'ajout estimé est
+   positif et mène un bloc touché à l'alerte (80 % d'un de ses plafonds) ou au-delà ; déjà en alerte ou dépassé compris.
+   Quatrième cas : « ajout positif » ajouté ; un fichier ne compte que là.
+3. **Avis déjà rendu.** Troisième cas seul, le quatrième primant : un avis d'une fiche close vaut encore si l'option
+   qu'il a retenue est en place et si l'ajout de ce chantier, plus ceux faits depuis, tient dans l'ajout qu'il
+   prévoyait. La fiche écrit « architecte : avis de <id> » avec ces chiffres ; ni appel, ni question à l'étape 3.
 4. **Avant le questionnaire, et vérifiable.** L'avis s'écrit dans une section `## Avis d'architecte` de la fiche,
-   committée avant le premier appel du questionnaire de l'étape 3.
-5. **La spec chiffre.** Chantier, étape 4 : pour chaque bloc touché qui a un budget, la spec donne la mesure de départ,
-   l'ajout prévu, le plafond à tenir et l'option de structure retenue.
-6. **Dépassement en cours de chantier.** Section nouvelle de la skill chantier, « Dépassement d'un plafond ». Code vert,
-   puis après chaque correction : remesurer les blocs touchés. Un plafond dépassé (budget du bloc, plafond de la spec
-   ou d'un contrôle du projet) : arrêter le code, revenir à l'étape 4 ; avis de l'architecte sur la mesure réelle, spec
-   complétée, question à l'utilisateur. Avant sa réponse : ne relever aucun plafond, ne raccourcir ni commentaire ni nom
-   pour tenir. Alerte franchie sans plafond dépassé ni avis : une ligne au « Reste » de la fiche, le chantier continue.
-7. **Refactos en attente** (reste de registre/0060). Skill architecte, « Prévoir » : quand un bloc atteint l'alerte,
-   l'avis passe par « Arbitrer » les lignes de refacto en attente qui touchent ses fichiers ; celles qui sortent
-   « maintenant » entrent parmi les options chiffrées. Section 7 et table « Quand » : ce moment s'ajoute à la passation
-   de vague.
-8. **Options de structure.** Skill architecte, « Décider » : un bloc en alerte reçoit au moins une option qui ne relève
-   aucun budget (chargement différé, mise en commun, découpe, réduction) ; « budget relevé » n'est jamais seule.
-9. **Écarté de la proposition du 2026-12-18** : l'avis dû au deuxième cas réel d'une même logique (la section « Mise en
-   commun » de la skill chantier le traite déjà) ; changer la carte, qui n'écrit jamais « non requis ».
-10. **Migration `M72-1`** : rien à copier ; déclarer d'abord `racine_servie` si `M60-1` est due. Mesure : sur cinq
-    chantiers d'écran, plafonds relevés en cours de route, avis committés avant le questionnaire, blocs entrés dans
-    l'alerte sans avis. Référence : 1, 0 sur 5, 1. Attendu : 0, tous ceux qui étaient dus, 0.
+   committée avant la question qui le porte ; le commit qui remplit `## Tranché` vient après.
+5. **La spec chiffre**, spec déjà écrite comprise (étape 4) : pour chaque bloc touché qui a un plafond, la mesure de
+   départ, l'ajout prévu, le plafond à tenir et l'option de structure retenue.
+6. **Dépassement en cours de chantier.** Section nouvelle de la skill chantier. Code vert, puis après chaque
+   correction : remesurer les blocs touchés, par les mêmes contrôles.
+   - Plafond franchi par le chantier, ou bloc déjà dépassé qui grossit au-delà de l'ajout prévu : arrêter le code,
+     revenir à l'étape 4 ; avis de l'architecte sur la mesure réelle, regard neuf compris, question à l'utilisateur,
+     spec complétée, puis étape 5 pour l'option retenue. Une revue déjà passée : tour complet, la spec ayant changé.
+   - Avant la réponse : ne relever aucun plafond, ne raccourcir ni commentaire ni nom pour tenir. Sans utilisateur :
+     committer, écrire la question dans la fiche, s'arrêter, sans « prêt ».
+   - Alerte franchie, aucun plafond dépassé, aucun avis : jouer « Arbitrer » de la skill architecte sur les refactos en
+     attente du bloc, inscrire au « Reste » le pourcentage et les issues ; le chantier continue.
+7. **Refactos en attente** (reste de registre/0060). Skill architecte, « Prévoir » : un bloc à l'alerte fait passer par
+   « Arbitrer » les refactos en attente qui touchent ses fichiers ; celles qui sortent « maintenant » entrent parmi les
+   options chiffrées. À l'étape 3 du chantier, cet arbitrage remplace la question d'idée pour ces lignes. Titre de la
+   section 7, table « Quand » et description : ce moment s'ajoute à la passation de vague.
+8. **Options de structure.** Skill architecte, « Décider » : un bloc à l'alerte reçoit au moins une option qui ne relève
+   aucun plafond (chargement différé, mise en commun, découpe, fonction réduite) ; raccourcir commentaires ou noms
+   n'en est pas une.
+9. **Écran hors chantier.** construire-ecran : l'avis va avec le plan d'écran, avant sa validation (déjà écrit) ; à la
+   fin de la section 3, remesurer le poids et suivre « Dépassement d'un plafond », le plan d'écran tenant lieu de spec.
+10. **Écarté de la proposition du 2026-12-18** : l'avis dû au deuxième cas réel d'une même logique (« Mise en commun » de
+    la skill chantier le traite) ; changer la carte, qui n'écrit jamais « non requis ».
+11. **Migration `M72-1`** : rien à copier ; `M60-1` d'abord si elle est due. Mesure, sur cinq chantiers d'écran :
+    plafonds relevés sans avis (référence 1, attendu 0) ; avis dus et committés avant la question (0 sur 3, attendu
+    tous) ; alertes franchies en route sans arbitrage (1, attendu 0).
 
 ### Critères
 
-- A1 : la référence, rejouée sur le texte : 0107, 0125 et 0130 donnent « appelée » ; 0122 non, le bloc ne grossit pas ;
-  0119 non, à 79,8 % prévus, puis une ligne au « Reste », l'alerte étant franchie à la fin.
-- A2 : un bloc en alerte que le chantier ne fait pas grossir n'appelle rien.
-- A3 : aucun texte de `global/`, `modele/` ou `guide/` ne garde l'ancien troisième cas comme règle en vigueur.
-- A4 : `controler_versions_skills.py` accepte ; garde `--disque` à 0.
+- A1 : la référence, rejouée sur le texte : 0107, 0125 et 0130 donnent « appelée » ; 0122 non, ajout nul ; 0119 non, à
+  79,8 % prévus, puis l'arbitrage et une ligne au « Reste », l'alerte étant franchie à la fin.
+- A2 : un bloc en alerte ou dépassé dont l'ajout est nul ou négatif n'appelle rien et n'arrête rien.
+- A3 : `git grep -nE "déjà « dépassé »|passation d.une vague" -- global modele guide` : aucune règle en vigueur au
+  texte d'avant.
+- A4 : `python outils/controler_versions_skills.py` accepte ; garde `--disque` à 0.
 
 ## Tranché
