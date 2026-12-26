@@ -249,3 +249,27 @@ supprimé, refusé ; `core.autocrlf=true`, pas de faux refus.
 
 Relevé par la passe, d'avant ce chantier : une fusion de plusieurs branches conclue par `git commit` ne lit
 la CI que de la première (`fusion_principale MERGE_HEAD`, déjà à `acc8ab5`) ; voir « Reste ».
+
+## Vérification avant la revue
+
+Sur un clone jetable, code de `cfd9f59` (`modele/` et `outils/` inchangés depuis `9e4862a`).
+
+| Commande | Résultat |
+|---|---|
+| `bash outils/tester_crochets.sh bash`, seul | code 0, 0 échec, 168 OK, 27 min 38 s |
+| `bash outils/tester_crochets_plage.sh bash`, `bash outils/tester_verifier_modules.sh bash` (sur `31c3161`) | code 0, 0 échec |
+| `python -m unittest` des `outils/test_*.py` (sur `31c3161`) | OK, 3 sautés |
+| `bash outils/tester_verifier.sh bash`, seul (sur `31c3161`) | code 1, 1 échec, V5, expliqué ci-dessous |
+| `python .githooks/garde_publication.py --disque` | code 0 |
+
+Premier passage, cinq commandes lancées à la fois avec les cassures : à ne pas lire comme une preuve.
+- `tester_crochets.sh`, code 75 : place du verrou non obtenue en 30 minutes, tenue par un autre banc de cette
+  même session. Rien n'a été jugé. `tester_crochets_plage.sh` a attendu le même verrou environ 18 minutes (36
+  lignes d'attente, une toutes les 30 s). Temps perdu par ce choix : une trentaine de minutes.
+- `tester_verifier.sh`, E1 : le banc attend « Termes interdits » en tête des étapes lentes, « Fin » l'a
+  dépassée (4,7 s contre 3,2). Disparu au passage suivant, le poste libre.
+- `tester_verifier.sh`, V5 : resté rouge, le banc seul. Cause : le témoin qui tient la place ne vit que 60 s ;
+  les vérifications d'avant durent plus sur un poste lent, la place est rendue, plus personne n'attend.
+  Prouvé dans les deux sens (`--critere V5`) : témoin de 600 s, cette branche passe ; témoin de 30 s,
+  `acc8ab5` échoue de la même façon. À 60 s, `acc8ab5` passe avec 52 s écoulées, cette branche échoue avec 62.
+  Le défaut est au banc, d'avant ce chantier, qui n'y change qu'un commentaire de `modele/verifier`.
