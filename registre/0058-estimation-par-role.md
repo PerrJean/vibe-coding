@@ -227,6 +227,8 @@ description (C6) ; trois causes de renvoi et tour ciblé après conflit (point 3
 
 ## Tranché
 
+- 2026-12-26, l'auteur, après le quatrième tour : « Restreindre, vérifier » ; un refus de plus retire la tête
+  détachée, sans nouveau tour. Fusion pendant deux chantiers du projet A : « Oui, fusionner ».
 - 2026-12-26, l'auteur, après le troisième NE PASSE PAS : « Corriger, un tour de plus ».
 - 2026-12-26, l'auteur, dans la discussion : « lance 0072 dès que 0077 est fusionné ».
 - 2026-12-26, l'auteur, au questionnaire du chantier, « Question par question », chaque fois l'option
@@ -370,3 +372,4 @@ D'où une phrase de plus au point 2, hors spec : un geste qui lit un état se jo
     au dépôt public, HEAD au hash exact de `origin/<principale>`, envoi aussitôt après chaque fusion. 64 cas, deux
     fusions de suite, conflits et tête ailleurs compris : 0 faute, 35 arrêts, dont 16 parce qu'un dépôt privé ne
     fusionne plus en tête détachée.
+  - Corrigé tel qu'essayé ; étape 9 et fichier non suivi repris. Tête détachée hors de ce cas : arrêt.
