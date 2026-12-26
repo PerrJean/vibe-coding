@@ -309,3 +309,7 @@ Premier passage, cinq commandes lancées à la fois avec les cassures : à ne pa
     jetable : `git restore --staged` avant l'abandon garde le fichier neuf et le fichier modifié.
   - Exception absente de quatre textes, et envoi avant chaque tour sans rappel de la règle d'envoi : écrits.
   - Remarques gardées au « Reste » : fichier suivi marqué `assume-unchanged` ; `MERGE_HEAD` réécrit à la main.
+- Tour 3, ciblé, agent neuf, sur `f66cea3..d8c3845` : NE PASSE PAS, le troisième. Un défaut, de la famille de
+  celui du tour 2 et né de sa correction : le second message de refus, celui du disque, conseille encore
+  l'abandon sans dire de garder d'abord les fichiers étrangers. Un point mineur dans deux textes. Arrêt, et
+  question à l'auteur.
