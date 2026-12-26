@@ -5,7 +5,8 @@
 # (critere_actif ; tout_joue, vrai sans --critere) ; identifiant inconnu : code 2. Lancé en
 # entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Pose un projet jetable tiré de modele/ ($projet), un faux node, en tête du PATH, qui note les
-# tests reçus, un journal par opération, et échoue sur le test nommé dans FAUX_NODE_ECHEC ; un
+# tests reçus, un journal par opération, joue le geste posé dans FAUX_NODE_GESTE (un changement
+# pendant la vérification), et échoue sur le test nommé dans FAUX_NODE_ECHEC ; un
 # faux gh, qui note ses appels par opération : à une demande « --commit <sha> » (CI du commit
 # fusionné, registre/0033 point 5.2), il rend FAUX_GH_COMMIT (« status conclusion id », comme la
 # requête -q attendue ; « completed success 1 » si elle n'est pas posée) ; à toute autre, la
@@ -43,7 +44,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 projet=$tmp/projet
 cp -R "$depot/modele" "$projet"
-unset CI GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE XDG_CONFIG_HOME FAUX_NODE_ECHEC FAUX_GH_ETAT FAUX_GH_COMMIT
+unset CI GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE XDG_CONFIG_HOME FAUX_NODE_ECHEC FAUX_NODE_GESTE FAUX_GH_ETAT FAUX_GH_COMMIT
 unset VERROU_POSTE_PLACE VERROU_POSTE_ATTENTE
 export GIT_EDITOR=true
 
@@ -53,6 +54,7 @@ export VIBE_PLACES="$tmp/places"
 cat > "$tmp/bin/node" <<FIN
 #!/bin/sh
 echo "\$*" >> "\${FAUX_NODE_JOURNAL:-$tmp/node.log}"
+if [ -n "\${FAUX_NODE_GESTE:-}" ]; then (eval "\$FAUX_NODE_GESTE"); fi
 if [ -n "\${FAUX_NODE_ECHEC:-}" ]; then case "\$*" in *"\$FAUX_NODE_ECHEC"*) exit 1 ;; esac; fi
 exit 0
 FIN
@@ -172,4 +174,29 @@ brancher_distant() {
   git remote add origin "$tmp/distant.git"
   git push -q -u origin "$@" 2>/dev/null
   git config core.hooksPath .githooks
+}
+
+# Fusion de $1 dans $2 arrêtée en conflit sur conflit.txt, puis résolue et indexée : le commit
+# qui la conclut reste à faire.
+conflit() {
+  local source=$1 cible=$2 n=$3
+  git checkout -q "$cible" && git checkout -q -b "$source" &&
+    echo "source $n" > conflit.txt && git commit -qam "source $n" > /dev/null 2>&1 &&
+    git checkout -q "$cible" &&
+    echo "cible $n" > conflit.txt && git commit -qam "cible $n" > /dev/null 2>&1
+  git merge "$source" > /dev/null 2>&1
+  if en_fusion; then echo "résolu $n" > conflit.txt; git add conflit.txt
+  else ko "préalable : la fusion de $source dans $cible ne s'arrête pas en conflit"; fi
+}
+# Branche $1 tirée de main avec un fichier à elle, committé ; retour sur main.
+branche_fichier() {
+  git checkout -q -b "$1" main; echo "$1" > "$2"; git add "$2"; committer "$1"; git checkout -q main
+}
+# Fusion en conflit sur main, conclue par git commit (K2 et K3).
+# $1 : nom, $2 : numéro du conflit, puis les variables du faux gh ; MERGE_HEAD dans $fusionne.
+k2_conflit() {
+  local nom=$1 n=$2; shift 2
+  conflit "travail/$nom" main "$n"
+  fusionne=$(git rev-parse -q --verify MERGE_HEAD)
+  operation "$nom" env FAUX_GH_ETAT="success 124" "$@" git commit --no-edit
 }
