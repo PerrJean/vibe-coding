@@ -18,9 +18,10 @@ Ce dépôt est public. Tout ce qui y entre devient public, et reste dans l'histo
 - Fichier entièrement à toi et déjà suivi : git commit -- <chemins>. Nouveau script, ou fichier dont le mode change : vérifie que l'index ne contient rien d'autre, git add --chmod=+x <fichier>, puis git commit sans chemin, puis git ls-files -s <fichier> doit afficher 100755.
 - Ne défais jamais un réglage git fait par une autre session : signale-le.
 - Fusionne avec git merge --no-ff : une avance rapide ne joue aucun hook.
-- Session maître : fusionne une branche dans la branche principale dès qu'elle est prête et son diff relu, sans attendre les autres chantiers. Après chaque fusion, envoie la branche principale selon la règle d'envoi du projet ; toute autre branche ouverte, mêmes fichiers ou non, l'intègre et rejoue sa vérification avant de dire « prêt », ou le redit. Deux branches sur les mêmes fichiers : fusionne d'abord celle dont l'autre dépend.
-- Pas de branche de vague : chaque branche, celle de la session maître comprise, va dans la branche principale par la voie normale (envoyée, CI verte, git merge --no-ff). Une branche encore en cours intègre la branche principale avant de dire « prêt ».
-- Avant de lancer une session à part, et tant qu'une est ouverte : skill chantier, « Côté session maître ».
+- Une CI par branche : chaque tour de revue se juge sur le poste, dans le worktree, sans envoi. Finie, la branche intègre la principale une seule fois, part une seule fois, attend sa CI verte, puis « prêt ». Pas de réintégration après la fusion d'une autre branche.
+- Session maître : fusionne une branche dans la branche principale dès qu'elle est prête et son diff relu, sans attendre les autres chantiers. Deux branches sur les mêmes fichiers : fusionne d'abord celle dont l'autre dépend. La principale a avancé depuis : le résultat de la fusion se vérifie sur le poste avant son commit ; conflit ou rouge, git merge --abort, et la branche intègre, corrige et renvoie.
+- Pas de branche de vague : chaque branche, celle de la session maître comprise, va dans la branche principale par la voie normale (envoyée, CI verte, git merge --no-ff). La principale part selon la règle d'envoi du projet : après chaque fusion en dépôt public, une fois par lot de fusions en dépôt privé.
+- Avant de lancer une session à part, et tant qu'une est ouverte : skill chantier, « Côté session maître ». Envoi, renvoi, fusion : même skill, « Envoi et CI ».
 
 ## Envoi
 - Push libre quand : le pre-push passe (garde sur la plage), les tests passent, et le diff relu ne contient aucune donnée personnelle, même absente des listes.
@@ -48,6 +49,7 @@ Ce dépôt est public. Tout ce qui y entre devient public, et reste dans l'histo
 
 ## Preuve
 - Avant de déclarer une tâche finie : python .githooks/garde_publication.py --disque. Colle sa sortie.
+- Vérification complète, avant un tour de revue et pour une fusion quand main a avancé : la garde ci-dessus, python outils/controler_versions_skills.py, python -m unittest des outils/test_*.py ; modele/ ou .githooks/ touchés : aussi les quatre bancs outils/tester_verifier*.sh et outils/tester_crochets*.sh ; construire-ecran touché : aussi ses evals/. Restent à la CI : bash 3.2, Linux. Aucun crochet d'ici ne compare les arbres : fusion par git merge --no-ff --no-commit, vérification, git commit --no-edit.
 - Tout chiffre cité sort d'une commande. Jamais de compte de mémoire.
 
 ## Fin de session

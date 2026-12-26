@@ -4,6 +4,9 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-09` | 60 | 69 | `claude-opus-5-5` |
 
+Règle remplacée le 2026-12-26 par registre/0071 : la revue ne part plus sur une CI verte, mais sur la
+vérification de la branche, verte sur le poste. Le test par garde reste.
+
 Ouvert le 2026-12-09, réservé par registre/0041 (tri, point 2). Échec : E-82. Règles : CH-15
 (étape 5) et l'étape 7 de la skill chantier (inventaire de registre/0032).
 
