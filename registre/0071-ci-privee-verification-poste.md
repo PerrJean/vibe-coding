@@ -381,7 +381,7 @@ commandes ; C4 et C5 par la CI.
   message se cherche à tous ses endroits avant le tour suivant ; la revue s'estime à plus d'un tour
   (registre/0058).
 - `outils/tester_verifier.sh`, V5 : le témoin ne vit que 60 s, un poste lent fait rougir le banc. Le faire
-  vivre jusqu'à l'arrêt demandé.
+  vivre jusqu'à l'arrêt demandé. Fait le 2026-12-26, hors chantier : filet porté à 600 s.
 - D'avant ce chantier : une fusion de plusieurs branches conclue par `git commit` ne lit la CI et la plage que
   de la première ; la suite joue, l'arbre différant. Un fichier suivi marqué `assume-unchanged` échappe à
   `disque_a_jour`. `git merge --squash` puis `git commit` ne joue que `--rapide`.
