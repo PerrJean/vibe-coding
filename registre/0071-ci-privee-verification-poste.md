@@ -162,8 +162,8 @@ Relue par un agent neuf (rôle spec) : 15 points, dont 6 bloquants, 15 repris.
     intégration de la principale, la CI verte du dernier commit avant « prêt », le jugement d'une fusion à
     l'arbre différent sur le poste. Discipline : E-109, vécu ; pas plus léger, aucun script ne sait qu'une
     revue part ; pour un dépôt public avec CI ; section « Envoi et CI », les autres textes en une phrase ;
-    impératif, à l'essai. Mesure : `tester_crochets.sh`, 1 414 s sous Windows, 22 s en CI
-    (`gh run view 51934650858`, étape « Crochets du modèle, bash du système »).
+    impératif, à l'essai. Mesure : `tester_crochets.sh`, 1 414 s sous Windows, 55 s en CI, au
+    même commit `d4b9632` (`gh run view 51979675295`, étape « Crochets du modèle, bash du système »).
 
 Liste d'équivalence :
 
