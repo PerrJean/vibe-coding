@@ -13,7 +13,7 @@ branche intègre la principale après chaque fusion).
 
 | Point | Mesure | Source |
 |---|---|---|
-| Quota de CI d'un dépôt privé presque vide, fusions bloquées, réparation comprise | 1 887 minutes du 1er au 17 décembre, pour 2 000 par mois | projet A, registre/0106 du projet ; E-103 |
+| Quota de CI d'un dépôt privé presque vide, fusions bloquées, réparation comprise | 1 887 minutes du 1er au 17 décembre, pour 2 000 par mois (1 937 par la somme des lignes ci-dessous) | projet A, registre/0106 du projet ; E-103 |
 | Une CI par tour de revue et par commit intermédiaire | 233 envois pour 75 branches ; 47 tours de revue (249 minutes), 86 commits intermédiaires (433) | idem ; règle de registre/0043 |
 | Chaque fusion fait intégrer la principale par toutes les branches | 25 intégrations, 129 minutes | idem ; règle de registre/0061 |
 | Un envoi de la principale par fusion | 162 envois, 605 minutes | idem |
@@ -95,47 +95,66 @@ entrent sur décision de l'auteur, comme celles qu'elles remplacent.
 
 Écrite avec l'option recommandée de chaque question ; une autre réponse change le point qu'elle nomme.
 
+Relue par un agent neuf (rôle spec) : 15 points, dont 6 bloquants, 15 repris.
+
 « Vérification de la branche » : la commande que joue la CI d'envoi (au modèle, `./verifier --fusion`) ;
-à défaut, la vérification complète du projet.
+à défaut, la vérification complète que nomme le `CLAUDE.md` du projet.
 
 1. **Skill chantier, étape 7.** Avant chaque tour : committer, jouer la vérification de la branche dans le
    worktree, en arrière-plan, sortie dans un fichier ; verte, la noter dans la fiche (commit, commande,
    résultat), puis lancer la revue. Rien n'est envoyé entre deux tours. Rouge : étape 6 ; un rouge de l'état
    de référence se dit à l'utilisateur, et la revue attend. Au troisième rouge de suite : arrêt, comme
-   aujourd'hui. Une CI rouge après l'envoi compte dans la même série.
+   aujourd'hui. Une CI rouge après l'envoi compte dans la même série ; lire d'abord sa cause : un job qui
+   n'a pas démarré, faute de quota, n'est pas un rouge (point 6). Étape 1 bis et première puce de « Session
+   à part » : l'état de référence se prend avec la vérification de la branche, sinon un rouge ancien passe
+   pour neuf.
 2. **Étape 8.** La vérification de la branche, déjà verte au dernier tour sur le même contenu, ne se rejoue
    pas ; sinon elle se joue.
-3. **Envoi unique, étape 9 et « Session à part ».** Fiche close, puis, si la principale a avancé depuis le
+3. **Envoi unique, étapes 9 et 10, « Session à part ».** Fiche close dans les deux cas avant l'envoi, puis, si la principale a avancé depuis le
    départ de la branche, une seule intégration, juste avant l'envoi ; la vérification de la branche se joue
    sur le résultat (un crochet qui la joue à la fusion suffit) ; un envoi ; une CI ; verte, « prêt ».
    Renvoi permis dans trois cas : CI rouge, demande de la session maître, conflit ou rouge à la fusion.
+   Code changé après la revue (conflit résolu, CI rouge corrigée) : un tour ciblé avant le renvoi ;
+   intégration sans conflit : aucun.
 4. **Côté session maître.** Fusionner une branche dont la dernière CI est verte, sans lui demander
    d'intégrer la principale après une fusion voisine. Arbre de la fusion identique à celui du commit vert :
    rien à rejouer. Différent : la vérification de la branche se joue sur le poste, sur le résultat de la
-   fusion, avant son commit ; par le crochet s'il le fait, sinon `git merge --no-ff --no-commit`,
-   vérification, commit. Conflit ou rouge : `git merge --abort`, la session de la branche intègre, corrige,
-   renvoie et redit « prêt ».
+   fusion, avant son commit. Le crochet du projet compare les arbres (au modèle : `git grep -q write-tree --
+   .githooks` trouve) : la fusion ordinaire suffit. Sinon, voie manuelle obligatoire : aucun fichier suivi
+   modifié, `git merge --no-ff --no-commit`, vérification, commit. La skill vaut partout dès sa fusion : sans
+   ce test, un projet au crochet ancien fusionnerait sans aucun contrôle. Dépendances changées par la fusion
+   (fichier de verrou) : les réinstaller avant de juger. Fusion lancée en arrière-plan. Place du verrou non
+   obtenue (code 75) : relancer plus tard, rien n'est rouge. Conflit ou rouge : `git merge --abort`, la
+   session de la branche intègre, corrige, renvoie et redit « prêt ».
 5. **Principale.** Envoyée selon la règle du projet ; dépôt privé : une fois par lot de fusions, au plus
    tard à la passation ou avant une version à installer.
-6. **CI qui ne peut plus tourner** (quota vide). Projet qui déclare un mode poste daté : jusqu'à sa date,
+6. **CI qui ne peut plus tourner** (quota vide). Projet dont les crochets lisent un mode poste daté (le
+   projet A ; le modèle, à partir de 0075) : jusqu'à sa date,
    ni envoi ni CI attendus ; « prêt » porte le commit local et la sortie de la vérification de la branche ;
    la session à part n'intègre pas la principale, la session maître seule réunit, et chaque fusion se juge
-   sur le poste. Aucun mode déclaré : le dire à l'utilisateur ; un crochet qui refuse ne se contourne pas.
+   sur le poste. Sinon : le dire à l'utilisateur ; un crochet qui refuse ne se contourne pas. Le secours
+   tranché dans registre/0070 n'est donc livré au modèle que par 0075.
 7. **« Texte seul ».** Les contrôles du texte jouent sur le poste avant la relecture ; une seule CI, à la
    fin.
 8. **`modele/.githooks/ci_principale.sh`, `fusion_principale`.** Après une CI verte de chaque commit
    fusionné : si l'arbre de l'index (`git write-tree`) n'est celui d'aucun d'eux, `./verifier --fusion` sur
    le poste, sous le verrou, bloquant, avec une ligne qui le dit. Arbre illisible : traité comme différent.
-   Les en-têtes de `pre-commit` et `pre-merge-commit` le disent.
+   Un seul appel à `./verifier --fusion`, pour « CI non lue » et « arbre différent », précédé d'un refus si un
+   fichier suivi diffère de l'index (`git diff --quiet`) : le vérifieur lit le disque, le commit prend
+   l'index. Fichiers non suivis ni ignorés : un avertissement. Les en-têtes des crochets, de `verifier` et de
+   `verifier.yml` le disent.
 9. **`modele/SESSIONS_PARALLELES.md` et `CLAUDE.md` de ce dépôt** : les deux puces de session maître
    réécrites selon les points 3 à 5, mot pour mot les mêmes. `modele/CLAUDE.md`, « Preuve » : `./verifier
    --fusion` avant une revue, une CI par branche. `CLAUDE.md` de ce dépôt, « Preuve » : ce qu'est la
-   vérification complète ici, où il n'y a pas de `./verifier`.
+   vérification complète ici, où il n'y a pas de `./verifier` : les commandes, selon les chemins touchés, et
+   ce qui reste à la CI (bash 3.2, écrans). `global/CLAUDE.md` ne change pas : « la suite complète est la CI »
+   y parle de la fin d'une tâche, pas d'un tour de revue.
 10. **Skill ouverture-projet, étape 6, point 2** : dépôt distant privé, demander le quota mensuel de minutes de CI du
     compte et ses autres dépôts privés, qui le partagent ; l'écrire dans la fiche de cadrage.
 11. **Guide** : `outillage.md` (niveaux, fusion), `plus-loin.md` (fusion, session à part), `migration.md`.
     Actions `M71-1` (règles) et `M71-2` (crochet) ; `M61-1` retirée, remplacée par `M71-1`, qui reprend ses
-    mesures. Gabarit du journal : `M71-1` et `M71-2` comprises à la copie.
+    mesures ; la ligne `SESSIONS_PARALLELES.md` du tableau se réécrit ; `M54-1` ne dit plus que le lieu
+    d'un tour reste au projet. Gabarit du journal : `M71-1` et `M71-2` comprises à la copie.
 12. **Autour** : skill chantier 1.16, ouverture-projet 2.2 ; CHANGELOG ; `ECHECS.md`, E-82, E-91 et E-103 ;
     registre/0043 et registre/0061 : une ligne sous le tableau dit la règle remplacée.
 
@@ -153,17 +172,18 @@ Liste d'équivalence :
 - C1. Étape 7, étape 8, « Texte seul » et « Session à part » : aucune phrase n'envoie ni n'attend une CI
   avant un tour de revue ; `grep -n "seulement sur la CI"` ne rend rien dans la skill.
 - C2. Aucun texte en vigueur (`global/`, `modele/`, `guide/`, `CLAUDE.md`) ne demande à une branche
-  d'intégrer la principale après une fusion voisine : `grep -rn "mêmes fichiers ou non"` hors registre et
-  CHANGELOG ne rend que `M61-1`, retirée.
+  d'intégrer la principale après une fusion voisine : `grep -rnE "mêmes fichiers ou non|contient la branche
+  principale courante|Une branche encore en cours intègre"` n'y rend rien.
 - C3. Les puces de session maître de `CLAUDE.md` et de `modele/SESSIONS_PARALLELES.md` sont identiques
   (`diff`).
 - C4. Banc, critère K3, dépôt jetable. a : CI verte, principale non avancée, aucun test. b : CI verte,
   principale avancée, tous les tests lancés, sous le verrou, fusion acceptée. c : même cas, un test rouge,
   fusion refusée, principale inchangée. d : fusion en conflit conclue par un commit, comme b et c.
   e : CI rouge et principale avancée, refus par la CI, aucun test. f : commit fusionné au même arbre que
-  l'index bien que la principale ait avancé (commit vide), aucun test.
-- C5. Les critères du banc antérieurs restent verts ; un test révisé l'est parce que son cas a désormais un
-  arbre différent, et le dit.
+  l'index bien que la principale ait avancé (commit vide), aucun test. g : arbre différent et fichier suivi
+  modifié sur le disque, refus avant les tests.
+- C5. Les critères du banc antérieurs restent verts. Un seul test révisé, « K2 conflit : CI verte, aucun
+  test lancé » : sa résolution diffère des deux côtés, donc la suite joue.
 - C6. `wc -w modele/CLAUDE.md` : 400 au plus ; `global/CLAUDE.md` inchangé.
 - C7. `outils/controler_versions_skills.py` accepte ; `outils/test_migrations.py` passe ; la garde
   `--disque` sort en 0.
@@ -181,7 +201,7 @@ de janvier. Référence : décembre, du 1er au 17.
 
 | Mesure | Référence | Attendu |
 |---|---|---|
-| Minutes de CI du mois, par jour | 111 | environ 34 sans raccourci de la CI, si la principale part par lot |
+| Minutes de CI du mois, par jour | 114 (1 937 minutes sur 17 jours) | environ 34 sans raccourci de la CI, si la principale part par lot |
 | Envois et CI par branche | 233 pour 75, 3,1 | 1, plus les renvois, chacun avec sa cause |
 | CI finale rouge après une revue PASSE | non relevé | à relever : ce que le poste ne voit pas |
 | Fusions à l'arbre différent : nombre, durée, refus | non relevé | à relever : le coût déplacé sur le poste |
