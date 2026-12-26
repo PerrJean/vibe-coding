@@ -128,6 +128,7 @@ Toutes « à l'essai », sur décision de l'auteur, comme celles qu'elles compl�
 ## Spec
 
 Écrite avec l'option recommandée de chaque question ; une autre réponse change le point qu'elle nomme.
+Spec relue par un agent neuf (rôle spec) : 15 points, dont 5 bloquants, 15 repris.
 
 1. **Corriger à tous les endroits** (0077, A). Skill chantier, « Après NE PASSE PAS » : quand le défaut est
    dans un texte (message, conseil, règle, doc), relever par une commande tous les endroits qui disent la même
@@ -140,17 +141,20 @@ Toutes « à l'essai », sur décision de l'auteur, comme celles qu'elles compl�
    dans la fiche et le dire au relecteur. « Texte seul », étape 7, garde son déroulé et y renvoie.
 3. **Fusion publique en CI** (0077, C). Dépôt public avec CI, principale avancée depuis l'intégration : la
    branche l'intègre (`git merge --no-ff`), est renvoyée, et la fusion attend sa CI verte ; son arbre est alors
-   celui du commit vert, rien ne se rejoue sur le poste. La principale avance encore pendant cette CI :
-   recommencer. Intégration sans conflit : pas de nouveau tour de revue ; conflit : un tour ciblé, comme
+   celui du commit vert, rien ne se rejoue à la fusion. Qui fusionne choisit la branche et n'en fusionne
+   aucune autre pendant sa CI ; la principale avance quand même : recommencer. Intégration sans conflit : pas de nouveau tour de revue ; conflit : un tour ciblé, comme
    aujourd'hui. Fait par la session de la branche ; archivée, par qui fusionne, dans le worktree de la branche.
-   C'est une quatrième cause de renvoi. Dépôt privé ou sans CI : inchangé.
-   Endroits : skill (« Dépôt public », « Renvoi », « Fusion dans la principale », « Session à part », côté
-   session maître compris), `modele/SESSIONS_PARALLELES.md`, `CLAUDE.md` de ce dépôt (« Git », « Preuve »),
-   `guide/plus-loin.md`, `guide/outillage.md`, `guide/migration.md`. Les puces communes de
+   C'est une quatrième cause de renvoi ; sans conflit, la fiche reste close, la cause seule y est notée.
+   Dépôt privé ou sans CI : inchangé. Dans un projet au crochet du modèle, l'intégration hors de la principale
+   joue `./verifier --fusion` sur le poste (`pre-merge-commit`) : le crochet ne change pas ici, voir « Reste ».
+   Endroits : skill (étape 9 ; « Dépôt public », dont « Restent dus » ; « Envoi unique », « une seule fois » ;
+   « Renvoi » ; « Fusion dans la principale » ; « Session à part », dont « ne demander à aucune branche »), `modele/SESSIONS_PARALLELES.md`, `CLAUDE.md` de ce dépôt (« Git », « Preuve »),
+   `guide/plus-loin.md` (« Elle ne fait pas réintégrer », « Elle ne fusionne pas »), `guide/outillage.md`, `guide/migration.md`. Les puces communes de
    `SESSIONS_PARALLELES.md` et du `CLAUDE.md` restent mot pour mot les mêmes.
 4. **Méthode notée.** Une ligne `Méthode : <valeur>` sous le tableau, posée au lancement : `skill complète`
    (étapes 5 à 7 jouées), `texte seul`, `session seule` (aucun sous-agent). Elle se corrige si la méthode change
-   en route. Pas de colonne : `./verifier` et `lire_projets.py` lisent les six champs.
+   en route. Lue sur la dernière ligne qui commence par `Méthode :`, hors bloc de code ; valeur sans accent grave,
+   point final ni parenthèse qui suit, majuscules ignorées. Pas de colonne : `./verifier` et `lire_projets.py` lisent les six champs.
 5. **`--ecart` par méthode** (`ecart_chantier.py`). Les fiches retenues se groupent par méthode, dans l'ordre
    ci-dessus, puis `non notée` (ligne absente ou valeur inconnue) ; un groupe vide ne s'affiche pas. Par
    groupe : une ligne `méthode <valeur> :`, les cinq dernières fiches (date puis numéro) au format actuel, la
@@ -159,47 +163,60 @@ Toutes « à l'essai », sur décision de l'auteur, comme celles qu'elles compl�
 6. **Coût par rôle dans `--ecart`.** Pour les mêmes cinq fiches, lire dans chacune le bloc collé de l'outil :
    après une ligne `rôles :` seule, les lignes `  <rôle> : N (M)` d'un rôle connu, jusqu'à la première qui n'en
    est pas une. Plusieurs blocs : le dernier. Rendre `rôles, médiane des fiches qui le portent :` puis une ligne
-   par rôle, dans l'ordre de l'outil : médiane arrondie, en milliers, et `(n fiches sur N)`, N comptant les
+   par rôle, dans l'ordre de l'outil (`ROLES` passé en argument à `mode_ecart`, sans import inverse) : médiane arrondie, en milliers, et `(n fiches sur N)`, N comptant les
    fiches qui ont un bloc. Aucune : `rôles : aucun relevé`. Les blocs `rôles par modèle :` et `prix par
    rôle :` ne se lisent pas.
-7. **Rôle `essai`** (E-102) dans `cout_chantier.py` : une description qui commence par « essai » compte à ce
-   rôle, avant `autre`. Tout le reste de la sortie ne change pas.
+7. **Rôle `essai`** (E-102) dans `cout_chantier.py` : radical « essai » ajouté à la table, premier mot connu
+   de la description, comme les autres radicaux. Un sous-agent « chantier 12 : essai des tests » passe donc de
+   `tests` à `essai` ; « tests : essai » reste à `tests`. Une sortie sans ce mot ne change pas.
 8. **Estimer** (skill, étape 1). Écrire la méthode, coller la sortie de `--ecart`, puis une estimation brute
-   par rôle : session, spec, tests (cassures comprises), code, revue, corrections, essai. Chaque rôle part de sa
+   par rôle : session, spec, tests (cassures comprises), code, revue, corrections, essai, autre
+   (recherche, mesure). Un projet d'essai se dimensionne sur les projets réels (E-102). Chaque rôle part de sa
    médiane pour la méthode, ajustée à la taille du chantier, la raison en quelques mots ; un rôle sans objet
-   vaut 0, dit. Pas de médiane : le coût d'un sous-agent comparable. Revue : deux tours au moins pour un
+   vaut 0, dit. Pas de médiane : le rôle d'une fiche close comparable,
+   sinon un ordre de grandeur, dit comme tel. Revue : deux tours au moins pour un
    chantier de code. Lot : chaque point ajoute son travail, le coût fixe d'un sous-agent ne compte qu'une fois.
+   `cout_estime` déjà posé : le garder, écrire la nouvelle somme sous le tableau, c'est elle
+   que juge la cause de l'écart. Sinon
    `cout_estime` est la somme, sans multiplication : les médianes par rôle contiennent déjà les tours réels.
    L'écart médian de la méthode devient un contrôle : au-delà de ×1,5, dire quel rôle dépasse et corriger sa
-   ligne. Étape 3, idée intégrée : elle s'ajoute aux rôles qu'elle touche. Étape 10 : comparer rôle par rôle.
+   ligne. Étape 3, idée intégrée : elle s'ajoute aux rôles qu'elle touche. Étape 10 : comparer rôle par rôle,
+   et nommer `essai` parmi les rôles d'une description ; de même dans la convention.
    « Texte seul » : même estimation, avec ses médianes. Convention : `cout_estime`, « Mesure » réécrits.
-9. **Fiches closes de ce dépôt.** La ligne `Méthode :` s'ajoute aux fiches que l'écart retient, sans toucher au
-   reste, pour ne pas repartir de zéro. Un projet qui adopte fait de même sur ses cinq dernières par méthode.
-10. **Autour** : skill chantier 1.17 ; CHANGELOG ; `ECHECS.md`, E-110 neuf, E-102 et E-109 complétés ; actions
+9. **Fiches closes de ce dépôt.** La ligne `Méthode :` s'ajoute aux 14 fiches que l'écart retient, sans toucher au
+   reste. Skill complète : 0025, 0038, 0046, 0049, 0060, 0062, 0068, 0071 ; texte seul : 0037, 0039, 0048, 0054,
+   0056, 0061. 0062 n'a pas de bloc `rôles :` : ses rôles ne comptent pas, accepté. Un projet qui adopte marque
+   ses cinq dernières par méthode ; un groupe `non notée` y reste, c'est normal.
+10. **Autour** : skill chantier 1.17 ; `guide/outillage.md`, en-tête et aide de `cout_chantier.py` ; CHANGELOG ; `ECHECS.md`, E-110 neuf, E-102 et E-109 complétés ; actions
     `M58-1` (outil, convention) et `M77-1` (puces), `M71-1` alignée ; gabarit du journal ; test joué en CI.
 
 Liste d'équivalence (points 3, 5 et 8 remplacent un contrôle) :
 
 | Garantie d'avant | Après | Écart à accepter |
 |---|---|---|
-| Fusion quand la principale a avancé : vérifiée sur le poste | vérifiée par la CI de la branche, dépôt public seul | une CI et son attente en plus par fusion de ce cas |
+| Fusion quand la principale a avancé : vérifiée sur le poste | vérifiée par la CI de la branche, dépôt public seul | une CI et son attente en plus par fusion de ce cas ; au crochet du modèle, une suite sur le poste à l'intégration, comme avant à la fusion |
 | Rien de non jugé n'entre dans la principale | inchangé : l'arbre fusionné est celui du commit vert | aucun |
 | `cout_estime` corrigé par les dépassements passés | médianes par rôle, qui contiennent ces dépassements | un rôle oublié n'est plus rattrapé par un facteur : tous sont nommés |
 | Une médiane sur cinq chantiers | une par méthode | « moins de cinq » plus souvent |
+| `cout_estime` ancien, brut ou corrigé selon la fiche | gardé tel quel | la médiane d'écart les mêle encore, le temps de cinq chantiers ; les médianes par rôle, seules à servir au calcul, n'en dépendent pas |
 
 ### Critères
 
 - C1. Trois fiches de méthodes différentes : trois groupes, chacun sa médiane, dans l'ordre du point 4.
 - C2. Six fiches d'une méthode et une d'une autre : les cinq dernières de la première, la seconde présente.
-- C3. Ligne absente, valeur inconnue, « Méthode » citée au milieu d'une phrase : groupe `non notée`.
+- C3. Ligne absente, valeur inconnue, « Méthode » citée au milieu d'une phrase, ligne dans un bloc de code :
+  groupe `non notée`. Deux lignes : la dernière ; accents graves, point, parenthèse, majuscule : lues.
 - C4. Coût par rôle : médiane paire et impaire, rôle porté par une partie des fiches, bloc absent, deux blocs,
   blocs « par modèle » et « prix » ignorés, fiche hors des cinq dernières ignorée.
 - C5. Fiches partielles, non recomptées, sans coût : écartées comme avant, une seule liste.
-- C6. Description « essai : … » : rôle `essai` ; les tests de `test_cout_chantier*.py` restent verts, sauf la
+- C6. « essai : … » et « chantier 12 : essai des tests » : rôle `essai` ; « tests : essai » : `tests` ; les tests de `test_cout_chantier*.py` restent verts, sauf la
   liste des rôles si elle doit changer, dit test par test.
 - C7. `--ecart registre` sur ce dépôt après le point 9 : aucun groupe `non notée`.
-- C8. Aucun texte en vigueur ne multiplie l'estimation par l'écart médian ni ne juge sur le poste une fusion
+- C8. Aucun texte en vigueur (`global/`, `modele/`, `guide/` hors sections de versions publiées, `CLAUDE.md`,
+  `README.md` ; ni CHANGELOG ni registre) ne multiplie l'estimation par l'écart médian ni ne juge sur le poste une fusion
   d'un dépôt public à principale avancée : commandes et sorties dans la fiche.
+- C11. La skill porte les points 1 et 2 à un seul endroit, « Texte seul » y renvoie (`grep -n`) ; le geste du
+  point 3 (intégrer, renvoyer, fusionner, principale avancée deux fois) joué dans un dépôt jetable, sortie collée.
 - C9. Puces communes identiques (`diff`) ; `modele/CLAUDE.md` et `global/CLAUDE.md` à 400 mots au plus.
 - C10. Garde `--disque` 0, versions des skills, `test_migrations.py`, CI `verifier-depot` verte.
 
