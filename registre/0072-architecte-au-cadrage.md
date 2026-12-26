@@ -111,7 +111,7 @@ cette fiche. Aucun script.
      la question dans la fiche, s'arrêter, sans « prêt ». Ne raccourcir ni commentaire ni nom pour tenir.
    - Alerte franchie, aucun plafond dépassé, aucun avis : jouer « Arbitrer » de la skill architecte sur les refactos en
      attente du bloc, inscrire au « Reste » le pourcentage et les issues ; le chantier continue.
-7. **Refactos en attente** (reste de registre/0060). Skill architecte, « Prévoir » : un bloc à l'alerte fait passer par
+7. **Refactos en attente** (reste de registre/0060). Skill architecte, « Prévoir » : un bloc que l'ajout, positif, mène à l'alerte fait passer par
    « Arbitrer » les refactos en attente qui touchent ses fichiers ; celles qui sortent « maintenant » entrent parmi les
    options chiffrées. À l'étape 3 du chantier, cet arbitrage remplace la question d'idée pour les lignes « maintenant » et
    « jamais » ; une ligne « au passage » reste une idée. Titre de la

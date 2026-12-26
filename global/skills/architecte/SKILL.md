@@ -42,7 +42,7 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 | Chantier ou écran, dans les cas de la skill `chantier` (étape 1, point « Architecte ») | « Prévoir » : fichiers touchés ou créés, bloc de chaque responsabilité nouvelle, taille et poids prévus |
 | Deuxième cas réel d'une même logique | L'interface commune, ou la raison de l'attendre encore |
 | Audit, à la demande | « Auditer » : la grille, une idée par fichier |
-| Bloc à l'alerte ou plafond dépassé, dans un chantier (à l'essai) | « Prévoir » et « Décider », ou « Arbitrer » seul, selon la skill `chantier` (étape 1 ; « Dépassement d'un plafond ») |
+| Bloc à l'alerte ou plafond dépassé, dans un chantier ou un écran (à l'essai) | « Prévoir » et « Décider », ou « Arbitrer » seul, selon la skill `chantier` (étape 1 ; « Dépassement d'un plafond ») |
 | Passation de vague | « Auditer », puis « Arbitrer » les refactos en attente |
 
 ## 1. Les conventions du projet
@@ -80,7 +80,7 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 - Pourcentage prévu par bloc : (mesure + ajout) / plafond, pour chaque plafond relevé en 1, avec la mesure de son
   contrôle ; le plus haut compte. Une prévision au seuil ou au-delà, l'ajout étant positif, ouvre une décision, sauf si
   un avis déjà rendu la couvre (skill `chantier`, étape 1).
-- Un bloc au seuil ou au-delà (à l'essai) : passer par « Arbitrer » les refactos en attente qui touchent ses fichiers ;
+- Un bloc que l'ajout, positif, mène au seuil ou au-delà (à l'essai) : passer par « Arbitrer » les refactos en attente qui touchent ses fichiers ;
   celles qui sortent « maintenant » entrent parmi les options chiffrées.
 
 ## 4. Décider
@@ -94,8 +94,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
   après et son pourcentage du budget. Un écran sans `entree` la reçoit dans `blocs.json` avant le chiffrage.
 - Une option qui crée une interface commune suit la règle d'abstraction du projet.
 - Poser une question à l'utilisateur pour ce qui se voit : une partie d'écran qui devient une page, un temps de
-  chargement, une fonction retirée, un budget relevé ; pendant un dépassement en cours de chantier, pour les seuls cas
-  de la skill `chantier` (« Dépassement d'un plafond »). Le reste, la recommandation chiffrée le tranche et
+  chargement, une fonction retirée, un budget relevé ; pendant un dépassement, écran hors chantier compris, pour les seuls
+  cas de la skill `chantier` (« Dépassement d'un plafond »). Le reste, la recommandation chiffrée le tranche et
   s'inscrit au registre, dans la fiche du chantier.
 
 ## 5. Le regard neuf, pour un chantier
@@ -103,8 +103,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 1. Un sous-agent neuf reçoit la sortie de la carte, `blocs.json`, les plafonds avec leur source et le plan du
    chantier ; ni le raisonnement ni les conclusions de la session qui code.
 2. Il rend, pour chaque décision, ses options chiffrées et sa recommandation.
-3. Accord : retenir. Désaccord : les deux recommandations vont à l'utilisateur, sauf pendant un dépassement en cours de
-   chantier (skill `chantier`, « Dépassement d'un plafond »).
+3. Accord : retenir. Désaccord : les deux recommandations vont à l'utilisateur, sauf pendant un dépassement, écran hors
+   chantier compris (skill `chantier`, « Dépassement d'un plafond »).
 
 ## 6. Auditer
 
