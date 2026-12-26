@@ -194,8 +194,8 @@ Sur les cinq chantiers de code suivants du projet A (action `M54-1`), contre les
 | Mesure | Référence | Attendu |
 |---|---|---|
 | Premier tour sans NE PASSE PAS (PASSE, et à part PASSE SOUS RÉSERVE) | 3 sur 19 | en hausse : la mesure qui juge le lot |
-| Tours de revue, ciblés comptés à part | médiane 2, dont trois chantiers clos sans le second tour dû | à lire avec la ligne d'avant, jamais seule |
-| Revue, milliers de tokens | médiane 412 (18 relevés, 0124 avec 0125) | en baisse |
+| Tours de revue, ciblés comptés à part | médiane 2, dont trois chantiers clos sur un NE PASSE PAS sans second tour, deux avec des défauts de code | à lire avec la ligne d'avant, jamais seule |
+| Revue, milliers de tokens | médiane 401 (18 relevés, 0124 avec 0125) | en baisse |
 | Rôle tests, milliers de tokens | non relevé dans registre/0070 | à relever : ce que coûtent les cassures |
 | Défauts trouvés après la clôture | non relevé | 0 |
 
@@ -211,6 +211,11 @@ la fusion s'applique aussitôt au projet A : fusionner entre deux vagues.
 
 ## Tranché
 
+- 2026-12-26, l'auteur, au questionnaire du chantier, « Question par question », chaque fois l'option
+  recommandée : tests manquants seuls, « Passe sous réserve » ; après un défaut corrigé, « Tour ciblé » ;
+  cassures, « Agent neuf, dosé », ce qui écarte « repris et non relancé à neuf » de l'option B ; contrôle
+  de masse, « Avant, dans 3 cas » ; correction, « À la garde » ; compléments, « Les cinq » ; spec et action
+  `M54-1`, « Telle qu'écrite ».
 - 2026-12-25, l'auteur : premier chantier de méthode une fois la vague du projet A finie (registre/0070) ;
   « Tu peux lancer dès que tu as la main ». Vague finie à `4995dac`.
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche.

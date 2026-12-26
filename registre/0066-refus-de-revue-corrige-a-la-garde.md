@@ -2,7 +2,9 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `ouvert` | | | |
+| `defaut` | `global` | `clos 2026-12-26` | | | `claude-opus-5-6, claude-opus-5-5` |
+
+Menée avec registre/0054, en un chantier : spec, coût (en entier dans 0054), revue et clôture y sont.
 
 Réservée le 2026-12-17 à la clôture de 0060 (« Clôture » : la convention demande une fiche `defaut`) ;
 écrite le 2026-12-20 par la session maître, non lancée. Elle sert aussi de fiche `defaut` à 0068,
@@ -49,10 +51,10 @@ chantier, mené avec 0054.
 
 ## Mesure
 
-Avec 0054, sur les cinq chantiers de code suivants du projet A, contre les douze de registre/0063 :
-tours de revue (médiane 3), revues sans NE PASSE PAS au premier tour, et, propre à cette fiche, les
-problèmes du tour N+1 de la même famille qu'un problème du tour N, ou nés de sa correction (0060 : 2
-autres chemins au tour 2 ; 0068 : 2 régressions au tour 2), 0 attendu.
+Avec registre/0054, « Mesure », et propre à cette fiche : les problèmes d'un tour de la même famille qu'un
+problème du tour d'avant, ou nés de sa correction (0060 : 2 autres chemins au tour 2 ; 0068 : 2 régressions
+au tour 2 ; au projet A, un double compte aux deux premiers tours de 0128, une perte de donnée créée au
+tour 3 de 0116). Attendu : 0. Relevés par la ligne par tour que demande la skill chantier 1.15.
 
 ## Quand la lancer
 
@@ -62,6 +64,8 @@ fusionner entre deux vagues.
 
 ## Tranché
 
+- 2026-12-26, l'auteur, au questionnaire de registre/0054 : option A, « À la garde » ; option B, « Avant,
+  dans 3 cas » (calcul pur, analyse de texte, règle de dates).
 - 2026-12-18, l'auteur : 0061 et 0054 ensemble, mesure du lot entier ; deux chantiers à la suite,
   0061 d'abord, puis 0054 avec 0066 (registre/0061, « Tranché »).
 - 2026-12-20, l'auteur, au questionnaire de la passation de vague : « 0066 écrite, lot après A » :
