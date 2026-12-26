@@ -341,3 +341,15 @@ impossible, autre branche sortie, tête détachée sur elle, détachée ailleurs
 fichier étranger à l'index. 24 fusions : arbre égal à l'arbre jugé, envoi accepté, fichier gardé, chaque fois.
 12 arrêts, tous attendus.
 D'où une phrase de plus au point 2, hors spec : un geste qui lit un état se joue sur chaque valeur de cet état.
+
+- Tour 3, ciblé, agent neuf, sur `e4fa1c9`, CI verifier-depot 51994867632 verte : NE PASSE PAS, le troisième ;
+  aucun code en cause. Arrêt, et question à l'auteur.
+  - Bloquant, né de la correction du tour 2 : en tête détachée, une fusion avance HEAD, pas la principale locale
+    que lisent les points 1, 2 et 4 ; la deuxième fusion s'arrête, ou le point 4 boucle.
+  - Bloquant, d'avant ce chantier : « dernière CI verte » accepte une branche qui a un commit de plus que celui
+    jugé.
+  - Mineurs : refus de l'alignement pour un fichier modifié pris pour une divergence ; cause de renvoi du point 4
+    absente de la liste.
+  - Piste essayée hors du dépôt, règle écrite pas à pas dans un script, deux fusions de suite : lire HEAD, ce que
+    la fusion fait avancer, au lieu de `<principale>`, et exiger la CI verte du commit de tête. 48 cas, 0 faute,
+    16 arrêts, tous dus à un fichier modifié par une autre session, gardé chaque fois.
