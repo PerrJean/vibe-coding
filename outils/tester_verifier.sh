@@ -190,7 +190,7 @@ echo "== Verrou du poste (V5), la seule place tenue par un témoin"
 [ -n "${base:-}" ] || base=$(git rev-parse HEAD)   # posée par la section Plage au banc entier
 "$PY" .githooks/verrou_poste.py --depot temoin --mode temoin -- "$PY" -c '
 import os, sys, time
-limite = time.monotonic() + 60
+limite = time.monotonic() + 600   # filet : le banc l arrête bien avant, un poste lent dépasse 60 s
 while not os.path.exists(sys.argv[1]) and time.monotonic() < limite:
     time.sleep(0.05)
 ' "$tmp/fin-temoin" > "$tmp/temoin.txt" 2>&1 &

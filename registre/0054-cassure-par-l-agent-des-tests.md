@@ -269,6 +269,7 @@ C2, point de la spec et ligne de `global/skills/chantier/SKILL.md` :
   aucun chantier de code en 1.15.
 - `modele/outils/prix_chantier.json` n'a pas de prix pour `claude-opus-5-6` : le relevé rend « sans prix »,
   ici comme pour les chantiers du projet A menés avec ce modèle. La mesure se lit donc en tokens.
+  Fait le 2026-12-26 : prix ajoutés, avec ceux de `claude-sonnet-5-6`.
 - Inventaire de registre/0032 : la section « Cassures et verdict » de la skill chantier, à noter à la
   prochaine révision mensuelle.
 

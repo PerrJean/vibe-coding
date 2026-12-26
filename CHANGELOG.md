@@ -2,6 +2,8 @@
 
 ## À paraître
 
+- Table de prix du relevé de coût, `modele/outils/prix_chantier.json` : `claude-opus-5-6` et `claude-sonnet-5-6` ajoutés, au même prix que les 5.5 ; toute la table revérifiée le 2026-12-26 sur la page officielle des prix. Un projet qui a déjà copié la table (action `M62-1`) la recopie.
+- Banc `outils/tester_verifier.sh`, critère V5 : le témoin qui tient la place du verrou vit jusqu'à la fin du critère, 600 s au plus, au lieu de 60 s ; un poste lent faisait rougir le banc sans défaut du vérifieur (registre/0071, « Reste »).
 - Une CI par branche, la revue jugée sur le poste, à l'essai (registre/0071, échecs E-103, E-109, E-91 et E-82, actions `M71-1` et `M71-2`, qui remplacent `M61-1`). Revient sur deux règles plus bas dans cette section et dans la 4.8 : la revue après une CI verte (registre/0043), et la réintégration de la principale par toutes les branches après chaque fusion (registre/0061).
   - Skill chantier 1.16, section nouvelle « Envoi et CI » : avant chaque tour, la vérification de la branche se joue dans son worktree, sans envoi. La branche finie intègre la principale une seule fois, part une seule fois et attend sa CI verte avant « prêt ». Un renvoi n'a que trois causes : CI rouge, demande de la session maître, conflit ou rouge à la fusion. La principale part après chaque fusion en dépôt public, une fois par lot en dépôt privé.
   - Exception, un dépôt public avec CI : chaque tour se juge sur la CI verte du commit envoyé, et le poste ne joue que des essais ciblés (échec E-109 : le banc des crochets, 1 414 s sous Windows, 55 s en CI Linux). Le reste ne change pas.

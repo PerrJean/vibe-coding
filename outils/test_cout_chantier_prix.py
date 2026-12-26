@@ -387,7 +387,11 @@ class Gardes(unittest.TestCase):
     def test_table_livree(self):
         dossier = Path(tempfile.mkdtemp(dir=MAISON["tmp"].name))
         code, sortie, erreur = lancer(SOURCES / "cout_chantier.py", donnees(dossier, *base()))
-        self.assertEqual((code, sortie), (0, BASE), erreur)
+        livree = json.loads((SOURCES / "prix_chantier.json").read_text(encoding="utf-8"))
+        attendu = BASE.replace("table du 2026-12-11", "table du " + livree["releve"])
+        self.assertEqual((code, sortie), (0, attendu), erreur)
+        for ancien, neuf in ((O, "claude-opus-5-6"), (S, "claude-sonnet-5-6")):
+            self.assertEqual(livree["modeles"][neuf], livree["modeles"][ancien])
 
 class Parse(unittest.TestCase):
     def test_python_3_8(self):
