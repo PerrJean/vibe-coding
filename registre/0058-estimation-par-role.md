@@ -235,3 +235,32 @@ description (C6) ; trois causes de renvoi et tour ciblé après conflit (point 3
 - 2026-12-26, l'auteur, au questionnaire de la session maître : prochain chantier de méthode, « 0077 avec
   0058 ». Pas le même jour que 0054 et 0071 (« Ordre »).
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche (correctif demandé par le retour du projet A).
+
+## Construction
+
+- **Tests d'abord**, agent neuf : `outils/test_ecart_chantier.py`, 7 tests, 20 échecs (sous-tests compris), tous
+  dus au comportement absent ; C5, d'avant ce chantier, déjà vert. Aucun test ancien révisé.
+- **Code**, agent neuf : `methode_de`, `roles_de`, `lignes_roles`, `lignes_groupe` ; rôle `essai`. Vert au premier
+  essai. Choix hors plan : une ligne ``` indentée ouvre un bloc ; la parenthèse finale s'ôte depuis la première
+  « ( » ; un rôle répété garde sa dernière valeur ; un bloc jamais refermé cache la suite.
+- **Textes**, par la session. Tests branchés dans `controles.yml`.
+
+**Geste conseillé essayé** (point 3), dépôt jetable avec dépôt distant et worktree de branche :
+
+| Cas | Résultat |
+|---|---|
+| principale non avancée | `git merge-base --is-ancestor` : code 0, fusion directe |
+| une voisine fusionnée | code 1 ; intégration, renvoi, puis code 0 |
+| une seconde voisine pendant la CI | code 1 de nouveau ; intégration refaite, puis code 0 |
+| fusion après intégration | `git rev-parse HEAD^{tree}` égal à celui de la branche |
+| fichier d'une autre session à l'index | `git merge --no-ff` refuse, code 2, rien d'ouvert, fichier intact ; après `git restore --staged`, code 0 |
+| principale avancée sur la distante seule | non vu sans `git fetch` : ajouté à la règle |
+
+**Tous les endroits** (point 1, appliqué à la règle du point 3) : `git grep -nEi "fusion[^|.]{0,120}(sur le
+)?poste|poste[^|.]{0,80}fusion|avant son commit" -- global modele guide CLAUDE.md README.md .claude`, 21 lignes.
+Changées : skill, `CLAUDE.md` (deux), `SESSIONS_PARALLELES.md`, `plus-loin.md` (deux), `outillage.md`,
+`migration.md`. Gardées : ce qui décrit le crochet, inchangé, et les sections de versions publiées.
+
+**C8** : `git grep -nE "écart médian|multipli" -- global modele guide CLAUDE.md README.md` : plus aucune
+multiplication ; restent la définition, le contrôle, et `migration.md` d'une version publiée.
+**C9** : les quatre puces communes identiques (`diff`) ; `wc -w` : `modele/CLAUDE.md` 381, `global/CLAUDE.md` 400.
