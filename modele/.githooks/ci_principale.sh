@@ -160,7 +160,7 @@ fusion_principale() {
   elif arbre_deja_juge $commits; then
     return 0
   else
-    echo "== $PRINCIPALE a avancé depuis la CI du commit fusionné (arbre différent) : ./verifier --fusion sur le poste."
+    echo "== Le résultat de la fusion n'est pas ce que la CI a jugé (arbre différent) : ./verifier --fusion sur le poste."
   fi
   disque_a_jour || return 1
   bash ./verifier --fusion </dev/null

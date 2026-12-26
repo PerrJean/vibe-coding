@@ -405,8 +405,7 @@ k3_avancee() {
   branche_fichier "travail/$1" "$1.txt"
   echo "$1" > "avance-$1.txt"; git add "avance-$1.txt"; committer "main avance ($1)"
 }
-sans_test() { test ! -s "$tmp/$1.node"; }
-main_inchangee() { test "$(git rev-parse HEAD)" = "$avant"; }
+sans_test() { test ! -s "$tmp/$1.node"; }; main_inchangee() { test "$(git rev-parse HEAD)" = "$avant"; }
 
 branche_fichier travail/k3a k3a.txt
 k3_fusion k3a
@@ -454,8 +453,7 @@ verifie "K3 e : refus de la CI (gh run view 153)" dit k3e "gh run view 153"
 journal "K3 e : aucun test lancé" k3e sans_test k3e
 git merge --abort 2>/dev/null
 branche_fichier travail/k3f k3f.txt
-git commit -q --allow-empty -m "main avance d'un commit vide" > "$tmp/commit.txt" 2>&1 ||
-  { ko "préalable : commit vide refusé"; montrer commit; }
+git commit -q --allow-empty -m "main avance d'un commit vide" > "$tmp/commit.txt" 2>&1 || { ko "préalable : commit vide refusé"; montrer commit; }
 k3_fusion k3f
 accepte "K3 f : main avancée d'un commit vide, arbre identique : fusion acceptée" k3f
 verifie "K3 f : commit de fusion créé" est_fusion
@@ -468,19 +466,34 @@ echo "== K3 : fichier suivi du disque différent de l'index"
 k3_disque() {
   local nom=$1 cas=$2; shift 2
   k3_avancee "$nom"
-  verifie "préalable : disque conforme à l'index ($nom)" git diff --quiet
-  echo "modifié sur le disque" >> conflit.txt
+  verifie "préalable : disque conforme à l'index ($nom)" git diff --quiet; echo "modifié sur le disque" >> conflit.txt
   k3_fusion "$nom" ${1+"$@"}
   refuse "K3 $cas : fusion refusée" "$nom"
   verifie "K3 $cas : main inchangée" main_inchangee
   verifie "K3 $cas : « diffère de l'index » dit" dit "$nom" "diffère de l'index"
   verifie "K3 $cas : conflit.txt nommé" dit "$nom" conflit.txt
   journal "K3 $cas : aucun test lancé" "$nom" sans_test "$nom"
-  git merge --abort 2>/dev/null
-  git checkout -q -- conflit.txt
+  git merge --abort 2>/dev/null; git checkout -q -- conflit.txt
 }
 k3_disque k3g g
 k3_disque k3h "h (gh absent)" PATH="$PATH_SANS_GH"
+echo "== K3 : octopus, index illisible, commit introuvable, non suivi, arbre identique"
+k3_octo() { operation "$1" git merge --no-ff --no-edit "travail/$2" "travail/$3"; accepte "K3 : octopus $1 accepté" "$1"; }
+branche_fichier travail/k3i k3i.txt; branche_fichier travail/k3j k3j.txt; k3_octo k3ij k3i k3j
+journal "K3 i : octopus, aucun commit n'a l'arbre : tous les tests lancés" k3ij tous_recus k3ij
+branche_fichier travail/k3k k3k.txt; git checkout -q -b travail/k3l main; echo travail/k3k > k3k.txt
+git add k3k.txt; modifier k3l.txt l; git checkout -q main; k3_octo k3kl k3k k3l   # k3l contient k3k.txt
+journal "K3 j : octopus, le second commit a l'arbre : aucun test" k3kl sans_test k3kl
+echo illisible > "$tmp/index-casse"; for f in arbre_deja_juge disque_a_jour; do
+  operation "$f" env GIT_INDEX_FILE="$tmp/index-casse" "$bash_chemin" -c ". .githooks/ci_principale.sh && $f HEAD"
+  refuse "K3 k : index illisible, $f refuse" "$f"; done
+operation k3p "$bash_chemin" .githooks/pre-merge-commit
+journal "K3 l : commit fusionné introuvable : tous les tests lancés" k3p tous_recus k3p
+k3_avancee k3n; echo x > neuf.txt; k3_fusion k3n; rm neuf.txt
+accepte "K3 m : fichier non suivi, arbre différent : fusion acceptée" k3n
+verifie "K3 m : neuf.txt averti" dit k3n neuf.txt
+branche_fichier travail/k3q k3q.txt; echo x >> conflit.txt; k3_fusion k3q; git checkout -q -- conflit.txt
+accepte "K3 n : arbre identique, fichier suivi modifié : fusion acceptée" k3q
 fi
 
 echo "== Résultat : $echecs échec(s)"
