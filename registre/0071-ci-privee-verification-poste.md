@@ -1,0 +1,188 @@
+# 0071 — CI d'un dépôt privé et vérification sur le poste
+
+| nature | etape | statut | cout_estime | cout_reel | modele |
+|---|---|---|---|---|---|
+| `chantier` | `global` | `en cours` | 684 | | `claude-opus-5-6` |
+
+Réservée le 2026-12-25 dans registre/0070 (« Tri », « Seconde lecture », « Chantiers », « Tranché »).
+Écrite et menée le 2026-12-26 en session à part, skill chantier 1.15, branche `chantier/0071`, partie de
+`acc8ab5`. Échec : E-103. Règles remplacées : registre/0043 (revue sur CI verte), registre/0061 (toute
+branche intègre la principale après chaque fusion).
+
+## Constat
+
+| Point | Mesure | Source |
+|---|---|---|
+| Quota de CI d'un dépôt privé presque vide, fusions bloquées, réparation comprise | 1 887 minutes du 1er au 17 décembre, pour 2 000 par mois | projet A, registre/0106 du projet ; E-103 |
+| Une CI par tour de revue et par commit intermédiaire | 233 envois pour 75 branches ; 47 tours de revue (249 minutes), 86 commits intermédiaires (433) | idem ; règle de registre/0043 |
+| Chaque fusion fait intégrer la principale par toutes les branches | 25 intégrations, 129 minutes | idem ; règle de registre/0061 |
+| Un envoi de la principale par fusion | 162 envois, 605 minutes | idem |
+| La session à part intègre la principale, puis la session maître la réunit encore | une vérification complète de plus pour trois chantiers, une dizaine de minutes d'attente | registre/0070, « Seconde lecture » |
+| Le modèle ne dit rien du quota : ce dépôt, public, ne paie aucune minute | | E-103 |
+
+Ce que donnerait la règle au projet A : calcul sur les minutes de son mois de décembre, 17 jours, hors
+raccourcis de la CI (`python -I -c`, sommes des lignes ci-dessus ; 146 minutes hors envois ; principale par
+lot comptée 13 jours à 5 minutes). Un calcul, pas une mesure.
+
+| En place | Minutes sur 17 jours | Par jour | Mois de 31 jours |
+|---|---|---|---|
+| règles actuelles | 1 937 | 114 | 3 532 |
+| une CI par branche | 1 126 | 66 | 2 053 |
+| une CI par branche, principale par lot | 586 | 34 | 1 069 |
+
+Réserve : le projet A est sans CI d'envoi jusqu'au 2027-01-01. Il juge ses tours de revue sur le poste
+depuis le 2026-12-18, mais « une CI par branche » n'y a pas encore tourné : rien ici n'est éprouvé.
+
+## Lancement
+
+Estimation brute, par rôle : session 230 ; spec 90 ; cassures 60 ; tests 40 ; revue 110 ; corrections 40.
+Somme 570, × 1,20 = 684. Écart médian, `python -I modele/outils/cout_chantier.py --ecart registre`
+(2026-12-26) :
+
+```
+  0060, clos 2026-12-17 : cout_estime 978, cout_reel 1169, ×1,20
+  0062, clos 2026-12-17 : cout_estime 1685, cout_reel 1328, ×0,79
+  0061, clos 2026-12-18 : cout_estime 570, cout_reel 418, ×0,73
+  0068, clos 2026-12-18 : cout_estime 702, cout_reel 2271, ×3,24
+  0054, clos 2026-12-26 : cout_estime 500, cout_reel 652, ×1,30
+médiane : ×1,20
+```
+
+Idées : ce dépôt ne tient pas de backlog ; aucune ligne « remplacer » ne touche les fichiers du chantier
+(`grep -n remplacer registre/*.md`).
+
+Architecte : `carte.py --racine .` : aucun fichier de blocs, donc cas 1, appel dû. Un seul script touché :
+`modele/.githooks/ci_principale.sh`, 134 lignes (`wc -l`), ajout estimé 15, plafond 500. Une seule place
+possible, la fonction `fusion_principale`, qui juge déjà la fusion pour les deux crochets : pas de
+décision à ouvrir. La structure est relue avec la spec par l'agent neuf.
+
+État de référence, sur `acc8ab5` : `bash outils/tester_crochets.sh bash` : 0 échec, 6 min 5 s ; `python
+.githooks/garde_publication.py --disque` : code 0 ; `wc -w` : `modele/CLAUDE.md` 370, `global/CLAUDE.md` 400,
+`CLAUDE.md` 950, `modele/SESSIONS_PARALLELES.md` 185.
+
+Existant : le projet A a écrit les trois mécanismes (`ci_principale.sh`, 211 lignes avant son chantier,
+`minutes-ci.mjs`, 358). Repris ici : la comparaison des arbres. Le reste attend sa fiche.
+
+## Découpage
+
+Quatre mécanismes : les règles de revue, d'envoi et de fusion ; le crochet qui juge une fusion à l'arbre
+différent ; le secours quand le quota est vide ; la CI raccourcie. Proposé :
+
+- **ici** : les règles, le crochet, et le quota noté à l'ouverture d'un projet privé. Le crochet ne peut pas
+  attendre : aujourd'hui une CI verte suffit à fusionner sans aucun test, même si la principale a avancé.
+  Retirer la réintégration de registre/0061 sans lui rouvrirait E-91.
+- **0075, secours du quota** : mode poste daté, refus de quota reconnu, compteur de minutes. Source :
+  registre/0105 et registre/0106 du projet A.
+- **0076, CI raccourcie** : documents seuls, arbre identique, envoi dépassé, délai de l'installation du
+  navigateur. Source : registre/0106 du projet A. Après sa mesure de fin janvier.
+
+Numéros 0075 et 0076 : à confirmer par la session maître, qui les réserve.
+
+## Discipline (entrer)
+
+| | Tour jugé sur le poste, un envoi | Fusion à l'arbre différent | Quota à l'ouverture |
+|---|---|---|---|
+| 1. Échec | E-103 ; revient sur E-82, dont la garantie reste : aucune revue sur une suite rouge | E-91 | E-103 |
+| 2. Plus léger | aucun script ne sait qu'une revue part ou qu'une branche est finie : règle | script : le crochet du modèle ; la règle ne reste que pour un projet sans ce crochet | aucun droit pour lire la facturation : question à l'ouverture |
+| 3. Pour qui | tout chantier, session à part ou non | session maître | ouverture d'un projet privé |
+| 4. Un seul endroit | étape 7 et « Session à part » de la skill ; les fichiers de règles y renvoient ou gardent leur puce, réécrite | `ci_principale.sh` ; puce « Côté session maître » | skill ouverture-projet, étape 6 |
+| 5. Forme | impératif | impératif | impératif |
+
+Toutes « à l'essai ». Une règle commune demande deux projets (`DISCIPLINE-DES-REGLES.md`) : celles-ci
+entrent sur décision de l'auteur, comme celles qu'elles remplacent.
+
+## Spec
+
+Écrite avec l'option recommandée de chaque question ; une autre réponse change le point qu'elle nomme.
+
+« Vérification de la branche » : la commande que joue la CI d'envoi (au modèle, `./verifier --fusion`) ;
+à défaut, la vérification complète du projet.
+
+1. **Skill chantier, étape 7.** Avant chaque tour : committer, jouer la vérification de la branche dans le
+   worktree, en arrière-plan, sortie dans un fichier ; verte, la noter dans la fiche (commit, commande,
+   résultat), puis lancer la revue. Rien n'est envoyé entre deux tours. Rouge : étape 6 ; un rouge de l'état
+   de référence se dit à l'utilisateur, et la revue attend. Au troisième rouge de suite : arrêt, comme
+   aujourd'hui. Une CI rouge après l'envoi compte dans la même série.
+2. **Étape 8.** La vérification de la branche, déjà verte au dernier tour sur le même contenu, ne se rejoue
+   pas ; sinon elle se joue.
+3. **Envoi unique, étape 9 et « Session à part ».** Fiche close, puis, si la principale a avancé depuis le
+   départ de la branche, une seule intégration, juste avant l'envoi ; la vérification de la branche se joue
+   sur le résultat (un crochet qui la joue à la fusion suffit) ; un envoi ; une CI ; verte, « prêt ».
+   Renvoi permis dans trois cas : CI rouge, demande de la session maître, conflit ou rouge à la fusion.
+4. **Côté session maître.** Fusionner une branche dont la dernière CI est verte, sans lui demander
+   d'intégrer la principale après une fusion voisine. Arbre de la fusion identique à celui du commit vert :
+   rien à rejouer. Différent : la vérification de la branche se joue sur le poste, sur le résultat de la
+   fusion, avant son commit ; par le crochet s'il le fait, sinon `git merge --no-ff --no-commit`,
+   vérification, commit. Conflit ou rouge : `git merge --abort`, la session de la branche intègre, corrige,
+   renvoie et redit « prêt ».
+5. **Principale.** Envoyée selon la règle du projet ; dépôt privé : une fois par lot de fusions, au plus
+   tard à la passation ou avant une version à installer.
+6. **CI qui ne peut plus tourner** (quota vide). Projet qui déclare un mode poste daté : jusqu'à sa date,
+   ni envoi ni CI attendus ; « prêt » porte le commit local et la sortie de la vérification de la branche ;
+   la session à part n'intègre pas la principale, la session maître seule réunit, et chaque fusion se juge
+   sur le poste. Aucun mode déclaré : le dire à l'utilisateur ; un crochet qui refuse ne se contourne pas.
+7. **« Texte seul ».** Les contrôles du texte jouent sur le poste avant la relecture ; une seule CI, à la
+   fin.
+8. **`modele/.githooks/ci_principale.sh`, `fusion_principale`.** Après une CI verte de chaque commit
+   fusionné : si l'arbre de l'index (`git write-tree`) n'est celui d'aucun d'eux, `./verifier --fusion` sur
+   le poste, sous le verrou, bloquant, avec une ligne qui le dit. Arbre illisible : traité comme différent.
+   Les en-têtes de `pre-commit` et `pre-merge-commit` le disent.
+9. **`modele/SESSIONS_PARALLELES.md` et `CLAUDE.md` de ce dépôt** : les deux puces de session maître
+   réécrites selon les points 3 à 5, mot pour mot les mêmes. `modele/CLAUDE.md`, « Preuve » : `./verifier
+   --fusion` avant une revue, une CI par branche. `CLAUDE.md` de ce dépôt, « Preuve » : ce qu'est la
+   vérification complète ici, où il n'y a pas de `./verifier`.
+10. **Skill ouverture-projet, étape 6, point 2** : dépôt distant privé, demander le quota mensuel de minutes de CI du
+    compte et ses autres dépôts privés, qui le partagent ; l'écrire dans la fiche de cadrage.
+11. **Guide** : `outillage.md` (niveaux, fusion), `plus-loin.md` (fusion, session à part), `migration.md`.
+    Actions `M71-1` (règles) et `M71-2` (crochet) ; `M61-1` retirée, remplacée par `M71-1`, qui reprend ses
+    mesures. Gabarit du journal : `M71-1` et `M71-2` comprises à la copie.
+12. **Autour** : skill chantier 1.16, ouverture-projet 2.2 ; CHANGELOG ; `ECHECS.md`, E-82, E-91 et E-103 ;
+    registre/0043 et registre/0061 : une ligne sous le tableau dit la règle remplacée.
+
+Liste d'équivalence :
+
+| Garantie d'avant | Après | Écart à accepter |
+|---|---|---|
+| CI verte avant chaque tour de revue | vérification de la branche verte sur le poste avant chaque tour | une différence propre à la machine de CI se voit à la fin, une fois |
+| Chaque branche contient la principale courante avant d'être fusionnée | la fusion dont l'arbre diffère se vérifie sur le poste avant son commit | la casse se trouve à la fusion, par la session maître, et non avant « prêt » |
+| Principale envoyée et jugée par la CI après chaque fusion | par lot en dépôt privé | un rouge propre à la machine de CI se voit au lot suivant |
+| Fusion à l'arbre différent acceptée sur la seule CI verte | refusée si la suite est rouge sur le poste | plusieurs minutes de poste par fusion de ce cas |
+
+### Critères
+
+- C1. Étape 7, étape 8, « Texte seul » et « Session à part » : aucune phrase n'envoie ni n'attend une CI
+  avant un tour de revue ; `grep -n "seulement sur la CI"` ne rend rien dans la skill.
+- C2. Aucun texte en vigueur (`global/`, `modele/`, `guide/`, `CLAUDE.md`) ne demande à une branche
+  d'intégrer la principale après une fusion voisine : `grep -rn "mêmes fichiers ou non"` hors registre et
+  CHANGELOG ne rend que `M61-1`, retirée.
+- C3. Les puces de session maître de `CLAUDE.md` et de `modele/SESSIONS_PARALLELES.md` sont identiques
+  (`diff`).
+- C4. Banc, critère K3, dépôt jetable. a : CI verte, principale non avancée, aucun test. b : CI verte,
+  principale avancée, tous les tests lancés, sous le verrou, fusion acceptée. c : même cas, un test rouge,
+  fusion refusée, principale inchangée. d : fusion en conflit conclue par un commit, comme b et c.
+  e : CI rouge et principale avancée, refus par la CI, aucun test. f : commit fusionné au même arbre que
+  l'index bien que la principale ait avancé (commit vide), aucun test.
+- C5. Les critères du banc antérieurs restent verts ; un test révisé l'est parce que son cas a désormais un
+  arbre différent, et le dit.
+- C6. `wc -w modele/CLAUDE.md` : 400 au plus ; `global/CLAUDE.md` inchangé.
+- C7. `outils/controler_versions_skills.py` accepte ; `outils/test_migrations.py` passe ; la garde
+  `--disque` sort en 0.
+- C8. Rien de 0072, 0073, 0058, 0074 ; « Cassures et verdict » inchangée, sauf le lieu où un tour se juge.
+
+Cas de la règle réutilisée (`fusion_principale`) : CI verte (a, b, c) ; rouge, en cours, absente (e, et K2) ;
+non lue ou commit introuvable : `./verifier --fusion` joue déjà, inchangé (K2, gh absent) ; plage en échec :
+refus d'abord, inchangé (K2, secret) ; plusieurs commits fusionnés : un arbre égal à l'un d'eux suffit, il a
+été jugé. Contrôle de masse : sans objet, ni calcul, ni analyse de texte, ni dates.
+
+## Mesure
+
+Au projet A, sur les cinq premiers chantiers menés avec CI d'envoi (à partir du 2027-01-02), et sur le mois
+de janvier. Référence : décembre, du 1er au 17.
+
+| Mesure | Référence | Attendu |
+|---|---|---|
+| Minutes de CI du mois, par jour | 111 | environ 34 sans raccourci de la CI, si la principale part par lot |
+| Envois et CI par branche | 233 pour 75, 3,1 | 1, plus les renvois, chacun avec sa cause |
+| CI finale rouge après une revue PASSE | non relevé | à relever : ce que le poste ne voit pas |
+| Fusions à l'arbre différent : nombre, durée, refus | non relevé | à relever : le coût déplacé sur le poste |
+| Attente du verrou du poste, minutes par chantier | une dizaine pour une fusion | à relever |
