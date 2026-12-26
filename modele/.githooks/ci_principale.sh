@@ -124,7 +124,6 @@ disque_a_jour() {
   [ -z "$ecarts" ] && return 0
   echo "REFUS : le disque diffère de l'index, les tests jugeraient un autre contenu que le commit :"
   printf '%s\n' "$ecarts" | head -5 | sed 's/^/  /'
-  echo "  Les mettre à l'abri ou en état, puis git merge --abort et refaire la fusion."
   return 1
 }
 
@@ -137,9 +136,15 @@ juger_sur_le_poste() {
   disque_a_jour || return 1
   [ "$(git write-tree 2>/dev/null)" = "$arbre" ] && return 0
   echo "REFUS : l'index a changé pendant la vérification, le commit prendrait un contenu non jugé."
-  echo "  Lire git status : un fichier étranger à la fusion se garde par git restore --staged <fichier>,"
-  echo "  sinon git merge --abort l'efface. Puis abandonner, et refaire la fusion sans rien changer ici."
   return 1
+}
+
+# Dit après tout refus de fusion_principale, seul endroit : la fusion reste ouverte, et l'abandonner
+# efface ce qu'une autre session a ajouté à l'index entre-temps.
+conseil_abandon() {
+  echo "  Avant git merge --abort : lire git status. Tout fichier étranger à la fusion, neuf ou modifié, se"
+  echo "  garde par git restore --staged <fichier> ; sinon l'abandon l'efface. Puis refaire la fusion, sans"
+  echo "  rien changer dans ce dossier pendant qu'elle tourne."
 }
 
 # Fusion dans la principale des commits nommés en arguments (branche, sha, MERGE_HEAD ; ceux que
@@ -149,6 +154,11 @@ juger_sur_le_poste() {
 # a avancé (arbre différent), CI non lue ou commit introuvable : ./verifier --fusion décide, sur le
 # poste, sous le verrou (registre/0071 du dépôt du modèle).
 fusion_principale() {
+  juger_fusion "$@" && return 0
+  conseil_abandon
+  return 1
+}
+juger_fusion() {
   local x c base commits= non_lue=0
   for x in "$@"; do
     c=$(git rev-parse -q --verify "$x^{commit}" 2>/dev/null) || continue

@@ -73,7 +73,7 @@ Pour un chantier de code. Un texte seul suit sa section.
   - Le crochet du projet compare les arbres (`git grep -q write-tree -- .githooks` trouve) : `git merge --no-ff <branche>` suffit, il la joue.
   - Sinon : aucun fichier suivi modifié, `git merge --no-ff --no-commit <branche>`, la vérification, sans rien changer dans ce dossier avant son commit (`git status --short` ne doit montrer que la fusion), puis `git commit --no-edit`.
   - La fusion change un verrou de dépendances : `git merge --no-ff --no-commit <branche>`, réinstaller les dépendances, la vérification si aucun crochet ne la joue, puis `git commit --no-edit`.
-  - Avant tout `git merge --abort` : lire `git status --short` ; un fichier étranger à la fusion, ajouté à l'index par une autre session, serait effacé. Le garder par `git restore --staged <fichier>`, et le dire.
+  - Avant tout `git merge --abort` : lire `git status --short` ; un fichier étranger à la fusion, neuf ou modifié, ajouté à l'index par une autre session, serait effacé. Le garder par `git restore --staged <fichier>`, et le dire.
   - Place du verrou du poste non obtenue (au modèle, la sortie le dit : « place non obtenue ») : rien n'est rouge ; `git merge --abort`, puis refaire la fusion plus tard.
   - Conflit ou rouge : `git merge --abort` ; la branche intègre la principale, se corrige et suit « Renvoi ».
 - **Envoi de la principale**, selon la règle d'envoi du projet : dépôt public, après chaque fusion ; dépôt privé, dont la CI consomme un quota, une fois par lot de fusions : à la fin du lot, avant une version à installer, et au plus tard à la passation.

@@ -312,4 +312,8 @@ Premier passage, cinq commandes lancées à la fois avec les cassures : à ne pa
 - Tour 3, ciblé, agent neuf, sur `f66cea3..d8c3845` : NE PASSE PAS, le troisième. Un défaut, de la famille de
   celui du tour 2 et né de sa correction : le second message de refus, celui du disque, conseille encore
   l'abandon sans dire de garder d'abord les fichiers étrangers. Un point mineur dans deux textes. Arrêt, et
-  question à l'auteur.
+  question à l'auteur : « Corriger, un tour de plus ».
+  - Correction à la garde : le conseil sort des deux messages et se dit à un seul endroit, après tout refus de
+    `fusion_principale`, tests rouges et CI rouge compris. Tests : chaque refus de K3 g, h et des changements
+    pendant la vérification le cite, et un cas de plus, index et disque changés ensemble (`k3-deux`).
+- CI verifier-depot 51982722082, sur `d8c3845` : verte.

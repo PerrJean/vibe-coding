@@ -448,6 +448,7 @@ k3_disque() {
   verifie "K3 $cas : main inchangée" main_inchangee
   verifie "K3 $cas : « diffère de l'index » dit" dit "$nom" "diffère de l'index"
   verifie "K3 $cas : conflit.txt nommé" dit "$nom" conflit.txt
+  verifie "K3 $cas : le refus dit de garder les fichiers étrangers" dit "$nom" "git restore --staged"
   journal "K3 $cas : aucun test lancé" "$nom" sans_test "$nom"
   git merge --abort 2>/dev/null; git checkout -q -- conflit.txt
 }
@@ -481,10 +482,12 @@ k3_pendant() {
   verifie "K3 $1 : main inchangée" main_inchangee
   journal "K3 $1 : tous les tests lancés, verts" "$1" tous_recus "$1"
   verifie "K3 $1 : le refus dit pourquoi" dit "$1" "$3"
+  verifie "K3 $1 : le refus dit de garder les fichiers étrangers" dit "$1" "git restore --staged"
   git merge --abort 2>/dev/null; git reset -q --hard
 }
 k3_pendant k3-index "echo x > intrus.txt && git add intrus.txt" "l'index a changé"
 k3_pendant k3-pendant "echo x >> conflit.txt" "diffère de l'index"
+k3_pendant k3-deux "echo x > intrus.txt && git add intrus.txt && echo x >> conflit.txt" "diffère de l'index"
 fi
 
 echo "== Résultat : $echecs échec(s)"
