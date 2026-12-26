@@ -102,11 +102,38 @@ ci_commit_fusionne() {
   return 2
 }
 
+# L'arbre de l'index, qui sera committé, est celui de l'un des commits $@ : sa CI l'a jugé. Arbre
+# illisible : non jugé.
+arbre_deja_juge() {
+  local arbre c
+  arbre=$(git write-tree 2>/dev/null) || return 1
+  for c in "$@"; do
+    [ "$(git rev-parse -q --verify "$c^{tree}")" = "$arbre" ] && return 0
+  done
+  return 1
+}
+
+# ./verifier --fusion lit le disque, le commit prend l'index : refus si un fichier suivi diffère de
+# l'un à l'autre. Un fichier ni suivi ni ignoré avertit : il peut cacher un oubli.
+disque_a_jour() {
+  local ecarts neufs
+  ecarts=$(git diff --name-only 2>&1) || ecarts="(état illisible) $ecarts"
+  neufs=$(git ls-files --others --exclude-standard | head -5)
+  [ -n "$neufs" ] && echo "AVERT : fichiers ni suivis ni ignorés, lus par les tests, absents du commit :" &&
+    printf '%s\n' "$neufs" | sed 's/^/  /'
+  [ -z "$ecarts" ] && return 0
+  echo "REFUS : le disque diffère de l'index, les tests jugeraient un autre contenu que le commit :"
+  printf '%s\n' "$ecarts" | head -5 | sed 's/^/  /'
+  echo "  Ranger ces fichiers (commit sur une branche, ou les remettre en état), puis refaire la fusion."
+  return 1
+}
+
 # Fusion dans la principale des commits nommés en arguments (branche, sha, MERGE_HEAD ; ceux que
 # HEAD contient déjà sont ignorés). Pour chacun : fichiers de la plage fusionnée, sans tests
-# (./verifier --plage, TIP n'est pas HEAD), puis sa dernière CI. Verte : code 0, aucun test.
-# Rouge, en cours ou absente : refus. CI non lue ou commit introuvable : avertit, et
-# ./verifier --fusion décide, sur le poste, sous le verrou.
+# (./verifier --plage, TIP n'est pas HEAD), puis sa dernière CI. Rouge, en cours ou absente :
+# refus. Verte, et la fusion a l'arbre de ce commit : code 0, aucun test. Verte, mais la principale
+# a avancé (arbre différent), CI non lue ou commit introuvable : ./verifier --fusion décide, sur le
+# poste, sous le verrou (registre/0071 du dépôt du modèle).
 fusion_principale() {
   local x c base commits= non_lue=0
   for x in "$@"; do
@@ -128,7 +155,13 @@ fusion_principale() {
     ci_commit_fusionne "$c"
     case $? in 0) ;; 2) non_lue=1 ;; *) return 1 ;; esac
   done
-  [ "$non_lue" = 0 ] && return 0
-  echo "AVERT : ./verifier --fusion sur le poste, à la place de la CI du commit fusionné."
+  if [ "$non_lue" = 1 ]; then
+    echo "AVERT : ./verifier --fusion sur le poste, à la place de la CI du commit fusionné."
+  elif arbre_deja_juge $commits; then
+    return 0
+  else
+    echo "== $PRINCIPALE a avancé depuis la CI du commit fusionné (arbre différent) : ./verifier --fusion sur le poste."
+  fi
+  disque_a_jour || return 1
   bash ./verifier --fusion </dev/null
 }
