@@ -92,7 +92,8 @@ Relevé en plus, fiches du projet A à `4995dac` (lecture seule) :
 - un tour de revue coûte 189 milliers de tokens en moyenne (7 383 pour 39 tours, tableaux de registre/0070) ;
 - 0124, clos sur un NE PASSE PAS repris : ses reprises, relues avec 0125, cachaient un défaut de plus ;
 - 0116 : la correction du tour 3 a créé une perte de donnée, vue au tour suivant ;
-- 0118 et 0123 : le relecteur dit « code juste », seuls des tests manquent.
+- 0118 et 0123 : le relecteur dit « code juste », seuls des tests manquent, soit deux des neuf refus de la
+  dernière vague (registre/0070, « Huit chantiers de plus »).
 
 ## Discipline (entrer)
 
@@ -152,7 +153,7 @@ choix hors plan, défauts et tests mêlés, tableau jamais contrôlé, code non 
    aussi les tests manquants, cassures du relecteur rejouées, et rejouer les lignes du tableau que la
    correction touche. Puis un tour est toujours dû : ciblé (agent neuf : diff des corrections, garde
    corrigée, ses appelants, liste des problèmes et de leurs chemins, critères concernés), ou complet si la
-   correction sort des fichiers déjà relus, change la spec ou touche la sécurité. Au troisième NE PASSE
+   correction sort des fichiers de code déjà relus, change la spec ou touche la sécurité. Au troisième NE PASSE
    PAS, tours ciblés compris : s'arrêter, exposer à l'utilisateur ce qui reste, ne pas clore sans sa décision.
 8. **Étape 4**, spec déjà écrite comprise : une spec qui réutilise une règle existante en liste les cas,
    lus dans son code et ses tests ; chacun donne un critère, ou « sans objet » avec sa raison. Elle nomme
@@ -185,6 +186,12 @@ choix hors plan, défauts et tests mêlés, tableau jamais contrôlé, code non 
 - C5. Rien de 0058, 0071, 0072, 0074 ; aucune commande ni aucun chemin propre à un système ou à un projet.
 - C6. `grep -n "M54-1" guide/migration.md CHANGELOG.md` ; `python outils/controler_versions_skills.py`
   accepte ; la garde `--disque` sort en 0.
+
+## Revue
+
+- Tour 1, complet, sur 7004a6b : NE PASSE PAS. Un défaut : une réserve qui fait changer le code ne comptait
+  pas parmi les trois tours. Dix remarques mineures. Tout repris ; remarque de même famille cherchée dans les
+  autres comptes de tours de la skill (étape 7, « Texte seul ») : aucune.
 
 ## Mesure
 
