@@ -80,8 +80,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 - Pourcentage prévu par bloc : (mesure + ajout) / plafond, pour chaque plafond relevé en 1, avec la mesure de son
   contrôle ; le plus haut compte. Une prévision au seuil ou au-delà, l'ajout étant positif, ouvre une décision, sauf si
   un avis déjà rendu la couvre (skill `chantier`, étape 1).
-- Un bloc que l'ajout, positif, mène au seuil ou au-delà (à l'essai) : passer par « Arbitrer » les refactos en attente qui touchent ses fichiers ;
-  celles qui sortent « maintenant » entrent parmi les options chiffrées.
+- Un bloc que l'ajout, positif, mène au seuil ou au-delà (à l'essai) : passer par « Arbitrer » les refactos en attente
+  qui touchent ses fichiers ; celles qui sortent « maintenant » entrent parmi les options chiffrées.
 
 ## 4. Décider
 

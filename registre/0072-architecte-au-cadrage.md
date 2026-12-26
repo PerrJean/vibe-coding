@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 400 | | `claude-opus-5-6` |
+| `chantier` | `global` | `clos 2026-12-26` | 400 | 551 | `claude-opus-5-6` |
 
 Méthode : texte seul
 
@@ -178,3 +178,53 @@ global/skills/architecte/SKILL.md:80, 81, 90, 97, 136
 global/skills/chantier/SKILL.md:22, 25, 129
 global/skills/passation/SKILL.md:46
 ```
+- Tour 2, agent neuf, complet : PASSE, deux mineurs, repris sans nouveau tour : l'exception du dépassement vaut aussi pour un
+  écran hors chantier ; « ajout positif » manquait à la puce des refactos. Tous deux sont nés des corrections du tour 1
+  ou de la même famille : la condition « ajout positif » était encore absente d'un endroit que la commande ne cherchait pas.
+
+| Tour | Verdict | Étendue | Défauts | Tests manquants | Même famille, ou nés d'une correction |
+|---|---|---|---|---|---|
+| 1 | NE PASSE PAS | complet | 6 | sans objet | — |
+| 2 | PASSE | complet | 2, mineurs | sans objet | 2 |
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0072`, relevé avant le commit de clôture (l'envoi, la CI et
+« prêt » n'y sont pas) :
+
+```
+total : 551 (550769 tokens : entrée, création de cache, sortie)
+cache : 6033 (6032668 tokens lus en cache, hors total)
+contexte le plus long : 270 (270208 tokens), session
+rôles :
+  session : 269 (269435)
+  spec : 95 (94719)
+  revue : 187 (186615)
+reprise : 19 % après la coupure du 2026-12-26T20:12:01Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0072, tour 1
+prix (table du 2026-12-26) :
+  claude-opus-5-6 : 5,54 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 230 | 269 |
+| spec | 70 | 95 |
+| revue | 100 | 187 |
+
+551 / 400 = ×1,38.
+Cause de l'écart : `défaut évitable par le processus` : la médiane « revue » du texte seul vaut à peu près un tour, et la
+session l'a prise pour deux. S'y ajoute la prévention demandée au questionnaire (points 12 et 13, une skill de plus).
+La convention demande une fiche `defaut` : numéro à réserver par la session maître.
+
+Écart médian recalculé, `--ecart registre`, texte seul : ×1,30, contre ×1,21 avant.
+
+Remontées au modèle de plan : sans objet, un seul modèle. Décisions hors spec : une refacto « au passage » reste une idée ;
+pendant un dépassement, le désaccord se règle pour le regard neuf ; projection au double de l'ajout estimé.
+
+## Reste
+
+- Mesure : `M72-1`, au projet A, sur cinq chantiers d'écran. `M60-1` y est encore due.
+- Les quatre skills modifiées n'ont pas encore marché dans un projet avec ces règles : tout reste à l'essai.
+- Au cadrage, l'ajout n'est pas doublé, seule la projection de fin de vague l'est : 0119, à 79,8 % prévus, y échapperait
+  encore. À revoir après `M72-1`, avec l'écart entre estimé et réel.
+- Estimation de la revue par tour et non par chantier : à joindre à registre/0058.
