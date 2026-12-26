@@ -217,3 +217,35 @@ de janvier. Référence : décembre, du 1er au 17.
   poste ; principale envoyée « Par lot si dépôt privé » ; découpage, « Règles et crochet » ; quota, « Noté
   ici, secours en 0075 » ; CI raccourcie et délai du navigateur, « 0076, après janvier » ; CI seulement avant
   une installation, « Fin janvier, chiffres en main », non tranchée ici ; spec « Telle qu'écrite ».
+
+## Construction
+
+- Tests d'abord : K3 a à h, agent neuf ; 20 échecs, tous dus au comportement absent, plus le test révisé de
+  K2 (« K2 conflit : CI verte », résolution différente des deux côtés). Rejoué après le code : 0.
+- Code : `arbre_deja_juge`, `disque_a_jour` et la fin de `fusion_principale`, dans
+  `modele/.githooks/ci_principale.sh`. Écrit par la session : un fichier, une trentaine de lignes.
+- Choix hors plan : les fichiers non suivis avertissent en cinq lignes au plus (K3 m).
+
+Cassures, agent neuf, sur des copies jetables. F1 bornes, F2 absent ou illisible, F3 cas combinés, F4 hors
+liste, F5 geste réel ; lignes de `ci_principale.sh` à `31c3161`.
+
+| Famille, fonction, cassure | Test qui rougit |
+|---|---|
+| F1 `arbre_deja_juge`, l. 110 : `"$@"` → `"$1"` | aucun, puis K3 j |
+| F2 `arbre_deja_juge`, l. 109 : `return 1` → `return 0` | aucun, puis K3 k |
+| F3 `arbre_deja_juge`, après l. 108 : plusieurs commits, `return 0` | aucun, puis K3 i |
+| F1 `disque_a_jour`, l. 128 : `return 1` → `return 0` | K3 g, h |
+| F2 `disque_a_jour`, l. 120 : échec de `git diff` avalé | aucun, puis K3 k |
+| F3 `fusion_principale`, l. 165 : disque jugé même à arbre identique | aucun, puis K3 n |
+| F4 `disque_a_jour`, l. 124 : un fichier non suivi refuse | aucun, puis K3 m |
+| F1 `fusion_principale`, l. 165 : refus du disque avalé | K3 g, h |
+| F2 `fusion_principale`, l. 147 : commit introuvable accepté | aucun, puis K3 l |
+| F3 `fusion_principale`, l. 158 : CI non lue, arbre identique, accepté | K2, gh absent |
+
+F4 sans objet pour `arbre_deja_juge` et la fin de `fusion_principale` : aucune liste de cas. F5, déroulé
+dans un projet jetable, conforme : refus, `git merge --abort`, fusion refaite ; refus puis `git commit` sans
+abandon, rejugé ; `--no-commit` puis `git commit --no-edit`, principale avancée ou non ; fichier suivi
+supprimé, refusé ; `core.autocrlf=true`, pas de faux refus.
+
+Relevé par la passe, d'avant ce chantier : une fusion de plusieurs branches conclue par `git commit` ne lit
+la CI que de la première (`fusion_principale MERGE_HEAD`, déjà à `acc8ab5`) ; voir « Reste ».
