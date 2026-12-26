@@ -166,6 +166,11 @@ Numéros réservés ; 0069 l'est déjà.
 - **0074 — Sessions parallèles, suite.** Fichiers et ordre de fusion dans le brief ; documents de la
   session maître fusionnés à chaque lot ; « lancée » ou « pas lancée », « mesuré » ou « supposé » ;
   quand passer à deux places. Après la mesure de 0061.
+  Deux pistes ajoutées le 2026-12-26 sur le plafond de trois sessions (registre/0061, à l'essai), qui compte
+  aujourd'hui une session de son lancement à son « prêt » : ne plus compter une session qui attend une réponse
+  de l'auteur, car elle n'use pas la limite d'usage ; limiter à part les seules vérifications lourdes, par le
+  verrou du poste. Avant d'ouvrir une seconde place, mesurer : processeur relevé une fois à 10 % pendant les
+  bancs de 0071, sous Windows, où le temps part dans le lancement de petits programmes.
 
 Ordre proposé : 0054 avec 0066, puis 0071, 0072, 0058, 0073, 0057, 0074 ; 0069 passe devant si un projet
 s'ouvre. Un seul chantier à la fois (E-100). La skill étant reliée à `~/.claude`, chaque fusion attend la
@@ -189,3 +194,5 @@ fin de la vague du projet A.
   diffère du commit vert se revérifie sur le poste. Le poste seul reste le secours quand le quota est vide.
   Contexte donné par l'auteur : il est seul sur ses projets ; le risque entre branches vient des sessions
   parallèles, une session seule se réduit à une branche, une CI, une fusion.
+- 2026-12-26, l'auteur : « ok ajoute ces deux pistes à 0074 » (plafond de sessions, « Chantiers »). Pistes à
+  étudier, pas encore des règles : le plafond de trois reste tel quel d'ici là.
