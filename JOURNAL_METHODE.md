@@ -257,3 +257,27 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
   la liste des problèmes.
 - Fiches ouvertes : 0078 ; numéros réservés 0072 à 0076.
 - Correctifs livrés : skill chantier 1.17, `--ecart` par méthode. Mesure : `M58-1`, `M77-1`, au projet A.
+
+### 2026-12-26 — 0072 : l'architecte au cadrage (session à part, nouvelle session maître)
+
+- L'auteur ouvre une nouvelle discussion maître et lance 0072 ; la session du chantier 0077 lui passe le rôle.
+- Chantier de texte seul, quatre skills : l'avis d'architecte est dû dès 80 % du plafond le plus serré, avant le code.
+
+#### Bloc de vague
+- Lu : rien de nouveau ; projet A non lu depuis `4995dac`.
+- Constats :
+  - majeur | architecture | cinq chantiers d'écran du projet A : aucun avis, un plafond relevé, carte à 0 % là où le
+    contrôle du projet dépassait 80 % (registre/0072) | cas d'appel fondés sur un seuil déjà franchi | avis dès
+    l'alerte, mesuré par le contrôle du projet | skills chantier 1.18, architecte 1.3
+  - mineur | questionnaire | une question de 0072 citait un rythme de croissance faux ; dit à l'auteur, projection
+    refaite (registre/0072, « Tranché ») | chiffre non vérifié avant la question | à verser à 0074 (« mesuré » ou
+    « supposé ») | aucun
+  - mineur | estimation | 0072 : revue 187 pour 100 (registre/0072, « Clôture ») | médiane d'un chantier prise pour
+    deux tours | 0079 | aucun
+- Fiches closes : 0072 (551 pour 400, ×1,38).
+- Vérification et CI : verifier-depot verte sur dc9a5b1 (52002604404).
+- Allers-retours : un questionnaire de cadrage, l'accord de fusion pendant un chantier du projet A.
+- Leçons : l'auteur préfère prévenir à corriger ; un seuil se regarde avec l'ajout prévu, pas avec l'état présent.
+- Fiches ouvertes : 0079 ; numéros réservés 0073 à 0076.
+- Correctifs livrés : skills chantier 1.18, architecte 1.3, construire-ecran 1.5, passation 4.13. Mesure : `M72-1`,
+  au projet A.
