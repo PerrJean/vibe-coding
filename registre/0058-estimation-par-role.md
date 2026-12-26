@@ -46,6 +46,12 @@ registre, fiche de tri du 2026-12-10), collé par l'auteur.
 
 `cout_reel / cout_estime` sous 1,5 sur les cinq chantiers suivants, au projet A et dans ce dépôt.
 
+- Complété par registre/0071 : ×2,88 (1 972 pour 684) ; revue 843 pour 110 estimés, en quatre tours ; tests et
+  cassures 464 pour 100. Premier chantier de code mené avec les cassures de la skill 1.15 : leur coût entre
+  dans l'estimation par rôle.
+
 ## Tranché
 
+- 2026-12-26, l'auteur, au questionnaire de la session maître : prochain chantier de méthode, « 0077 avec
+  0058 ». Pas le même jour que 0054 et 0071 (« Ordre »).
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche (correctif demandé par le retour du projet A).
