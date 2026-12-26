@@ -359,3 +359,14 @@ D'où une phrase de plus au point 2, hors spec : un geste qui lit un état se jo
     modifié, arrêt, distinct de la divergence ; divergence nommée parmi les causes de renvoi ; envoi et lot en tête
     détachée ; « deux fois de suite » ajouté au geste conseillé. Autres endroits (`git grep -nE
     "is-ancestor|HEAD:|dernière CI est verte|tête détachée" -- global modele guide CLAUDE.md`) : aucun autre à changer.
+
+- Tour 4, ciblé, agent neuf, sur `1d2a75f`, CI verifier-depot 51997002905 verte : NE PASSE PAS ; aucun code en
+  cause. Arrêt, et question à l'auteur.
+  - Deux bloquants, en tête détachée et dépôt privé : une tête détachée sur une autre branche passe le contrôle
+    (né de la correction du tour 3) ; un conflit dans un lot pas encore envoyé boucle (même famille).
+  - Mineurs : tête détachée en retard, ou sans distante ; étape 9, worktree retiré avant l'envoi ; refus pour un
+    fichier non suivi non nommé.
+  - Cause commune : la tête détachée, ajoutée par la session au tour 2, hors spec. Piste essayée : la restreindre
+    au dépôt public, HEAD au hash exact de `origin/<principale>`, envoi aussitôt après chaque fusion. 64 cas, deux
+    fusions de suite, conflits et tête ailleurs compris : 0 faute, 35 arrêts, dont 16 parce qu'un dépôt privé ne
+    fusionne plus en tête détachée.
