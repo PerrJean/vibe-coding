@@ -116,7 +116,8 @@ choix hors plan, défauts et tests mêlés, tableau jamais contrôlé, code non 
 
 1. **Section nouvelle « Cassures et verdict (à l'essai) »** dans la skill chantier, avant « Session à
    part ». Les étapes y renvoient, sans la répéter. Elle porte les points 2 à 7.
-2. **Agent des tests.** Un agent neuf par série de tests : ceux de la spec, puis les cassures. Un ou deux
+2. **Agent des tests.** Un agent neuf par série de tests : ceux de la spec, les cassures, puis ceux de
+   chaque tour de revue. Un ou deux
    tests de quelques lignes dans un seul fichier : la session les écrit elle-même. Son prompt donne en chemin
    absolu le dossier de ses sorties : le dossier temporaire de la session, sinon un dossier du worktree
    ignoré par git. Il n'écrit pas de version complète du code pour valider ses tests ; seule la version
@@ -131,7 +132,7 @@ choix hors plan, défauts et tests mêlés, tableau jamais contrôlé, code non 
    test, qui rougit sur la cassure et passe sur le code intact ; rouge sur le code intact, c'est un défaut,
    rendu au codeur. Il rend un tableau « famille, cassure (fichier, ligne, remplacement), test qui
    rougit », collé dans la fiche et donné au relecteur.
-5. **Contrôle de masse**, avant la première revue, dans trois cas que la spec nomme : un calcul pur
+5. **Contrôle de masse**, écrit et joué par l'agent des cassures avant la première revue, dans trois cas que la spec nomme : un calcul pur
    (version naïve de la spec écrite dans les tests, comparée au code sur des milliers de petits cas à
    graine fixe) ; une analyse de texte, garde ou parseur (entrées tirées à graine fixe, contre la
    propriété que la garde promet) ; une règle de dates ou de périodes (balayage des cas de bord par la
@@ -140,11 +141,11 @@ choix hors plan, défauts et tests mêlés, tableau jamais contrôlé, code non 
    touche. Nombre de cas, résultat et commande dans la fiche.
 6. **Verdict**, sur la première ligne du rendu :
    - PASSE : rien, ou des remarques mineures, dites non bloquantes ;
-   - PASSE SOUS RÉSERVE : le relecteur écrit « code juste », et il ne manque que des tests ou un point de
-     la grille sans effet sur le code. Chaque test s'ajoute, la cassure du relecteur rejouée doit rougir, la
+   - PASSE SOUS RÉSERVE : le relecteur écrit « code juste », et il ne manque que des tests, un
+     livrable sans code que la spec demande, ou un point de la grille sans effet sur le code. Chaque test s'ajoute, la cassure du relecteur rejouée doit rougir, la
      vérification qui juge le tour repasse au vert, sans nouveau tour. Un test ajouté qui oblige à changer
      le code vaut NE PASSE PAS ;
-   - NE PASSE PAS : un défaut de code, un écart à la spec, un problème de sécurité, ou un doute qui nomme
+   - NE PASSE PAS : un défaut de code, un écart du code à la spec, un problème de sécurité, ou un doute qui nomme
      une entrée ou un chemin concret.
    Le relecteur garde ses deux ou trois cassures, hors du tableau ; il juge les « sans objet » et rejoue
    une ligne du tableau à son choix.
