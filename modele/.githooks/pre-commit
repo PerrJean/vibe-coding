@@ -9,7 +9,8 @@
 #   principale rouge : refus, sauf fusion de réparation (la branche fusionnée, nommée dans la
 #   première ligne de MERGE_MSG, contient MOT_REPARATION, ou une telle branche, locale ou
 #   distante, pointe sur MERGE_HEAD). Puis les fichiers de la plage fusionnée, sans tests ; puis
-#   la dernière CI de MERGE_HEAD : verte, accepté sans test ; rouge, en cours ou absente, refus.
+#   la dernière CI de MERGE_HEAD : verte, accepté sans test si l'arbre est celui de MERGE_HEAD,
+#   sinon ./verifier --fusion décide sur le poste ; rouge, en cours ou absente, refus.
 #   Sans gh, sans réseau ou sans CI lisible : avertit, et ./verifier --fusion décide sur le
 #   poste, sous le verrou. Règles lues dans .githooks/ci_principale.sh.
 # Actif après : git config core.hooksPath .githooks (committé, donc vu par tous les worktrees).

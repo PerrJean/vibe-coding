@@ -4,6 +4,9 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-18` | 570 | 418 | `claude-opus-5-5` |
 
+Règle remplacée le 2026-12-26 par registre/0071 : une fusion ne fait plus réintégrer la principale par les
+autres branches ; son résultat se vérifie sur le poste. Envoi, plafond et relance restent ; `M61-1` est retirée.
+
 Réservée le 2026-12-11 dans registre/0059 (« Chantiers »), complétée le 2026-12-18 (E-100, E-101) ;
 écrite le 2026-12-18, réduite à ce qui coûte, non lancée. Liens : E-91, E-94, E-100, E-101,
 registre/0055, registre/0059, registre/0054.

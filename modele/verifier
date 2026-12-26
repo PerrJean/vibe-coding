@@ -7,7 +7,7 @@
 #                         l'importent), sauf les lents. Tests non bloquants sur une branche
 #                         dont le nom contient « chantier », bloquants ailleurs. Pendant une
 #                         fusion en conflit (MERGE_HEAD) : comme --fusion.
-#   ./verifier --fusion   niveau CI (CI à chaque envoi, fusion hors principale) : tout le
+#   ./verifier --fusion   niveau CI (CI, avant une revue, fusion jugée sur le poste) : tout le
 #                         dépôt, tous les tests sauf les lents (tests/lents.txt).
 #   ./verifier --plage BASE TIP
 #                         niveau envoi (pre-push, principale comprise) : les fichiers

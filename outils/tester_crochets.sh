@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Teste les crochets de modele/.githooks/ (critères C1 à C6, C8, C9 et C15 de registre/0018, avec
 # les points 2 et 7 de sa spec ; K1 et K2 de registre/0033 : envoi de main par plage, fusion sur
-# main jugée par la CI du commit fusionné) dans un projet jetable tiré de modele/, crochets
-# actifs, avec un dépôt distant nu local (origin). Les critères de plage du second et du troisième tour (C10 à
+# main jugée par la CI du commit fusionné ; K3 de registre/0071 : CI verte mais arbre de l'index
+# différent de ceux des commits fusionnés, ./verifier --fusion sur le poste ; disque différent de
+# l'index, refus) dans un projet jetable tiré de modele/, crochets actifs, avec un dépôt distant
+# nu local (origin). Les critères de plage du second et du troisième tour (C10 à
 # C14, C16 à C24) sont dans outils/tester_crochets_plage.sh ; l'outillage commun (faux node, faux
 # gh, projet jetable, aides) dans outils/crochets_commun.sh.
 #   outils/tester_crochets.sh [bash à tester] [--critere ID]...
@@ -12,7 +14,7 @@
 # vient « d'un poste sans crochets » (sans_crochets).
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
-CRITERES="C1 C2 C3 C9 C4 K1 C15 C5 C6 C8 K2"
+CRITERES="C1 C2 C3 C9 C4 K1 C15 C5 C6 C8 K2 K3"
 . "$(dirname "$0")/crochets_commun.sh"
 cause_vieux() { seul_echec "$1" "src/vieux.mjs : 900 lignes"; }
 
@@ -182,29 +184,12 @@ fi
 
 git checkout -q main
 
-if critere_actif C5 C6 C8 K2; then
+if critere_actif C5 C6 C8 K2 K3; then
 echo "== Défaut ancien retiré de main (les fusions jouent ./verifier --fusion)"
 git rm -q src/vieux.mjs
 committer "retrait du défaut ancien"
 git branch travail/cible main
 fi
-
-# Fusion de $1 dans $2 arrêtée en conflit sur conflit.txt, puis résolue et indexée : le commit
-# qui la conclut reste à faire.
-conflit() {
-  local source=$1 cible=$2 n=$3
-  git checkout -q "$cible" && git checkout -q -b "$source" &&
-    echo "source $n" > conflit.txt && git commit -qam "source $n" > /dev/null 2>&1 &&
-    git checkout -q "$cible" &&
-    echo "cible $n" > conflit.txt && git commit -qam "cible $n" > /dev/null 2>&1
-  git merge "$source" > /dev/null 2>&1
-  if en_fusion; then echo "résolu $n" > conflit.txt; git add conflit.txt
-  else ko "préalable : la fusion de $source dans $cible ne s'arrête pas en conflit"; fi
-}
-# Branche $1 tirée de main avec un fichier à elle, committé ; retour sur main.
-branche_fichier() {
-  git checkout -q -b "$1" main; echo "$1" > "$2"; git add "$2"; committer "$1"; git checkout -q main
-}
 
 if critere_actif C5; then
 echo "== C5 : fusion en conflit conclue sur main, CI rouge"
@@ -358,17 +343,11 @@ git merge --abort 2>/dev/null
 git checkout -q main
 
 echo "== K2 : fusion en conflit conclue sur main (pre-commit) : mêmes effets"
-# $1 : nom, $2 : numéro du conflit, puis les variables du faux gh ; MERGE_HEAD dans $fusionne.
-k2_conflit() {
-  local nom=$1 n=$2; shift 2
-  conflit "travail/$nom" main "$n"
-  fusionne=$(git rev-parse -q --verify MERGE_HEAD)
-  operation "$nom" env FAUX_GH_ETAT="success 124" "$@" git commit --no-edit
-}
 k2_conflit k2c-verte 8 FAUX_GH_COMMIT="completed success 140"
 accepte "K2 conflit : CI verte, commit accepté" k2c-verte
 verifie "K2 conflit : commit de fusion créé" est_fusion
-journal "K2 conflit : CI verte, aucun test lancé" k2c-verte test ! -s "$tmp/k2c-verte.node"
+journal "K2 conflit : CI verte, résolution différente des deux côtés : tous les tests lancés" \
+  k2c-verte tous_recus k2c-verte
 verifie "K2 conflit : gh interrogé sur la CI du commit fusionné" ci_du_commit k2c-verte "$fusionne"
 k2_conflit k2c-rouge 9 FAUX_GH_COMMIT="completed failure 141"
 refuse "K2 conflit : CI rouge, commit refusé" k2c-rouge
@@ -384,6 +363,132 @@ accepte "K2 conflit : gh absent, commit accepté" k2c-sans-gh
 verifie "K2 conflit : gh absent, commit de fusion créé" est_fusion
 journal "K2 conflit : gh absent, tous les tests lancés" k2c-sans-gh tous_recus k2c-sans-gh
 verifie "K2 conflit : gh absent, sous le verrou (place 1/1 obtenue)" dit k2c-sans-gh "place 1/1 obtenue"
+fi
+
+if critere_actif K3; then
+echo "== K3 : CI verte et arbre de la fusion (registre/0071)"
+# Fusion de travail/$1 (tirée de main par branche_fichier) dans main, CI de main et du commit
+# fusionné vertes ; puis des variables pour env. main d'avant dans $avant.
+k3_fusion() {
+  local nom=$1; shift
+  avant=$(git rev-parse HEAD)
+  operation "$nom" env FAUX_GH_ETAT="success 124" FAUX_GH_COMMIT="completed success 150" ${1+"$@"} \
+    git merge --no-ff --no-edit "travail/$nom"
+}
+# Branche travail/$1, puis main avance d'un autre fichier.
+k3_avancee() {
+  branche_fichier "travail/$1" "$1.txt"
+  echo "$1" > "avance-$1.txt"; git add "avance-$1.txt"; committer "main avance ($1)"
+}
+sans_test() { test ! -s "$tmp/$1.node"; }; main_inchangee() { test "$(git rev-parse HEAD)" = "$avant"; }
+
+branche_fichier travail/k3a k3a.txt
+k3_fusion k3a
+accepte "K3 a : CI verte, main non avancée : fusion acceptée" k3a
+verifie "K3 a : commit de fusion créé" est_fusion
+journal "K3 a : aucun test lancé" k3a sans_test k3a
+verifie "K3 a : « arbre différent » non dit" tait k3a "arbre différent"
+git merge --abort 2>/dev/null
+
+k3_avancee k3b
+k3_fusion k3b
+accepte "K3 b : CI verte, main avancée d'un autre fichier : fusion acceptée" k3b
+verifie "K3 b : commit de fusion créé" est_fusion
+journal "K3 b : tous les tests lancés" k3b tous_recus k3b
+verifie "K3 b : sous le verrou (place 1/1 obtenue)" dit k3b "place 1/1 obtenue"
+verifie "K3 b : « arbre différent » dit" dit k3b "arbre différent"
+git merge --abort 2>/dev/null
+
+k3_avancee k3c
+k3_fusion k3c FAUX_NODE_ECHEC=beta.test.mjs
+refuse "K3 c : arbre différent, test rouge : fusion refusée" k3c
+verifie "K3 c : main inchangée" main_inchangee
+journal "K3 c : beta.test.mjs lancé" k3c recu k3c beta.test.mjs
+git merge --abort 2>/dev/null
+
+echo "== K3 : fusion en conflit conclue sur main (pre-commit)"
+k2_conflit k3d 12 FAUX_GH_COMMIT="completed success 151"
+accepte "K3 d : conflit, CI verte, tests verts : commit accepté" k3d
+verifie "K3 d : commit de fusion créé" est_fusion
+journal "K3 d : tous les tests lancés" k3d tous_recus k3d
+verifie "K3 d : « arbre différent » dit" dit k3d "arbre différent"
+git merge --abort 2>/dev/null
+k2_conflit k3d-rouge 13 FAUX_GH_COMMIT="completed success 152" FAUX_NODE_ECHEC=beta.test.mjs
+refuse "K3 d : conflit, CI verte, test rouge : commit refusé" k3d-rouge
+verifie "K3 d : la fusion reste à conclure" en_fusion
+journal "K3 d : beta.test.mjs lancé" k3d-rouge recu k3d-rouge beta.test.mjs
+git merge --abort 2>/dev/null
+
+echo "== K3 : CI rouge, puis arbre identique"
+k3_avancee k3e
+k3_fusion k3e FAUX_GH_COMMIT="completed failure 153"
+refuse "K3 e : CI du commit rouge, main avancée : fusion refusée" k3e
+verifie "K3 e : main inchangée" main_inchangee
+verifie "K3 e : refus de la CI (gh run view 153)" dit k3e "gh run view 153"
+verifie "K3 e : le refus dit de garder les fichiers étrangers" dit k3e "git restore --staged"
+journal "K3 e : aucun test lancé" k3e sans_test k3e
+git merge --abort 2>/dev/null
+branche_fichier travail/k3f k3f.txt
+git commit -q --allow-empty -m "main avance d'un commit vide" > "$tmp/commit.txt" 2>&1 || { ko "préalable : commit vide refusé"; montrer commit; }
+k3_fusion k3f
+accepte "K3 f : main avancée d'un commit vide, arbre identique : fusion acceptée" k3f
+verifie "K3 f : commit de fusion créé" est_fusion
+journal "K3 f : aucun test lancé" k3f sans_test k3f
+git merge --abort 2>/dev/null
+
+echo "== K3 : fichier suivi du disque différent de l'index"
+# conflit.txt, suivi et étranger à la fusion, modifié sans être indexé. $1 : nom, $2 : lettre du
+# cas, puis des variables pour env. Le fichier est remis en état ensuite.
+k3_disque() {
+  local nom=$1 cas=$2; shift 2
+  k3_avancee "$nom"
+  verifie "préalable : disque conforme à l'index ($nom)" git diff --quiet
+  if [ "$nom" = k3s ]; then rm conflit.txt; else echo "modifié sur le disque" >> conflit.txt; fi
+  k3_fusion "$nom" ${1+"$@"}
+  refuse "K3 $cas : fusion refusée" "$nom"
+  verifie "K3 $cas : main inchangée" main_inchangee
+  verifie "K3 $cas : « diffère de l'index » dit" dit "$nom" "diffère de l'index"
+  verifie "K3 $cas : conflit.txt nommé" dit "$nom" conflit.txt
+  verifie "K3 $cas : le refus dit de garder les fichiers étrangers" dit "$nom" "git restore --staged"
+  journal "K3 $cas : aucun test lancé" "$nom" sans_test "$nom"
+  git merge --abort 2>/dev/null; git checkout -q -- conflit.txt
+}
+k3_disque k3g g
+k3_disque k3s "g (fichier supprimé)"
+k3_disque k3h "h (gh absent)" PATH="$PATH_SANS_GH"
+echo "== K3 : octopus, index illisible, commit introuvable, non suivi, arbre identique"
+k3_octo() { operation "$1" git merge --no-ff --no-edit "travail/$2" "travail/$3"; accepte "K3 : octopus $1 accepté" "$1"; }
+branche_fichier travail/k3i k3i.txt; branche_fichier travail/k3j k3j.txt; k3_octo k3ij k3i k3j
+journal "K3 i : octopus, aucun commit n'a l'arbre : tous les tests lancés" k3ij tous_recus k3ij
+branche_fichier travail/k3k k3k.txt; git checkout -q -b travail/k3l main; echo travail/k3k > k3k.txt
+git add k3k.txt; modifier k3l.txt l; git checkout -q main; k3_octo k3kl k3k k3l   # k3l contient k3k.txt
+journal "K3 j : octopus, le second commit a l'arbre : aucun test" k3kl sans_test k3kl
+echo illisible > "$tmp/index-casse"; for f in arbre_deja_juge disque_a_jour; do
+  operation "$f" env GIT_INDEX_FILE="$tmp/index-casse" "$bash_chemin" -c ". .githooks/ci_principale.sh && $f HEAD"
+  refuse "K3 k : index illisible, $f refuse" "$f"; done
+operation k3p "$bash_chemin" .githooks/pre-merge-commit
+journal "K3 l : commit fusionné introuvable : tous les tests lancés" k3p tous_recus k3p
+k3_avancee k3n; echo x > neuf.txt; k3_fusion k3n; rm neuf.txt
+accepte "K3 m : fichier non suivi, arbre différent : fusion acceptée" k3n
+verifie "K3 m : neuf.txt averti" dit k3n neuf.txt
+branche_fichier travail/k3q k3q.txt; echo x >> conflit.txt; k3_fusion k3q; git checkout -q -- conflit.txt
+accepte "K3 n : arbre identique, fichier suivi modifié : fusion acceptée" k3q
+
+echo "== K3 : contenu changé pendant la vérification (premier tour de revue)"
+# $1 : nom, $2 : geste joué par le faux node pendant ./verifier --fusion, $3 : texte attendu du refus.
+k3_pendant() {
+  k3_avancee "$1"
+  k3_fusion "$1" FAUX_NODE_GESTE="cd '$projet' && $2"
+  refuse "K3 $1 : changement pendant la vérification, fusion refusée" "$1"
+  verifie "K3 $1 : main inchangée" main_inchangee
+  journal "K3 $1 : tous les tests lancés, verts" "$1" tous_recus "$1"
+  verifie "K3 $1 : le refus dit pourquoi" dit "$1" "$3"
+  verifie "K3 $1 : le refus dit de garder les fichiers étrangers" dit "$1" "git restore --staged"
+  git merge --abort 2>/dev/null; git reset -q --hard
+}
+k3_pendant k3-index "echo x > intrus.txt && git add intrus.txt" "l'index a changé"
+k3_pendant k3-pendant "echo x >> conflit.txt" "diffère de l'index"
+k3_pendant k3-deux "echo x > intrus.txt && git add intrus.txt && echo x >> conflit.txt" "diffère de l'index"
 fi
 
 echo "== Résultat : $echecs échec(s)"
