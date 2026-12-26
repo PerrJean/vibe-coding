@@ -45,5 +45,7 @@ nés de sa correction (registre/0071 : 1 au tour 2, 1 au tour 3). Attendu : 0.
 
 ## Tranché
 
+- 2026-12-26, l'auteur, au questionnaire du chantier : A « Chercher partout », B « Avant de l'écrire »
+  (registre/0058, « Tranché »).
 - 2026-12-26, l'auteur, au questionnaire de la session maître : « 0077 avec 0058 », prochain chantier de
   méthode ; fusion d'un dépôt public quand la principale a avancé, « En CI ».

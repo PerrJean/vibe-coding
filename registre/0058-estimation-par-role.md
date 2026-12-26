@@ -227,6 +227,11 @@ description (C6) ; trois causes de renvoi et tour ciblé après conflit (point 3
 
 ## Tranché
 
+- 2026-12-26, l'auteur, au questionnaire du chantier, « Question par question », chaque fois l'option
+  recommandée : découpage, « Un seul chantier » ; estimation, « Somme par rôle », sans multiplier par l'écart ;
+  chiffres, « Calculés par l'outil » ; défaut dans un texte, « Chercher partout » ; geste conseillé, « Avant de
+  l'écrire » ; fiches closes, « Oui, les 14 » ; spec « Validée ».
+- 2026-12-26, l'auteur, au lancement : le même jour que 0054 et 0071, et malgré le plafond de trois sessions.
 - 2026-12-26, l'auteur, au questionnaire de la session maître : prochain chantier de méthode, « 0077 avec
   0058 ». Pas le même jour que 0054 et 0071 (« Ordre »).
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche (correctif demandé par le retour du projet A).
