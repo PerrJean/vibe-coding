@@ -5,7 +5,7 @@ description: Construire ou modifier un écran d'application (web ou PWA) en tena
 
 # Construire un écran
 
-Version 1.4
+Version 1.5
 
 Les règles du projet et les décisions de son registre priment sur cette skill.
 `<skill>` : le dossier de ce fichier. Tout se construit et se mesure sur des données fictives.
@@ -57,7 +57,8 @@ Déclarer l'action, le verdict et la barre (attributs `data-ecran-*` ou `reperes
 `node <skill>/outils/budget.mjs --ecran <nom> --sortie <scratchpad>/avant.json`.
 Avant la validation du plan, lancer la carte de la skill `architecte` (commande de sa section « Mesurer ») et
 appliquer les cas d'appel de la skill `chantier` (étape 1, point « Architecte ») ; dans un chantier dont la fiche a
-déjà sa ligne « architecte : » pour cet écran, ne pas la relancer.
+déjà sa ligne « architecte : » pour cet écran, ne pas la relancer. Hors chantier (à l'essai), l'avis va avec le plan.
+Dire au plan, pour chaque élément, « chargé à l'ouverture » ou « à la demande » (skill `chantier`, étape 4).
 
 Attendre la validation du plan par l'utilisateur avant de coder.
 
@@ -84,6 +85,9 @@ avec le message de l'outil, complété de la recommandation :
 - `apres.json` remplace ensuite `avant.json`.
 
 Avis ou Hypothèse : jamais un interdit, sauf surcharge citée.
+
+L'écran construit, hors chantier (à l'essai) : remesurer son poids et suivre « Dépassement d'un plafond » de la skill
+`chantier`, le plan d'écran tenant lieu de spec.
 
 ## 4. Sans Playwright dans le projet
 

@@ -79,11 +79,11 @@ fichier ; rien à écrire en script.
 
 ## Spec
 
-Écrite avec l'option recommandée de chaque question. Spec relue par un agent neuf (rôle spec) : 17 points, dont 9
+Validée par l'auteur le 2026-12-26 (« Tranché ») ; les points 6, 12 et 13 suivent ses réponses. Spec relue par un agent neuf (rôle spec) : 17 points, dont 9
 bloquants, 17 repris.
 
 Fichiers : `global/skills/chantier/SKILL.md` (1.18), `global/skills/architecte/SKILL.md` (1.3),
-`global/skills/construire-ecran/SKILL.md` (1.5), `CHANGELOG.md`, `guide/migration.md` (`M72-1`), `ECHECS.md` (E-104),
+`global/skills/construire-ecran/SKILL.md` (1.5), `global/skills/passation/SKILL.md` (4.13), `CHANGELOG.md`, `guide/migration.md` (`M72-1`), `ECHECS.md` (E-104),
 cette fiche. Aucun script.
 
 1. **Mesure et plafonds qui font foi.** Chantier, étape 1, « Architecte » : relever chaque plafond qui s'applique à un
@@ -103,11 +103,12 @@ cette fiche. Aucun script.
    départ, l'ajout prévu, le plafond à tenir et l'option de structure retenue.
 6. **Dépassement en cours de chantier.** Section nouvelle de la skill chantier. Code vert, puis après chaque
    correction : remesurer les blocs touchés, par les mêmes contrôles.
-   - Plafond franchi par le chantier, ou bloc déjà dépassé qui grossit au-delà de l'ajout prévu : arrêter le code,
-     revenir à l'étape 4 ; avis de l'architecte sur la mesure réelle, regard neuf compris, question à l'utilisateur,
-     spec complétée, puis étape 5 pour l'option retenue. Une revue déjà passée : tour complet, la spec ayant changé.
-   - Avant la réponse : ne relever aucun plafond, ne raccourcir ni commentaire ni nom pour tenir. Sans utilisateur :
-     committer, écrire la question dans la fiche, s'arrêter, sans « prêt ».
+   - Plafond franchi par le chantier, ou bloc déjà dépassé qui grossit au-delà de l'ajout prévu : retour à l'étape 4 ;
+     avis de l'architecte sur la mesure réelle, regard neuf compris, spec complétée, puis étape 5 pour l'option
+     recommandée, sans attendre l'utilisateur ; désaccord : celle du regard neuf. Les deux se disent à la clôture. Une
+     revue déjà passée : tour complet, la spec ayant changé.
+   - Seuls un plafond relevé et une fonction retirée attendent la réponse de l'utilisateur. Sans lui : committer, écrire
+     la question dans la fiche, s'arrêter, sans « prêt ». Ne raccourcir ni commentaire ni nom pour tenir.
    - Alerte franchie, aucun plafond dépassé, aucun avis : jouer « Arbitrer » de la skill architecte sur les refactos en
      attente du bloc, inscrire au « Reste » le pourcentage et les issues ; le chantier continue.
 7. **Refactos en attente** (reste de registre/0060). Skill architecte, « Prévoir » : un bloc à l'alerte fait passer par
@@ -124,6 +125,15 @@ cette fiche. Aucun script.
 11. **Migration `M72-1`** : rien à copier ; `M60-1` d'abord si elle est due. Mesure, sur cinq chantiers d'écran :
     plafonds relevés sans avis (référence 1, attendu 0) ; avis dus et committés avant la question (0 sur 3, attendu
     tous) ; alertes franchies en route sans arbitrage (1, attendu 0).
+12. **Prévenir, à la spec.** Étape 4, chantier d'écran : chaque élément ajouté dit « chargé à l'ouverture » ou « à la
+    demande » ; à la demande par défaut pour ce qui n'est pas visible à l'ouverture, sinon une raison. construire-ecran :
+    la même ligne au plan d'écran, par renvoi.
+13. **Prévenir, en fin de vague.** Skill passation, passation de vague, avant le questionnaire : pour chaque bloc à
+    plafond que touche un chantier prévu, projeter mesure + deux fois l'ajout estimé ; 80 % atteints : une question,
+    alléger d'abord. La ligne « Architecte » prend les mesures du point 1. Facteur deux : le réel a valu ×2,0 (0119),
+    ×5,2 (0130) et ×1,9 (0124 et 0125, sur Classer) l'estimé. Le rythme passé est écarté : avant 0119, Classer prenait de
+    92 à 1 673 octets d'un relevé à l'autre (fiches 0083 à 0114 du projet), et n'annonçait rien ; le double de
+    l'estimé donnait 82,8 %.
 
 ### Critères
 
@@ -132,6 +142,17 @@ cette fiche. Aucun script.
 - A2 : un bloc en alerte ou dépassé dont l'ajout est nul ou négatif n'appelle rien et n'arrête rien.
 - A3 : `git grep -nE "déjà « dépassé »|passation d.une vague" -- global modele guide` : aucune règle en vigueur au
   texte d'avant.
-- A4 : `python outils/controler_versions_skills.py` accepte ; garde `--disque` à 0.
+- A4 : 0119, projeté avant son lancement par le point 13, donne 82,8 % : une question.
+- A5 : `python outils/controler_versions_skills.py` accepte ; garde `--disque` à 0.
 
 ## Tranché
+
+Questionnaire du 2026-12-26, l'auteur, « Question par question » :
+
+1. Quand l'avis est dû : « Oui ta reco. Mais surtout il faut prévenir plutôt qu'agir comment faire? ». Retenu : dès 80 %
+   du plafond le plus serré, si le bloc grossit, mesuré par le contrôle du projet ; un avis qui couvre l'ajout se cite.
+2. Dépassement pendant le code : « Avis sans arrêt », contre la recommandation (arrêt et question).
+3. Refactos en attente : « Dans l'avis ».
+4. Prévenir : « Spec et fin de vague ». La question citait à tort un rythme de 6 000 octets par chantier sur Classer avant
+   l'alerte ; erreur dite à l'auteur aussitôt, projection refaite sur les chantiers prévus (point 13).
+5. Spec : « Validée » ; l'avis au deuxième cas d'une même logique reste écarté.

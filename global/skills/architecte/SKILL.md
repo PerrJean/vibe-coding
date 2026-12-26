@@ -1,11 +1,11 @@
 ---
 name: architecte
-description: Proposer la structure du code avant de l'écrire, et auditer celle qui existe : carte d'une page des blocs du projet, mesurés face à leur budget de taille et de poids servi, deux ou trois options chiffrées par décision et une recommandation ; audit sur une grille de sept critères, une idée par fichier, et arbitrage des refactos en attente. À charger quand l'utilisateur dit « architecte », « carte de structure », « où mettre ce code », « audit d'architecture », à l'ouverture d'un projet, quand la skill chantier ou construire-ecran l'appelle dans ses cas, au deuxième cas réel d'une même logique, ou à la passation d'une vague. Ne pas charger pour un texte sans code.
+description: Proposer la structure du code avant de l'écrire, et auditer celle qui existe : carte d'une page des blocs du projet, mesurés face à leur budget de taille et de poids servi, deux ou trois options chiffrées par décision et une recommandation ; audit sur une grille de sept critères, une idée par fichier, et arbitrage des refactos en attente. À charger quand l'utilisateur dit « architecte », « carte de structure », « où mettre ce code », « audit d'architecture », à l'ouverture d'un projet, quand la skill chantier ou construire-ecran l'appelle dans ses cas, au deuxième cas réel d'une même logique, quand un bloc atteint son alerte, ou à la passation d'une vague. Ne pas charger pour un texte sans code.
 ---
 
 # Architecte
 
-Version 1.2
+Version 1.3
 
 Les règles du projet et les décisions de son registre priment sur cette skill.
 `<skill>` : le dossier de ce fichier. `<python>` : l'interpréteur Python que nomme la section Environnement.
@@ -42,6 +42,7 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 | Chantier ou écran, dans les cas de la skill `chantier` (étape 1, point « Architecte ») | « Prévoir » : fichiers touchés ou créés, bloc de chaque responsabilité nouvelle, taille et poids prévus |
 | Deuxième cas réel d'une même logique | L'interface commune, ou la raison de l'attendre encore |
 | Audit, à la demande | « Auditer » : la grille, une idée par fichier |
+| Bloc à l'alerte ou plafond dépassé, dans un chantier (à l'essai) | « Prévoir » et « Décider », ou « Arbitrer » seul, selon la skill `chantier` (étape 1 ; « Dépassement d'un plafond ») |
 | Passation de vague | « Auditer », puis « Arbitrer » les refactos en attente |
 
 ## 1. Les conventions du projet
@@ -76,13 +77,19 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 
 - Lister chaque fichier créé ou touché, avec son bloc.
 - Estimer les lignes et les octets ajoutés à partir d'un fichier existant comparable, mesuré par la carte.
-- Pourcentage prévu par bloc : (mesure + ajout) / budget. Une prévision au seuil ou au-delà ouvre une décision.
+- Pourcentage prévu par bloc : (mesure + ajout) / plafond, pour chaque plafond relevé en 1, avec la mesure de son
+  contrôle ; le plus haut compte. Une prévision au seuil ou au-delà ouvre une décision, sauf si un avis déjà rendu la
+  couvre (skill `chantier`, étape 1).
+- Un bloc au seuil ou au-delà (à l'essai) : passer par « Arbitrer » les refactos en attente qui touchent ses fichiers ;
+  celles qui sortent « maintenant » entrent parmi les options chiffrées.
 
 ## 4. Décider
 
 - Pour chaque décision, deux ou trois options, chacune chiffrée (pourcentage prévu par bloc touché, fichiers
   touchés, effet visible), et une recommandation. Options courantes : fichier à part, module à part, chargement à
   part, réduction, budget relevé.
+- Un bloc à l'alerte reçoit au moins une option qui ne relève aucun plafond (à l'essai) : chargement à la demande, mise
+  en commun, découpe, fonction réduite. Raccourcir des commentaires ou des noms n'en est pas une.
 - Une option qui met du code en commun dans des écrans donne, pour chaque bloc importateur, le poids servi avant et
   après et son pourcentage du budget. Un écran sans `entree` la reçoit dans `blocs.json` avant le chiffrage.
 - Une option qui crée une interface commune suit la règle d'abstraction du projet.
@@ -95,7 +102,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 1. Un sous-agent neuf reçoit la sortie de la carte, `blocs.json`, les plafonds avec leur source et le plan du
    chantier ; ni le raisonnement ni les conclusions de la session qui code.
 2. Il rend, pour chaque décision, ses options chiffrées et sa recommandation.
-3. Accord : retenir. Désaccord : les deux recommandations vont à l'utilisateur.
+3. Accord : retenir. Désaccord : les deux recommandations vont à l'utilisateur, sauf pendant un dépassement en cours de
+   chantier (skill `chantier`, « Dépassement d'un plafond »).
 
 ## 6. Auditer
 
@@ -119,7 +127,7 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
    « maintenant », avec la sortie de la carte et leurs commandes ; désaccord : à l'utilisateur. Sans sous-agent :
    l'écrire et le dire.
 
-## 7. Arbitrer, à la passation de vague
+## 7. Arbitrer, à la passation de vague ou à l'alerte d'un bloc
 
 Chaque ligne de refacto en attente (backlog du projet, sinon lignes « remplacer » du registre) reçoit la première
 issue qui tient :
