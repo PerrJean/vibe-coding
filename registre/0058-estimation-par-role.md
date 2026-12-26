@@ -254,7 +254,7 @@ description (C6) ; trois causes de renvoi et tour ciblé après conflit (point 3
 | une seconde voisine pendant la CI | code 1 de nouveau ; intégration refaite, puis code 0 |
 | fusion après intégration | `git rev-parse HEAD^{tree}` égal à celui de la branche |
 | fichier d'une autre session à l'index | `git merge --no-ff` refuse, code 2, rien d'ouvert, fichier intact ; après `git restore --staged`, code 0 |
-| principale avancée sur la distante seule | non vu sans `git fetch` : ajouté à la règle |
+| principale avancée sur la distante seule | mal jugé ici : `git fetch` seul ne suffit pas, la branche locale restant en retard (« Revue », tour 1) |
 
 **Tous les endroits** (point 1, appliqué à la règle du point 3) : `git grep -nEi "fusion[^|.]{0,120}(sur le
 )?poste|poste[^|.]{0,80}fusion|avant son commit" -- global modele guide CLAUDE.md README.md .claude`, 21 lignes.
@@ -294,3 +294,32 @@ F2 pour `lignes_groupe`, les fiches sans coût étant écartées avant ; F4 pour
 
 Contrôle de masse, classe `Masse` de `python -m unittest outils/test_ecart_chantier.py`, graines fixes, contre
 une version naïve : 8 120 cas (5 000 fiches, 3 000 registres en mémoire, 120 sur disque), aucun écart, environ 1 s.
+
+## Revue
+
+- Tour 1, complet, agent neuf, sur `e631a73`, CI verifier-depot 51992503521 verte (les cinq jobs, bancs et bash
+  3.2 compris) : NE PASSE PAS, « le code est juste ». Un défaut de règle, trois remarques mineures, trois tests
+  manquants ; dix cassures, dont trois non vues.
+
+| Problème | Garde en défaut, autres endroits | Correction |
+|---|---|---|
+| Fusion : après `git fetch`, `--is-ancestor` lu sur la principale locale en retard répond « pas avancé » | aucune étape n'alignait la principale locale | l'aligner par `git merge --ff-only origin/<principale>` ; tout code non nul arrête ; jamais de `git pull` après un envoi refusé |
+| `M58-1` oublie la puce « À la clôture » de la convention | `migration.md`, ligne de l'outil | ajoutée |
+| `CLAUDE.md`, « Preuve » : la fusion manuelle semble valoir toujours | même puce | « Dans ce seul cas » |
+| « relever sa ligne » ambigu | skill, « Contrôle » | « augmenter » |
+| Trois cassures non vues : point avant la parenthèse, en-tête de bloc indenté, fiche hors UTF-8 | `methode_de`, `roles_de`, `classer_fiche` | trois tests ; les trois cassures rejouées rougissent |
+
+Tous les endroits : `git grep -nE "is-ancestor|git fetch|git pull|ff-only|origin/<principale>|principale. locale" --
+global modele guide CLAUDE.md README.md .claude` : seules les deux puces de la skill donnent ce geste. « Envoi
+unique » garde sa définition : la session d'une branche ne peut pas aligner la principale, elle lit la distante.
+
+Geste corrigé, joué dans un dépôt jetable :
+
+| Principale locale | `git merge --ff-only` | Ensuite |
+|---|---|---|
+| égale à la distante | 0 | `--is-ancestor` 0, fusion et envoi passent |
+| en retard | 0, avancée | 1 ; intégration, puis 0, envoi accepté |
+| en avance | 0 | 1, juste |
+| divergée | 128 | arrêt |
+| en retard, fichier étranger à l'index | 0 | 1 ; fichier gardé |
+| en retard, fichier modifié en cause | 1 | `--is-ancestor` dirait 0, à tort : d'où l'arrêt ; fichier gardé |

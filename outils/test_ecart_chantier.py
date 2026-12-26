@@ -110,6 +110,7 @@ class Methodes(Aide):
             ("la dernière de deux", methode(TEXTE) + methode(SEULE), SEULE),
             ("accents graves", methode("`skill complète`"), SKILL),
             ("point final", methode("texte seul."), TEXTE),
+            ("point avant la parenthèse", methode("texte seul. (relu)"), TEXTE),
             ("parenthèse", methode("session seule (aucun sous-agent)"), SEULE),
             ("majuscules", methode("Skill Complète"), SKILL),
             ("tout à la fois", methode("`Texte Seul` (étape 7)."), TEXTE),
@@ -231,6 +232,22 @@ class Trous(Aide):
     def test_ratio_au_demi_centieme_arrondi_au_dessus(self):
         sortie = self.ecart([("0001", 1, 100, ""), ("0002", 2, 101, "")])
         self.assertIn("médiane : ×1,01", sortie)
+
+    def test_en_tete_de_bloc_indente_non_lu(self):
+        indente = "  " + bloc(session=900)
+        sortie = self.ecart([("0001", 1, 200, bloc(session=10) + "\n" + indente)])
+        self.assertIn("  session : 10 (1 fiche sur 1)", sortie.splitlines(), sortie)
+
+    def test_fiche_hors_utf8_lue_sans_arret(self):
+        registre = self.tmp / "octets"
+        registre.mkdir()
+        rangee = "| `chantier` | m | `clos 2026-01-01` | 100 | 200 | m |\n"
+        texte = "# 0001\n\n" + TABLEAU + rangee + methode(TEXTE)
+        (registre / "0001-essai.md").write_bytes(texte.encode("utf-8") + b"\xe9t\xe9\n")
+        r = subprocess.run([sys.executable, "-I", str(OUTIL), "--ecart", str(registre)],
+                           capture_output=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
+        self.assertIn("méthode texte seul :", r.stdout.decode("utf-8", "replace"))
 
     def test_aucune_ecartee_et_fichiers_hors_fiches(self):
         registre = Path(tempfile.mkdtemp(dir=str(self.tmp)))
