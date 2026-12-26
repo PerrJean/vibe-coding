@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `clos 2026-12-26` | | | `claude-opus-5-6, claude-opus-5-5` |
+| `defaut` | `global` | `clos 2026-12-26` | | | `claude-opus-5-6` |
 
 Menée avec registre/0054, en un chantier : spec, coût (en entier dans 0054), revue et clôture y sont.
 

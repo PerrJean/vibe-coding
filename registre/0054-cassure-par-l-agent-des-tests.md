@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 500 | | `claude-opus-5-6, claude-opus-5-5` |
+| `chantier` | `global` | `clos 2026-12-26` | 500 | 652 | `claude-opus-5-6` |
 
 Ouverte le 2026-12-10 sous le titre « La cassure faite par l'agent des tests, avant la revue »,
 réécrite le 2026-12-17, non lancée. Origine : le rapport d'usage de Claude Code (Insights) du
@@ -190,9 +190,12 @@ choix hors plan, défauts et tests mêlés, tableau jamais contrôlé, code non 
 
 ## Revue
 
-- Tour 1, complet, sur 7004a6b : NE PASSE PAS. Un défaut : une réserve qui fait changer le code ne comptait
+- Tour 1, complet, sur 7004a6b, CI verifier-depot 51945613303 verte : NE PASSE PAS. Un défaut : une réserve qui fait changer le code ne comptait
   pas parmi les trois tours. Dix remarques mineures. Tout repris ; remarque de même famille cherchée dans les
   autres comptes de tours de la skill (étape 7, « Texte seul ») : aucune.
+- Tour 2, ciblé, agent neuf, sur 763c881 : PASSE, cinq remarques mineures, reprises sans nouveau tour (un
+  livrable sans code manquant relève de la réserve ; la passe de cassures se finit avant de se rejouer en
+  partie ; le contrôle de masse se rejoue aussi). Même famille ou né d'une correction : une remarque mineure.
 
 ## Mesure
 
@@ -210,6 +213,64 @@ Sur les cinq chantiers de code suivants du projet A (action `M54-1`), contre les
 Verdicts, cassures et corrections agissent sur la même mesure : elle dira si le lot marche, pas quelle
 règle agit. Réserve : la part de reprise de `cout_chantier.py` part du premier NE PASSE PAS ; les tests
 ajoutés après un PASSE SOUS RÉSERVE n'y entrent pas.
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0054`, relevé avant le commit de clôture ;
+le coût de registre/0066 y est compris :
+
+```
+sessions de la branche chantier/0054 : 1
+  d56cb7de-8de2-418c-be8f-60d8ff23a444 : 2026-12-26T09:30:12Z → 2026-12-26T12:11:55Z, branches claude/peaceful-jang-c2db3f, chantier/0054 ; coût 652 (651637)
+fichiers lus : 1 session, 3 sous-agents, 0 ligne illisible
+période : du 2026-12-26T09:30:14Z au 2026-12-26T12:11:55Z
+total : 652 (651637 tokens : entrée, création de cache, sortie)
+cache : 3398 (3398232 tokens lus en cache, hors total)
+contexte le plus long : 223 (223269 tokens), session
+rôles :
+  session : 366 (366131)
+  spec : 95 (95468)
+  revue : 190 (190038)
+reprise : 13 % après la coupure du 2026-12-26T12:10:43Z, premier rendu NE PASSE PAS d'une revue : revue : skill chantier 1.15
+modèles :
+  claude-opus-5-6 : 652 (651637), cache 3398 (3398232)
+rôles par modèle :
+  session, claude-opus-5-6 : 366 (366131)
+  spec, claude-opus-5-6 : 95 (95468)
+  revue, claude-opus-5-6 : 190 (190038)
+prix (table du 2026-12-11) :
+  total : 0,00 $, hors modèles sans prix
+  sans prix : claude-opus-5-6 (25 réponses)
+prix par rôle :
+```
+
+Réel sur estimé : ×1,30. Cause de l'écart : périmètre ajouté (relevé, non demandé, des revues du projet A
+pour fonder la règle du second tour ; revue 190 pour 140 estimés). Écart médian recalculé, `--ecart
+registre`, 0054 comprise : ×1,20. Tests : aucun (texte seul) ; contrôles : garde `--disque` code 0,
+`outils/controler_versions_skills.py` accepté (1.14 → 1.15). Tours de revue : 2, dont un ciblé. Remontées :
+0. Relectures lancées sur le modèle courant de la famille du modèle de plan, `claude-opus-5-6`, non sur
+`claude-opus-5-5`.
+
+C2, point de la spec et ligne de `global/skills/chantier/SKILL.md` :
+
+| Point | Ligne | Point | Ligne |
+|---|---|---|---|
+| 1 section, renvois | 40 à 62 ; 26 à 29 | 7 après NE PASSE PAS | 58 à 62 |
+| 2 agent des tests | 42 | 8 étape 4 | 26 |
+| 3 doublure | 43 | 9 choix hors plan | 28 |
+| 4 cassures | 44 à 51 | 10 ligne par tour | 38 |
+| 5 contrôle de masse | 52 | 11 texte seul | 79 |
+| 6 verdict | 53 à 57 | 12 autour | 9, et les autres fichiers |
+
+## Reste
+
+- Mesure à relever sur les cinq prochains chantiers de code du projet A (« Mesure », action `M54-1`), avec
+  celle de registre/0066 ; puis garder, alléger ou retirer chaque règle à l'essai. La skill n'a encore mené
+  aucun chantier de code en 1.15.
+- `modele/outils/prix_chantier.json` n'a pas de prix pour `claude-opus-5-6` : le relevé rend « sans prix »,
+  ici comme pour les chantiers du projet A menés avec ce modèle. La mesure se lit donc en tokens.
+- Inventaire de registre/0032 : la section « Cassures et verdict » de la skill chantier, à noter à la
+  prochaine révision mensuelle.
 
 ## Quand la lancer
 
