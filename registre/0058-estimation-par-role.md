@@ -264,3 +264,33 @@ Changées : skill, `CLAUDE.md` (deux), `SESSIONS_PARALLELES.md`, `plus-loin.md` 
 **C8** : `git grep -nE "écart médian|multipli" -- global modele guide CLAUDE.md README.md` : plus aucune
 multiplication ; restent la définition, le contrôle, et `migration.md` d'une version publiée.
 **C9** : les quatre puces communes identiques (`diff`) ; `wc -w` : `modele/CLAUDE.md` 381, `global/CLAUDE.md` 400.
+
+Cassures, agent neuf, une à la fois, sur `ecart_chantier.py` et le radical « essai » de `cout_chantier.py` à
+`c293afd`. « Neuf » : non vue d'abord, test ajouté, qui rougit.
+
+| Famille, fonction | Cassure | Test qui rougit |
+|---|---|---|
+| F2 `methode_de` | valeur exacte → préfixe | neuf, `methode_valeur_bloc_parentheses` |
+| F3 `methode_de` | dernière ligne → première | `c3_ligne_lue` |
+| F4 `methode_de` | clôture indentée ignorée ; bloc non fermé ne cache plus ; parenthèse depuis la dernière « ( » | neuf, le même |
+| F2 `roles_de` | rôle inconnu accepté ; bloc vide écrase | `c4` |
+| F3, F4 `roles_de` | en-tête collé non reconnu ; rôle répété, première valeur | neuf, `roles_blocs_colles_repetes_annotes_et_zero` |
+| F5 `roles_de` | fin de ligne non vérifiée ; bloc jamais clos | neuf, le même ; `c4` |
+| F1, F3 `lignes_roles` | arrondi au pair ; rôles triés | `c4` |
+| F2 `lignes_roles` | valeur 0 omise | neuf, `roles_blocs_colles…` |
+| F1 `format_ratio` | demi non ajouté | neuf, `ratio_au_demi_centieme` |
+| F1, F3 `lignes_groupe`, `mediane` | médiane paire ; `<5` → `<=5` ; avertissement après les rôles | `c4`, `c2` |
+| F1, F3 `lignes_ecart` | six dernières ; groupes réordonnés | `c2`, `c1` |
+| F2 `lignes_ecart` | « : aucun » perdu | neuf, `aucune_ecartee_et_fichiers_hors_fiches` |
+| F1, F3 `mode_ecart` | tri par numéro ; sans tri | `c2` |
+| F2 `mode_ecart` | convention lue ; `match` → `search` | neuf, `aucune_ecartee…` |
+| F3 « essai » | prioritaire dans la phrase | `c6` |
+| F4 « essai » | radical « essa » ; cherché dans le mot | `c6`, complété |
+
+Équivalentes, donc non vues : tri par date seule (`lister` trie déjà les noms, tri stable) ; fins de ligne
+Windows gardées (absorbées par `strip`). Sans objet : F1 pour `methode_de` et `roles_de`, ni borne ni égalité ;
+F2 pour `lignes_groupe`, les fiches sans coût étant écartées avant ; F4 pour `lignes_groupe`, `lignes_ecart` et
+`mode_ecart`, aucun choix hors plan ; F5 pour les fonctions de rendu, aucune entrée collée.
+
+Contrôle de masse, classe `Masse` de `python -m unittest outils/test_ecart_chantier.py`, graines fixes, contre
+une version naïve : 8 120 cas (5 000 fiches, 3 000 registres en mémoire, 120 sur disque), aucun écart, environ 1 s.

@@ -1,9 +1,12 @@
 """Tests de l'écart médian par méthode (registre/0058, critères C1 à C6).
 
 Lancement : python -m unittest outils/test_ecart_chantier.py. Fiches fabriquées dans un dossier
-temporaire ; l'outil est lancé en `python -I`, sauf role_de et ROLES, importés.
+temporaire ; l'outil est lancé en `python -I` ; role_de, ROLES et le contrôle de masse importent.
 """
+import fractions
 import importlib.util
+import random
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -28,7 +31,6 @@ class Aide(unittest.TestCase):
         dossier = tempfile.TemporaryDirectory()
         self.addCleanup(dossier.cleanup)
         self.tmp = Path(dossier.name)
-
     def ecart(self, fiches):
         """fiches : (numéro, jour de clôture, cout_reel pour 100 estimés, suite) ; rend la sortie."""
         registre = Path(tempfile.mkdtemp(dir=str(self.tmp)))
@@ -40,7 +42,6 @@ class Aide(unittest.TestCase):
                            capture_output=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
         return r.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
-
     def groupes(self, sortie):
         """[(méthode, lignes du groupe)], dans l'ordre de la sortie, avant les écartées."""
         rendus = []
@@ -52,13 +53,17 @@ class Aide(unittest.TestCase):
             elif rendus:
                 rendus[-1][1].append(l)
         return rendus
-
     def fiches_de(self, lignes):
         return [l.strip()[:4] for l in lignes if ", clos " in l]
-
     def roles_de_groupe(self, lignes):
         debut = next((i for i, l in enumerate(lignes) if l.startswith("rôles")), len(lignes))
         return lignes[debut:]
+
+    def verifier_methode(self, cas):
+        for nom, suite, attendue in cas:
+            with self.subTest(cas=nom):
+                sortie = self.ecart([("0001", 1, 200, suite)])
+                self.assertEqual([g for g, _ in self.groupes(sortie)], [attendue], sortie)
 
 class Methodes(Aide):
     def test_c1_un_groupe_et_une_mediane_par_methode_dans_l_ordre(self):
@@ -91,12 +96,6 @@ class Methodes(Aide):
         self.assertFalse([l for l in groupes[SKILL] if l.startswith("moins de cinq")], sortie)
         self.assertEqual(self.fiches_de(groupes[TEXTE]), ["0090"], sortie)
         self.assertIn("moins de cinq chantiers retenus : 1", groupes[TEXTE], sortie)
-
-    def verifier_methode(self, cas):
-        for nom, suite, attendue in cas:
-            with self.subTest(cas=nom):
-                sortie = self.ecart([("0001", 1, 200, suite)])
-                self.assertEqual([g for g, _ in self.groupes(sortie)], [attendue], sortie)
 
     def test_c3_ligne_non_lue_groupe_non_notee(self):
         self.verifier_methode((
@@ -181,8 +180,221 @@ class RoleEssai(unittest.TestCase):
                                   ("revue de l'essai", "revue")):
             with self.subTest(description=description):
                 self.assertEqual(self.outil.role_de(description), role)
+        for description in ("essayer les cassures", "essentiel", "un réessai"):
+            with self.subTest(description=description):
+                self.assertEqual(self.outil.role_de(description), "autre")
         self.assertEqual(self.outil.ROLES, ("session", "spec", "tests", "code", "revue",
                                             "corrections", "essai", "autre"))
+
+class Trous(Aide):
+    """Ce que des cassures volontaires montraient non couvert."""
+
+    def test_methode_valeur_bloc_parentheses(self):
+        self.verifier_methode((
+            ("texte après la valeur", methode("texte seul puis skill complète"), SANS),
+            ("clôture indentée", "\n  ```\nMéthode : texte seul\n  ```\n", SANS),
+            ("bloc jamais refermé", methode(TEXTE) + "\n```\nMéthode : session seule\n", TEXTE),
+            ("deux parenthèses", methode("texte seul (relu) (à l'essai)"), TEXTE),
+            ("parenthèses imbriquées", methode("texte seul (voir (a))"), TEXTE),
+        ))
+
+    def roles_lus(self, suite):
+        lignes = dict(self.groupes(self.ecart([("0001", 1, 100, suite)])))[SANS]
+        return [l.strip() for l in self.roles_de_groupe(lignes)[1:]]
+
+    def test_roles_blocs_colles_repetes_annotes_et_zero(self):
+        un = " (1 fiche sur 1)"
+        for nom, suite, attendu in (
+                ("blocs collés", bloc(session=1) + bloc(spec=2), ["spec : 2" + un]),
+                ("rôle répété", bloc(spec=1) + "  spec : 9 (9000)\n", ["spec : 9" + un]),
+                ("ligne annotée", bloc(spec=2) + "  revue : 5 (5000) dont relecture\n",
+                 ["spec : 2" + un]),
+                ("moins de mille tokens", "rôles :\n  spec : 0 (400)\n", ["spec : 0" + un])):
+            with self.subTest(cas=nom):
+                self.assertEqual(self.roles_lus(suite), attendu)
+
+    def test_sorties_de_l_outil_collees_telles_quelles(self):
+        releve = ("total : 30 (30000 tokens : entrée, création de cache, sortie)\n"
+                  "cache : 1 (1000 tokens lus en cache, hors total)\n"
+                  "rôles :\n  session : 20 (20000)\n  code : 10 (10000)\n"
+                  "reprise : aucune revue\nmodèles :\n  m : 30 (30000), cache 1 (1000)\n"
+                  "rôles par modèle :\n  code, m : 10 (10000)\n"
+                  "prix (table du 2026-01-01) :\n  m : 1,00 $\n  total : 1,00 $\n"
+                  "prix par rôle :\n  session : 0,70 $\n  code : 0,30 $\n")
+        ecart = self.ecart([("0009", 1, 500, methode(SEULE) + bloc(spec=77))])
+        suite = methode(TEXTE) + "\n```\n" + releve + "```\n\n```\n" + ecart + "```\n"
+        groupes = dict(self.groupes(self.ecart([("0001", 1, 100, suite)])))
+        self.assertEqual(list(groupes), [TEXTE])
+        self.assertEqual(self.roles_de_groupe(groupes[TEXTE])[1:],
+                         ["  session : 20 (1 fiche sur 1)", "  code : 10 (1 fiche sur 1)"])
+
+    def test_ratio_au_demi_centieme_arrondi_au_dessus(self):
+        sortie = self.ecart([("0001", 1, 100, ""), ("0002", 2, 101, "")])
+        self.assertIn("médiane : ×1,01", sortie)
+
+    def test_aucune_ecartee_et_fichiers_hors_fiches(self):
+        registre = Path(tempfile.mkdtemp(dir=str(self.tmp)))
+        texte = TABLEAU + "| `chantier` | m | `clos 2026-01-01` | 100 | 200 | m |\n"
+        for nom in ("0000-convention.md", "copie-0002-essai.md", "0001-essai.md"):
+            (registre / nom).write_text(texte, encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(OUTIL), "--ecart", str(registre)],
+                           capture_output=True, timeout=30)
+        lignes = r.stdout.decode("utf-8").splitlines()
+        self.assertEqual([l.strip()[:4] for l in lignes if ", clos " in l], ["0001"], lignes)
+        self.assertEqual(lignes[-1], "chantiers clos écartés : aucun")
+
+def charger(nom):
+    spec = importlib.util.spec_from_file_location(nom + "_masse", str(OUTIL.with_name(nom + ".py")))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+# Version naïve, écrite d'après la « Spec » de registre/0058 (points 4 à 6).
+def naive_methode(lignes):
+    dedans, lues = False, []
+    for l in lignes:
+        if l.strip()[:3] == "```":
+            dedans = not dedans
+        elif not dedans and l[:9] == "Méthode :":
+            lues.append(l[9:])
+    v = lues[-1].replace("`", "").strip() if lues else ""
+    while v.endswith((".", " ")):
+        v = v[:-1]
+    if v.endswith(")") and "(" in v:
+        v = v[:v.index("(")]
+        while v.endswith((".", " ")):
+            v = v[:-1]
+    return v.lower() if v.lower() in (SKILL, TEXTE, SEULE) else SANS
+
+def naive_ligne_role(ligne, roles):
+    nom, _, reste = ligne.strip().partition(" : ")
+    n, _, exact = reste.partition(" (")
+    bonne = ligne[:1].isspace() and nom in roles and n.isdigit() and exact[-1:] == ")"
+    return (nom, int(n)) if bonne and exact[:-1].isdigit() else None
+
+def naive_roles(lignes, roles):
+    blocs = []
+    for i, l in enumerate(lignes):
+        if l.rstrip() == "rôles :":
+            bloc = {}
+            for suivante in lignes[i + 1:]:
+                lue = naive_ligne_role(suivante, roles)
+                if not lue:
+                    break
+                bloc[lue[0]] = lue[1]
+            blocs += [bloc] if bloc else []
+    return ([{}] + blocs)[-1]
+
+def demi_au_dessus(x):
+    return int(x * 2 + 1) // 2
+def naive_ratio(x):
+    return "×%d,%02d" % divmod(demi_au_dessus(x * 100), 100)
+
+def naive_ecart(retenues, ecartees, roles):
+    sortie = [ENTETE]
+    for m in (SKILL, TEXTE, SEULE, SANS):
+        g = sorted((f for f in retenues if f["methode"] == m),
+                   key=lambda f: (f["date"], f["numero"]))[-5:]
+        if not g:
+            continue
+        ratios = [fractions.Fraction(f["reel"], f["estime"]) for f in g]
+        sortie.append("méthode %s :" % m)
+        sortie += ["  %s, clos %s : cout_estime %d, cout_reel %d, %s" % (
+            f["numero"], f["date"], f["estime"], f["reel"], naive_ratio(r))
+            for f, r in zip(g, ratios)]
+        sortie.append("médiane : " + naive_ratio(statistics.median(ratios)))
+        if len(g) < 5:
+            sortie.append("moins de cinq chantiers retenus : %d" % len(g))
+        avec = [f["roles"] for f in g if f["roles"]]
+        titre = "rôles, médiane des fiches qui le portent :"
+        sortie.append(titre if avec else "rôles : aucun relevé")
+        for role in roles:
+            v = [fractions.Fraction(b[role]) for b in avec if role in b]
+            if v:
+                sortie.append("  %s : %d (%d fiche%s sur %d)" % (
+                    role, demi_au_dessus(statistics.median(v)), len(v),
+                    "s" if len(v) > 1 else "", len(avec)))
+    if not retenues:
+        sortie.append("  aucune fiche retenue : pas d'écart médian")
+    sortie.append("chantiers clos écartés :" if ecartees else "chantiers clos écartés : aucun")
+    return sortie + ["  %s, clos %s : %s" % (f["numero"], f["date"], f["raison"])
+                     for f in ecartees]
+
+def tirer_suite(h, roles):
+    """Corps de fiche au hasard : méthodes, clôtures de code, blocs de rôles, parasites."""
+    valeurs = [SKILL, TEXTE, SEULE, "Texte Seul", "à deux", "", "texte seul puis"]
+    suffixes = ["", "", ".", " (x)", " (a) (b).", " (voir (a))", " (ouverte", "  "]
+    lignes = []
+    for _ in range(h.randint(0, 7)):
+        sorte = h.randrange(6)
+        if sorte == 0:
+            v = h.choice(valeurs) + h.choice(suffixes)
+            v = "`%s`" % v if h.random() < .2 else v
+            lignes.append(h.choice(["Méthode : "] * 4 + ["  Méthode : ", "Voir Méthode : "]) + v)
+        elif sorte == 1:
+            lignes.append(h.choice(["```", "```text", "  ```", "a ``` b"]))
+        elif sorte in (2, 3):
+            lignes.append(h.choice(["rôles :", "rôles :  ", "rôles par modèle :",
+                                    "prix par rôle :", "rôles : aucun relevé"]))
+            for _ in range(h.randint(0, 4)):
+                role = h.choice(roles[:4] + ("essai", "autre", "inconnu", "total"))
+                lignes.append(h.choice(["  ", "    ", "  ", ""]) + "%s : %d (%d)%s" % (
+                    role, h.randint(0, 9), h.randint(0, 999), h.choice(["", "", "", " ", " x"])))
+        else:
+            lignes.append(h.choice(["", "texte", "reprise : aucune", "  total : 1 (1)"]))
+    return lignes
+
+class Masse(Aide):
+    """Contrôle de masse à graine fixe contre la version naïve."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ecart_mod = charger("ecart_chantier")
+        cls.roles = charger("cout_chantier").ROLES
+
+    def test_lecture_de_la_methode_et_des_blocs(self):
+        h = random.Random(58)
+        for i in range(5000):
+            lignes = (h.choice(["\n", "\r\n"]).join(tirer_suite(h, self.roles))).splitlines()
+            self.assertEqual(self.ecart_mod.methode_de(lignes), naive_methode(lignes), (i, lignes))
+            self.assertEqual(self.ecart_mod.roles_de(lignes, self.roles),
+                             naive_roles(lignes, self.roles), (i, lignes))
+
+    def fiche_tiree(self, h, numero):
+        return {"numero": numero, "date": "2026-01-%02d" % h.randint(1, 6),
+                "estime": h.choice([1, 8, 100, 200, 1000]), "reel": h.randint(1, 1500),
+                "methode": h.choice([SKILL, TEXTE, SEULE, SANS]), "raison": None,
+                "roles": {r: h.randint(0, 9) for r in h.sample(self.roles, h.randint(0, 4))}}
+
+    def test_medianes_sur_des_registres_en_memoire(self):
+        h = random.Random(77)
+        for i in range(3000):
+            fiches = [self.fiche_tiree(h, "%04d" % n) for n in range(1, h.randint(1, 18))]
+            fiches.sort(key=lambda f: (f["date"], f["numero"]))
+            self.assertEqual(self.ecart_mod.lignes_ecart(fiches, [], self.roles),
+                             naive_ecart(fiches, [], self.roles), (i, fiches))
+
+    def test_registres_sur_disque(self):
+        h = random.Random(5877)
+        for i in range(120):
+            registre = Path(tempfile.mkdtemp(dir=str(self.tmp)))
+            retenues, ecartees = [], []
+            for n in range(1, h.randint(1, 14)):
+                f, suite = self.fiche_tiree(h, "%04d" % n), tirer_suite(h, self.roles)
+                mesure = h.choice([None] * 8 + ["partielle", "non recomptée"])
+                reel = "" if h.random() < .1 else str(f["reel"])
+                if mesure:
+                    suite.insert(0, "Mesure : %s (x)" % mesure)
+                f.update(methode=naive_methode(suite), roles=naive_roles(suite, self.roles),
+                         raison=mesure or (None if reel else "sans cout_reel"))
+                (ecartees if f["raison"] else retenues).append(f)
+                texte = TABLEAU + "| `chantier` | m | `clos %s` | %d | %s | m |\n" % (
+                    f["date"], f["estime"], reel) + "\n".join(suite) + "\n"
+                fin = h.choice(["\n", "\r\n"])
+                (registre / (f["numero"] + "-essai.md")).write_bytes(
+                    texte.replace("\n", fin).encode("utf-8"))
+            self.assertEqual(self.ecart_mod.mode_ecart(str(registre), self.roles),
+                             naive_ecart(retenues, ecartees, self.roles), i)
 
 if __name__ == "__main__":
     unittest.main()
