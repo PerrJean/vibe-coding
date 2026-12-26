@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-26` | 500 | 652 | `claude-opus-5-6` |
 
+Méthode : texte seul
+
 Ouverte le 2026-12-10 sous le titre « La cassure faite par l'agent des tests, avant la revue »,
 réécrite le 2026-12-17, non lancée. Origine : le rapport d'usage de Claude Code (Insights) du
 2026-12-04 au 2026-12-10, puis la remesure de l'essai Sonnet (registre/0063). Liens : E-82, E-95,

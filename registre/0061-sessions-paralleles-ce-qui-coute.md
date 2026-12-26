@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-18` | 570 | 418 | `claude-opus-5-5` |
 
+Méthode : texte seul
+
 Règle remplacée le 2026-12-26 par registre/0071 : une fusion ne fait plus réintégrer la principale par les
 autres branches ; son résultat se vérifie sur le poste. Envoi, plafond et relance restent ; `M61-1` est retirée.
 

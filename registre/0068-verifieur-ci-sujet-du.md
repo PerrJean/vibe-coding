@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `modele` | `clos 2026-12-18` | 702 | 2271 | `claude-opus-5-5`, `claude-sonnet-5-5` |
 
+Méthode : skill complète
+
 Ouverte le 2026-12-17 depuis registre/0067 (« Tri », « Chantiers », « Tranché ») et E-97, E-98, sur
 consigne de la session maître ; menée le même jour en session à part, skill chantier 1.13, branche
 `chantier/0068` (worktree du harnais, branche renommée). Outillage seul : aucune règle de méthode ne

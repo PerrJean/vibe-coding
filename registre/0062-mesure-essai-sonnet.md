@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `modele` | `clos 2026-12-17` | 1685 | 1328 | `claude-opus-5-5`, `claude-sonnet-5-5` |
 
+Méthode : skill complète
+
 Ouverte le 2026-12-11 depuis registre/0059 (« Chantiers », « Tranché », ligne « Essai du modèle
 d'exécution Sonnet » de « Lu ailleurs »), sur consigne de la session maître ; menée le même jour,
 skill chantier 1.12, branche `chantier/0062` (worktree du harnais, renommé). Mesure seule : aucune

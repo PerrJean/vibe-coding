@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-26` | 684 | 1972 | `claude-opus-5-6`, `claude-sonnet-5-6` |
 
+Méthode : skill complète
+
 Réservée le 2026-12-25 dans registre/0070 (« Tri », « Seconde lecture », « Chantiers », « Tranché »).
 Écrite et menée le 2026-12-26 en session à part, skill chantier 1.15, branche `chantier/0071`, partie de
 `acc8ab5`. Échec : E-103. Règles remplacées : registre/0043 (revue sur CI verte), registre/0061 (toute

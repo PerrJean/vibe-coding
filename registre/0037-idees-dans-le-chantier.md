@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-08` | 802 | 180 | `claude-opus-5-5` |
 
+Méthode : texte seul
+
 Écart médian, `python -I modele/outils/cout_chantier.py --ecart registre` (2026-12-08) :
 
 ```

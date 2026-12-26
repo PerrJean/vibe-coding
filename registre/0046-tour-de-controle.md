@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `guide` | `clos 2026-12-09` | 352 | 732 | `claude-opus-5-5` |
 
+Méthode : skill complète
+
 Demande de l'auteur, relayée par la session maître le 2026-12-09. Aujourd'hui, l'auteur recopie
 lui-même les retours des projets ici, et les relais de migration là-bas. Il veut que ce dépôt
 aille chercher les retours sur un simple « prends en compte projet A », et que tout outil soit

@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-08` | 50 | 668 | `claude-opus-5-5` |
 
+Méthode : skill complète
+
 Inscrit le 2026-12-07 à la demande de l'auteur du dépôt, sans être lancé. Écart médian non
 calculable : aucun chantier clos chiffré au registre.
 

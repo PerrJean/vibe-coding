@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-09` | 555 | 1613 | `claude-opus-5-5` |
 
+Méthode : skill complète
+
 Ouverte le 2026-12-09 par une session à part, sur consigne de la session maître, au tri de
 registre/0050 (« Chantiers »). Reprend les points 2 et 3 de registre/0047, remplacée. Échecs :
 E-87, E-88, E-89. Branche `chantier/0049`.

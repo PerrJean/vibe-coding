@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-10` | 60 | 306 | `claude-opus-5-5` |
 
+Méthode : texte seul
+
 Ouverte le 2026-12-10, lancée le même jour en session à part (skill chantier 1.11), branche
 `chantier/0056`. Origine : le rapport d'usage de Claude Code (Insights) sur les sessions du
 2026-12-04 au 2026-12-10 ; ses comptes sont estimés par un modèle.
