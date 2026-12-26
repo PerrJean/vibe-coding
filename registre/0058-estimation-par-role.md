@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 1100 | | `claude-opus-5-6` |
+| `chantier` | `global` | `clos 2026-12-26` | 1100 | 1390 | `claude-opus-5-6`, `claude-sonnet-5-6` |
 
 Ouverte le 2026-12-10 par la session maître, non lancée. Origine : un retour du projet A (son
 registre, fiche de tri du 2026-12-10), collé par l'auteur.
@@ -373,3 +373,119 @@ D'où une phrase de plus au point 2, hors spec : un geste qui lit un état se jo
     fusions de suite, conflits et tête ailleurs compris : 0 faute, 35 arrêts, dont 16 parce qu'un dépôt privé ne
     fusionne plus en tête détachée.
   - Corrigé tel qu'essayé ; étape 9 et fichier non suivi repris. Tête détachée hors de ce cas : arrêt.
+
+- Tour 5, ciblé, agent neuf, sur `388767e`, CI verifier-depot 51998613779 verte : PASSE ; 22 scénarios de plus.
+  Trois remarques mineures ; deux reprises sans nouveau tour : forme de l'envoi en tête détachée à l'étape 9
+  (jouée par le relecteur), passage écrit de la branche sortie à la tête détachée (jouée par lui aussi). La
+  troisième, `git branch -d` refusé depuis une principale locale en retard, au « Reste ».
+
+| Tour | Verdict | Portée | Défauts | Tests manquants | Même famille ou né d'une correction |
+|---|---|---|---|---|---|
+| 1 | NE PASSE PAS | complet | 1, de règle | 3 | sans objet |
+| 2 | NE PASSE PAS | ciblé | 2 | 0 | 2 |
+| 3 | NE PASSE PAS | ciblé | 2 | 0 | 1 |
+| 4 | NE PASSE PAS | ciblé | 2 | 0 | 2 |
+| 5 | PASSE | ciblé | 0 | 0 | 0 |
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0077`, relevé avant le commit de clôture ; le coût de
+registre/0077 y est compris :
+
+```
+sessions de la branche chantier/0077 : 1
+  52cb0d20-a6fe-4b6b-b4a0-873e1a6a7945 : 2026-12-26T18:14:39Z → 2026-12-26T19:46:07Z, branches claude/chantier-0077-afb2e8, chantier/0077 ; coût 1390 (1390150)
+fichiers lus : 1 session, 9 sous-agents, 0 ligne illisible
+période : du 2026-12-26T18:14:41Z au 2026-12-26T19:46:07Z
+total : 1390 (1390150 tokens : entrée, création de cache, sortie)
+cache : 24103 (24102552 tokens lus en cache, hors total)
+contexte le plus long : 396 (396252 tokens), session
+rôles :
+  session : 430 (429692)
+  spec : 156 (156415)
+  tests : 189 (189411)
+  code : 77 (77332)
+  revue : 537 (537300)
+reprise : 38 % après la coupure du 2026-12-26T18:57:13Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0077 avec 0058, tour 1
+modèles :
+  claude-opus-5-6 : 1123 (1123407), cache 22367 (22366758)
+  claude-sonnet-5-6 : 267 (266743), cache 1736 (1735794)
+rôles par modèle :
+  session, claude-opus-5-6 : 430 (429692)
+  spec, claude-opus-5-6 : 156 (156415)
+  tests, claude-sonnet-5-6 : 189 (189411)
+  code, claude-sonnet-5-6 : 77 (77332)
+  revue, claude-opus-5-6 : 537 (537300)
+prix (table du 2026-12-26) :
+  claude-opus-5-6 : 13,46 $
+  claude-sonnet-5-6 : 1,13 $
+  total : 14,59 $
+prix par rôle :
+  session : 8,33 $
+  spec : 1,05 $
+  tests : 0,85 $
+  code : 0,29 $
+  revue : 4,09 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 450 | 430 |
+| spec | 120 | 156 |
+| tests | 180 | 189 |
+| code | 60 | 77 |
+| revue | 250 | 537 |
+| corrections | 40 | 0, faites par la session |
+| essai | 0 | 0, joués par la session |
+| total | 1 100 | 1 390 |
+
+Réel sur estimé : ×1,26, sous le seuil de 1,5. Cause de l'écart : défaut évitable par le processus. Hors revue,
+853 pour 850 estimés ; la revue, cinq tours pour deux, fait tout l'écart. Les tours 2 à 4 portent sur une seule
+puce de règle : au tour 1 le geste n'était pas joué sur tous les états, et au tour 2 la session y a ajouté un cas
+hors spec, la tête détachée, qui a causé les deux refus suivants. Fiche `defaut` due : registre/0078.
+
+Tests : 17 dans `outils/test_ecart_chantier.py`, 57 dans `test_cout_chantier*.py`, 41 dans `test_migrations.py`.
+CI de la branche avant la clôture : cinq, toutes vertes. Intégration de la principale : aucune, elle n'a pas
+avancé. Remontées : 0. Hors spec : la phrase « chaque valeur de cet état, puis deux fois de suite », et la tête
+détachée, restreinte sur décision de l'auteur. Critères : C1 à C6 par les tests ; C7 par la sortie ci-dessous ;
+C8, C9 et C11 dans « Construction » et « Revue » ; C10 par la garde et la CI.
+
+Écart médian recalculé, celui-ci compris, `python -I modele/outils/cout_chantier.py --ecart registre` :
+
+```
+chantiers clos retenus (cout_estime, cout_reel, réel sur estimé) :
+méthode skill complète :
+  0060, clos 2026-12-17 : cout_estime 978, cout_reel 1169, ×1,20
+  0062, clos 2026-12-17 : cout_estime 1685, cout_reel 1328, ×0,79
+  0068, clos 2026-12-18 : cout_estime 702, cout_reel 2271, ×3,24
+  0058, clos 2026-12-26 : cout_estime 1100, cout_reel 1390, ×1,26
+  0071, clos 2026-12-26 : cout_estime 684, cout_reel 1972, ×2,88
+médiane : ×1,26
+rôles, médiane des fiches qui le portent :
+  session : 456 (4 fiches sur 4)
+  spec : 170 (4 fiches sur 4)
+  tests : 262 (4 fiches sur 4)
+  code : 93 (3 fiches sur 4)
+  revue : 600 (4 fiches sur 4)
+méthode texte seul :
+  0039, clos 2026-12-08 : cout_estime 543, cout_reel 403, ×0,74
+  0048, clos 2026-12-09 : cout_estime 250, cout_reel 303, ×1,21
+  0056, clos 2026-12-10 : cout_estime 60, cout_reel 306, ×5,10
+  0061, clos 2026-12-18 : cout_estime 570, cout_reel 418, ×0,73
+  0054, clos 2026-12-26 : cout_estime 500, cout_reel 652, ×1,30
+médiane : ×1,21
+rôles, médiane des fiches qui le portent :
+  session : 231 (5 fiches sur 5)
+  spec : 80 (4 fiches sur 5)
+  revue : 92 (5 fiches sur 5)
+```
+
+## Reste
+
+- **Mesure** : cinq chantiers suivants, ici et au projet A (`M58-1`, `M77-1`), avec la réserve de « Lancement ».
+- Au crochet du modèle, l'intégration de la principale dans une branche joue `./verifier --fusion` sur le poste,
+  même en dépôt public, où la CI la rejuge : à alléger si un projet public issu du modèle le paie.
+- `git branch -d` refusé depuis une principale locale en retard, après une fusion en tête détachée, si la branche
+  n'a pas de suivi distant : rien n'est perdu ; aligner la principale d'abord.
+- D'avant ce chantier : `classer_fiche` rend une fiche illisible (`OSError`) sans la nommer, et sans test.
+- Inventaire de registre/0032 : CV-07, CH-06 et CH-36 changés, trois règles neuves ; à la prochaine révision.

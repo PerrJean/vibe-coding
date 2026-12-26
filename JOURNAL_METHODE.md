@@ -236,3 +236,24 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Fiches ouvertes : 0077 ; numéros réservés 0072 à 0076.
 - Correctifs livrés : skill chantier 1.15 puis 1.16, ouverture-projet 2.2, crochet de fusion du modèle. Mesure :
   `M54-1` dès maintenant, `M71-1` et `M71-2` à partir de janvier, au projet A.
+
+### 2026-12-26 — 0077 avec 0058 : corriger à tous les endroits, estimer par rôle (session unique, puis maître)
+
+- Menée le même jour que 0054 et 0071, sur décision de l'auteur : une estimation par rôle lue dans les fiches
+  closes, un défaut de texte cherché partout, une fusion publique jugée en CI. Session devenue maître en route.
+- Le code est passé au premier tour ; une seule puce de règle, la fusion, en a pris cinq.
+
+#### Bloc de vague
+- Lu : rien de nouveau ; projet A non lu depuis `4995dac`.
+- Constats :
+  - majeur | revue | 0058 : cinq tours pour deux estimés, 537 pour 250 (registre/0058) | geste joué sur trop peu
+    d'états, puis un cas ajouté hors spec entre deux tours | 0078 | aucun
+  - mineur | estimation | 0058 : hors revue, 853 pour 850 estimés par rôle (registre/0058, « Clôture ») | médianes
+    par rôle | garder, mesurer sur cinq chantiers | `--ecart` par méthode
+- Fiches closes : 0058 et 0077 (1 390 pour 1 100, ×1,26).
+- Vérification et CI : verifier-depot verte sur 388767e (51998613779).
+- Allers-retours : deux questionnaires de cadrage, deux questions après un refus de revue, l'accord de fusion.
+- Leçons : un geste de règle se joue sur tous ses états avant la première revue ; entre deux tours, rien de plus que
+  la liste des problèmes.
+- Fiches ouvertes : 0078 ; numéros réservés 0072 à 0076.
+- Correctifs livrés : skill chantier 1.17, `--ecart` par méthode. Mesure : `M58-1`, `M77-1`, au projet A.

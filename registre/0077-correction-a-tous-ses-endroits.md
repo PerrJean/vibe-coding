@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `en cours` | | | |
+| `defaut` | `global` | `clos 2026-12-26` | | | `claude-opus-5-6`, `claude-sonnet-5-6` |
 
 Réservée et écrite le 2026-12-26 par la session maître, à la clôture de registre/0071, dont l'écart de coût
 a pour cause `défaut évitable par le processus`. Menée avec registre/0058, en un chantier : spec, coût, revue et clôture y sont. Liens : registre/0071, registre/0066,
@@ -49,3 +49,10 @@ nés de sa correction (registre/0071 : 1 au tour 2, 1 au tour 3). Attendu : 0.
   (registre/0058, « Tranché »).
 - 2026-12-26, l'auteur, au questionnaire de la session maître : « 0077 avec 0058 », prochain chantier de
   méthode ; fusion d'un dépôt public quand la principale a avancé, « En CI ».
+
+## Clôture
+
+Skill chantier 1.17 : section « Texte répété et geste conseillé » (A et B), « Envoi et CI » (C). Coût, revue et
+reste : registre/0058. Première application, dans ce chantier même : attendu 0 problème né d'une correction,
+relevé 5 en quatre tours (registre/0058, « Revue »). A a tenu, aucun endroit oublié ; B ne disait pas de jouer
+tous les états ni deux fois de suite : ajouté.
