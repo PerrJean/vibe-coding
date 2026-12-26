@@ -207,3 +207,32 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
   relecture ; seul le taux de PASSE au premier tour reste comparable (3 sur 19).
 - Fiches ouvertes : 0054 complétée ; 0054 et 0066 partent en un chantier.
 - Correctifs livrés : aucun.
+
+### 2026-12-26 — Revue et CI : 0054 avec 0066, puis 0071 (session maître)
+
+- Méthode : deux chantiers à la suite, chacun en session à part, relus et fusionnés ici.
+- Retours : l'auteur a demandé pourquoi le poste serait « surchargé » alors qu'une seule tâche tournait, puis
+  pourquoi un chantier modeste durait autant. Les deux questions ont montré la vraie cause.
+
+#### Bloc de vague
+- Lu : rien de nouveau ; projet A non lu depuis `4995dac`.
+- Constats :
+  - majeur | durée | 0071 : code écrit en 34 minutes, puis plus de trois heures de bancs ; `tester_crochets.sh`,
+    1 414 s sous Windows, 55 s en CI, même commit (registre/0071) | bancs entiers joués sur le poste, alors que
+    la CI d'un dépôt public est gratuite | dépôt public : un tour se juge sur la CI | skill chantier 1.16, E-109
+  - majeur | revue | 0071 : quatre tours, dont deux sur un même conseil répété ; ×2,88 (registre/0071)
+    | correction faite à un endroit sur deux | 0077, avec 0058 | aucun
+  - mineur | session maître | l'explication « poste surchargé » d'une session à part relayée telle quelle à
+    l'auteur ; processeur à 10 %, et un banc n'avait pas abouti, faute du verrou | rapport pris pour un fait
+    | lire les sorties avant de relayer une cause ; à verser à 0074 (« mesuré » ou « supposé ») | aucun
+  - mineur | session maître | dossier de travail d'une session à part retiré : l'application venait de lui
+    réattribuer celui d'une session archivée ; recréé, rien perdu | liste des worktrees lue avant l'archivage,
+    pas après | la relire, branche comprise, juste avant tout retrait ; à verser à 0074 | aucun
+- Fiches closes : 0054 et 0066 (652 pour 500, ×1,30), 0071 (1 972 pour 684, ×2,88).
+- Vérification et CI : verifier-depot verte sur 9ae3e76 (51984319479) et e8cac7d (51984766613).
+- Allers-retours : un questionnaire par chantier, l'exception publique, le quatrième tour de 0071, l'accord de
+  fusion pendant une vague du projet A, deux questions en fin de vague.
+- Leçons : un temps d'exécution se mesure des deux côtés, poste et CI, avant de choisir où se juge un tour.
+- Fiches ouvertes : 0077 ; numéros réservés 0072 à 0076.
+- Correctifs livrés : skill chantier 1.15 puis 1.16, ouverture-projet 2.2, crochet de fusion du modèle. Mesure :
+  `M54-1` dès maintenant, `M71-1` et `M71-2` à partir de janvier, au projet A.

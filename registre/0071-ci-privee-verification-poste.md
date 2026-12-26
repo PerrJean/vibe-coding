@@ -227,6 +227,9 @@ de janvier. Référence : décembre, du 1er au 17.
 - 2026-12-26, l'auteur, après la durée des bancs de ce chantier, dans la discussion maître : « ok pour
   l'exception sur les dépôts publics » ; confirmé ici : « Oui, je confirme ». Revient en partie, pour les seuls
   dépôts publics, sur la réponse du 2026-12-25.
+- 2026-12-26, l'auteur, au questionnaire de la session maître : dans un dépôt public, une fusion quand la
+  principale a avancé se vérifie « En CI » : la branche intègre la principale et repasse en CI. À écrire dans
+  les règles par registre/0077 ; d'ici là, la session maître le demande à la branche (« Renvoi »).
 
 ## Construction
 
@@ -383,6 +386,6 @@ commandes ; C4 et C5 par la CI.
   de la première ; la suite joue, l'arbre différant. Un fichier suivi marqué `assume-unchanged` échappe à
   `disque_a_jour`. `git merge --squash` puis `git commit` ne joue que `--rapide`.
 - Dans un dépôt public, une fusion quand la principale a avancé se vérifie encore sur le poste, donc
-  lentement sous Windows : non tranché.
+  lentement sous Windows : tranché le 2026-12-26 (« Tranché »), à écrire par registre/0077.
 - `outils/tester_crochets.sh` à 495 lignes pour 500 : le scinder au prochain ajout.
 - Inventaire de registre/0032 : section « Envoi et CI » de la skill, à noter à la prochaine révision.
