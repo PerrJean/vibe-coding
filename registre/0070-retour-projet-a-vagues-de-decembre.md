@@ -172,6 +172,13 @@ Numéros réservés ; 0069 l'est déjà.
   verrou du poste. Avant d'ouvrir une seconde place, mesurer : processeur relevé une fois à 10 % pendant les
   bancs de 0071, sous Windows, où le temps part dans le lancement de petits programmes.
 
+Numéros réservés le 2026-12-26, à la clôture de registre/0071 (son « Reste » dit le contenu) :
+
+- **0075** — Mode poste daté, refus de quota reconnu, compteur de minutes.
+- **0076** — CI raccourcie, après janvier.
+- **0077** — Fiche `defaut` : une correction de texte ou de message se cherche à tous ses endroits avant le
+  tour suivant ; la revue s'estime à plus d'un tour (à croiser avec registre/0058).
+
 Ordre proposé : 0054 avec 0066, puis 0071, 0072, 0058, 0073, 0057, 0074 ; 0069 passe devant si un projet
 s'ouvre. Un seul chantier à la fois (E-100). La skill étant reliée à `~/.claude`, chaque fusion attend la
 fin de la vague du projet A.
