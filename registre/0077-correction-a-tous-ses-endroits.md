@@ -2,10 +2,10 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `ouvert` | | | |
+| `defaut` | `global` | `en cours` | | | |
 
 Réservée et écrite le 2026-12-26 par la session maître, à la clôture de registre/0071, dont l'écart de coût
-a pour cause `défaut évitable par le processus`. Non lancée. Liens : registre/0071, registre/0066,
+a pour cause `défaut évitable par le processus`. Menée avec registre/0058, en un chantier : spec, coût, revue et clôture y sont. Liens : registre/0071, registre/0066,
 registre/0058, registre/0054.
 
 ## Constat

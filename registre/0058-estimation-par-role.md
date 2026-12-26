@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `ouvert` | | | |
+| `chantier` | `global` | `en cours` | 1100 | | `claude-opus-5-6` |
 
 Ouverte le 2026-12-10 par la session maître, non lancée. Origine : un retour du projet A (son
 registre, fiche de tri du 2026-12-10), collé par l'auteur.
@@ -49,6 +49,164 @@ registre, fiche de tri du 2026-12-10), collé par l'auteur.
 - Complété par registre/0071 : ×2,88 (1 972 pour 684) ; revue 843 pour 110 estimés, en quatre tours ; tests et
   cassures 464 pour 100. Premier chantier de code mené avec les cassures de la skill 1.15 : leur coût entre
   dans l'estimation par rôle.
+
+## Lancement
+
+Lancée le 2026-12-26 avec registre/0077, en un chantier, en session unique qui fusionne elle-même, skill
+chantier 1.16, branche `chantier/0077` (worktree du harnais, branche renommée), partie de `95144ce`. Modèle
+de plan : `claude-opus-5-6`.
+
+Deux écarts acceptés par l'auteur au lancement, et leur effet sur la mesure :
+- **le même jour que 0054 et 0071**, contre « Ordre » ci-dessus : les cinq prochains chantiers mesureront
+  ensemble 0054, 0066, 0071, 0077 et 0058. Un `cout_reel / cout_estime` plus bas ne dira pas seul lequel agit :
+  lire à part l'estimation par rôle (0058), les tours et familles répétées (0054, 0066, 0077) ;
+- **plafond de trois sessions du poste atteint**, le projet A au travail : durées de poste et attente du verrou
+  non comparables ; les bancs complets se jouent en CI.
+
+Méthode : skill complète
+
+Écart médian avant ce chantier, `python -I modele/outils/cout_chantier.py --ecart registre` :
+
+```
+  0062, clos 2026-12-17 : cout_estime 1685, cout_reel 1328, ×0,79
+  0061, clos 2026-12-18 : cout_estime 570, cout_reel 418, ×0,73
+  0068, clos 2026-12-18 : cout_estime 702, cout_reel 2271, ×3,24
+  0054, clos 2026-12-26 : cout_estime 500, cout_reel 652, ×1,30
+  0071, clos 2026-12-26 : cout_estime 684, cout_reel 1972, ×2,88
+médiane : ×1,30
+```
+
+Coût par rôle des fiches closes de ce dépôt (leurs blocs « rôles : »), en milliers de tokens. Skill
+complète : 0049, 0060, 0068, 0071. Texte seul : 0048, 0054, 0056, 0061.
+
+| Rôle | Skill complète, médiane | Texte seul, médiane |
+|---|---|---|
+| session | 453 | 215 |
+| spec | 170 | 80 |
+| tests, cassures comprises | 280 | — |
+| code | 177 (3 fiches) | — |
+| revue | 546 | 81 |
+
+Par sous-agent, 109 lancés par les chantiers de ce dépôt (lecture des transcriptions, script jetable),
+médiane : spec 116, tests 185, code 112, revue 109 par tour.
+
+Estimation brute par rôle, la première faite ainsi : 1 100, sans multiplier par l'écart médian.
+
+| Rôle | Estimé | Pourquoi |
+|---|---|---|
+| session | 450 | médiane ; trois mécanismes, beaucoup de texte |
+| spec | 120 | une relecture |
+| tests | 180 | deux agents, petits : un module de 95 lignes, puis ses cassures |
+| code | 60 | un module, une centaine de lignes |
+| revue | 250 | deux tours, dont un ciblé |
+| corrections | 40 | un retour |
+| essai | 0 | l'outil se joue sur le registre de ce dépôt, par la session |
+
+Idées : pas de backlog ; aucune ligne « remplacer » ne touche les fichiers du chantier (`grep -n remplacer
+registre/*.md`). Architecte : `carte.py --racine .` : aucun fichier de blocs, cas 1, appel dû.
+`ecart_chantier.py` a 95 lignes, ajout estimé 90, plafond 500 ; `cout_chantier.py` 472, ajout 2 ;
+`outils/test_cout_chantier.py` 499, donc les tests neufs vont dans `outils/test_ecart_chantier.py`. Une seule
+place possible, le module du mode `--ecart` : pas de décision à ouvrir ; structure relue avec la spec.
+
+État de référence, sur `95144ce` : garde `--disque` code 0 ; `controler_versions_skills.py` accepté ;
+`test_cout_chantier.py` 23 tests verts ; CI de la principale 51988143111.
+
+Existant : 0049 à 0062 ont cherché les outils de mesure de coût ; ici, un ajout à un outil du dépôt.
+
+## Discipline (entrer)
+
+| | Corriger à tous les endroits | Geste conseillé essayé | Fusion publique en CI | Estimation par rôle | Écart par méthode |
+|---|---|---|---|---|---|
+| 1. Échec | E-110 (0071, tour 3) | E-110 (0071, tour 2) | E-109 | E-102 ; 0071 ×2,88 | six chantiers du projet A, ×0,75 à ×3,62 en un jour |
+| 2. Plus léger | aucun script ne sait que deux phrases disent la même chose | jugement : règle | règle ; le crochet du modèle n'a rien à changer, l'arbre redevient celui du commit vert | les chiffres : script ; la taille du chantier : jugement | script |
+| 3. Pour qui | tout chantier | tout chantier dont un message ou une règle conseille un geste | dépôt public avec CI | tout chantier | tout chantier |
+| 4. Un seul endroit | « Cassures et verdict » ; « Texte seul » y renvoie | idem | « Envoi et CI » ; les autres textes en une phrase | étape 1 ; la convention renvoie à l'outil | convention, « Mesure » |
+| 5. Forme | impératif | impératif | impératif | impératif | impératif |
+
+Toutes « à l'essai », sur décision de l'auteur, comme celles qu'elles complètent.
+
+## Spec
+
+Écrite avec l'option recommandée de chaque question ; une autre réponse change le point qu'elle nomme.
+
+1. **Corriger à tous les endroits** (0077, A). Skill chantier, « Après NE PASSE PAS » : quand le défaut est
+   dans un texte (message, conseil, règle, doc), relever par une commande tous les endroits qui disent la même
+   chose, cherchés par le geste et ses mots, non par la phrase exacte ; coller la commande et sa sortie dans la
+   fiche ; corriger chacun, ou n'en garder qu'un et y renvoyer. Avant le tour suivant. « Texte seul », étape 7,
+   y renvoie.
+2. **Geste conseillé** (0077, B). Même section : une commande ou un geste qu'un message, une règle ou une doc
+   conseille s'essaie dans un dépôt jetable avant d'être écrit, dans le cas simple et dans celui où une autre
+   session a agi entre-temps (fichier neuf ou modifié à l'index, principale avancée). Non jouable : l'écrire
+   dans la fiche et le dire au relecteur. « Texte seul », étape 7, garde son déroulé et y renvoie.
+3. **Fusion publique en CI** (0077, C). Dépôt public avec CI, principale avancée depuis l'intégration : la
+   branche l'intègre (`git merge --no-ff`), est renvoyée, et la fusion attend sa CI verte ; son arbre est alors
+   celui du commit vert, rien ne se rejoue sur le poste. La principale avance encore pendant cette CI :
+   recommencer. Intégration sans conflit : pas de nouveau tour de revue ; conflit : un tour ciblé, comme
+   aujourd'hui. Fait par la session de la branche ; archivée, par qui fusionne, dans le worktree de la branche.
+   C'est une quatrième cause de renvoi. Dépôt privé ou sans CI : inchangé.
+   Endroits : skill (« Dépôt public », « Renvoi », « Fusion dans la principale », « Session à part », côté
+   session maître compris), `modele/SESSIONS_PARALLELES.md`, `CLAUDE.md` de ce dépôt (« Git », « Preuve »),
+   `guide/plus-loin.md`, `guide/outillage.md`, `guide/migration.md`. Les puces communes de
+   `SESSIONS_PARALLELES.md` et du `CLAUDE.md` restent mot pour mot les mêmes.
+4. **Méthode notée.** Une ligne `Méthode : <valeur>` sous le tableau, posée au lancement : `skill complète`
+   (étapes 5 à 7 jouées), `texte seul`, `session seule` (aucun sous-agent). Elle se corrige si la méthode change
+   en route. Pas de colonne : `./verifier` et `lire_projets.py` lisent les six champs.
+5. **`--ecart` par méthode** (`ecart_chantier.py`). Les fiches retenues se groupent par méthode, dans l'ordre
+   ci-dessus, puis `non notée` (ligne absente ou valeur inconnue) ; un groupe vide ne s'affiche pas. Par
+   groupe : une ligne `méthode <valeur> :`, les cinq dernières fiches (date puis numéro) au format actuel, la
+   ligne `médiane :`, l'avertissement « moins de cinq », puis le coût par rôle. Les fiches écartées restent en
+   une seule liste, à la fin. Aucune médiane tous groupes mêlés. Aucune fiche retenue : la ligne actuelle.
+6. **Coût par rôle dans `--ecart`.** Pour les mêmes cinq fiches, lire dans chacune le bloc collé de l'outil :
+   après une ligne `rôles :` seule, les lignes `  <rôle> : N (M)` d'un rôle connu, jusqu'à la première qui n'en
+   est pas une. Plusieurs blocs : le dernier. Rendre `rôles, médiane des fiches qui le portent :` puis une ligne
+   par rôle, dans l'ordre de l'outil : médiane arrondie, en milliers, et `(n fiches sur N)`, N comptant les
+   fiches qui ont un bloc. Aucune : `rôles : aucun relevé`. Les blocs `rôles par modèle :` et `prix par
+   rôle :` ne se lisent pas.
+7. **Rôle `essai`** (E-102) dans `cout_chantier.py` : une description qui commence par « essai » compte à ce
+   rôle, avant `autre`. Tout le reste de la sortie ne change pas.
+8. **Estimer** (skill, étape 1). Écrire la méthode, coller la sortie de `--ecart`, puis une estimation brute
+   par rôle : session, spec, tests (cassures comprises), code, revue, corrections, essai. Chaque rôle part de sa
+   médiane pour la méthode, ajustée à la taille du chantier, la raison en quelques mots ; un rôle sans objet
+   vaut 0, dit. Pas de médiane : le coût d'un sous-agent comparable. Revue : deux tours au moins pour un
+   chantier de code. Lot : chaque point ajoute son travail, le coût fixe d'un sous-agent ne compte qu'une fois.
+   `cout_estime` est la somme, sans multiplication : les médianes par rôle contiennent déjà les tours réels.
+   L'écart médian de la méthode devient un contrôle : au-delà de ×1,5, dire quel rôle dépasse et corriger sa
+   ligne. Étape 3, idée intégrée : elle s'ajoute aux rôles qu'elle touche. Étape 10 : comparer rôle par rôle.
+   « Texte seul » : même estimation, avec ses médianes. Convention : `cout_estime`, « Mesure » réécrits.
+9. **Fiches closes de ce dépôt.** La ligne `Méthode :` s'ajoute aux fiches que l'écart retient, sans toucher au
+   reste, pour ne pas repartir de zéro. Un projet qui adopte fait de même sur ses cinq dernières par méthode.
+10. **Autour** : skill chantier 1.17 ; CHANGELOG ; `ECHECS.md`, E-110 neuf, E-102 et E-109 complétés ; actions
+    `M58-1` (outil, convention) et `M77-1` (puces), `M71-1` alignée ; gabarit du journal ; test joué en CI.
+
+Liste d'équivalence (points 3, 5 et 8 remplacent un contrôle) :
+
+| Garantie d'avant | Après | Écart à accepter |
+|---|---|---|
+| Fusion quand la principale a avancé : vérifiée sur le poste | vérifiée par la CI de la branche, dépôt public seul | une CI et son attente en plus par fusion de ce cas |
+| Rien de non jugé n'entre dans la principale | inchangé : l'arbre fusionné est celui du commit vert | aucun |
+| `cout_estime` corrigé par les dépassements passés | médianes par rôle, qui contiennent ces dépassements | un rôle oublié n'est plus rattrapé par un facteur : tous sont nommés |
+| Une médiane sur cinq chantiers | une par méthode | « moins de cinq » plus souvent |
+
+### Critères
+
+- C1. Trois fiches de méthodes différentes : trois groupes, chacun sa médiane, dans l'ordre du point 4.
+- C2. Six fiches d'une méthode et une d'une autre : les cinq dernières de la première, la seconde présente.
+- C3. Ligne absente, valeur inconnue, « Méthode » citée au milieu d'une phrase : groupe `non notée`.
+- C4. Coût par rôle : médiane paire et impaire, rôle porté par une partie des fiches, bloc absent, deux blocs,
+  blocs « par modèle » et « prix » ignorés, fiche hors des cinq dernières ignorée.
+- C5. Fiches partielles, non recomptées, sans coût : écartées comme avant, une seule liste.
+- C6. Description « essai : … » : rôle `essai` ; les tests de `test_cout_chantier*.py` restent verts, sauf la
+  liste des rôles si elle doit changer, dit test par test.
+- C7. `--ecart registre` sur ce dépôt après le point 9 : aucun groupe `non notée`.
+- C8. Aucun texte en vigueur ne multiplie l'estimation par l'écart médian ni ne juge sur le poste une fusion
+  d'un dépôt public à principale avancée : commandes et sorties dans la fiche.
+- C9. Puces communes identiques (`diff`) ; `modele/CLAUDE.md` et `global/CLAUDE.md` à 400 mots au plus.
+- C10. Garde `--disque` 0, versions des skills, `test_migrations.py`, CI `verifier-depot` verte.
+
+Contrôle de masse : dû, analyse de texte ; registres tirés à graine fixe, contre une version naïve de la
+lecture et des médianes.
+Cas des règles réutilisées : raisons d'écart et tri de `ecart_chantier.py` (C5) ; premier radical connu d'une
+description (C6) ; trois causes de renvoi et tour ciblé après conflit (point 3).
 
 ## Tranché
 
