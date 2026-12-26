@@ -124,7 +124,7 @@ disque_a_jour() {
   [ -z "$ecarts" ] && return 0
   echo "REFUS : le disque diffère de l'index, les tests jugeraient un autre contenu que le commit :"
   printf '%s\n' "$ecarts" | head -5 | sed 's/^/  /'
-  echo "  Ranger ces fichiers (commit sur une branche, ou les remettre en état), puis refaire la fusion."
+  echo "  Les mettre à l'abri ou en état, puis git merge --abort et refaire la fusion."
   return 1
 }
 
@@ -137,7 +137,8 @@ juger_sur_le_poste() {
   disque_a_jour || return 1
   [ "$(git write-tree 2>/dev/null)" = "$arbre" ] && return 0
   echo "REFUS : l'index a changé pendant la vérification, le commit prendrait un contenu non jugé."
-  echo "  git merge --abort, puis refaire la fusion sans rien changer dans ce dossier."
+  echo "  Lire git status : un fichier étranger à la fusion se garde par git restore --staged <fichier>,"
+  echo "  sinon git merge --abort l'efface. Puis abandonner, et refaire la fusion sans rien changer ici."
   return 1
 }
 

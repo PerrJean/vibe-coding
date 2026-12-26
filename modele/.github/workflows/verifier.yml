@@ -2,8 +2,8 @@
 # CI du projet, sur une machine neuve. Deux jobs :
 # - envoi : à chaque push, ./verifier --fusion, tous les tests sauf ceux de tests/lents.txt ;
 #   10 minutes au plus (budget du niveau CI). Sa conclusion juge la fusion du commit dans la
-#   branche principale (pre-merge-commit, .githooks/ci_principale.sh). Une branche s'envoie finie,
-#   une fois : ses tours de revue se jugent sur le poste.
+#   branche principale (pre-merge-commit, .githooks/ci_principale.sh). Dépôt privé : une
+#   branche s'envoie finie, une fois, ses tours de revue se jugent sur le poste. Dépôt public : ici.
 # - nuit : chaque nuit et à la main (workflow_dispatch), ./verifier complet, lents compris ;
 #   30 minutes au plus.
 # CI est posée par GitHub Actions : ./verifier saute alors les tests nommés dans tests/locaux.txt

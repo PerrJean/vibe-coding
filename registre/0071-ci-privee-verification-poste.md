@@ -177,7 +177,7 @@ Liste d'équivalence :
 ### Critères
 
 - C1. Étape 7, étape 8, « Texte seul » et « Session à part » : aucune phrase n'envoie ni n'attend une CI
-  avant un tour de revue ; `grep -n "seulement sur la CI"` ne rend rien dans la skill.
+  avant un tour de revue, sauf dépôt public (point 13) ; `grep -n "seulement sur la CI"` ne rend rien dans la skill.
 - C2. Aucun texte en vigueur (`global/`, `modele/`, `guide/`, `CLAUDE.md`) ne demande à une branche
   d'intégrer la principale après une fusion voisine : `grep -rnE "mêmes fichiers ou non|contient la branche
   principale courante|Une branche encore en cours intègre"` n'y rend rien.
@@ -299,3 +299,13 @@ Premier passage, cinq commandes lancées à la fois avec les cassures : à ne pa
 | Un avertissement de git pris pour un écart | `disque_a_jour` | la sortie d'erreur n'est plus lue, le code de sortie juge |
 | Vérification avant un renvoi non dite | puce « Renvoi » | « Envoi unique » se rejoue depuis son point 1 |
 | Section « Reste » citée et absente | fiche | écrite à la clôture |
+
+- CI verifier-depot 51979675295, sur `d4b9632`, verte : les quatre bancs joués, bash 3.2 compris, V5 vert ;
+  écrans sautés, non touchés.
+- Tour 2, ciblé, agent neuf, sur `251cc17..f66cea3` : NE PASSE PAS. Un défaut, né de la correction du tour 1 ;
+  deux points de texte nés de l'exception ; deux remarques. Trois cassures, toutes vues.
+  - Le refus conseillait `git merge --abort`, qui efface un fichier ajouté à l'index par une autre session.
+    Autres chemins : les trois abandons de la skill, les puces de session maître. Geste vérifié dans un dépôt
+    jetable : `git restore --staged` avant l'abandon garde le fichier neuf et le fichier modifié.
+  - Exception absente de quatre textes, et envoi avant chaque tour sans rappel de la règle d'envoi : écrits.
+  - Remarques gardées au « Reste » : fichier suivi marqué `assume-unchanged` ; `MERGE_HEAD` réécrit à la main.
