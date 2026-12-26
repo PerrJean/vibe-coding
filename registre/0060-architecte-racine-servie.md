@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-17` | 978 | 1169 | `claude-opus-5-5`, `claude-sonnet-5-5` |
 
+Méthode : skill complète
+
 Ouverte le 2026-12-17 depuis registre/0059 (bloc « Migration vers 4.8 », « Chantiers ») et E-93,
 sur consigne de la session maître ; menée le même jour en session à part, skill chantier 1.13,
 branche `chantier/0060` (worktree du harnais, branche renommée). Suite de registre/0049.

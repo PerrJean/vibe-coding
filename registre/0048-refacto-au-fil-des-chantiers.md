@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `global` | `clos 2026-12-09` | 250 | 303 | `claude-opus-5-5` |
 
+Méthode : texte seul
+
 Ouvert le 2026-12-09, réservé par registre/0050 (« Chantiers »), qui remplace registre/0047 pour
 ses points 1, 4 et 5. Échec : E-89. Session à part d'une session maître, branche
 `chantier/0048`, partie de main `847d8b7`. En parallèle : 0049 (skill architecte, construire-ecran

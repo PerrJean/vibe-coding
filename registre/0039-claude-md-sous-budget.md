@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `modele` | `clos 2026-12-08` | 543 | 403 | `claude-opus-5-5` |
 
+Méthode : texte seul
+
 Ouvert le 2026-12-08 par la session maître : appliquer le dédoublonnage décidé dans registre/0032
 (« Tranché », point « CLAUDE.md » : un seul endroit, 400 mots au plus chacun, le pack « sessions
 parallèles » dans un fichier lu à la demande, le socle débutant chargé). `DISCIPLINE-DES-REGLES.md`

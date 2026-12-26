@@ -4,6 +4,8 @@
 |---|---|---|---|---|---|
 | `chantier` | `outils` | `clos 2026-12-08` | 855 | 464 | `claude-opus-5-5` |
 
+Méthode : skill complète
+
 Écart médian, `python -I modele/outils/cout_chantier.py --ecart registre` (2026-12-08) :
 
 ```
