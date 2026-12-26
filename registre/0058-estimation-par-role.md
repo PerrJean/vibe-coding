@@ -310,10 +310,11 @@ une version naïve : 8 120 cas (5 000 fiches, 3 000 registres en mémoire, 120 s
 | Trois cassures non vues : point avant la parenthèse, en-tête de bloc indenté, fiche hors UTF-8 | `methode_de`, `roles_de`, `classer_fiche` | trois tests ; les trois cassures rejouées rougissent |
 
 Tous les endroits : `git grep -nE "is-ancestor|git fetch|git pull|ff-only|origin/<principale>|principale. locale" --
-global modele guide CLAUDE.md README.md .claude` : seules les deux puces de la skill donnent ce geste. « Envoi
+global modele guide CLAUDE.md README.md .claude` : dans les règles, seules les deux puces de la skill donnent ce geste ;
+`global/hooks/maj-main.py` le fait aussi, avec ses propres gardes. « Envoi
 unique » garde sa définition : la session d'une branche ne peut pas aligner la principale, elle lit la distante.
 
-Geste corrigé, joué dans un dépôt jetable :
+Geste corrigé, joué dans un dépôt jetable ; remplacé au tour 2 :
 
 | Principale locale | `git merge --ff-only` | Ensuite |
 |---|---|---|
@@ -323,3 +324,20 @@ Geste corrigé, joué dans un dépôt jetable :
 | divergée | 128 | arrêt |
 | en retard, fichier étranger à l'index | 0 | 1 ; fichier gardé |
 | en retard, fichier modifié en cause | 1 | `--is-ancestor` dirait 0, à tort : d'où l'arrêt ; fichier gardé |
+
+- Tour 2, ciblé, agent neuf, sur `1ab3ae3`, CI verifier-depot 51993624371 verte : NE PASSE PAS, « le code est
+  juste ». Deux défauts, nés de la correction du tour 1 ; deux remarques mineures ; aucun test manquant.
+  - Dépôt sans distante : l'alignement échoue et la règle arrêtait toute fusion.
+  - « Code 0 : la principale est à jour » faux quand `git fetch` échoue ou quand une autre branche est sortie.
+  - Garde en défaut : un geste qui modifie la principale pour pouvoir la comparer. Corrigé en le retirant : la
+    branche doit contenir les deux références, locale et distante, lues sans rien changer. L'alignement ne reste
+    que pour un dépôt privé en retard. Tête détachée sur la principale admise, vue en relisant : la garde de
+    worktree de l'application y oblige (`PASSATION.md`).
+  - `except OSError` de `classer_fiche` retiré, cassure non vue : d'avant ce chantier, gardé au « Reste ».
+
+Contrôle de masse du geste, qui aurait dû venir au tour 1 : la règle écrite pas à pas dans un script jetable et
+jouée sur 36 dépôts, neuf états de la principale (égale, en retard, en avance, divergée, sans distante, `fetch`
+impossible, autre branche sortie, tête détachée sur elle, détachée ailleurs), public ou privé, avec ou sans
+fichier étranger à l'index. 24 fusions : arbre égal à l'arbre jugé, envoi accepté, fichier gardé, chaque fois.
+12 arrêts, tous attendus.
+D'où une phrase de plus au point 2, hors spec : un geste qui lit un état se joue sur chaque valeur de cet état.
