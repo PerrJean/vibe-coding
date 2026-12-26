@@ -157,6 +157,13 @@ Relue par un agent neuf (rôle spec) : 15 points, dont 6 bloquants, 15 repris.
     d'un tour reste au projet. Gabarit du journal : `M71-1` et `M71-2` comprises à la copie.
 12. **Autour** : skill chantier 1.16, ouverture-projet 2.2 ; CHANGELOG ; `ECHECS.md`, E-82, E-91 et E-103 ;
     registre/0043 et registre/0061 : une ligne sous le tableau dit la règle remplacée.
+13. **Exception, dépôt public** (ajoutée le 2026-12-26, « Tranché ») : chaque tour se juge sur la CI verte du
+    commit envoyé, envoi permis avant chaque tour ; sur le poste, les seuls essais ciblés. Inchangé : une
+    intégration de la principale, la CI verte du dernier commit avant « prêt », le jugement d'une fusion à
+    l'arbre différent sur le poste. Discipline : E-109, vécu ; pas plus léger, aucun script ne sait qu'une
+    revue part ; pour un dépôt public avec CI ; section « Envoi et CI », les autres textes en une phrase ;
+    impératif, à l'essai. Mesure : `tester_crochets.sh`, 1 414 s sous Windows, 22 s en CI
+    (`gh run view 51934650858`, étape « Crochets du modèle, bash du système »).
 
 Liste d'équivalence :
 
@@ -217,6 +224,9 @@ de janvier. Référence : décembre, du 1er au 17.
   poste ; principale envoyée « Par lot si dépôt privé » ; découpage, « Règles et crochet » ; quota, « Noté
   ici, secours en 0075 » ; CI raccourcie et délai du navigateur, « 0076, après janvier » ; CI seulement avant
   une installation, « Fin janvier, chiffres en main », non tranchée ici ; spec « Telle qu'écrite ».
+- 2026-12-26, l'auteur, après la durée des bancs de ce chantier, dans la discussion maître : « ok pour
+  l'exception sur les dépôts publics » ; confirmé ici : « Oui, je confirme ». Revient en partie, pour les seuls
+  dépôts publics, sur la réponse du 2026-12-25.
 
 ## Construction
 

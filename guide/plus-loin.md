@@ -83,7 +83,7 @@ La consigne de chaque session à part :
 - **Elle ne s'adresse à la session maître que pour « prêt », une question, un blocage ou une pièce commune.** Avec un outil où chaque message réveille la session maître, comme Claude Code dans l'application de bureau, elle relit alors tout son contexte : c'est sa plus grosse dépense, et elle ne se voit pas.
 - **Son brief nomme les pièces communes qu'elle touchera probablement, avec l'accord déjà donné.** Une pièce commune, comme le journal des changements ou le fichier de règles, ne se touche qu'avec l'accord de la session maître. Sans accord prévu, la session revient le demander pour une évidence.
 - **Son brief nomme les sessions sœurs dont elle dépend, et la question à leur poser en premier.** Elle apprend d'abord ce qui conditionne son travail, au lieu de le découvrir à la fusion.
-- **Elle ne fusionne pas.** Finie et relue, elle intègre une fois la branche principale dans sa branche, rejoue la vérification, envoie une fois, attend la CI verte et dit « prêt ». Deux sessions qui fusionnent chacune leur chantier finissent par croiser leurs fusions.
+- **Elle ne fusionne pas.** Finie et relue, elle intègre une fois la branche principale dans sa branche, rejoue la vérification, envoie, attend la CI verte et dit « prêt ». Deux sessions qui fusionnent chacune leur chantier finissent par croiser leurs fusions.
 
 Ce qu'on attend de ces règles, relevé à chaque passation de vague : aucun lancement prévu refusé, aucun numéro en double, moins de cinq messages par session à part (seuil à mesurer), toutes les questions d'une vague tranchées en une séance, aucune fusion sur une branche principale rouge. Une mesure qui manque sa cible remet la règle en question.
 

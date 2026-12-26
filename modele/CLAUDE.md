@@ -25,7 +25,7 @@ Ces règles s'ajoutent au CLAUDE.md global.
 - Test à données locales ou à secret : nommé dans tests/locaux.txt, que la CI saute. Jamais supprimé.
 
 ## Preuve
-- La vérification de ton niveau : ./verifier --rapide en local, ./verifier --fusion avant une revue ; une seule CI, sur la branche finie.
+- La vérification de ton niveau : ./verifier --rapide en local, ./verifier --fusion avant une revue (dépôt public : la CI) ; une seule CI, sur la branche finie.
 - Un contrôle de ./verifier mesure ce que nomme sa décision (même objet, unité, condition) et cite sa fiche.
 
 ## Git
