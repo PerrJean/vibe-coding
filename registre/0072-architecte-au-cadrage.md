@@ -113,7 +113,8 @@ cette fiche. Aucun script.
      attente du bloc, inscrire au « Reste » le pourcentage et les issues ; le chantier continue.
 7. **Refactos en attente** (reste de registre/0060). Skill architecte, « Prévoir » : un bloc à l'alerte fait passer par
    « Arbitrer » les refactos en attente qui touchent ses fichiers ; celles qui sortent « maintenant » entrent parmi les
-   options chiffrées. À l'étape 3 du chantier, cet arbitrage remplace la question d'idée pour ces lignes. Titre de la
+   options chiffrées. À l'étape 3 du chantier, cet arbitrage remplace la question d'idée pour les lignes « maintenant » et
+   « jamais » ; une ligne « au passage » reste une idée. Titre de la
    section 7, table « Quand » et description : ce moment s'ajoute à la passation de vague.
 8. **Options de structure.** Skill architecte, « Décider » : un bloc à l'alerte reçoit au moins une option qui ne relève
    aucun plafond (chargement différé, mise en commun, découpe, fonction réduite) ; raccourcir commentaires ou noms
@@ -129,7 +130,7 @@ cette fiche. Aucun script.
     demande » ; à la demande par défaut pour ce qui n'est pas visible à l'ouverture, sinon une raison. construire-ecran :
     la même ligne au plan d'écran, par renvoi.
 13. **Prévenir, en fin de vague.** Skill passation, passation de vague, avant le questionnaire : pour chaque bloc à
-    plafond que touche un chantier prévu, projeter mesure + deux fois l'ajout estimé ; 80 % atteints : une question,
+    plafond qu'un chantier prévu fait grossir, projeter mesure + deux fois l'ajout estimé ; 80 % atteints : une question,
     alléger d'abord. La ligne « Architecte » prend les mesures du point 1. Facteur deux : le réel a valu ×2,0 (0119),
     ×5,2 (0130) et ×1,9 (0124 et 0125, sur Classer) l'estimé. Le rythme passé est écarté : avant 0119, Classer prenait de
     92 à 1 673 octets d'un relevé à l'autre (fiches 0083 à 0114 du projet), et n'annonçait rien ; le double de
@@ -156,3 +157,24 @@ Questionnaire du 2026-12-26, l'auteur, « Question par question » :
 4. Prévenir : « Spec et fin de vague ». La question citait à tort un rythme de 6 000 octets par chantier sur Classer avant
    l'alerte ; erreur dite à l'auteur aussitôt, projection refaite sur les chantiers prévus (point 13).
 5. Spec : « Validée » ; l'avis au deuxième cas d'une même logique reste écarté.
+
+## Revue
+
+Contrôles du texte sur `1ef11c2`, avant le tour 1 : `controler_versions_skills.py` : « 4 skill(s) contrôlée(s), accepté » ;
+garde `--disque` : code 0. Aucun script touché ; les tests de la skill architecte (161) et des migrations (69), joués
+quand même : `OK`. Geste conseillé par le texte : aucune commande neuve.
+
+- Tour 1, agent neuf, complet : NE PASSE PAS, un bloquant, cinq mineurs. Bloquant : la skill architecte, « Décider »,
+  faisait encore poser une question pour un temps de chargement pendant un dépassement, contre « Avis sans arrêt ».
+  Corrigé, avec quatre mineurs (refactos « au passage », ajout positif, estimation manquante en fin de vague, « avis
+  récent »). Non repris : les noms d'écrans de cette fiche, déjà publics dans registre/0060, « Mesure au projet A ».
+
+Endroits qui disent la même chose, avant le tour 2 :
+`git grep -nE "prévision.{0,40}(seuil|au-delà)|deux fois l.ajout|compté double|fonction retirée|budget relevé|plafond relevé|avis récent|arbitrée" -- global modele guide CHANGELOG.md` :
+
+```
+CHANGELOG.md:7, 8, 10 (cette entrée) et 38 (version 4.8, historique)
+global/skills/architecte/SKILL.md:80, 81, 90, 97, 136
+global/skills/chantier/SKILL.md:22, 25, 129
+global/skills/passation/SKILL.md:46
+```

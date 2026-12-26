@@ -78,8 +78,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 - Lister chaque fichier créé ou touché, avec son bloc.
 - Estimer les lignes et les octets ajoutés à partir d'un fichier existant comparable, mesuré par la carte.
 - Pourcentage prévu par bloc : (mesure + ajout) / plafond, pour chaque plafond relevé en 1, avec la mesure de son
-  contrôle ; le plus haut compte. Une prévision au seuil ou au-delà ouvre une décision, sauf si un avis déjà rendu la
-  couvre (skill `chantier`, étape 1).
+  contrôle ; le plus haut compte. Une prévision au seuil ou au-delà, l'ajout étant positif, ouvre une décision, sauf si
+  un avis déjà rendu la couvre (skill `chantier`, étape 1).
 - Un bloc au seuil ou au-delà (à l'essai) : passer par « Arbitrer » les refactos en attente qui touchent ses fichiers ;
   celles qui sortent « maintenant » entrent parmi les options chiffrées.
 
@@ -94,7 +94,8 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
   après et son pourcentage du budget. Un écran sans `entree` la reçoit dans `blocs.json` avant le chiffrage.
 - Une option qui crée une interface commune suit la règle d'abstraction du projet.
 - Poser une question à l'utilisateur pour ce qui se voit : une partie d'écran qui devient une page, un temps de
-  chargement, une fonction retirée, un budget relevé. Le reste, la recommandation chiffrée le tranche et
+  chargement, une fonction retirée, un budget relevé ; pendant un dépassement en cours de chantier, pour les seuls cas
+  de la skill `chantier` (« Dépassement d'un plafond »). Le reste, la recommandation chiffrée le tranche et
   s'inscrit au registre, dans la fiche du chantier.
 
 ## 5. Le regard neuf, pour un chantier
