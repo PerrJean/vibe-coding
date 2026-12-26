@@ -206,3 +206,14 @@ de janvier. Référence : décembre, du 1er au 17.
 | CI finale rouge après une revue PASSE | non relevé | à relever : ce que le poste ne voit pas |
 | Fusions à l'arbre différent : nombre, durée, refus | non relevé | à relever : le coût déplacé sur le poste |
 | Attente du verrou du poste, minutes par chantier | une dizaine pour une fusion | à relever |
+
+## Tranché
+
+- 2026-12-25, l'auteur (registre/0070, « Tranché ») : une CI par branche, pour tous les projets ; revue jugée
+  sur le poste ; une intégration juste avant l'envoi ; une fusion à l'arbre différent se revérifie sur le
+  poste ; le poste seul en secours.
+- 2026-12-26, l'auteur, au questionnaire du chantier, « Question par question », chaque fois l'option
+  recommandée : intégration de la principale, « Session à part, une fois », la session maître seule en mode
+  poste ; principale envoyée « Par lot si dépôt privé » ; découpage, « Règles et crochet » ; quota, « Noté
+  ici, secours en 0075 » ; CI raccourcie et délai du navigateur, « 0076, après janvier » ; CI seulement avant
+  une installation, « Fin janvier, chiffres en main », non tranchée ici ; spec « Telle qu'écrite ».
