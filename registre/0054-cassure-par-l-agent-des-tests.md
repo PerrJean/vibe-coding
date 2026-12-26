@@ -109,71 +109,99 @@ Budget : la skill se charge à la demande ; `global/CLAUDE.md` et `modele/CLAUDE
 ## Spec
 
 Écrite avec l'option recommandée de chaque question ; une autre réponse change le point qu'elle nomme.
+Spec relue par un sous-agent neuf : 12 points, 12 repris (problèmes sans verdict, conduite au troisième
+tour, tour ciblé trop étroit, spec déjà écrite, mesure périmée, geste d'un texte seul, trop d'agents,
+choix hors plan, défauts et tests mêlés, tableau jamais contrôlé, code non rétabli, critères vagues).
 
 1. **Section nouvelle « Cassures et verdict (à l'essai) »** dans la skill chantier, avant « Session à
    part ». Les étapes y renvoient, sans la répéter. Elle porte les points 2 à 7.
-2. **Agent des tests.** Un agent neuf par série de tests : ceux de la spec, puis les cassures, puis ceux
-   d'un tour de revue. Son prompt donne en chemin absolu le dossier de ses sorties : le dossier
-   temporaire de la session, sinon un dossier du worktree ignoré par git. Il n'écrit pas de version
-   complète du code pour valider ses tests ; seule la version naïve du contrôle de masse est permise.
+2. **Agent des tests.** Un agent neuf par série de tests : ceux de la spec, puis les cassures. Un ou deux
+   tests de quelques lignes dans un seul fichier : la session les écrit elle-même. Son prompt donne en chemin
+   absolu le dossier de ses sorties : le dossier temporaire de la session, sinon un dossier du worktree
+   ignoré par git. Il n'écrit pas de version complète du code pour valider ses tests ; seule la version
+   naïve du contrôle de masse est permise.
 3. **Doublure.** Une doublure d'une API du navigateur se compare une fois au vrai navigateur, avant les
    tests qui s'en servent, sorties collées dans la fiche. Pas de vrai navigateur : l'écrire dans la fiche
    et le dire au relecteur.
-4. **Cassures avant la revue.** Code vert et committé, un agent neuf de rôle tests casse le code réel,
-   une cassure à la fois, la rétablit, par les cinq familles du constat ; une famille sans objet se dit,
-   avec sa raison. Cassure non vue : il ajoute le test, qui doit rougir sur la cassure et passer sur le
-   code intact ; rouge sur le code intact, c'est un défaut, rendu au codeur. Il rend un tableau
-   « famille, cassure (fichier, ligne, remplacement), test qui rougit », collé dans la fiche et donné au
-   relecteur, qui cherche ailleurs. Texte d'installation ou commande : dérouler le geste pas à pas.
+4. **Cassures avant la revue.** Code vert et committé, un agent neuf de rôle tests casse le code réel par
+   les cinq familles du constat : une cassure par famille et par fonction changée, au plus ; une famille
+   sans objet se dit, avec sa raison. Une cassure à la fois, rétablie par l'édition inverse : `git diff
+   --exit-code` sur le code sort en 0 après chacune, et avant tout commit. Cassure non vue : il ajoute le
+   test, qui rougit sur la cassure et passe sur le code intact ; rouge sur le code intact, c'est un défaut,
+   rendu au codeur. Il rend un tableau « famille, cassure (fichier, ligne, remplacement), test qui
+   rougit », collé dans la fiche et donné au relecteur.
 5. **Contrôle de masse**, avant la première revue, dans trois cas que la spec nomme : un calcul pur
    (version naïve de la spec écrite dans les tests, comparée au code sur des milliers de petits cas à
    graine fixe) ; une analyse de texte, garde ou parseur (entrées tirées à graine fixe, contre la
    propriété que la garde promet) ; une règle de dates ou de périodes (balayage des cas de bord par la
-   vraie tâche, une suite de passages traversant un changement de mois et toute bascule prévue). Rejoué
-   après chaque correction, en tirant aussi les entrées qu'elle touche. Nombre de cas, résultat et
-   commande dans la fiche.
-6. **Verdict**, sur la première ligne du rendu : PASSE ; PASSE SOUS RÉSERVE, quand le relecteur écrit
-   « code juste » et qu'il ne manque que des tests : chaque test s'ajoute, la cassure du relecteur
-   rejouée doit rougir, la vérification qui juge le tour repasse au vert, sans nouveau tour ; NE PASSE
-   PAS pour un défaut de code, un écart à la spec, un problème de sécurité ou un doute sur le code. Un
-   test ajouté qui oblige à changer le code vaut NE PASSE PAS.
+   vraie tâche, sur des données d'essai et sans envoi, une suite de passages traversant un changement de
+   mois et toute bascule prévue). Rejoué après chaque correction, en tirant aussi les entrées qu'elle
+   touche. Nombre de cas, résultat et commande dans la fiche.
+6. **Verdict**, sur la première ligne du rendu :
+   - PASSE : rien, ou des remarques mineures, dites non bloquantes ;
+   - PASSE SOUS RÉSERVE : le relecteur écrit « code juste », et il ne manque que des tests ou un point de
+     la grille sans effet sur le code. Chaque test s'ajoute, la cassure du relecteur rejouée doit rougir, la
+     vérification qui juge le tour repasse au vert, sans nouveau tour. Un test ajouté qui oblige à changer
+     le code vaut NE PASSE PAS ;
+   - NE PASSE PAS : un défaut de code, un écart à la spec, un problème de sécurité, ou un doute qui nomme
+     une entrée ou un chemin concret.
+   Le relecteur garde ses deux ou trois cassures, hors du tableau ; il juge les « sans objet » et rejoue
+   une ligne du tableau à son choix.
 7. **Après un NE PASSE PAS.** Corriger à la garde : pour chaque défaut, nommer la garde ou la règle en
-   défaut, chercher les autres chemins qui y mènent, corriger la garde, un test par chemin trouvé. Puis
-   un tour est toujours dû : ciblé (agent neuf, diff des corrections seul, contre la liste des problèmes
-   et leurs chemins), ou complet si la correction sort des fichiers déjà relus, change la spec ou touche
-   la sécurité. Trois tours au plus, tours ciblés compris.
-8. **Étape 4** : une spec qui réutilise une règle existante en liste les cas, lus dans son code et ses
-   tests ; chacun donne un critère, ou « sans objet » avec sa raison. Elle nomme le contrôle de masse dû.
-9. **Étape 6** : un choix pris hors plan, par le codeur ou la session, reçoit son test au moment où il
-   est pris, écrit par l'agent des tests.
+   défaut, chercher les autres chemins qui y mènent, corriger la garde, un test par chemin trouvé. Ajouter
+   aussi les tests manquants, cassures du relecteur rejouées, et rejouer les lignes du tableau que la
+   correction touche. Puis un tour est toujours dû : ciblé (agent neuf : diff des corrections, garde
+   corrigée, ses appelants, liste des problèmes et de leurs chemins, critères concernés), ou complet si la
+   correction sort des fichiers déjà relus, change la spec ou touche la sécurité. Au troisième NE PASSE
+   PAS, tours ciblés compris : s'arrêter, exposer à l'utilisateur ce qui reste, ne pas clore sans sa décision.
+8. **Étape 4**, spec déjà écrite comprise : une spec qui réutilise une règle existante en liste les cas,
+   lus dans son code et ses tests ; chacun donne un critère, ou « sans objet » avec sa raison. Elle nomme
+   le contrôle de masse dû, ou « sans objet ».
+9. **Étape 6** : le codeur liste dans son rendu ses choix hors plan ; chacun reçoit son test au plus tard
+   pendant les cassures, comme ceux de la session.
 10. **Étape 10** : la fiche porte une ligne par tour de revue : verdict, défauts, tests manquants, et
     parmi eux ceux de la famille d'un problème du tour d'avant ou nés de sa correction.
-11. **Texte seul** : le relecteur y rend PASSE ou NE PASSE PAS, sans réserve.
+11. **Texte seul** : la session y déroule pas à pas tout geste d'installation ou commande que le texte
+    donne, avant la revue ; le relecteur rend PASSE ou NE PASSE PAS, sans réserve ; un NE PASSE PAS se
+    corrige et se relit, trois tours au plus. Dans un chantier de code, ce geste entre dans la cinquième famille.
 12. **Autour** : skill chantier 1.14 → 1.15 ; CHANGELOG ; `ECHECS.md`, E-95, E-105, E-106 ; action `M54-1`
     au guide de migration (rien à copier : aligner une règle de revue du projet qui contredit la skill,
-    rendre la mesure sur cinq chantiers de code).
+    rendre la mesure sur cinq chantiers de code) ; « Mesure » de cette fiche et de registre/0066 sur la
+    référence de registre/0070.
 
 ### Critères
 
 - C1. `git diff -U0 main -- global/skills/chantier/SKILL.md` ne touche que la version, les étapes 4, 5, 6,
   7 et 10, « Texte seul » et la section nouvelle.
-- C2. Chaque point 2 à 11 se retrouve dans la skill ; aucun n'y est en double.
+- C2. Chaque point 2 à 11 se retrouve une fois dans la skill : tableau « point, ligne » dans la fiche.
 - C3. L'ancienne phrase « une cassure qu'aucun test ne voit rougir est un problème de la liste » n'y est
-  plus ; les trois verdicts sont définis à un seul endroit.
-- C4. Un relecteur, un agent des tests et une session y trouvent chacun quoi faire dans les cas 0118 (tests
-  seuls), 0124 (défauts et tests), 0128 (même défaut par un autre chemin), sans contradiction.
+  plus (`grep`) ; les trois verdicts sont définis à un seul endroit.
+- C4. Trois cas ont une conduite sans ambiguïté :
+  a. code juste, sept cassures non vues (0118) : PASSE SOUS RÉSERVE, tests ajoutés, pas de tour ;
+  b. quatre défauts et trois cassures non vues (0124) : NE PASSE PAS, corrigés à la garde, tests ajoutés,
+  tour dû ;
+  c. un double compte corrigé pour un chemin, encore ouvert par un autre (0128) : la recherche des chemins
+  le vise avant le tour 2, qui est ciblé.
 - C5. Rien de 0058, 0071, 0072, 0074 ; aucune commande ni aucun chemin propre à un système ou à un projet.
 - C6. `grep -n "M54-1" guide/migration.md CHANGELOG.md` ; `python outils/controler_versions_skills.py`
   accepte ; la garde `--disque` sort en 0.
 
 ## Mesure
 
-Sur les cinq chantiers de code suivants du projet A, contre les douze de registre/0063 : tours de revue
-(médiane 3), revues sans NE PASSE PAS au premier tour (2 sur 12), prix de la revue (médiane 3,54 $,
-`modele/outils/cout_chantier.py`), problèmes graves au premier tour (4 sur 12), défauts de code trouvés
-après la clôture (0 attendu). Compter à part les PASSE et les PASSE SOUS RÉSERVE.
+Sur les cinq chantiers de code suivants du projet A (action `M54-1`), contre les dix-neuf de registre/0070
+(0107 à 0112, 0114 à 0116, 0118, 0119, 0121 à 0128 ; médianes par `statistics.median`) :
 
-A et B agissent sur la même mesure : lancés ensemble, elle dira s'ils marchent, pas lequel agit.
+| Mesure | Référence | Attendu |
+|---|---|---|
+| Premier tour sans NE PASSE PAS (PASSE, et à part PASSE SOUS RÉSERVE) | 3 sur 19 | en hausse : la mesure qui juge le lot |
+| Tours de revue, ciblés comptés à part | médiane 2, dont trois chantiers clos sans le second tour dû | à lire avec la ligne d'avant, jamais seule |
+| Revue, milliers de tokens | médiane 412 (18 relevés, 0124 avec 0125) | en baisse |
+| Rôle tests, milliers de tokens | non relevé dans registre/0070 | à relever : ce que coûtent les cassures |
+| Défauts trouvés après la clôture | non relevé | 0 |
+
+Verdicts, cassures et corrections agissent sur la même mesure : elle dira si le lot marche, pas quelle
+règle agit. Réserve : la part de reprise de `cout_chantier.py` part du premier NE PASSE PAS ; les tests
+ajoutés après un PASSE SOUS RÉSERVE n'y entrent pas.
 
 ## Quand la lancer
 
