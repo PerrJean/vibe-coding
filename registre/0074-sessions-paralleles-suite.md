@@ -184,8 +184,11 @@ logiques ; pendant : la session maître travaillait à un texte et cette session
 
 Chaque suite prend 11 % de plus, les deux finissent 45 % plus tôt. Quatre passages à 0 échec ; délais et rejeux : 0 au journal
 des mesures. Selon le critère du guide, deux places tiennent **sur ce poste**, et lui seul (précision de l'auteur, même
-jour). Réserves : un seul essai, un seul projet ; trois places non mesurées. Le réglage du poste n'est pas changé par ce
-chantier : décision de l'auteur.
+jour). Réserves : un seul essai, un seul projet.
+
+Après la clôture, à la demande de l'auteur, trois copies ensemble (rapporté par la session du chantier, le 2026-12-28 de 18 h 04 à
+18 h 13, même projet, même commit) : 526,5 s, 530,1 s et 528,0 s ; 0 échec, 0 délai, 0 rejeu ; mémoire libre au plus bas 12,9 Go ;
+processeur 56 % en médiane, 100 % au plus. L'auteur a réglé ce poste, et lui seul, à trois places.
 
 ## Tranché
 
@@ -260,7 +263,7 @@ la revue ; il suit la réponse de l'auteur sur les documents.
   (`./verifier --fusion`) : le lire avant d'écrire.
 - Skill passation, passation de vague : la section « Main rendue » s'écrit après l'envoi de la principale. Un projet dont
   `PASSATION.md` est suivi par git garde donc un commit de documents en attente ; la mesure ci-dessus ne le compte pas.
-- Trois places sur un poste : non mesurées.
+- Quatre places sur un poste : non mesurées.
 - `modele/JOURNAL_METHODE.md`, « Migrations comprises à la copie » : `M73-1` et `M79-1`, qui changent `modele/`, n'y sont pas ;
   vu à l'intégration, hors de ce chantier.
 - Inventaire de registre/0032 : les règles nouvelles, à noter à la prochaine révision mensuelle.
