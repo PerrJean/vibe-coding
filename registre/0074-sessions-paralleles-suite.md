@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 595 | | `claude-opus-5-6` |
+| `chantier` | `global` | `clos 2026-12-28` | 595 | 583 | `claude-opus-5-6` |
 
 Méthode : texte seul
 
@@ -215,6 +215,42 @@ qui repart après sa réponse comprise ; chantiers interrompus, et ceux que la p
 
 Cinq remarques reprises : délai en dépôt privé dit, « à l'essai » ajouté à deux endroits, ligne `Branche :` dans `M74-1`,
 reprise d'une branche qui existe déjà, sorties des contrôles à la clôture. La sixième va au « Reste ».
+
+## Clôture
+
+`main` (`449a095`, 0082) intégrée une fois, en `3410059` : conflits sur `CHANGELOG.md` et `guide/migration.md`, les ajouts des
+deux côtés gardés, `M74-1` complétée de la colonne « Sans copie du modèle » et ajoutée au gabarit du journal, comme le
+demande la convention des identifiants. Fichier hors de la liste de la spec : `modele/JOURNAL_METHODE.md`, une ligne.
+
+Sur `3410059` : `python outils/controler_versions_skills.py`, « `chantier` : 1.20 → 1.21, mineure ; `passation` : 4.14 → 4.15,
+mineure ; accepté » ; `python .githooks/garde_publication.py --disque`, code 0. Avant l'ajout au gabarit, `python -m unittest
+test_migrations test_lire_projets_migrations test_controler_versions_skills` : 99 tests, OK ; la suite entière revient à la CI.
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0074`, relevé avant le commit de clôture (l'envoi et la CI n'y
+sont pas) :
+
+```
+total : 583 (583243 tokens : entrée, création de cache, sortie)
+cache : 9566 (9566306 tokens lus en cache, hors total)
+contexte le plus long : 312 (311883 tokens), session
+rôles :
+  session : 315 (314576)
+  spec : 124 (124448)
+  revue : 144 (144219)
+reprise : 0 %, aucune revue NE PASSE PAS
+prix (table du 2026-12-26) :
+  claude-opus-5-6 : 6,68 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 300 | 315 |
+| spec | 110 | 124 |
+| revue | 185 (deux tours) | 144 (un tour) |
+
+583 / 595 = ×0,98. Écart médian de la méthode, celui-ci compris : ×1,30, inchangé. Remontées de modèle : aucune, un seul modèle.
+Décision hors spec : le délai d'un chantier interrompu en dépôt privé, porté en fin de vague avec les autres documents, dit à
+la revue ; il suit la réponse de l'auteur sur les documents.
 
 ## Reste
 
