@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `outils` | `en cours` | 400 | | `claude-opus-5-6` |
+| `chantier` | `outils` | `clos 2026-12-28` | 400 | 389 | `claude-opus-5-6` |
 
 Méthode : texte seul
 
@@ -170,6 +170,51 @@ règle n'entre.
 Aux 20 prochaines intégrations de `main` dans une branche : conflits sur `CHANGELOG.md` (attendu : 0) ; entrées en double,
 revenues, coupées ou sous la mauvaise version, une fois sur `main` (attendu : 0). Un doublon publié : ajouter le contrôle léger ;
 une autre faute publiée : retirer le réglage.
+
+## Revue
+
+| Tour | Verdict | Nature | Défauts |
+|---|---|---|---|
+| 1 | PASSE | complet, diff contre la spec, sur `fa1b232` | 0 ; trois remarques mineures |
+
+Deux remarques reprises : la relecture conseillée dit aussi qu'un changement voulu ne doit pas manquer (une entrée retirée qui
+revient) ; le tableau du texte obtenu précisé. La troisième demandait de confirmer le « Tranché » : l'option disait bien
+le risque.
+
+## Clôture
+
+`main` n'a pas avancé depuis `7ec3dd2` : rien à intégrer. Contrôles, sur le texte revu :
+
+- C1, C2 : `git check-attr` rend `union` pour `CHANGELOG.md`, `unspecified` pour les deux autres ; `text` et `eol` inchangés.
+- C3 : clone jetable de `fa1b232`, sans attribut local : deux entrées ajoutées, code 0, les deux entières ; deux lignes
+  d'`ECHECS.md`, code 1 ; `git diff <main> -- CHANGELOG.md` montre la faute dans les trois cas.
+- C4 : `python .githooks/garde_publication.py --disque`, code 0. `python outils/controler_versions_skills.py` : « aucune skill
+  modifiée, accepté ».
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0085`, relevé avant le commit de clôture (l'envoi et la CI n'y
+sont pas) :
+
+```
+total : 389 (389489 tokens : entrée, création de cache, sortie)
+cache : 3319 (3319059 tokens lus en cache, hors total)
+contexte le plus long : 208 (207709 tokens), session
+rôles :
+  session : 182 (181664)
+  spec : 125 (124924)
+  revue : 83 (82901)
+reprise : 0 %, aucune revue NE PASSE PAS
+prix (table du 2026-12-26) :
+  claude-opus-5-6 : 3,65 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 230 | 182 |
+| spec | 80 | 125 |
+| revue | 90 | 83 |
+
+389 / 400 = ×0,97. Écart médian de la méthode, celui-ci compris : ×0,98. Remontées de modèle : aucune, un seul modèle.
+Décision hors spec : aucune.
 
 ## Reste
 
