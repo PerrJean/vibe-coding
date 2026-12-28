@@ -382,6 +382,8 @@ Remontées au modèle de plan : aucune. Décisions hors spec : garde des interdi
 ## Reste
 
 - Mesure : `M73-1`, au projet A d'abord : les règles sont-elles lues avant le premier fichier de code ? Tout reste à l'essai.
+- `M73-1` au projet D (registre/0081) : `CLAUDE.md` de 768 à 399 mots ; une règle perdue et une affaiblie, trouvées par la
+  relecture règle par règle et rétablies. Chargement des règles à `paths:` pas encore vu dans ce projet.
 - Les trois skills modifiées n'ont pas encore servi dans un projet avec ces règles.
 - Skill chantier, « Mise en commun » : « règle du `CLAUDE.md` du projet » vise une règle qui vit désormais dans
   `.claude/rules/code.md`. Un mot à changer au prochain chantier qui touche la skill.
