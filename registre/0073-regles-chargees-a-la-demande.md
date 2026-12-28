@@ -279,7 +279,7 @@ Mots (`wc -w`) : `modele/CLAUDE.md` 276 (381 avant), `code.md` 79 et `tests.md` 
 - Tour 1, agent neuf, complet, sur `e181ddc`, CI 52262971602 verte : NE PASSE PAS, deux bloquants, huit mineurs, dont trois
   tests manquants.
   - Bloquant : un interdit écrit en ANSI ou en UTF-16, formats par défaut de PowerShell 5.1, se perdait en silence. Garde
-    corrigée pour toutes les sources, et non pour les seules règles. Autres chemins vers la même perte, cherchés et couverts :
+    corrigée pour toutes les sources, et non pour les seules règles. Autres chemins vers la même perte, couverts :
     `CLAUDE.md` ou `settings.json` en lien, casse du dossier, UTF-16 sans accent.
   - Bloquant : `M73-1` faisait écraser les règles « Code » et « Tests » adaptées par un projet. Cas ajouté.
   - Mineurs repris : commande de recherche des renvois, interdit porté par le seul `paths:`, renvoi étendu à la relecture
@@ -294,3 +294,17 @@ Endroits qui disent la même chose, relevés avant le tour 2 : `git grep -nE "av
 
 Rejeu sur la garde corrigée : première entrée sautée, mode réduit à 100644, lien ignoré, casse gardée, BOM gardé, octet nul
 admis, décodage souple, `CLAUDE.md` puis `settings.json` hors des sources, révision `HEAD` : dix cassures, dix rouges.
+
+- Tour 2, agent neuf, complet, sur `6346105`, CI 52264580188 verte : NE PASSE PAS, un bloquant, quatre mineurs, dont des
+  tests manquants.
+  - Bloquant, antérieur au chantier : un interdit écrit dans `.claude/CLAUDE.md`, un fichier importé par `@`, `AGENTS.md` ou un
+    sous-dossier se perd. `.claude/CLAUDE.md`, équivalent officiel de celui de la racine, est lu désormais. Le reste est une
+    limite écrite en tête de `lecture_projet.py`, et un point du « Reste » : savoir à quel dossier se rapporte un interdit
+    importé ou imbriqué demande sa propre spec. Risque borné : l'outil n'ouvre que les fichiers de sa liste locale.
+  - Mineurs repris : tests de `settings.json` (encodage, casse) et d'un lien voisin des règles ; `M73-1`, motif à ajuster et
+    ligne chercher-l-existant gardée au socle.
+
+| Tour | Verdict | Étendue | Défauts | Tests manquants | Même famille, ou nés d'une correction |
+|---|---|---|---|---|---|
+| 1 | NE PASSE PAS | complet | 7 | 3 | — |
+| 2 | NE PASSE PAS | complet | 3 | 5 | 4 |

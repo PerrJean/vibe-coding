@@ -3,8 +3,9 @@
 Lecture seule stricte : tout se lit dans les objets git du projet (git show à une révision) ;
 aucune commande qui écrit : ni status, ni fetch, ni checkout ; GIT_OPTIONAL_LOCKS=0.
 
-Interdits du projet : CLAUDE.md, les règles .claude/rules/**/*.md et .claude/settings.json, lus à la
-révision donnée ; l'un d'eux en lien ou pas en UTF-8 arrête la lecture. Refus d'un
+Interdits du projet : CLAUDE.md (racine ou .claude/), les règles .claude/rules/**/*.md et .claude/settings.json, lus à la
+révision donnée ; l'un d'eux en lien ou pas en UTF-8 arrête la lecture. Limite, non
+lus : fichiers importés par « @ », AGENTS.md, CLAUDE.md et .claude/ d'un sous-dossier. Refus d'un
 chemin absolu, d'un « .. », d'un chemin hors du dossier, d'un chemin qu'une règle « Read(...) »
 refuse dans .claude/settings.json, d'un chemin cité dans une phrase d'interdiction du CLAUDE.md
 ou d'une règle (prudent : refuse plus que nécessaire).
@@ -17,7 +18,7 @@ import subprocess
 from pathlib import Path
 
 MARQUES = ("jamais", "interdi", "ne lis", "n'ouvre", "ne cherche", "ne liste", "ne pas lire")
-SOURCES = ("claude.md", ".claude", ".claude/settings.json")  # et .claude/rules/, en minuscules
+SOURCES = ("claude.md", ".claude", ".claude/claude.md", ".claude/settings.json")  # et .claude/rules/
 
 
 class Refus(Exception):
@@ -91,7 +92,7 @@ def ressemble_a_un_chemin(jeton, section_interdite):
 
 def sources_interdits(dossier, rev):
     """(textes du CLAUDE.md et des règles, settings.json ou None) à la révision. Erreur pour un lien,
-    un sous-module ou un texte illisible : un interdit ne se perd jamais en silence."""
+    un sous-module ou un texte illisible, plutôt qu'un interdit perdu en silence."""
     textes, settings = [], None
     for entree in git(dossier, "ls-tree", "-r", "-z", rev).split("\0"):
         infos, _, chemin = entree.partition("\t")

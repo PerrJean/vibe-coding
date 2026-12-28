@@ -330,7 +330,7 @@ def essais_interdits_limites(racine):
     rev = avec_entree("120000", lien, ".claude/rules/partage", "dossier lié")
     verifier(en_erreur(rev), "sous-dossier de règles en lien symbolique : Erreur")
 
-    for chemin in ("CLAUDE.md", ".claude/settings.json"):
+    for chemin in ("CLAUDE.md", ".claude/CLAUDE.md", ".claude/settings.json"):
         rev = avec_entree("120000", lien, chemin, "source liée")
         verifier(en_erreur(rev), f"{chemin} en lien symbolique : Erreur")
     phrase, ascii_seul = "- Ne lis jamais `données/`.\n", "- Ne lis jamais `prive/`.\n"
@@ -340,13 +340,23 @@ def essais_interdits_limites(racine):
         for chemin in (".claude/rules/ansi.md", "CLAUDE.md"):
             rev = avec_entree("100644", objet, chemin, codage)
             verifier(en_erreur(rev), f"{chemin} en {codage} : Erreur")
+    refus = json.dumps({"permissions": {"deny": ["Read(./données/**)"]}}, ensure_ascii=False)
+    cible.write_bytes(refus.encode("cp1252"))
+    objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
+    verifier(en_erreur(avec_entree("100644", objet, ".claude/settings.json", "ansi")),
+             ".claude/settings.json en cp1252 : Erreur")
     cible.write_bytes(phrase.encode("utf-8"))
     objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
-    for mode, chemin in (("100755", ".claude/rules/x.md"), ("100644", ".claude/Rules/casse.md")):
+    for mode, chemin in (("100755", ".claude/rules/x.md"), ("100644", ".claude/Rules/casse.md"),
+                         ("100644", ".claude/CLAUDE.md")):
         rev = avec_entree(mode, objet, chemin, "règle")
         verifier(interdit("données/a.md", rev), f"{chemin} ({mode}) lue")
-    rev = avec_entree("120000", lien, ".claude/skills", "skills liées")
-    verifier(not en_erreur(rev), "lien de .claude/ hors des règles : lu sans erreur")
+    cible.write_text(json.dumps({"permissions": {"deny": ["Read(./coffre/**)"]}}), encoding="utf-8")
+    rev = avec_entree("100644", git(d, "hash-object", "-w", str(cible)), ".claude/Settings.json", "casse")
+    verifier(interdit("coffre/a.md", rev), ".claude/Settings.json : ses refus sont lus")
+    for chemin in (".claude/skills", ".claude/rapports"):
+        rev = avec_entree("120000", lien, chemin, "lien hors des règles")
+        verifier(not en_erreur(rev), f"{chemin} en lien, hors des règles : lu sans erreur")
     for chemin in (".claude/rules", ".claude"):
         git(d, "reset", "-q", "--hard", c2)
         git(d, "rm", "-rq", "--cached", chemin)
