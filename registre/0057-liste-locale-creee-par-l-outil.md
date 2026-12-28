@@ -2,7 +2,11 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `outils` | `en cours` | | | |
+| `chantier` | `outils` | `clos 2026-12-28` | | | `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` |
+
+Méthode : skill complète
+
+Mesure : non recomptée (menée avec registre/0080, qui porte le coût des deux)
 
 Ouverte le 2026-12-10 par la session maître, menée avec registre/0080, qui porte l'estimation, la revue et le coût des deux. Origine : le « Reste » de registre/0056,
 échec E-92.

@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `outils` | `en cours` | 1200 | | |
+| `chantier` | `outils` | `clos 2026-12-28` | 1200 | 1796 | `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` |
 
 Méthode : skill complète
 
@@ -277,6 +277,49 @@ qui contient lui-même un lien ; ce que vise ce second lien change après la con
 lieu. Les trois défauts du tour 2 sont corrigés. Test manquant ajouté, la cassure du relecteur rejouée et vue : le nom
 le plus long est noté quand un sous-module est traversé.
 
+## Clôture
+
+`main` (`f443cbb`, 0074 et 0085) intégrée une fois, en `0d5401e` : conflits sur `CHANGELOG.md` et `ECHECS.md`, les ajouts des deux
+côtés gardés ; `git diff origin/main` n'y montre que des ajouts de ce chantier. `python .githooks/garde_publication.py --disque`,
+code 0 ; `python outils/controler_versions_skills.py` : « `ouverture-projet` : 2.3 → 2.4, mineure ; accepté ».
+
+`python -I modele/outils/cout_chantier.py <transcription>`, relevé avant le commit de clôture (l'envoi et la CI n'y sont pas), pour
+registre/0080 et registre/0057 ensemble :
+
+```
+fichiers lus : 1 session, 8 sous-agents, 0 ligne illisible
+total : 1796 (1795613 tokens : entrée, création de cache, sortie)
+cache : 20862 (20861842 tokens lus en cache, hors total)
+contexte le plus long : 363 (363222 tokens), session
+rôles :
+  session : 398 (397937)
+  spec : 131 (130574)
+  tests : 363 (362727)
+  code : 314 (313746)
+  revue : 509 (508568)
+  autre : 82 (82061)
+reprise : 23 % après la coupure du 2026-12-28T17:54:43Z, premier rendu NE PASSE PAS d'une revue : revue : 0080 et 0057, tour 1
+prix (table du 2026-12-26) :
+  total : 14,78 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 350 | 398, corrections comprises |
+| spec | 100 | 131 |
+| tests | 250 | 363 |
+| code | 90 | 314 |
+| revue | 320 (deux tours) | 509 (trois tours) |
+| corrections | 50 | dans la session |
+| autre | 40 | 82 |
+
+1796 / 1200 = ×1,50. Écart médian de la méthode, celui-ci compris : ×1,45, inchangé. Remontées de modèle : aucune.
+
+Cause de l'écart : périmètre ajouté
+
+L'estimation date d'avant la relecture de la spec, qui a ajouté le suivi des liens, la confirmation par empreinte, les refus `Read`
+et la forme de la liste ; `lecture_projet.py` devait gagner 90 lignes. Les trois tours ont porté sur le suivi des liens.
+
 ## Reste
 
 - `Read( secret.md )`, `Read(././secret.md)`, `Read(prive//a.md)`, `Read(prive/../secret.md)` et `Read(.)` restent sans effet : hors spec.
@@ -285,3 +328,5 @@ le plus long est noté quand un sous-module est traversé.
   `controler` ne met pas le chemin au net. Antérieur ; l'inscription par la commande l'évite.
 - Un dossier de projet dont le chemin contient `[`, `*` ou `?` fausse les motifs `Read(...)`. Antérieur.
 - `signal_demarrage.executer` et `lecture_projet.git_octets` lancent tous deux git : remplacer dans `outils/signal_demarrage.py`.
+- Un import suivi aussitôt de `~~`, `—`, `[` ou `(` ne se voit pas : `@docs/r.md[^1]`. Remarque du tour 3.
+- Skills ouverture-projet 2.4 et prendre-en-compte 1.2 : à jouer sur un vrai projet, à la prochaine inscription et à la prochaine lecture.
