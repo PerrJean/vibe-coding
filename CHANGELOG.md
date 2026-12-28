@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- Une question technique dit l'utilité, le coût et le risque de chaque option, à l'essai (registre/0084, échec E-115). Skills chantier 1.20 et passation 4.14 : l'énoncé dit en une phrase simple ce que la question décide, un chiffre n'y figure que s'il sort d'une commande. Constat : au projet D, une question sur la CI posée avec sa recommandation n'a pas été comprise ; reposée avec les trois, elle a été tranchée.
 - Règles de code et de tests chargées à la demande, à l'essai (registre/0073, échec E-111, action `M73-1`). `modele/CLAUDE.md` passe de 381 à 276 mots : « Code » et « Tests » vivent dans `modele/.claude/rules/`, mot pour mot, avec un en-tête `paths:`.
   - Essai du chargement, Claude Code 2.1.358 : une règle à `paths:` arrive après l'écriture d'un fichier neuf, et pas du tout quand la session et les fichiers sont dans deux worktrees différents. Une ligne de `CLAUDE.md` les fait donc lire avant d'écrire ou de relire du code ou un test.
   - Guide de migration, « Ramener `CLAUDE.md` sous son budget » : 400 mots pour tout le fichier ; sortir ce qu'un contrôle applique, déplacer, comprimer en dernier ; relecture contre le texte d'avant par un agent neuf.
