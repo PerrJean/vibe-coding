@@ -389,6 +389,8 @@ def principal(argv=None):
     p.add_argument("--max-lignes", type=int, default=400, help="lignes au plus par fichier")
     p.add_argument("--marquer", action="store_true",
                    help="écrire le commit lu comme dernier commit lu, dans la liste locale")
+    p.add_argument("--sources-vues", metavar="COMMIT", help="noter comme vues, dans la liste locale, "
+                   "les sources d'interdits hors de vue de ce commit (un seul --projet)")
     args = p.parse_args(argv)
     try:
         chemin = args.liste or chemin_liste_defaut()

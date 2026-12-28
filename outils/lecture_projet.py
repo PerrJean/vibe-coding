@@ -156,6 +156,11 @@ def interdits(dossier, rev):
     return prefixes, motifs
 
 
+def sources_hors_de_vue(dossier, rev):
+    """Sources d'interdits que l'outil ne lit pas, à la révision : textes « empreinte chemin », triés."""
+    return []
+
+
 def controler(dossier, chemin, regles):
     """Lève Refus si le chemin relatif ne peut pas être lu."""
     prefixes, motifs = regles
