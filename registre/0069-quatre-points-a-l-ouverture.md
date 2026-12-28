@@ -119,6 +119,14 @@ Hors périmètre : étape 6 d'ouverture-projet (0080 y travaille), skill chantie
 - Précisé à l'écriture, par la session : une sonde affiche les noms des champs ; sinon, sujet « données » pas encore tranché, aucun
   champ ne serait affichable.
 
+## Revue
+
+| Tour | Verdict | Nature | Défauts |
+|---|---|---|---|
+| 1 | PASSE | complet, `git diff f443cbb b343f83` contre la spec | 0 ; quatre remarques mineures, reprises |
+
+C1 à C4 rejoués par le relecteur. Le contrôle des versions refuse 2.3 → 2.5 jusqu'à l'intégration de 0080, qui porte 2.4.
+
 ## Mesure
 
 À la prochaine ouverture de projet, puis à la suivante : fusions faites avant que la question du dépôt distant soit reposée
