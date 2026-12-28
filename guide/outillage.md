@@ -125,6 +125,10 @@ Une fusion sur la principale contrôle les fichiers de la plage fusionnée, sans
 
 Le modèle pose un `JOURNAL_METHODE.md` à la racine de chaque projet ; un projet ouvert avant le reçoit par la migration. Le projet y garde, vague après vague, le récit de sa méthode : ce qui a été fait, les retours, les erreurs et leur correction. La skill passation y ajoute un paragraphe à chaque fin de vague ; sans session maître, la session unique qui a livré un travail y écrit elle-même sa section, courte, à l'essai. Le dépôt du modèle lit ces journaux, en lecture seule, pour en tirer ses correctifs : un défaut de méthode vu dans un projet ne s'y corrige pas, il s'y écrit en constat, et le correctif revient au projet par la [migration](migration.md). Aucun projet n'écrit dans les fichiers suivis du dépôt du modèle ; la liste des projets lus, elle, est locale au poste.
 
+Cette liste ne s'écrit pas à la main. `python outils/inscrire_projet.py <dossier> --depuis-date AAAA-MM-JJ`, lancé dans le dépôt du modèle, y inscrit un projet, et la crée si elle manque : lettre suivante, branche principale, fichiers à lire, sauf ceux que le projet interdit. `--fichier journal=docs/journal.md` remplace un chemin rangé ailleurs.
+
+La lecture respecte les interdits que le projet écrit dans son `CLAUDE.md`, ses `.claude/rules/` et son `.claude/settings.json`. Il peut en écrire ailleurs : `AGENTS.md`, `CLAUDE.local.md`, le `CLAUDE.md` ou le `.claude/` d'un sous-dossier, un fichier importé par `@`. L'outil ne lit pas ces fichiers-là : s'il en trouve un, il ne lit rien du projet et le nomme. Regardez-le ; s'il porte un interdit, recopiez-le dans le `CLAUDE.md` du projet, sous la forme « Ne lis jamais `chemin/depuis/la/racine` », sans joker ; puis lancez la commande `--sources-vues` que donne le message. Elle affiche les interdits que l'outil reconnaît. Un fichier confirmé qui change arrête de nouveau la lecture.
+
 Un récit se compare mal d'un projet à l'autre. Chaque section de vague finit donc par le même bloc, un niveau de titre sous celui de la section, sept lignes toujours présentes, « aucun » quand l'une est vide :
 
 ```markdown
