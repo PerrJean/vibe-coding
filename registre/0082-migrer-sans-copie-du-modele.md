@@ -116,7 +116,18 @@ Joués sur le texte écrit, avant la revue, par un script du scratchpad qui impo
 - « Ces fichiers se copient sans le reste du modèle » : les quatre scripts de coût copiés seuls dans un dossier jetable rendent
   l'écart par méthode et le relevé d'une transcription.
 
-C4 est rejoué par le relecteur, à l'aveugle : la session connaît déjà le classement du projet D.
+C4, rejoué par le relecteur du tour 1, à l'aveugle : 20 actions classées par la seule colonne, 0 non classable ; `M42-1`,
+`M49-1`, `M60-1` en « plus tard ». Les 13 actions de la section à paraître concordent avec registre/0081.
+
+Tour 1, défauts et endroits (`git grep -nE "protection de branche|passe-le à|quand toutes les actions" guide modele`) :
+la phrase du gabarit du journal contredit la règle du tampon, corrigée dans le journal du projet, `modele/` étant hors
+périmètre ; la protection de branche, aux deux endroits ; `M71-1`, dont `M77-1` suit le cas.
+
+## Revue
+
+| Tour | Verdict | Nature | Défauts |
+|---|---|---|---|
+| 1 | NE PASSE PAS | complet, diff contre la spec | 3 ; six remarques mineures, reprises |
 
 ## Reste
 
