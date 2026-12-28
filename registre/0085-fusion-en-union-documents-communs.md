@@ -160,6 +160,11 @@ règle n'entre.
   commentaire montre la faute sur trois cas : entrée retouchée des deux côtés, même dernière sous-puce, branche de version.
 - C4 : `python .githooks/garde_publication.py --disque` sort en 0.
 
+## Tranché
+
+- 2026-12-28, l'auteur du dépôt, au questionnaire de cette fiche : « CHANGELOG seul », sans contrôle nouveau ; le risque
+  d'une entrée en double ou d'une ligne perdue était dit dans l'option.
+
 ## Mesure
 
 Aux 20 prochaines intégrations de `main` dans une branche : conflits sur `CHANGELOG.md` (attendu : 0) ; entrées en double,
