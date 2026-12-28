@@ -3,6 +3,7 @@
 # Relie ~/.claude à ce dépôt pour qu'un git pull suffise à mettre à jour : un lien symbolique
 # par skill, un pour le dossier des hooks (s'il ne porte que des hooks de global/hooks).
 # CLAUDE.md est copié, pas relié : sa section Environnement est propre au poste.
+# Un CLAUDE.md gardé : les règles communes qui lui manquent sont listées (regles_poste.py).
 # Déplacer le dépôt casse les liens : relancer alors l'installateur.
 # Même comportement que installer.ps1 :
 #   ./global/installer.sh --simulation   montre ce qui serait fait
@@ -41,6 +42,9 @@ refus=0
 if [ -e "$dest/CLAUDE.md" ] && [ $remplacer = 0 ]; then
   agir "CLAUDE.md existe déjà : modèle posé à côté, $dest/CLAUDE.vibe-coding.md. Fusionner à la main." \
     cp "$source_dir/CLAUDE.md" "$dest/CLAUDE.vibe-coding.md"
+  # Lecture seule, en simulation aussi : les règles communes absentes du CLAUDE.md gardé.
+  python3 -B "$source_dir/regles_poste.py" --poste "$dest" ||
+    echo "Règles communes du poste non lues ; l'installation continue."
 else
   sauvegarder "$dest/CLAUDE.md"
   agir "CLAUDE.md installé. Remplir la section Environnement." cp "$source_dir/CLAUDE.md" "$dest/CLAUDE.md"
