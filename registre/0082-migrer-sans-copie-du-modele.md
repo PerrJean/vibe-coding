@@ -20,7 +20,8 @@ Ouvert le 2026-12-28, réservé par registre/0081 (tri, « Chantiers »). Mené 
 - Le projet D a noté `écartée` deux actions seulement remises à plus tard (`M42-1`, `M49-1`). Une action notée n'est plus
   rappelée au démarrage (`outils/migrations.py`, `ligne_migration`) : le rappel est perdu.
 - Le gabarit du journal porte une ligne « Migrations comprises à la copie ». Recopiée dans un projet qui n'a rien copié,
-  elle marque comme appliquées des actions qu'il n'a pas faites. Le projet D l'a vu et l'a retirée.
+  elle marque comme appliquées des actions qu'il n'a pas faites. Le projet D l'a vu et l'a retirée. Son tampon 4.8, recopié
+  tel quel, éteint de même les sept actions de la section 4.8 (`outils/migrations.py`, `dues`).
 
 ## Discipline
 
@@ -44,43 +45,53 @@ pas de backlog. `git grep -n "remplacer .* par" registre` : aucune ligne « Rest
 
 ## Spec
 
+Spec relue par un sous-agent neuf : 10 points, dont 3 bloquants (tampon et rappel), tous repris.
+
 Fichiers : `guide/migration.md`, `CHANGELOG.md`, cette fiche.
 
 1. **Section nouvelle « Projet qui n'a pas copié le modèle »**, entre « La marche à suivre » et la première section de
-   version. Une phrase dit à qui elle s'adresse : un projet qui suit la méthode avec ses propres outils. Puis ce qui
-   change dans la marche à suivre, le reste valant tel quel :
-   1. point 3, la version : pas de journal, le créer depuis le gabarit, sans la ligne « Migrations comprises à la copie » ;
-      sans tampon, partir de la version dont le projet suit la méthode, à défaut de la première section du guide ;
-      le tampon se pose à la fin, à la version atteinte ;
-   2. point 4, la comparaison : remplacer la comparaison des fichiers par celle des services, avec la table du point 2 ;
-      pour chaque ligne d'une section, trois cas : le projet a l'équivalent et il fait déjà ce que dit « Ce qui change » ;
-      il l'a sans le faire, l'ajout se fait dans l'équivalent ; il ne l'a pas, la colonne « Sans objet » décide, et un
-      service manquant qui n'est pas sans objet se propose à l'humain, jamais ajouté d'office ;
-   3. point 7, la note : équivalent en place ou complété, `adaptée`, en le nommant ; sans objet ou refusée, `écartée`, avec la
-      raison ; remise à plus tard, ne rien noter : le signal au démarrage la rappelle.
-2. **Table des services**, dans cette section, une ligne par fichier du modèle ou groupe de fichiers : fichier, service
-   rendu, équivalents fréquents, sans objet quand. Couvre tous les fichiers de `git ls-files modele`. Elle sert aux
-   sections de version dont les lignes n'ont pas d'identifiant (de 4.3 à 4.7).
-3. **Quatrième colonne « Sans copie du modèle »** dans les deux tables d'actions (4.7 à 4.8, à paraître) : pour chaque
-   action, ce qu'elle apporte en une phrase, puis « Sans objet : » et le cas. L'action retirée porte « sans objet ».
+   version ; « Pour qui » et l'introduction y renvoient en une phrase. Elle dit ce qui change dans la marche à suivre :
+   1. point 3, la version : pas de journal, le créer depuis le gabarit, sans sa ligne « Migrations comprises à la copie », et
+      son tampon remplacé par la version de départ, celle dont le projet suit la méthode ; inconnue : pas de tampon, le
+      signal liste alors toutes les actions ;
+   2. point 4, la comparaison : comparer des services, pas des fichiers, avec la table du point 2. L'équivalent fait déjà ce
+      que dit « Ce qui change » : rien à écrire. Il ne le fait pas : l'ajout se fait dans l'équivalent. Pas d'équivalent : la
+      table et la colonne disent si c'est sans objet ; sinon, le proposer à l'humain, jamais l'ajouter d'office ;
+   3. point 6, le tampon : seul le journal en porte un ; il passe à une version quand toutes les actions de sa section sont
+      notées, pas avant. Une action publiée remise à plus tard le retient donc, et le signal affiche aussi le retard ;
+   4. point 7, la note : équivalent en place ou complété, `adaptée`, en le nommant ; sans objet durable, ou refusée par l'humain,
+      `écartée`, avec la raison ; « plus tard », ne rien noter, car tout statut noté, même inventé, éteint le rappel. Une
+      ligne sans identifiant remise à plus tard s'inscrit au registre ou à la passation du projet. Une mesure se prend avec
+      l'équivalent ; impossible, l'écrire à la puce « Mesures pour le modèle », avec la raison ;
+   5. point 8 et verification-prealable : `./verifier` se lit « le vérifieur du projet » ; la comparaison des fichiers
+      tamponnés ne s'applique pas.
+2. **Table des services**, dans cette section, une ligne par groupe de fichiers : fichiers entre accents graves, service rendu,
+   équivalents fréquents, sans objet quand. Elle couvre `git ls-files modele`, et `blocs.json`. Elle sert surtout aux
+   sections de 4.3 à 4.7, dont les lignes n'ont pas d'identifiant.
+3. **Quatrième colonne « Sans copie du modèle »** dans les deux tables d'actions : ce que l'action apporte, puis « Sans objet : »
+   et le cas durable, et « Plus tard : » et la condition quand il y en a une. Action sans fichier à copier : « Vaut telle
+   quelle », puis son cas sans objet. Action retirée : « Sans objet ».
 4. **Convention des identifiants** (section « De 4.7 à 4.8 ») : une action nouvelle remplit cette colonne ; un fichier nouveau
-   de `modele/` ajoute sa ligne à la table des services.
+   de `modele/` entre dans la table des services.
 5. **CHANGELOG**, « À paraître » : une entrée.
 
-Contraintes de lecture : `outils/migrations.py` lit les trois premières cellules d'une ligne dont la première est un
-identifiant seul. La colonne nouvelle vient donc en quatrième, et aucune première cellule de la table des services n'est
-un identifiant seul. Aucune cellule ne contient de barre verticale.
+Contraintes : `outils/migrations.py` lit les trois premières cellules d'une ligne dont la première est un identifiant seul. La
+colonne nouvelle vient en quatrième ; aucune première cellule de la table des services n'est un identifiant seul ; aucune
+cellule nouvelle ne contient de barre verticale.
 
-Hors périmètre : `outils/migrations.py`, un statut « reportée » ou « sans objet » au journal, les skills, `modele/`.
+Hors périmètre : `outils/migrations.py`, un statut « reportée » au journal, les skills, `modele/`.
 
 ### Critères
 
 - C1 : les actions que lit `outils/migrations.py` (identifiant, version cible, à faire, mesure) sont identiques avant et après.
-- C2 : chaque action a sa quatrième cellule, remplie ; chaque ligne de table a autant de cellules que son en-tête.
-- C3 : chaque fichier de `git ls-files modele` est couvert par une ligne de la table des services.
-- C4 : rejeu sur le projet D : pour ses 20 actions notées, la colonne mène au même classement que le sien, ou l'écart
-  s'explique ; compte rendu dans la fiche, sans rien écrire dans le projet.
-- C5 : `python .githooks/garde_publication.py --disque` sort en 0.
+- C2 : comptées par `migrations.cellules`, les lignes des tables touchées ont autant de cellules que leur en-tête ; chaque
+  quatrième cellule est remplie.
+- C3 : un script compare les chemins et motifs entre accents graves de la table à `git ls-files modele` : aucun fichier oublié.
+- C4 : sur les 20 actions que lit le script, classées pour le projet D par la seule colonne : `M42-1`, `M49-1` et `M60-1` tombent
+  en « plus tard » ; moins de 5 ne se classent pas par elle. Rien ne s'écrit dans le projet.
+- C5 : `migrations.ligne_migration`, sur des journaux en mémoire écrits selon la section : une action de 4.8 remise à plus tard
+  est nommée ; une action écartée ne l'est pas ; tout noté et tampon à 4.8, aucune action de 4.8 n'est nommée.
+- C6 : `python .githooks/garde_publication.py --disque` sort en 0.
 
 ## Mesure
 
