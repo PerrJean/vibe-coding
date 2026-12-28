@@ -1,5 +1,5 @@
 # Modèle vibe-coding 4.8
-"""Mode --ecart de cout_chantier.py : écart médian et coût par rôle, par méthode de chantier."""
+"""Mode --ecart de cout_chantier.py : écart médian, coût par rôle et revue par tour, par méthode."""
 import fractions
 import math
 import os
@@ -69,6 +69,23 @@ def roles_de(lignes, roles):
             bloc = None
     return dernier
 
+def tours_de(lignes):
+    """Lignes numérotées du dernier tableau « Tour | Verdict » qui en a, hors bloc de code ; sinon 0."""
+    tours, compte, en_code = 0, None, False
+    for ligne in lignes:
+        if ligne.lstrip().startswith("```"):
+            en_code = not en_code
+        if en_code or not ligne.lstrip().startswith("|"):
+            compte = None
+            continue
+        rangee = cellules(ligne)
+        if [c.casefold() for c in rangee[:2]] == ["tour", "verdict"]:
+            compte = 0
+        elif compte is not None and entier_positif(rangee[0]):
+            compte += 1
+            tours = compte
+    return tours
+
 def classer_fiche(chemin, numero, roles):
     """Chantier clos : ses chiffres et sa raison d'écart ; toute autre fiche : None."""
     try:
@@ -84,7 +101,8 @@ def classer_fiche(chemin, numero, roles):
     reel = entier_positif(rangee.get("cout_reel"))
     return {"numero": numero, "date": clos.group(1), "estime": estime, "reel": reel,
             "raison": raison_ecart(lignes, estime, reel),
-            "methode": methode_de(lignes), "roles": roles_de(lignes, roles)}
+            "methode": methode_de(lignes), "roles": roles_de(lignes, roles),
+            "tours": tours_de(lignes)}
 
 def format_ratio(ratio):
     centiemes = math.floor(ratio * 100 + fractions.Fraction(1, 2))
@@ -95,6 +113,20 @@ def mediane(valeurs):
     milieu = len(valeurs) // 2
     return valeurs[milieu] if len(valeurs) % 2 else (valeurs[milieu - 1] + valeurs[milieu]) / 2
 
+def pluriel(nombre):
+    return "%d %s" % (nombre, "fiches" if nombre > 1 else "fiche")
+
+def ligne_par_tour(fiches, total):
+    """Revue par tour et nombre de tours, médianes des fiches qui ont les deux ; aucune : rien."""
+    lues = [f for f in fiches if f["tours"] and "revue" in f["roles"]]
+    if not lues:
+        return []
+    cout = mediane([fractions.Fraction(f["roles"]["revue"], f["tours"]) for f in lues])
+    demis = int(2 * mediane([f["tours"] for f in lues]))
+    return ["  revue par tour : %d, tours : %d%s (%s sur %d)" % (
+        math.floor(cout + fractions.Fraction(1, 2)), demis // 2, ",5" if demis % 2 else "",
+        pluriel(len(lues)), total)]
+
 def lignes_roles(fiches, roles):
     """Médiane par rôle, en milliers, des fiches affichées qui ont un bloc."""
     avec_bloc = [f["roles"] for f in fiches if f["roles"]]
@@ -104,9 +136,11 @@ def lignes_roles(fiches, roles):
     for role in roles:
         valeurs = [fractions.Fraction(b[role]) for b in avec_bloc if role in b]
         if valeurs:
-            lignes.append("  %s : %d (%d %s sur %d)" % (
-                role, math.floor(mediane(valeurs) + fractions.Fraction(1, 2)), len(valeurs),
-                "fiches" if len(valeurs) > 1 else "fiche", len(avec_bloc)))
+            lignes.append("  %s : %d (%s sur %d)" % (
+                role, math.floor(mediane(valeurs) + fractions.Fraction(1, 2)),
+                pluriel(len(valeurs)), len(avec_bloc)))
+        if role == "revue":
+            lignes += ligne_par_tour(fiches, len(avec_bloc))
     return lignes
 
 def lignes_groupe(methode, fiches, roles):

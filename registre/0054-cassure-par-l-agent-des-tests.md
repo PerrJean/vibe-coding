@@ -216,6 +216,13 @@ Verdicts, cassures et corrections agissent sur la même mesure : elle dira si le
 règle agit. Réserve : la part de reprise de `cout_chantier.py` part du premier NE PASSE PAS ; les tests
 ajoutés après un PASSE SOUS RÉSERVE n'y entrent pas.
 
+Tours, tableau ajouté le 2026-12-28 d'après ce texte (registre/0079) :
+
+| Tour | Verdict |
+|---|---|
+| 1 | NE PASSE PAS |
+| 2 | PASSE |
+
 ## Clôture
 
 `python -I modele/outils/cout_chantier.py --branche chantier/0054`, relevé avant le commit de clôture ;

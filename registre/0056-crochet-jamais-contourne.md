@@ -152,6 +152,12 @@ un tour, PASSE, quatre remarques. Reprises : sorties C3 à C5 rejouées après l
 main, ligne trop longue recoupée. Non reprise : la réponse retenue de E-92 plus détaillée que la
 spec, même fond.
 
+Tours, tableau ajouté le 2026-12-28 d'après ce texte (registre/0079) :
+
+| Tour | Verdict |
+|---|---|
+| 1 | PASSE |
+
 ## Clôture
 
 Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0056`, relevé avant le

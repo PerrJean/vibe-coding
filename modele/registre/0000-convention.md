@@ -81,11 +81,14 @@ siennes, et `etape` ne prend que ces valeurs.
 derniers chantiers clos **de même méthode**, hors mesures partielles et non
 recomptées, rendue par `outils/cout_chantier.py --ecart registre`, avec la
 médiane de chaque rôle lue dans les relevés collés aux mêmes fiches. Une fiche
-sans ligne `Méthode :` va au groupe `non notée`.
+sans ligne `Méthode :` va au groupe `non notée`. La sortie donne aussi la revue
+par tour et le nombre de tours, lus dans le tableau de la fiche dont les deux
+premières colonnes sont `Tour`, un numéro seul, et `Verdict`, une ligne par tour.
 
 **Estimation** : une ligne par rôle (session, spec, tests, code, revue,
 corrections, essai, autre), partie de la médiane du rôle et ajustée à la taille
-du chantier ; `cout_estime` est leur somme, jamais multipliée par l'écart
+du chantier ; la revue vaut sa médiane par tour multipliée par les tours
+prévus ; `cout_estime` est leur somme, jamais multipliée par l'écart
 médian, qui sert de contrôle. La fiche colle la sortie de la commande. Un lot
 de n points s'estime point par point. La clôture relève le coût par rôle et la
 part de reprise par l'outil, les compare à l'estimation et recalcule l'écart.
