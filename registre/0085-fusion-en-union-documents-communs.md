@@ -40,13 +40,13 @@ sans puis avec le réglage ; le fichier obtenu se compare, ligne à ligne, à ce
 
 Le texte obtenu, face au texte retenu :
 
-| Fichier | Fusions en conflit | Même texte | Ordre ou ligne vide différents | Fausses | Lignes en trop |
+| Fichier | Fusions en conflit | Même texte | Ordre ou ligne vide différents | Fausses | Lignes absentes du texte retenu |
 |---|---|---|---|---|---|
-| `CHANGELOG.md` | 22 | 11 | 10 | 0 | 0 |
+| `CHANGELOG.md` | 22 | 11 | 10 | 0 | 1 |
 | `ECHECS.md` | 5 | 2 | 1 | 2 | 3 |
 | `guide/migration.md` | 7 | 1 | 1 | 5 | 21 |
 
-- `CHANGELOG.md` : la 22e fusion (`bc60ae7`) diffère par quatre mots que la session a ajoutés en résolvant le conflit, pas par une faute
+- `CHANGELOG.md` : la 22e fusion (`bc60ae7`) diffère par la mention `M79-1` que la session a ajoutée en résolvant le conflit, pas par une faute
   de l'union. Neuf fois l'ordre des entrées change, une fois une ligne vide s'ajoute. Aucune entrée perdue, doublée ni coupée.
 - `ECHECS.md` : une ligne corrigée d'un côté, à côté d'une ligne ajoutée de l'autre, garde aussi son ancien texte :
   E-114 et E-115 en double (`2267777`), E-75 en double (`97a0b90`).
