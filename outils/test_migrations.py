@@ -96,6 +96,9 @@ def commit(dossier, fichiers, message="suite"):
     return git(dossier, "rev-parse", "HEAD")
 
 
+REGLE = "## Git\n- Commit après chaque étape.\n"  # la règle du modèle jetable et de son poste
+
+
 def batir_modele(racine, guide=GUIDE, changelog=CHANGELOG):
     """Dépôt du modèle jetable : outils/*.py hors tests, le hook, guide et CHANGELOG."""
     d = Path(racine) / "modele"
@@ -105,6 +108,8 @@ def batir_modele(racine, guide=GUIDE, changelog=CHANGELOG):
             shutil.copy2(f, d / "outils" / f.name)
     (d / "global" / "hooks").mkdir(parents=True)
     shutil.copy2(RACINE / "global" / "hooks" / "maj-main.py", d / "global" / "hooks")
+    shutil.copy2(RACINE / "global" / "regles_poste.py", d / "global")
+    ecrire(racine, {"modele/global/CLAUDE.md": REGLE, "poste/CLAUDE.md": REGLE})
     git(d, "init", "-q", "-b", "main")
     commit(d, {"guide/migration.md": guide, "CHANGELOG.md": changelog}, "modèle")
     return d
@@ -133,7 +138,8 @@ def empreinte(dossier):
 
 def lancer_signal(modele, *args, **env_en_plus):
     """signal_demarrage.py du dépôt jetable ; rend (code, lignes non vides)."""
-    env = dict(ENV_GIT, PYTHONIOENCODING="utf-8", **env_en_plus)
+    poste = str(Path(modele).parent / "poste")
+    env = dict(ENV_GIT, PYTHONIOENCODING="utf-8", CLAUDE_CONFIG_DIR=poste, **env_en_plus)
     r = subprocess.run([sys.executable, "-B", str(Path(modele) / "outils" / "signal_demarrage.py"),
                         *args], capture_output=True, env=env, timeout=60)
     return r.returncode, [l for l in r.stdout.decode("utf-8").splitlines() if l.strip()]

@@ -5,7 +5,8 @@
 # Contrôles : bit exécutable sur le disque ; la simulation n'écrit rien ; skills et hooks sont des
 # liens vers le dépôt ; les hooks sont déclarés avec python3 et se lancent ; un deuxième passage
 # ne change rien ; le contrôle de dérive (skill verification-prealable) retrouve le dépôt depuis le
-# lien de la skill, et chaque fichier de modele/ porte la version du CHANGELOG.
+# lien de la skill, et chaque fichier de modele/ porte la version du CHANGELOG ; un CLAUDE.md
+# existant auquel manque une règle commune : l'installateur la nomme sans toucher au fichier.
 # Lancé en entier hors CI et sans place tenue, le banc se relance sous le verrou du poste.
 # Code 0 si tout passe, 1 sinon. Compatible avec le bash 3.2 de macOS.
 set -u
@@ -83,6 +84,48 @@ sans_tampon=$(git -C "$depot" ls-files modele/ | while IFS= read -r f; do
 done)
 verifie "fichiers de modele/ estampillés $version" test -z "$sans_tampon"
 [ -z "$sans_tampon" ] || printf '         %s\n' $sans_tampon
+
+echo "== Règles du poste"
+debut_regle='- Tout refus de hook se corrige'
+fin_regle='même sur demande'
+grep -v -e "^$debut_regle" "$depot/global/CLAUDE.md" > "$claude/CLAUDE.md"
+cp "$claude/CLAUDE.md" "$tmp/poste.md"
+nommee() { grep -qF -e "$fin_regle" "$tmp/sortie.txt"; }
+intact() { cmp -s "$claude/CLAUDE.md" "$tmp/poste.md"; }
+verifie "simulation : code 0" installer --simulation
+verifie "simulation : la règle retirée est nommée" nommee
+verifie "simulation : CLAUDE.md intact" intact
+verifie "simulation : aucune note écrite" test ! -e "$claude/regles-communes.json"
+verifie "code 0" installer
+verifie "la règle retirée est nommée" nommee
+verifie "une absente comptée" grep -qF '1 absente(s).' "$tmp/sortie.txt"
+verifie "CLAUDE.md intact" intact
+# L'identifiant : début de l'empreinte de la règle retirée.
+ident=$(python3 -B -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import regles_poste as r
+texte = open(sys.argv[1] + "/CLAUDE.md", encoding="utf-8-sig").read()
+for _, t in r.lire_regles(texte, exclues=("Environnement",)):
+    if "Tout refus de hook" in t:
+        print(r.empreinte(t)[:6])' "$depot/global")
+verifie "identifiant de la règle retirée trouvé" test -n "$ident"
+ecarter() { python3 -B "$depot/global/regles_poste.py" --poste "$claude" --ecartee "$ident" > "$tmp/sortie.txt" 2>&1; }
+verifie "--ecartee : code 0" ecarter
+verifie "CLAUDE.md intact après le tri" intact
+verifie "après le tri : code 0" installer
+verifie "après le tri : une écartée, aucune absente" grep -qF '1 écartée(s), 0 absente(s).' "$tmp/sortie.txt"
+pas_nommee() { ! nommee; }
+verifie "après le tri : la règle n'est plus listée" pas_nommee
+echo 'pas du json' > "$claude/regles-communes.json"
+cp "$claude/regles-communes.json" "$tmp/notes.json"
+skill=$(basename "$(ls -d "$depot"/global/skills/*/ | head -1)")
+rm "$claude/skills/$skill" "$claude/hooks"
+verifie "notes cassées : code 0" installer
+verifie "notes cassées : l'échec s'affiche" grep -qF 'regles-communes.json' "$tmp/sortie.txt"
+verifie "notes cassées : lien skills/$skill posé" lien_vers "$claude/skills/$skill" "$depot/global/skills/$skill"
+verifie "notes cassées : lien hooks posé" lien_vers "$claude/hooks" "$depot/global/hooks"
+verifie "notes cassées : fichier non écrasé" cmp -s "$claude/regles-communes.json" "$tmp/notes.json"
+verifie "notes cassées : CLAUDE.md intact" intact
 
 echo "== Résultat : $echecs échec(s)"
 [ "$echecs" -eq 0 ]
