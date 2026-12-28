@@ -78,6 +78,7 @@ Questionnaire du 2026-12-28, l'auteur, « Question par question » :
    `JOURNAL_METHODE.md`).
 3. Reconnaître : « Tri noté une fois » : mot pour mot reconnu seul, le reste noté « reportée » ou « écartée » dans un
    fichier du poste ; une règle qui change dans le dépôt revient.
+4. Spec, à une question à part du même jour : « Valider ».
 
 ## Spec
 
