@@ -11,9 +11,9 @@ de la session maître, branche `chantier/0085`, à côté de 0080.
 
 ## Constat
 
-Les sessions parallèles écrivent dans les mêmes documents, au même endroit : chaque fusion ou presque s'arrête sur un conflit
-à résoudre à la main (registre/0074, « Mesuré », point 1). `merge=union`, un réglage de git, garde les lignes des deux côtés
-sans s'arrêter. Il ne prévient jamais : une ligne modifiée des deux côtés reste en double.
+Les sessions parallèles écrivent dans les mêmes documents, au même endroit : quand une branche intègre `main`, elle s'arrête
+26 fois sur 35 sur un conflit à résoudre à la main, dont 20 fois au moins sur `CHANGELOG.md`. `merge=union`, un réglage de git, garde
+les lignes des deux côtés sans s'arrêter. Il ne prévient jamais : une ligne modifiée des deux côtés reste en double.
 
 Question : le mettre sur `CHANGELOG.md`, `guide/migration.md` et `ECHECS.md`, sur certains, ou sur aucun ?
 
@@ -26,7 +26,8 @@ sans puis avec le réglage ; le fichier obtenu se compare, ligne à ligne, à ce
 
 ### 1. Le rejeu
 
-142 fusions, dont 28 en conflit : les 139 et 27 de registre/0074, plus trois fusions faites depuis, dont une en conflit.
+142 fusions, dont 28 en conflit : les 139 et 27 de registre/0074, plus trois fusions faites depuis, dont une en conflit. 35 de ces fusions
+intègrent `main` dans une branche : 26 en conflit ; les 107 autres : 2.
 
 | Réglage sur | Fusions encore en conflit |
 |---|---|
@@ -48,26 +49,27 @@ Le texte obtenu, face au texte retenu :
 
 - `CHANGELOG.md` : la 22e fusion (`bc60ae7`) diffère par la mention `M79-1` que la session a ajoutée en résolvant le conflit, pas par une faute
   de l'union. Neuf fois l'ordre des entrées change, une fois une ligne vide s'ajoute. Aucune entrée perdue, doublée ni coupée.
-- `ECHECS.md` : une ligne corrigée d'un côté, à côté d'une ligne ajoutée de l'autre, garde aussi son ancien texte :
-  E-114 et E-115 en double (`2267777`), E-75 en double (`97a0b90`).
+- `ECHECS.md` : une ligne corrigée garde aussi son ancien texte. Deux lignes voisines corrigées chacune d'un côté : E-114
+  et E-115 en double (`2267777`) ; une ligne corrigée à côté d'une ligne ajoutée de l'autre : E-75 en double (`97a0b90`).
 - `guide/migration.md` : la table des actions recopiée en entier quand une branche y ajoute une colonne (`3410059`) ; une
   ligne de table rejetée sous le paragraphe qui suit la table (`27e8735`, `8798556`) ; un paragraphe gardé dans ses deux
   versions (`8798556`, `a917de5`) ; la ligne vide entre table et paragraphe perdue (`9bf7b66`).
 
 ### 2. Les cas dangereux
 
-17 cas joués sur les vrais fichiers, deux branches et une fusion chacun. Sans le réglage, git s'arrête sur les 17. Avec, il
+18 cas joués sur les vrais fichiers, deux branches et une fusion chacun. Sans le réglage, git s'arrête sur les 18. Avec, il
 n'en arrête aucun et ne dit rien :
 
 | Cas | Résultat avec l'union |
 |---|---|
 | Une entrée ou une ligne ajoutée de chaque côté (`CHANGELOG.md`, `ECHECS.md`) | Juste |
 | Une sous-puce ajoutée de chaque côté à la même entrée du CHANGELOG | Juste |
+| Deux entrées ajoutées qui finissent par la même sous-puce | **Une ligne perdue** : la première entrée n'a plus sa dernière sous-puce |
 | Même entrée du CHANGELOG retouchée des deux côtés | Deux versions de l'entrée |
 | Entrée ajoutée en tête, première entrée retouchée de l'autre côté (deux sens) | Ancienne et nouvelle version gardées |
 | Entrée du CHANGELOG retirée d'un côté, retouchée de l'autre | L'entrée revient |
-| Version publiée dans la branche courante, entrée ajoutée dans la branche fusionnée | L'entrée nouvelle tombe sous la version déjà publiée |
-| Même cas, la branche courante portant l'entrée | Juste : c'est le sens d'une branche qui intègre `main` |
+| La branche qui publie une version intègre `main`, où une entrée est arrivée | L'entrée nouvelle tombe sous la version déjà publiée |
+| Même cas dans l'autre sens : une branche porte l'entrée, `main` publie la version | Juste |
 | Réponse retenue de E-100 changée des deux côtés | Ligne en double |
 | Dernière ligne d'`ECHECS.md` retouchée, ligne ajoutée de l'autre côté | Ancienne et nouvelle version gardées |
 | Même numéro d'échec pris des deux côtés | Numéro en double |
@@ -86,10 +88,12 @@ Aucun n'attrape ces fautes :
 - L'étape « Titres en double » de `modele/verifier` n'est pas jouée dans ce dépôt ; sa fonction, essayée sur les trois
   fichiers de `3410059`, ne rend rien : elle ne lit que les titres, les fautes sont des lignes.
 - La garde de publication ne cherche pas de doublon (`grep -ci "doublon\|en double" .githooks/garde_publication.py` : 0).
-- La relecture du diff avant l'envoi (`CLAUDE.md`, « Envoi ») montre une ligne en trop comme une ligne ajoutée : seul filet en place.
+- Seul filet : après l'intégration de `main`, `git diff origin/main -- CHANGELOG.md`. Essayé sur quatre cas : il ne montre que l'entrée
+  de la branche quand tout est juste ; il montre l'entrée en double, l'entrée sans sa dernière sous-puce, et le titre de
+  version posé au-dessus d'une entrée venue de `main`.
 
 Contrôle léger possible, pour le CHANGELOG : refuser deux entrées de même début (60 caractères) dans une section. Sur les
-80 états du fichier dans l'historique de `main`, aucun faux refus, et aucune faute non plus. Il ne verrait ni une entrée
+80 états du fichier dans l'historique de `main`, aucun faux refus, et aucune faute non plus. Il ne verrait ni une ligne perdue, ni une entrée
 retirée qui revient, ni une entrée sous la mauvaise version. Pour `ECHECS.md`, refuser un numéro en double attraperait les
 deux fusions fausses. Pour `guide/migration.md`, il faudrait contrôler tables, numéros et paragraphes.
 
@@ -102,7 +106,8 @@ deux fusions fausses. Pour `guide/migration.md`, il faudrait contrôler tables, 
 
 ## Discipline
 
-Sans objet : aucune règle de `modele/`, de `global/` ni de `CLAUDE.md` n'entre, ne monte ni ne sort.
+Sans objet : aucune règle de `modele/`, de `global/` ni de `CLAUDE.md` n'entre, ne monte ni ne sort. La relecture conseillée
+est dite dans `.gitattributes` et au CHANGELOG ; rien ne la rappelle au moment d'une fusion, risque dit à l'auteur.
 
 ## Estimation
 
@@ -124,6 +129,8 @@ aucune ligne « remplacer » ne vise les fichiers touchés. Architecte : non req
 
 ## Spec
 
+Spec relue par un sous-agent neuf : 8 points, dont 2 bloquants (ligne perdue, sens d'une version publiée), tous repris.
+
 Option recommandée : l'union sur `CHANGELOG.md` seul, sans contrôle nouveau.
 
 Fichiers : `.gitattributes`, `CHANGELOG.md`, cette fiche.
@@ -132,12 +139,13 @@ Fichiers : `.gitattributes`, `CHANGELOG.md`, cette fiche.
 
    ```
    # Chaque session y ajoute une entrée en tête : fusion en union, sans conflit (registre/0085).
-   # Une entrée existante modifiée ou retirée d'un côté peut rester en double ou revenir, sans
-   # avertissement : relire le diff de ce fichier après chaque fusion.
+   # Sans avertissement, une entrée retouchée peut rester en double, une ligne commune se perdre, une
+   # entrée passer sous une version publiée. Après avoir intégré main, « git diff origin/main --
+   # CHANGELOG.md » ne doit montrer que les changements voulus de la branche.
    # Pas d'union sur ECHECS.md ni guide/migration.md : leurs tables en sortent fausses.
    CHANGELOG.md merge=union
    ```
-2. `CHANGELOG.md`, « À paraître » : une entrée.
+2. `CHANGELOG.md`, « À paraître » : une entrée, qui dit aussi cette relecture.
 
 Hors du changement : `modele/`, `.githooks/`, `CLAUDE.md`, tout script. Le numéro E-123, réservé, n'est pas pris : aucune
 règle n'entre.
@@ -148,13 +156,15 @@ règle n'entre.
 - C2 : `git check-attr text eol -- CHANGELOG.md` rend la même chose avant et après ; `LICENSE-TEXTES` garde `-text`.
 - C3 : dans un clone, le réglage lu depuis le `.gitattributes` committé et non d'un fichier local : deux branches qui ajoutent
   chacune une entrée fusionnent sans conflit, les deux entrées entières ; deux branches qui ajoutent chacune une ligne à
-  `ECHECS.md` s'arrêtent encore sur un conflit.
+  `ECHECS.md` s'arrêtent encore sur un conflit. Le diff que conseille le
+  commentaire montre la faute sur trois cas : entrée retouchée des deux côtés, même dernière sous-puce, branche de version.
 - C4 : `python .githooks/garde_publication.py --disque` sort en 0.
 
 ## Mesure
 
-Aux 20 prochaines fusions : conflits sur `CHANGELOG.md` (attendu : 0) ; entrées en double, revenues ou sous la mauvaise
-version (attendu : 0). Une seule faute publiée : ajouter le contrôle léger, ou retirer le réglage.
+Aux 20 prochaines intégrations de `main` dans une branche : conflits sur `CHANGELOG.md` (attendu : 0) ; entrées en double,
+revenues, coupées ou sous la mauvaise version, une fois sur `main` (attendu : 0). Un doublon publié : ajouter le contrôle léger ;
+une autre faute publiée : retirer le réglage.
 
 ## Reste
 
