@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `en cours` | 400 | | `claude-opus-5-6` |
+| `chantier` | `modele` | `clos 2026-12-28` | 400 | 345 | `claude-opus-5-6` |
 
 Méthode : texte seul
 
@@ -132,3 +132,34 @@ C1 à C4 rejoués par le relecteur. Le contrôle des versions refuse 2.3 → 2.5
 À la prochaine ouverture de projet, puis à la suivante : fusions faites avant que la question du dépôt distant soit reposée
 (attendu : 0) ; incrément à partir duquel l'auteur se sert de l'outil (attendu : le premier) ; critères à jouer par l'humain
 découverts à la fusion (attendu : 0) ; champs écartés trouvés dans les traces de l'agent (attendu : 0).
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0069`, relevé avant le commit de clôture (l'intégration de `main`,
+l'envoi et la CI n'y sont pas) :
+
+```
+total : 345 (344853 tokens : entrée, création de cache, sortie)
+cache : 3355 (3354661 tokens lus en cache, hors total)
+contexte le plus long : 232 (232234 tokens), session
+rôles :
+  session : 202 (201528)
+  spec : 73 (72804)
+  revue : 71 (70521)
+reprise : 0 %, aucune revue NE PASSE PAS
+prix (table du 2026-12-26) :
+  claude-opus-5-6 : 3,43 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 220 | 202 |
+| spec | 90 | 73 |
+| revue | 90 | 71 |
+
+345 / 400 = ×0,86. Écart médian « texte seul », celui-ci compris : ×0,98. Remontées de modèle : aucune, un seul modèle. `modele/CLAUDE.md` : 276 mots avant, 347 après (`wc -w`).
+
+## Reste
+
+- La mesure ci-dessus, aux deux prochaines ouvertures de projet.
+- Un rappel par le crochet de fusion, écarté pour l'instant : à reprendre si la carte des sujets ne suffit pas.
