@@ -328,6 +328,14 @@ choix des tests sur les projets A et C avant et après le tour 2 ; 5 cassures su
 - Trois tours atteints (skill chantier, étape 7) : corrections faites par la session, un test chacune,
   134 tests ; la suite est posée à l'auteur.
 
+Tours, tableau ajouté le 2026-12-28 d'après ce texte (registre/0079) :
+
+| Tour | Verdict |
+|---|---|
+| 1 | NE PASSE PAS |
+| 2 | NE PASSE PAS |
+| 3 | NE PASSE PAS |
+
 ## Clôture
 
 `python -I modele/outils/cout_chantier.py --branche chantier/0068`, relevé avant le commit de

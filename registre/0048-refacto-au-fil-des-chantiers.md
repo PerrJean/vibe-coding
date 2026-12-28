@@ -167,6 +167,12 @@ raison d'un « écarter » par le champ libre de la question ; deux mentions au 
 Après : `python outils/controler_versions_skills.py --base main` : « `chantier` : 1.10 → 1.11,
 mineure ; accepté » ; `python .githooks/garde_publication.py --disque` sort en 0.
 
+Tours, tableau ajouté le 2026-12-28 d'après ce texte (registre/0079) :
+
+| Tour | Verdict |
+|---|---|
+| 1 | PASSE |
+
 Clôture, `python -I modele/outils/cout_chantier.py --branche chantier/0048`, relevé avant le
 commit de clôture (l'intégration de main, l'envoi et « prêt » n'y sont pas) :
 

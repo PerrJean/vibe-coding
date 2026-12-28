@@ -272,6 +272,12 @@ règle par règle (« À décider » de la passation du 2026-12-18). Pour 0061, 
 - réveils de relance partis, sessions relancées par eux, et leur coût (tokens de la session maître
   par réveil, nuit comprise).
 
+Tours, tableau ajouté le 2026-12-28 d'après ce texte (registre/0079) :
+
+| Tour | Verdict |
+|---|---|
+| 1 | PASSE |
+
 ## Clôture
 
 `python -I modele/outils/cout_chantier.py --branche chantier/0061`, relevé avant le commit de

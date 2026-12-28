@@ -4,7 +4,7 @@
 
 Total : entrée + création de cache + sortie, chaque réponse (message.id) comptée une fois, sur la
 session et ses sous-agents ; lectures de cache à part. Rôles, part de reprise ; --ecart : écart
-médian et coût par rôle des cinq derniers chantiers clos de chaque méthode.
+médian, coût par rôle et revue par tour des cinq derniers chantiers clos de chaque méthode.
 """
 import argparse
 import datetime
@@ -418,7 +418,7 @@ def lire_arguments(argv):
     parseur.add_argument("--racine", help="dossier des projets (défaut : ~/.claude/projects)")
     parseur.add_argument("--prix-comme", metavar="MODELE", help="tout au prix de ce modèle")
     parseur.add_argument("--ecart", metavar="REGISTRE",
-                         help="écart médian et coût par rôle des cinq derniers "
+                         help="écart médian, coût par rôle et revue par tour des cinq derniers "
                               "chantiers clos de chaque méthode")
     return parseur.parse_args(argv)
 

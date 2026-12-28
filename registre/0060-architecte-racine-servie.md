@@ -272,6 +272,14 @@ PASSE, critères 30 à 40 tenus. Son propre contrôle au hasard, qui calcule le 
 60 000 projets, 0 écart, avec et sans le champ. Un test manquant signalé, ajouté par la session :
 `Ran 161 tests in 7.475s`, `OK (skipped=3)`, et la cassure signalée le fait rougir.
 
+Tours, tableau ajouté le 2026-12-28 d'après ce texte (registre/0079) :
+
+| Tour | Verdict |
+|---|---|
+| 1 | NE PASSE PAS |
+| 2 | NE PASSE PAS |
+| 3 | PASSE |
+
 ## Clôture
 
 `python -I modele/outils/cout_chantier.py --branche chantier/0060`, relevé avant le commit de

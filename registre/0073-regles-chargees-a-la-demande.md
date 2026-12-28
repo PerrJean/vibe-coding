@@ -172,7 +172,7 @@ Relue par un agent neuf (rôle spec) : 17 points, dont 5 bloquants, 17 repris.
 5. **`outils/lecture_projet.py`** : les interdits se lisent aussi dans chaque `.md` sous `.claude/rules/`, sous-dossiers
    compris, à la même révision, fichier par fichier, avec la même analyse. Liste par `git ls-tree -r -z`, casse du chemin
    ignorée ; dossier absent : liste vide. Pour toute source d'interdits, `CLAUDE.md` et `settings.json` compris (étendu au
-   tour 1) : lecture en échec, lien, ou texte pas en UTF-8 : `Erreur`, jamais « aucun interdit ». Message de refus :
+   tour 1), `.claude/CLAUDE.md` aussi (tour 2) : lecture en échec, lien, ou texte pas en UTF-8 : `Erreur`, jamais « aucun interdit ». Message de refus :
    « cité dans une interdiction du CLAUDE.md ou des règles (.claude/rules/) du projet ». En-têtes de `lecture_projet.py` et
    de `lire_projets.py` mis à jour.
 6. **Skills.** ouverture-projet 2.3, projet déjà cadré : fichier de règles absent, créé sans les règles que le `CLAUDE.md` du
@@ -308,3 +308,8 @@ admis, décodage souple, `CLAUDE.md` puis `settings.json` hors des sources, rév
 |---|---|---|---|---|---|
 | 1 | NE PASSE PAS | complet | 7 | 3 | — |
 | 2 | NE PASSE PAS | complet | 3 | 5 | 4 |
+
+Intégration de `main` (`597f309`, chantiers 0078 et 0079) après le tour 2, la seule : conflits dans `CHANGELOG.md` et `ECHECS.md`,
+lignes des deux côtés gardées. Ajout demandé par la session maître, hors spec : action `M79-1` et la ligne
+`outils/ecart_chantier.py` du guide de migration (registre/0079, « Reste »). Un identifiant neuf, car une action déjà notée au
+journal d'un projet ne lui est plus signalée.
