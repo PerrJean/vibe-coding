@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `guide` | `en cours` | 400 | | `claude-opus-5-6` |
+| `chantier` | `guide` | `clos 2026-12-28` | 400 | 571 | `claude-opus-5-6` |
 
 Méthode : texte seul
 Mesure : partielle (session maître)
@@ -56,7 +56,7 @@ Fichiers : `guide/migration.md`, `CHANGELOG.md`, cette fiche.
       signal liste alors toutes les actions ;
    2. point 4, la comparaison : comparer des services, pas des fichiers, avec la table du point 2. L'équivalent fait déjà ce
       que dit « Ce qui change » : rien à écrire. Il ne le fait pas : l'ajout se fait dans l'équivalent. Pas d'équivalent : la
-      table et la colonne disent si c'est sans objet ; sinon, le proposer à l'humain, jamais l'ajouter d'office ;
+      table et la colonne disent si c'est sans objet, la colonne l'emportant ; sinon, le proposer à l'humain, jamais l'ajouter d'office ;
    3. point 6, le tampon : seul le journal en porte un ; il passe à une version quand toutes les actions de sa section sont
       notées, pas avant. Une action publiée remise à plus tard le retient donc, et le signal affiche aussi le retard ;
    4. point 7, la note : équivalent en place ou complété, `adaptée`, en le nommant ; sans objet durable, ou refusée par l'humain,
@@ -129,8 +129,51 @@ périmètre ; la protection de branche, aux deux endroits ; `M71-1`, dont `M77-1
 |---|---|---|---|
 | 1 | NE PASSE PAS | complet, diff contre la spec | 3 ; six remarques mineures, reprises |
 | 2 | NE PASSE PAS | ciblé, corrections | 1, né d'une remarque mineure reprise au tour 1 (`M45-1`) ; deux remarques mineures reprises |
+| 3 | PASSE | ciblé, correction | 0 ; deux remarques mineures, dont une reprise dans la spec |
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py <transcription> --depuis 2026-12-28T15:20:00Z`, relevé avant le commit de clôture
+(l'envoi, la CI et la fusion n'y sont pas ; une part du lancement de 0074 peut y être) :
+
+```
+fichiers lus : 1 session, 6 sous-agents, 0 ligne illisible
+période : du 2026-12-28T15:26:48Z au 2026-12-28T15:39:41Z
+total : 571 (570633 tokens : entrée, création de cache, sortie)
+cache : 7218 (7217577 tokens lus en cache, hors total)
+contexte le plus long : 253 (253469 tokens), session
+rôles :
+  session : 236 (236478)
+  spec : 90 (90205)
+  revue : 244 (243950)
+reprise : 23 % après la coupure du 2026-12-28T15:38:23Z, premier rendu NE PASSE PAS d'une revue : revue : tour 1 de 0082
+modèles :
+  claude-opus-5-6 : 571 (570633), cache 7218 (7217577)
+rôles par modèle :
+  session, claude-opus-5-6 : 236 (236478)
+  spec, claude-opus-5-6 : 90 (90205)
+  revue, claude-opus-5-6 : 244 (243950)
+prix (table du 2026-12-26) :
+  claude-opus-5-6 : 5,80 $
+  total : 5,80 $
+prix par rôle :
+  session : 3,57 $
+  spec : 0,62 $
+  revue : 1,62 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 150 | 236 |
+| spec | 90 | 90 |
+| revue | 160 | 244 |
+
+571 / 400 = ×1,43. Cause de l'écart : trois tours de revue pour deux prévus, le deuxième refus étant né d'une remarque mineure
+reprise au tour 1. Mesure partielle : elle n'entre pas dans l'écart médian. Remontées de modèle : aucune, un seul modèle.
 
 ## Reste
+
+- La mesure ci-dessus, à la prochaine migration d'un projet sans copie.
 
 - `guide/migration.md`, section à paraître, ligne `verifier` du tableau des fichiers : `||` non échappé entre accents graves, donc
   des cellules en trop à l'affichage. Défaut antérieur, hors spec.
