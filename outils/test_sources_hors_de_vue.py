@@ -287,6 +287,8 @@ class Confirmation(Projet):
         meme = {"CLAUDE.md": "@n.txt\n", "n.txt": "même\n"}
         cas = (("contenu", {"AGENTS.md": "v1\n"}, {"AGENTS.md": "v2\n"}, "AGENTS.md"),
                ("cible d'un lien", lie, {"docs/x.txt": "v2\n"}, "AGENTS.md"),
+               ("dossier lié", {"sous/.claude": Lien("../regles"), "regles/a.md": "v1\n"},
+                {"regles/a.md": "v2\n"}, "sous/.claude"),
                ("lien retourné", lie, {"AGENTS.md": Lien("docs/y.txt"), "docs/y.txt": "v1\n"},
                 "AGENTS.md"),
                ("cible d'un import", meme, {"n.txt": "autre\n"}, "n.txt"),
