@@ -76,3 +76,8 @@ les deux skills touchées, « Tout tel quel ? » et les questions d'idées garde
 Aux deux prochains chantiers de projet qui posent une question technique : nombre de questions techniques posées, nombre
 qui portent les trois éléments, nombre reposées ou non comprises (« Allers-retours avec l'auteur » du bloc de vague, à
 défaut la fiche du chantier). Attendu : toutes les portent, aucune reposée.
+
+## Tranché
+
+- 2026-12-28, l'auteur du dépôt : « Tu peux lancer les deux » (0083 et 0084) ; le passage « Valider » ; les colonnes temps,
+  qualité, minutes et tokens, « Oui, pas de tableau ».
