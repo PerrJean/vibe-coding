@@ -97,3 +97,30 @@ Hors périmètre : `outils/migrations.py`, un statut « reportée » au journal,
 
 À la prochaine migration d'un projet sans copie : actions classées par la seule colonne, actions classées à la main,
 tokens du chantier. Attendu : moins d'un quart classées à la main ; 814 milliers de tokens au projet D.
+
+## Tranché
+
+- 2026-12-28, l'auteur du dépôt : « Lance 0082 » ; contenu, « Valider » ; une action remise à plus tard, le numéro de version du
+  projet, « Il attend ».
+
+## Contrôles
+
+Joués sur le texte écrit, avant la revue, par un script du scratchpad qui importe `outils/migrations.py` :
+
+- C1 : `actions` rend la même liste avant (`origin/main`) et après, 20 actions.
+- C2 : 21 quatrièmes cellules remplies, l'action retirée comprise ; tables touchées régulières.
+- C3 : aucun fichier de `git ls-files modele` oublié ; `blocs.json` en plus, voulu.
+- C5 : `M42-1` non notée, tampon 4.7 : nommée ; `M48-1` écartée : tue ; tout noté, tampon 4.8 : aucune action de 4.8 ; journal
+  sans tampon : version inconnue, 20 actions.
+- C6 : garde `--disque`, code 0.
+- « Ces fichiers se copient sans le reste du modèle » : les quatre scripts de coût copiés seuls dans un dossier jetable rendent
+  l'écart par méthode et le relevé d'une transcription.
+
+C4 est rejoué par le relecteur, à l'aveugle : la session connaît déjà le classement du projet D.
+
+## Reste
+
+- `guide/migration.md`, section à paraître, ligne `verifier` du tableau des fichiers : `||` non échappé entre accents graves, donc
+  des cellules en trop à l'affichage. Défaut antérieur, hors spec.
+- Les projets qui ont copié le modèle ont le même risque : le point 6 de la marche à suivre fait avancer le tampon même quand
+  une action publiée est remise à plus tard. À étendre si le cas se présente.
