@@ -2,10 +2,13 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `ouvert` | | | |
+| `defaut` | `global` | `en cours` | 405 | | `claude-opus-5-6`, `claude-sonnet-5-6` |
+
+Méthode : skill complète
 
 Réservée et écrite le 2026-12-26 par la session maître, à la clôture de registre/0072, dont l'écart de coût a pour
-cause `défaut évitable par le processus`. Non lancée. Liens : registre/0058, registre/0072, registre/0078.
+cause `défaut évitable par le processus`. Lancée le 2026-12-28 avec sa voisine (0078, 0079), à la demande de l'auteur, en session à part,
+skill chantier 1.18, branche unique `chantier/0078-0079`, partie de `30545aa`. Liens : registre/0058, registre/0072, registre/0078.
 
 ## Constat
 
@@ -26,3 +29,78 @@ tours ; la session l'a prise pour deux tours, alors qu'elle en vaut à peu près
 ## Mesure
 
 Avec `M58-1` : écart du rôle « revue » entre estimé et réel. Référence : ×1,87 (registre/0072).
+
+## Lancement
+
+`python -I modele/outils/cout_chantier.py --ecart registre`, skill complète : écart médian ×1,26 ; session 456, spec 170,
+tests 262, code 93, revue 600. Bien plus petit que ces chantiers : une vingtaine de lignes de code. Lecture, relecture
+de la spec et tours de revue communs avec registre/0078, comptés par moitié.
+
+| Rôle | Estimé | Pourquoi |
+|---|---|---|
+| session | 185 | moitié d'une lecture commune ; écrit aussi tests et code, petits, dans un fichier chacun |
+| spec | 45 | moitié d'une relecture |
+| tests | 80 | un agent, les cassures et le contrôle de masse |
+| code | 0 | par la session (« Modèles », petite correction) |
+| revue | 95 | moitié de deux tours |
+| corrections, essai, autre | 0 | sans objet |
+
+Architecte : `carte.py --racine .` : aucun fichier de blocs, cas 1, appel dû. `ecart_chantier.py` a 148 lignes, ajout
+estimé 25 ; `outils/test_ecart_chantier.py` 417, ajout 60 ; plafond 500 (`wc -l`). Une seule place possible, le module
+du mode `--ecart` : pas de décision à ouvrir, structure relue avec la spec, comme pour registre/0058. Idées, découpe et
+état de référence : registre/0078 ; `test_ecart_chantier.py` et `test_cout_chantier.py`, 40 tests verts.
+
+**Le nombre de tours est-il lisible par un script ?** Script jetable sur les fiches closes : un tableau
+`| Tour | Verdict |` dans trois seulement, 0058 (5), 0071 (4) et 0072 (2). Ailleurs, il est dans des phrases, à la forme
+changeante. Relevé à la main pour les fiches affichées : 0048, 0056, 0061 et 0062 un, 0054 deux, 0060 et 0068 trois.
+
+| Méthode | Revue par tour, milliers | Médiane |
+|---|---|---|
+| texte seul | 0048 : 92 ; 0056 : 44 ; 0061 : 70 ; 0054 : 95 ; 0072 : 93,5 | 92 |
+| skill complète | 0060 : 143 ; 0068 : 220,7 ; 0058 : 107,4 ; 0071 : 210,8 ; 0062 : sans relevé par rôle | 177 |
+
+Rejoué sur registre/0072 : 2 × 92 = 184 pour 187 réels, au lieu de 100. Les trois tableaux seuls donneraient 93,5 et 159.
+
+## Discipline (entrer)
+
+1. **Échec** : E-113, vécu (registre/0072, « Clôture »).
+2. **Plus léger** : script, le calcul ; règle, la forme du tableau et la multiplication.
+3. **Pour qui** : tout chantier estimé. Lieu : outil, skill chantier, convention du registre.
+4. **Un seul endroit** : « Estimation » de la skill ; l'étape 10 y gagne la forme du tableau, déjà dû.
+5. **Forme** : impératif, « à l'essai ».
+
+## Spec
+
+Fichiers : `modele/outils/ecart_chantier.py`, `outils/test_ecart_chantier.py`, `global/skills/chantier/SKILL.md` (1.19),
+`modele/registre/0000-convention.md`, `guide/outillage.md`, `CHANGELOG.md`, `ECHECS.md` (E-113), sept fiches closes,
+cette fiche.
+
+1. **Lire les tours.** Hors bloc de code, un tableau dont l'en-tête a `Tour` puis `Verdict` pour deux premières cellules ;
+   le nombre de tours est celui de ses lignes de données dont la première cellule est un entier. Plusieurs tableaux : le
+   dernier qui a un tour. Aucun : tours inconnus.
+2. **Rendre la revue par tour.** Dans `--ecart`, par méthode, sous la ligne `revue`, une ligne
+   `  revue par tour : N (n fiches sur M)` : médiane, arrondie comme les autres, de la revue divisée par les tours, sur
+   les fiches affichées qui ont les deux ; M comme pour les rôles. Aucune : pas de ligne. Le reste de la sortie ne change
+   pas.
+3. **Fiches closes.** Un tableau `| Tour | Verdict |` ajouté à 0048, 0054, 0056, 0060, 0061, 0062 et 0068, d'après leur
+   texte, sans toucher au reste.
+4. **Skill.** « Estimation » : `revue` vaut la médiane par tour multipliée par les tours prévus, leur nombre écrit ; sans
+   cette ligne, diviser la revue des fiches closes par leurs tours, lus dans la fiche. Étape 10 : la ligne par tour va
+   dans un tableau dont les deux premières colonnes sont `Tour` et `Verdict`.
+5. **Convention du registre**, « Mesure » : la même règle en une phrase, et la forme du tableau.
+6. **Migration** : `guide/migration.md` appartient au chantier 0073 ; la ligne à y ajouter (recopier
+   `ecart_chantier.py`) est donnée à la session maître dans « prêt ».
+
+Cas de la règle réutilisée (`roles_de`, registre/0058) : bloc de code, pour les rôles, non regardé ; pour les tours,
+regardé, une fiche pouvant citer un gabarit. Dernier bloc : idem. Fiche partielle ou écartée : hors du calcul, inchangé.
+
+### Critères
+
+- C1 : médiane paire et impaire, arrondi au demi vers le haut ; fiche sans tableau, ou sans rôle `revue`, exclue.
+- C2 : tableau dans un bloc de code, en-tête d'une autre forme, ligne sans numéro : non comptés ; deux tableaux : le
+  dernier ; zéro tour : jamais de division.
+- C3 : aucune fiche avec les deux : sortie identique à celle d'avant.
+- C4 : `--ecart registre` sur ce dépôt rend 92 en texte seul (5 fiches sur 5) et 177 en skill complète (4 sur 4).
+- C5 : garde `--disque` à 0, versions des skills acceptées, CI `verifier-depot` verte.
+
+Contrôle de masse : dû, analyse de texte ; la classe `Masse` du fichier de tests étendue aux tours.
