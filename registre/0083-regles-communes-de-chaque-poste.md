@@ -68,3 +68,66 @@ Architecte : appelée, cas 1, `carte.py --racine .` : aucun fichier de blocs. Pl
 possible, un module neuf dans `outils/` ; structure relue avec la spec, comme pour registre/0079.
 
 État de référence : CI verifier-depot 52304321888, verte, sur `c36423e`.
+
+## Tranché
+
+Questionnaire du 2026-12-28, l'auteur, « Question par question » :
+
+1. Principe : « Signaler », pas relier.
+2. Où : « Installation et démarrage », au démarrage là où le signal parle déjà (ce dépôt, un projet qui a un
+   `JOURNAL_METHODE.md`).
+3. Reconnaître : « Tri noté une fois » : mot pour mot reconnu seul, le reste noté « reportée » ou « écartée » dans un
+   fichier du poste ; une règle qui change dans le dépôt revient.
+
+## Spec
+
+Fichiers : `outils/regles_poste.py` (créé), `outils/signal_demarrage.py`, `global/installer.ps1`, `global/installer.sh`,
+`global/hooks/maj-main.py` (docstring seule), `outils/test_regles_poste.py` (créé), `outils/test_migrations.py` et
+`outils/test_maj_main.py` (fixtures), `outils/tester_installateur.sh`, `.github/workflows/controles.yml` (le nouveau test),
+`guide/outillage.md`, `CHANGELOG.md`, `ECHECS.md`, cette fiche.
+
+Python 3.8, bibliothèque standard seule. Dossier du poste : `--poste`, sinon `CLAUDE_CONFIG_DIR`, sinon `~/.claude`.
+
+1. **Lire les règles.** Une règle est une puce (`-`, `*` ou `+`) au bord gauche, avec ses lignes en retrait. Un titre `#` ou
+   `##` ouvre une section. Hors règle : bloc de code, commentaire HTML qui commence une ligne, texte sans puce. Dans
+   `global/CLAUDE.md`, les sections Environnement et Modèles ne comptent pas. BOM et CRLF admis.
+2. **Reconnaître.** Présente : la même règle, espaces réunis et Unicode en NFC, à n'importe quel endroit du `CLAUDE.md` du
+   poste. Sinon notée : son empreinte (SHA-256 du texte normalisé) est dans `regles-communes.json` du dossier du poste, à
+   l'état `reportée` ou `écartée`. Sinon absente. Un texte changé dans le dépôt change l'empreinte : la règle revient.
+3. **`python outils/regles_poste.py`** : le compte des règles présentes, reportées, écartées et absentes ; chaque absente avec
+   son identifiant (6 premiers caractères de l'empreinte), sa section et son texte entier ; les deux commandes de tri. Code
+   0, absentes ou non.
+4. **`--reportee ID…`, `--ecartee ID…`** : notent, avec le texte et la date, puis impriment le même état. Tout ou rien : un
+   identifiant inconnu, ambigu ou donné aux deux options sort en 2 sans rien écrire. Écriture par fichier temporaire puis
+   remplacement. Noter de nouveau change l'état.
+5. **Gardes.** Le `CLAUDE.md` du poste n'est jamais ouvert en écriture. Un `regles-communes.json` illisible ou d'une autre
+   forme arrête tout, code 2, sans l'écraser. `CLAUDE.md` du poste absent : le dire, avec « lancer l'installateur », code
+   0 en lecture. `CLAUDE.md` illisible ou pas en UTF-8 : le dire, code 2.
+6. **Au démarrage.** `signal_demarrage.py`, dans ses deux modes, ajoute en dernier une ligne au plus : `vibe-coding : N
+   règle(s) commune(s) absente(s) du CLAUDE.md de ce poste (<section> « <premiers mots> » ; …) : python
+   outils/regles_poste.py, dans le dépôt du modèle.` Toutes les absentes y sont nommées, 50 caractères de texte au plus
+   chacune, coupés entre deux mots. Aucune absente : rien. Une erreur se dit en une ligne et n'enlève pas les autres. Le
+   code du hook ne change pas.
+7. **À l'installation.** Quand le `CLAUDE.md` existe et n'est pas remplacé, l'installateur lance l'état du point 3 sur la
+   destination, en simulation aussi. Un échec s'affiche et n'arrête pas l'installation.
+
+### Critères
+
+- C1 : point 1, chaque cas ; sur le vrai `global/CLAUDE.md`, autant de règles que de puces hors Environnement.
+- C2 : présente à une autre section, espaces et CRLF différents ; un mot changé : absente ; dans un commentaire ou un bloc
+  de code du poste : absente.
+- C3 : notée reportée ou écartée : plus d'alerte ; texte changé dans le dépôt : revient.
+- C4 : tout ou rien du tri ; états changés ; JSON cassé jamais écrasé.
+- C5 : octets du `CLAUDE.md` du poste identiques après chaque commande et chaque installateur.
+- C6 : ligne de démarrage dans les deux modes, par le hook ; rien si tout est présent ou noté ; erreur isolée.
+- C7 : `installer.sh` nomme la règle retirée, plus après le tri ; `installer.ps1`, essai dans un dossier jetable.
+- C8 : garde `--disque` à 0, CI verifier-depot verte.
+
+Règle existante réutilisée : le signal au démarrage (registre/0052). Hors ligne, délai, erreur du script, `-B` : portés par
+le hook, inchangés, tests B5 à B10. Projet sans journal : aucun lancement, inchangé.
+
+Contrôle de masse : dû, analyse de texte. Propriété : tout `CLAUDE.md` tiré au hasard donne présentes + notées + absentes =
+règles du dépôt, et une règle insérée telle quelle est présente.
+
+Structure : un module neuf d'environ 170 lignes ; `signal_demarrage.py` 165 → environ 180 ; plafond 500. La logique ne va
+pas dans le hook : une erreur y couperait les autres lignes.
