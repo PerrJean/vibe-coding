@@ -83,7 +83,7 @@ recomptées, rendue par `outils/cout_chantier.py --ecart registre`, avec la
 médiane de chaque rôle lue dans les relevés collés aux mêmes fiches. Une fiche
 sans ligne `Méthode :` va au groupe `non notée`. La sortie donne aussi la revue
 par tour et le nombre de tours, lus dans le tableau de la fiche dont les deux
-premières colonnes sont `Tour` et `Verdict`, une ligne par tour.
+premières colonnes sont `Tour`, un numéro seul, et `Verdict`, une ligne par tour.
 
 **Estimation** : une ligne par rôle (session, spec, tests, code, revue,
 corrections, essai, autre), partie de la médiane du rôle et ajustée à la taille

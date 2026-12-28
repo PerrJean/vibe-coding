@@ -73,8 +73,9 @@ cette fiche.
 
 1. **Entre deux tours** (A), étape 7, texte seul compris. Une correction traite les problèmes de la liste du relecteur,
    avec leurs autres chemins (« Après NE PASSE PAS ») et leurs autres endroits (« Texte répété »), rien d'autre.
-   - Un cas de plus, c'est-à-dire un état ou un usage que la règle ou le code ne couvrait pas, va au « Reste » de la
-     fiche. Un autre chemin vers un défaut de la liste, ou une faute née de la correction, n'en est pas un : il se corrige.
+   - Un cas de plus, c'est-à-dire un état ou un usage que la spec ne prévoit pas, va au « Reste » de la fiche. Un autre
+     chemin vers un défaut de la liste, une faute née de la correction ou un manquement à la spec trouvé en route n'en est
+     pas un : il se corrige. (Reformulé au tour 1 ; d'abord « que la règle ou le code ne couvrait pas ».)
    - La correction ne tient pas sans lui : une question à l'utilisateur, avant de l'écrire. Accepté, il entre dans la
      spec, et le tour suivant est complet, texte seul compris.
 2. **Contrôle de masse d'un geste** (B), puce « Geste conseillé ». Un geste qui lit un état avant d'agir se joue avant la
@@ -105,10 +106,23 @@ Questionnaires du 2026-12-28, l'auteur, « Question par question » :
 
 Skill chantier 1.19 : étape 7 (A), puce « Geste conseillé » (B, phrase remplacée).
 
-- A1, registre/0058 rejouée sur le texte : la tête détachée est un état que la règle ne couvrait pas, donc « Reste » ou
+- A1, registre/0058 rejouée sur le texte : la tête détachée est un état que la spec ne prévoyait pas, donc « Reste » ou
   question ; la principale (à jour, en retard, en avance, divergée) et la distante (présente, absente, injoignable) se
   combinent, donc script avant le tour 1, deux fusions de suite.
 - A2, `git grep -nE "autres chemins|chaque valeur|[Ee]ntre deux tours" -- global modele guide` : quatre endroits, tous dans la
   skill chantier. Ligne 29, « aucune CI entre deux tours » : autre sujet. Ligne 29, la règle neuve. Ligne 66, « chercher les
   autres chemins » : repris par la règle neuve. Ligne 82, la puce remplacée. Aucune contradiction.
 - Geste conseillé par ces textes : aucune commande neuve.
+
+## Revue
+
+Commune avec registre/0079. Défauts comptés pour les deux fiches.
+
+- Tour 1, complet, agent neuf, sur `fe8f1a5`, CI verifier-depot 52261717929 verte : NE PASSE PAS, « code juste ».
+  - Bloquant, cette fiche : « un état que la règle ou le code ne couvrait pas » envoyait au « Reste » un manquement à la
+    spec trouvé entre deux tours. Corrigé : « que la spec ne prévoit pas », un manquement se corrige. Tous les endroits,
+    `git grep -noE "([Uu]n cas de plus|ne couvrait pas)" -- global modele guide CHANGELOG.md ECHECS.md` et les deux fiches :
+    skill, `CHANGELOG.md`, `ECHECS.md`, cette fiche ; quatre corrigés.
+  - Mineurs, registre/0079 : aucun test ne fixait l'en-tête exact, cas « Verdict rendu » ajouté, la cassure du relecteur
+    rejouée rougit ; la convention ne disait pas « un numéro seul », repris, dans la skill aussi.
+  - Hors spec, au « Reste » de registre/0079 : signaler un tableau de tours dont aucune ligne n'est comptée.
