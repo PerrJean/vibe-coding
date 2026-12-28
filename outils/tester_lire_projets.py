@@ -18,7 +18,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "lire_projets.py"
 sys.path.insert(0, str(SCRIPT.parent))
-from lecture_projet import Erreur, Refus, controler, interdits, regles  # noqa: E402
+from lecture_projet import Erreur, Refus, controler, interdits, sources_interdits  # noqa: E402
 echecs = 0
 
 
@@ -310,7 +310,7 @@ def essais_interdits_limites(racine):
              "règles lues à la révision demandée, pas à la tête")
     verifier(en_erreur("0" * 40), "révision introuvable : Erreur")
     try:
-        regles(d, "0" * 40)
+        sources_interdits(d, "0" * 40)
         leve = False
     except Erreur:
         leve = True
@@ -330,6 +330,21 @@ def essais_interdits_limites(racine):
     rev = avec_entree("120000", lien, ".claude/rules/partage", "dossier lié")
     verifier(en_erreur(rev), "sous-dossier de règles en lien symbolique : Erreur")
 
+    for chemin in ("CLAUDE.md", ".claude/settings.json"):
+        rev = avec_entree("120000", lien, chemin, "source liée")
+        verifier(en_erreur(rev), f"{chemin} en lien symbolique : Erreur")
+    phrase, ascii_seul = "- Ne lis jamais `données/`.\n", "- Ne lis jamais `prive/`.\n"
+    for texte, codage in ((phrase, "cp1252"), (phrase, "utf-16"), (ascii_seul, "utf-16-le")):
+        cible.write_bytes(texte.encode(codage))
+        objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
+        for chemin in (".claude/rules/ansi.md", "CLAUDE.md"):
+            rev = avec_entree("100644", objet, chemin, codage)
+            verifier(en_erreur(rev), f"{chemin} en {codage} : Erreur")
+    cible.write_bytes(phrase.encode("utf-8"))
+    objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
+    for mode, chemin in (("100755", ".claude/rules/x.md"), ("100644", ".claude/Rules/casse.md")):
+        rev = avec_entree(mode, objet, chemin, "règle")
+        verifier(interdit("données/a.md", rev), f"{chemin} ({mode}) lue")
     rev = avec_entree("120000", lien, ".claude/skills", "skills liées")
     verifier(not en_erreur(rev), "lien de .claude/ hors des règles : lu sans erreur")
     for chemin in (".claude/rules", ".claude"):

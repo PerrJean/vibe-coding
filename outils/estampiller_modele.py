@@ -5,10 +5,10 @@
 La version est le premier titre « ## X.Y » de CHANGELOG.md. À relancer à chaque
 nouvelle version : une ligne déjà posée est mise à jour, jamais dupliquée.
 Place de la ligne : sous le titre d'un .md (après une ligne vide), en commentaire
-« # » dans l'en-tête d'un .md qui commence par « --- » (une règle de .claude/rules/, que l'outil
-ne lit plus si une ligne la précède), en commentaire « # » ailleurs, sous le shebang s'il y en a un. Un .json, qui n'admet aucun commentaire,
-n'est pas estampillé. Les fichiers d'un projet qui
-portent cette ligne sont ceux que la skill verification-prealable compare au modèle.
+« # » dans l'en-tête d'un .md qui commence par « --- » (règle de .claude/rules/ : une ligne avant
+l'en-tête le rendrait muet), en commentaire « # » ailleurs, sous le shebang s'il y en a un. Un
+.json, qui n'admet aucun commentaire, n'est pas estampillé. Les fichiers d'un projet qui portent
+cette ligne sont ceux que la skill verification-prealable compare au modèle.
 """
 import re
 import subprocess

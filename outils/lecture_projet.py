@@ -4,7 +4,7 @@ Lecture seule stricte : tout se lit dans les objets git du projet (git show à u
 aucune commande qui écrit : ni status, ni fetch, ni checkout ; GIT_OPTIONAL_LOCKS=0.
 
 Interdits du projet : CLAUDE.md, les règles .claude/rules/**/*.md et .claude/settings.json, lus à la
-révision donnée ; une règle illisible arrête la lecture. Refus d'un
+révision donnée ; l'un d'eux en lien ou pas en UTF-8 arrête la lecture. Refus d'un
 chemin absolu, d'un « .. », d'un chemin hors du dossier, d'un chemin qu'une règle « Read(...) »
 refuse dans .claude/settings.json, d'un chemin cité dans une phrase d'interdiction du CLAUDE.md
 ou d'une règle (prudent : refuse plus que nécessaire).
@@ -17,6 +17,7 @@ import subprocess
 from pathlib import Path
 
 MARQUES = ("jamais", "interdi", "ne lis", "n'ouvre", "ne cherche", "ne liste", "ne pas lire")
+SOURCES = ("claude.md", ".claude", ".claude/settings.json")  # et .claude/rules/, en minuscules
 
 
 class Refus(Exception):
@@ -27,14 +28,18 @@ class Erreur(Exception):
     pass
 
 
-def git(dossier, *args):
+def git_octets(dossier, *args):
     env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
     cmd = ["git", "-C", str(dossier), "-c", "core.fsmonitor=false", "-c", "core.quotepath=off",
            *args]
     r = subprocess.run(cmd, capture_output=True, env=env)
     if r.returncode != 0:
         raise Erreur(f"git {' '.join(args)} : {r.stderr.decode('utf-8', 'replace').strip()}")
-    return r.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    return r.stdout
+
+
+def git(dossier, *args):
+    return git_octets(dossier, *args).decode("utf-8", "replace").replace("\r\n", "\n")
 
 
 def montrer(dossier, rev, chemin):
@@ -43,6 +48,17 @@ def montrer(dossier, rev, chemin):
         return git(dossier, "show", "--no-textconv", f"{rev}:{chemin}")
     except Erreur:
         return None
+
+
+def texte_strict(dossier, rev, chemin):
+    """Contenu d'une source d'interdits, sans BOM ; Erreur s'il n'est pas en UTF-8 (ANSI, UTF-16)."""
+    octets = git_octets(dossier, "show", "--no-textconv", f"{rev}:{chemin}")
+    try:
+        if b"\0" in octets:
+            raise ValueError
+        return octets.decode("utf-8-sig").replace("\r\n", "\n")
+    except ValueError:
+        raise Erreur(f"{chemin} : pas en UTF-8 ; interdits du projet inconnus")
 
 
 # --- Interdits du projet -------------------------------------------------------------------
@@ -73,24 +89,28 @@ def ressemble_a_un_chemin(jeton, section_interdite):
     return section_interdite and re.fullmatch(r"[\w.-]+", jeton) is not None
 
 
-def regles(dossier, rev):
-    """Texte de chaque .md sous .claude/rules/ à la révision ; Erreur plutôt qu'un interdit perdu."""
-    textes = []
-    for entree in git(dossier, "ls-tree", "-r", "-z", rev, "--", ".claude").split("\0"):
+def sources_interdits(dossier, rev):
+    """(textes du CLAUDE.md et des règles, settings.json ou None) à la révision. Erreur pour un lien,
+    un sous-module ou un texte illisible : un interdit ne se perd jamais en silence."""
+    textes, settings = [], None
+    for entree in git(dossier, "ls-tree", "-r", "-z", rev).split("\0"):
         infos, _, chemin = entree.partition("\t")
-        if not (chemin + "/").startswith(".claude/rules/") and chemin != ".claude":
+        bas = chemin.lower()  # sous Windows et macOS, « .claude/Rules » est le même dossier
+        if not (bas + "/").startswith(".claude/rules/") and bas not in SOURCES:
             continue
         if not infos.startswith("100"):
             raise Erreur(f"{chemin} : lien, pas un fichier ; interdits du projet inconnus")
-        if chemin.lower().endswith(".md"):
-            textes.append(git(dossier, "show", "--no-textconv", f"{rev}:{chemin}"))
-    return textes
+        if bas.endswith(".md"):
+            textes.append(texte_strict(dossier, rev, chemin))
+        elif bas == ".claude/settings.json":
+            settings = texte_strict(dossier, rev, chemin)
+    return textes, settings
 
 
 def jetons_interdits(claude_md):
     """Chemins cités dans une section ou une phrase d'interdiction du CLAUDE.md ou d'une règle."""
     jetons, interdite = set(), False
-    for bloc in re.split(r"\n(?=#)", claude_md.lstrip("\ufeff")):
+    for bloc in re.split(r"\n(?=#)", claude_md):
         lignes = bloc.split("\n")
         if lignes[0].startswith("#"):
             interdite = any(m in lignes[0].lower() for m in MARQUES)
@@ -128,11 +148,9 @@ def motifs_settings(settings_json, dossier):
 
 
 def interdits(dossier, rev):
-    jetons = jetons_interdits(montrer(dossier, rev, "CLAUDE.md") or "")
-    for texte in regles(dossier, rev):
-        jetons |= jetons_interdits(texte)
+    textes, settings = sources_interdits(dossier, rev)
+    jetons = set().union(*map(jetons_interdits, textes))
     prefixes = [absolu(j, dossier) for j in jetons]
-    settings = montrer(dossier, rev, ".claude/settings.json")
     motifs = motifs_settings(settings, dossier) if settings else []
     return prefixes, motifs
 

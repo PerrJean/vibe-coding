@@ -36,6 +36,9 @@ class EnTete(unittest.TestCase):
     def test_tampon_pose_avant_l_en_tete(self):
         self.assertEqual(poser("\n".join([T48, "", "---", *CORPS])), self.ATTENDU)
 
+    def test_tampon_et_deux_lignes_vides_avant_l_en_tete(self):
+        self.assertEqual(poser("\n".join([T48, "", "", "---", *CORPS])), self.ATTENDU)
+
     def test_tampon_dans_le_corps(self):
         court = ["---", "paths: x", "---", T48, "# Code"]
         self.assertEqual(poser("\n".join(court)), f"---\n# {T48}\npaths: x\n---\n# Code")

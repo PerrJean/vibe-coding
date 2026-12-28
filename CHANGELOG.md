@@ -2,11 +2,11 @@
 
 ## À paraître
 
-- Règles de code et de tests chargées à la demande, à l'essai (registre/0073, échec E-111, action `M73-1`). `modele/CLAUDE.md` passe de 381 à 273 mots : « Code » et « Tests » vivent dans `modele/.claude/rules/`, mot pour mot, avec un en-tête `paths:`.
-  - Essai du chargement, Claude Code 2.1.358 : une règle à `paths:` arrive après l'écriture d'un fichier neuf, et pas du tout quand la session et les fichiers sont dans deux worktrees différents. Une ligne de `CLAUDE.md` les fait donc lire avant d'écrire du code ou un test.
+- Règles de code et de tests chargées à la demande, à l'essai (registre/0073, échec E-111, action `M73-1`). `modele/CLAUDE.md` passe de 381 à 276 mots : « Code » et « Tests » vivent dans `modele/.claude/rules/`, mot pour mot, avec un en-tête `paths:`.
+  - Essai du chargement, Claude Code 2.1.358 : une règle à `paths:` arrive après l'écriture d'un fichier neuf, et pas du tout quand la session et les fichiers sont dans deux worktrees différents. Une ligne de `CLAUDE.md` les fait donc lire avant d'écrire ou de relire du code ou un test.
   - Guide de migration, « Ramener `CLAUDE.md` sous son budget » : 400 mots pour tout le fichier ; sortir ce qu'un contrôle applique, déplacer, comprimer en dernier ; relecture contre le texte d'avant par un agent neuf.
   - `outils/estampiller_modele.py` : le tampon d'un `.md` à en-tête se pose en commentaire dans l'en-tête ; posé avant, il rendait la règle permanente, sans avertissement.
-  - `outils/lire_projets.py` : les interdits d'un projet se lisent aussi dans ses `.claude/rules/` ; une règle illisible arrête la lecture.
+  - `outils/lire_projets.py` : les interdits d'un projet se lisent aussi dans ses `.claude/rules/` ; une source d'interdits en lien symbolique ou pas en UTF-8 arrête la lecture, au lieu de perdre l'interdit.
   - Skills ouverture-projet 2.3, verification-prealable 1.3 et architecte 1.4 : elles connaissent les fichiers de règles.
 - L'architecte au cadrage, pas au dépassement, à l'essai (registre/0072, échec E-104, action `M72-1`). Skills chantier 1.18, architecte 1.3, construire-ecran 1.5 et passation 4.13.
   - L'avis est dû dès que l'ajout estimé mène un bloc touché à 80 % de son plafond le plus serré, mesuré par le contrôle du projet s'il en a un. Avant, il fallait un bloc déjà dépassé. Un avis déjà rendu, son option en place, qui couvre l'ajout se cite. L'avis est committé dans la fiche avant la question à l'utilisateur, et compte au moins une option qui ne relève aucun plafond.

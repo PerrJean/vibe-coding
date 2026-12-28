@@ -162,16 +162,17 @@ Relue par un agent neuf (rôle spec) : 17 points, dont 5 bloquants, 17 repris.
    guillemets, `- "**/*.{py,js,…}"`, les extensions de `EXT_CODE` dans `modele/verifier`. Un script sans extension n'est
    visé par aucun motif : le renvoi le couvre.
 2. **`modele/.claude/rules/tests.md`** : même forme, `- "**/tests/**"`, titre `# Tests`, les trois règles mot pour mot.
-3. **`modele/CLAUDE.md`** : une section « Code et tests » de deux lignes remplace les deux : « Avant d'écrire du code ou un
-   test : lis .claude/rules/code.md et .claude/rules/tests.md, sauf s'ils sont déjà dans ton contexte. », et la ligne
+3. **`modele/CLAUDE.md`** : une section « Code et tests » de deux lignes remplace les deux : « Avant d'écrire ou de relire du
+   code ou un test : lis .claude/rules/code.md et .claude/rules/tests.md, sauf s'ils sont déjà dans ton contexte. », et la ligne
    chercher-l-existant.
 4. **`outils/estampiller_modele.py`** : un `.md` a un en-tête si sa première ligne est `---`, BOM ignoré, et si une autre
    ligne `---` le ferme. Alors le tampon va à la ligne 2, en commentaire `#` ; tout autre tampon des cinq premières lignes
    sort. Tampon posé avant l'en-tête par l'ancien outil : retiré, et l'en-tête redevient la première ligne. En-tête jamais
    fermé : un `.md` ordinaire. Les autres fichiers : inchangés.
 5. **`outils/lecture_projet.py`** : les interdits se lisent aussi dans chaque `.md` sous `.claude/rules/`, sous-dossiers
-   compris, à la même révision, fichier par fichier, avec la même analyse. Liste par `git ls-tree -r -z` ; dossier absent :
-   liste vide ; listage ou lecture en échec, ou lien symbolique : `Erreur`, jamais « aucun interdit ». Message de refus :
+   compris, à la même révision, fichier par fichier, avec la même analyse. Liste par `git ls-tree -r -z`, casse du chemin
+   ignorée ; dossier absent : liste vide. Pour toute source d'interdits, `CLAUDE.md` et `settings.json` compris (étendu au
+   tour 1) : lecture en échec, lien, ou texte pas en UTF-8 : `Erreur`, jamais « aucun interdit ». Message de refus :
    « cité dans une interdiction du CLAUDE.md ou des règles (.claude/rules/) du projet ». En-têtes de `lecture_projet.py` et
    de `lire_projets.py` mis à jour.
 6. **Skills.** ouverture-projet 2.3, projet déjà cadré : fichier de règles absent, créé sans les règles que le `CLAUDE.md` du
@@ -212,6 +213,7 @@ Limite : le gain vaut pour une session qui n'écrit pas de code ; les autres lis
 - 2026-12-11, l'auteur (registre/0059) : budget de 400 mots « Pour tout » le fichier.
 - 2026-12-28, l'auteur, au questionnaire de cette fiche, « Question par question » : trou du premier fichier, « Une ligne qui
   fait lire » ; ligne chercher-l-existant, « La garder au socle » ; spec, « Validée ».
+- 2026-12-28, l'auteur, après le tour 1 de la revue : renvoi étendu à la relecture, « Écrire ou relire ».
 
 ## Tests et cassures
 
@@ -267,4 +269,28 @@ dans `modele/`).
 
 Gestes conseillés par le guide, joués dans un dépôt jetable : ligne vide avant l'en-tête, règle chargée au démarrage ;
 `git ls-files .claude/rules`, liste la règle, puis rien quand `.gitignore` écarte `.claude/` ; `git grep -nF 'CLAUDE.md, «'`,
-trouve le renvoi. Dans ce dépôt : deux renvois, vers une section qui ne bouge pas.
+trouve le renvoi. Dans ce dépôt, cette commande ratait
+deux renvois d'`ECHECS.md` : corrigée au tour 1.
+
+Mots (`wc -w`) : `modele/CLAUDE.md` 276 (381 avant), `code.md` 79 et `tests.md` 71, en-têtes compris.
+
+## Revue
+
+- Tour 1, agent neuf, complet, sur `e181ddc`, CI 52262971602 verte : NE PASSE PAS, deux bloquants, huit mineurs, dont trois
+  tests manquants.
+  - Bloquant : un interdit écrit en ANSI ou en UTF-16, formats par défaut de PowerShell 5.1, se perdait en silence. Garde
+    corrigée pour toutes les sources, et non pour les seules règles. Autres chemins vers la même perte, cherchés et couverts :
+    `CLAUDE.md` ou `settings.json` en lien, casse du dossier, UTF-16 sans accent.
+  - Bloquant : `M73-1` faisait écraser les règles « Code » et « Tests » adaptées par un projet. Cas ajouté.
+  - Mineurs repris : commande de recherche des renvois, interdit porté par le seul `paths:`, renvoi étendu à la relecture
+    (l'auteur), mots des fichiers de règles, `guide/tour-de-controle.md`, en-tête de l'estampilleur, tests.
+  - Non repris : le test du filtre textconv. `git show <rév>:<chemin>` n'en applique un que sur demande : la cassure ne
+    change rien.
+
+Endroits qui disent la même chose, relevés avant le tour 2 : `git grep -nE "avant d'écrire( du code)?"`,
+`git grep -nE "réglages interdisent|interdi.{0,40}CLAUDE"`, `git grep -nE 'CLAUDE\.md`?,? ?«|« (Code|Tests) »'` : corrigés dans
+`CHANGELOG.md`, `ECHECS.md` (E-61, E-63), `guide/migration.md`, `guide/outillage.md`, `guide/tour-de-controle.md`,
+`modele/CLAUDE.md`. `guide/plus-loin.md` et la section 4.7 du guide parlent d'autre chose.
+
+Rejeu sur la garde corrigée : première entrée sautée, mode réduit à 100644, lien ignoré, casse gardée, BOM gardé, octet nul
+admis, décodage souple, `CLAUDE.md` puis `settings.json` hors des sources, révision `HEAD` : dix cassures, dix rouges.

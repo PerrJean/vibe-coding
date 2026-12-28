@@ -12,7 +12,7 @@ Ces règles s'ajoutent au CLAUDE.md global.
 - Quand un choix se tranche, cherche « à revoir » dans les .md : dans le même commit, mets à jour chaque document qui l'attendait et retire la mention.
 
 ## Code et tests
-- Avant d'écrire du code ou un test : lis .claude/rules/code.md et .claude/rules/tests.md, sauf s'ils sont déjà dans ton contexte.
+- Avant d'écrire ou de relire du code ou un test : lis .claude/rules/code.md et .claude/rules/tests.md, sauf s'ils sont déjà dans ton contexte.
 - Avant d'écrire un utilitaire, un script ou une skill : skill chercher-l-existant.
 
 ## Preuve

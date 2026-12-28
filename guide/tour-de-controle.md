@@ -13,7 +13,7 @@ Une amélioration de méthode se rentabilise souvent au deuxième ou au troisiè
 | **Les versions** : le [CHANGELOG](../CHANGELOG.md) et la [migration](migration.md). | |
 | **La lecture des projets** : une liste locale au poste, jamais publiée, qui associe à chaque lettre (projet A, B…) son dossier, les fichiers lisibles et le dernier commit lu. | |
 
-Chacun reste chez soi. Ce dépôt lit les projets en lecture seule, sans jamais y écrire ni ouvrir ce que leur `CLAUDE.md` ou leurs réglages interdisent. Aucun projet n'écrit ici. Un projet ne garde pas de règle de méthode à lui : un défaut vu chez lui s'écrit en constat, et le correctif vient d'ici, où l'on voit l'ensemble des règles et leurs doublons ([discipline des règles](../DISCIPLINE-DES-REGLES.md)).
+Chacun reste chez soi. Ce dépôt lit les projets en lecture seule, sans jamais y écrire ni ouvrir ce que leur `CLAUDE.md`, leurs `.claude/rules/` ou leurs réglages interdisent. Aucun projet n'écrit ici. Un projet ne garde pas de règle de méthode à lui : un défaut vu chez lui s'écrit en constat, et le correctif vient d'ici, où l'on voit l'ensemble des règles et leurs doublons ([discipline des règles](../DISCIPLINE-DES-REGLES.md)).
 
 ## Le contrat d'échange
 
