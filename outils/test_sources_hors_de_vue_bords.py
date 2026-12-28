@@ -37,6 +37,18 @@ class Sources(Projet):
         self.assertIn(".claude/rules/module", sortie)
         self.assertNotIn("# Projet A", sortie)
 
+    def test_import_a_travers_un_sous_module(self):
+        for ecrit in ("module/regles.txt", "module/regles.md", "module", "docs/lie/r.txt"):
+            with self.subTest(ecrit=ecrit):
+                fichiers = {"CLAUDE.md": f"@{ecrit}\n", "module": SousModule(),
+                            "docs/lie": Lien("../module")}
+                self.arret(fichiers, ecrit)
+                self.assertEqual(self.confirmer(self.liste(), "main")[0], 0)
+
+    def test_arret_avant_l_avertissement_de_date(self):
+        rev = self.cas({"AGENTS.md": SENTINELLE})
+        self.verifier_arret(self.lire(self.liste(), "--depuis-date", "1990-01-01"), rev, "AGENTS.md")
+
     def test_import_d_un_md_de_claude_hors_des_regles(self):
         self.arret({"CLAUDE.md": "@.claude/notes.md\n", ".claude/notes.md": SENTINELLE},
                    ".claude/notes.md")

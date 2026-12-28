@@ -107,7 +107,8 @@ def tirer_cible(tirage, porteur):
     ecrit = tirage.choice(("~/notes", "~/mes notes/n.md", "/etc/regles", "C:/d/regles.md",
                            "../" * (profondeur + 1) + "voisin.txt",
                            "../" * (profondeur + 2) + "a/b.md"))
-    return ecrit, {f"- {ecrit}"}
+    note = resolu(porteur, ecrit) if ecrit.startswith("..") else ecrit
+    return ecrit, {f"- {note}"}
 
 
 def tirer_piece(tirage, porteur):

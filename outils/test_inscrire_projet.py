@@ -248,7 +248,8 @@ class Fichiers(Base):
         self.assertIn("ligne neuve", self.reussi(self.lire()))
 
     def test_i9_source_hors_de_vue_signalee_sans_bloquer(self):
-        d, rev = self.projet("p", {**PRESENTS, "AGENTS.md": "SENTINELLE\n"})
+        d, rev = self.projet("p")
+        commit(d, {"AGENTS.md": "SENTINELLE\n"}, [rev])  # arrivée après le départ
         sortie = self.reussi(self.inscrire(d, "--depuis", rev))
         self.assertIn("AGENTS.md", sortie)
         self.assertNotIn("SENTINELLE", sortie)

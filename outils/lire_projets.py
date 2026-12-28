@@ -308,7 +308,7 @@ def arreter_si_hors_de_vue(lettre, projet, dossier, revs, args):
             f"projet {lettre}, commit {rev[:7]} : sources d'interdits hors de vue, non confirmées :",
             *nommer(nouvelles),
             "Regarde-les ; recopie leurs interdits dans le CLAUDE.md du projet, sous la forme "
-            "« Ne lis jamais `chemin/depuis/la/racine` », sans joker ; puis confirme :",
+            "« Ne lis jamais `chemin/depuis/la/racine` », sans joker, un dossier fini par « / » ; puis confirme :",
             f"python outils/lire_projets.py{liste} --projet {lettre} --sources-vues {rev[:12]}"]))
 
 
@@ -371,8 +371,9 @@ def controler_forme(liste):
             raise Erreur(f"projet {lettre} : il faut un objet avec dossier (texte) et fichiers (objet)")
         inconnues = set(projet["fichiers"]) - set(SORTES)
         if inconnues or not all(map(est_liste_de_textes, projet["fichiers"].values())):
+            suite = f" (inconnues : {', '.join(sorted(inconnues))})" if inconnues else ""
             raise Erreur(f"projet {lettre} : fichiers donne une liste de chemins par sorte, sortes "
-                         f"{', '.join(SORTES)} (inconnues : {', '.join(sorted(inconnues))})")
+                         f"{', '.join(SORTES)}{suite}")
         if not est_liste_de_textes(projet.get("sources_vues", [])):
             raise Erreur(f"projet {lettre} : sources_vues n'est pas une liste de textes")
 

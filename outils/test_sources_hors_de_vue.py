@@ -59,7 +59,7 @@ class Projet(unittest.TestCase):
         self.assertNotIn("Traceback", sortie)
         self.assertNotIn("# Projet A", sortie)
         self.assertNotIn(SENTINELLE, sortie)
-        self.assertRegex(sortie, r"\bA\b")
+        self.assertRegex(sortie, rf"^Erreur : projet A\b.*{rev[:7]}")  # rien avant l'arrêt
         self.assertIn(rev[:7], sortie)
         self.assertIn("--sources-vues", sortie)
         for chemin in chemins:
@@ -179,7 +179,11 @@ class Imports(Projet):
                ("@docs/r.txt, puis la suite", "docs/r.txt"), ("@docs/r.txt#ancre", "docs/r.txt"),
                ("Voir\t@docs/r.txt;", "docs/r.txt"), ("@./docs/r.txt", "docs/r.txt"),
                ("@docs\\r.txt", "docs/r.txt"), ("@mes\\ notes/r.txt", "mes notes/r.txt"),
-               ("```\n@docs/r.txt\n```", "docs/r.txt"), ("\ufeff@docs/r.txt", "docs/r.txt"))
+               ("```\n@docs/r.txt\n```", "docs/r.txt"), ("\ufeff@docs/r.txt", "docs/r.txt"),
+               ("@docs/n(1)", "docs/n(1)"), ("(voir @docs/n(1)).", "docs/n(1)"),
+               ("@docs/n_", "docs/n_"), ("@docs/a#b.txt", "docs/a#b.txt"),
+               ("@absent.txt,@docs/r.txt", "docs/r.txt"), ("@docs/r.txt,@absent.txt", "docs/r.txt"),
+               ("<!--@docs/r.txt-->", "docs/r.txt"), ("@docs/r.txt?raw", "docs/r.txt"))
         for texte, cible in cas:
             with self.subTest(texte=texte):
                 self.un_import({"CLAUDE.md": texte + "\n", cible: SENTINELLE}, cible, cible,
@@ -197,10 +201,12 @@ class Imports(Projet):
         cas = (("CLAUDE.md", "@~/notes.md", "~/notes.md"),
                ("CLAUDE.md", "@~/notes", "~/notes"),
                ("CLAUDE.md", "@../voisin.txt", "../voisin.txt"),
-               (".claude/CLAUDE.md", "@../../voisin.txt", "../../voisin.txt"),
+               (".claude/CLAUDE.md", "@../../voisin.txt", "../voisin.txt"),
                ("CLAUDE.md", "@/etc/regles", "/etc/regles"),
                ("CLAUDE.md", "@C:/dossier/regles.md", "C:/dossier/regles.md"),
                ("CLAUDE.md", "@docs/absent.md", "docs/absent.md"),
+               ("CLAUDE.md", "@docs/absent.md.#a", "docs/absent.md"),
+               ("CLAUDE.md", "@docs/absent.md,@docs/absent.txt", "docs/absent.md"),
                (".claude/CLAUDE.md", "@absent.md", ".claude/absent.md"))
         for porteur, texte, attendu in cas:
             with self.subTest(texte=texte, porteur=porteur):
@@ -289,6 +295,10 @@ class Confirmation(Projet):
                ("cible d'un lien", lie, {"docs/x.txt": "v2\n"}, "AGENTS.md"),
                ("dossier lié", {"sous/.claude": Lien("../regles"), "regles/a.md": "v1\n"},
                 {"regles/a.md": "v2\n"}, "sous/.claude"),
+               ("dossier lié, autre casse", {"sous/.claude": Lien("../Regles"), "regles/a.md": "v1\n"},
+                {"regles/a.md": "v2\n"}, "sous/.claude"),
+               ("même écriture hors du projet", {"CLAUDE.md": "@../../x.md\n"},
+                {"CLAUDE.md": "R.\n", ".claude/CLAUDE.md": "@../../x.md\n"}, "../x.md"),
                ("lien retourné", lie, {"AGENTS.md": Lien("docs/y.txt"), "docs/y.txt": "v1\n"},
                 "AGENTS.md"),
                ("cible d'un import", meme, {"n.txt": "autre\n"}, "n.txt"),

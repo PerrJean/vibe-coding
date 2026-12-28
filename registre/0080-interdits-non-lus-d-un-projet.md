@@ -96,7 +96,7 @@ commit lu, sans égard à la casse :
    `.claude` ou `rules` lui-même s'il est un lien ;
 3. un import dans un texte déjà lu (`CLAUDE.md`, règles) : un `@` qui ne suit ni lettre, ni chiffre, ni accent grave, puis un chemin,
    espaces échappés compris, ponctuation finale et `#ancre` ôtées, barres inverses normalisées, résolu depuis le dossier du fichier.
-   Il compte si sa cible est un fichier ou un lien de l'arbre, si son chemin passe par un lien, s'il sort du projet (`~`, chemin
+   Il compte si sa cible est un fichier ou un lien de l'arbre, nom non rogné compris, si son chemin passe par un lien ou un sous-module, s'il sort du projet (`~`, chemin
    absolu, `..`), ou s'il finit par `.md`. Le reste (`@equipe`, `@types/node`) n'est pas un import. Un bloc de code n'est pas exclu :
    au pire, un arrêt de trop.
 
@@ -111,8 +111,8 @@ puis confirmer par la commande qu'il donne. L'outil n'ouvre pas ces fichiers ; d
 tête : une source arrivée depuis arrête encore. Affiche les sources confirmées et les interdits que l'outil reconnaît à la tête, ne lit
 rien d'autre, sort en 0. COMMIT est un ancêtre de la branche, ou sa tête. Refusé avec `--marquer`, `--jusqua`, `--depuis` ou
 `--depuis-date` : code 1. Champ `sources_vues` du projet : une liste de textes, « empreinte git, espace, chemin résolu ». Pour un lien,
-l'empreinte est suivie de celle de sa cible. Pour une cible hors de l'arbre : « - » et le chemin résolu, ou tel qu'écrit s'il sort du
-projet. Une source dont le contenu change n'est plus confirmée.
+l'empreinte est suivie de celle de sa cible. Pour une cible hors de l'arbre : « - » et le chemin résolu, `../` compris, ou tel qu'écrit pour `~` et un chemin
+absolu. Une source dont le contenu change n'est plus confirmée.
 
 **`settings.json` à la forme inattendue** : `permissions` ou la racine qui n'est pas un objet, `deny` qui n'est pas une liste de textes
 (`null`, texte seul, objet, nombre dans la liste) : arrêt, code 1, message qui nomme le fichier et ce qui ne va pas. `permissions` ou
@@ -243,7 +243,25 @@ affichée reprend `--liste` ; forme de `dossier` et de `fichiers` contrôlée ; 
 pour une sorte ajoute ; un chemin donné est mis au net ; `--depuis` hors de la branche part de la base commune, comme la lecture. De la
 session : l'empreinte d'un dossier visé par un lien, pour voir changer son contenu.
 
+## Revue
+
+| Tour | Verdict | Nature | Défauts | Tests manquants | Nés d'une correction |
+|---|---|---|---|---|---|
+| 1 | NE PASSE PAS | complet, CI 52350544604 verte | 3 | 3 | 0 |
+
+Tour 1, corrigé à la garde, chaque cassure rejouée et vue :
+
+- un import à travers un sous-module se perdait : tout ce qui n'est pas un fichier compte comme traversé (`est_fichier`) ;
+- `@../../x.md` confirmé dans un dossier valait dans un autre : le chemin résolu est noté ;
+- un nom fini par un signe (`docs/n(1)`) se perdait, rogné : tout début du texte qui désigne un fichier de l'arbre compte aussi. Même
+  garde, autres entrées : `a#b.txt`, `r.txt?raw`, `@a,@b` ;
+- tests : rien ne s'imprime avant l'arrêt, la lettre est nommée, l'inscription cherche les sources à la tête ;
+- remarques reprises : un dossier interdit finit par `/`, `settings.local.json` cité, dossier lié d'une autre casse, message d'une sorte
+  mal formée, guide sans renvoi à `outils/`.
+
 ## Reste
+
+- `Read( secret.md )`, `Read(././secret.md)`, `Read(prive//a.md)`, `Read(prive/../secret.md)` et `Read(.)` restent sans effet : hors spec.
 
 - Une entrée écrite à la main dans la liste sous la forme `./secret.md` ou `a//b` échappe aux interdits dans la section « Migrations » :
   `controler` ne met pas le chemin au net. Antérieur ; l'inscription par la commande l'évite.

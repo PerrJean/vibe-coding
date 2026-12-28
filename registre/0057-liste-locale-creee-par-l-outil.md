@@ -76,7 +76,7 @@ son propre contenu n'est pas relu.
 
 **Textes** : skill ouverture-projet, étape 6.3, la commande avec `--depuis` au lieu de l'entrée écrite à la main, l'accord de
 l'utilisateur restant dû ; skill prendre-en-compte, étape 1, de même ; `guide/outillage.md` ; `guide/tour-de-controle.md`, qui dit
-encore d'inscrire à la main ; CHANGELOG.
+encore d'inscrire à la main (le guide dit quoi demander, sans citer le script : il ne renvoie jamais à `outils/`) ; CHANGELOG.
 
 ### Critères
 
