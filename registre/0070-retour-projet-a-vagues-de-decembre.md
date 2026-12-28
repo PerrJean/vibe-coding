@@ -171,6 +171,8 @@ Numéros réservés ; 0069 l'est déjà.
   de l'auteur, car elle n'use pas la limite d'usage ; limiter à part les seules vérifications lourdes, par le
   verrou du poste. Avant d'ouvrir une seconde place, mesurer : processeur relevé une fois à 10 % pendant les
   bancs de 0071, sous Windows, où le temps part dans le lancement de petits programmes.
+  Piste ajoutée le 2026-12-28, retour du projet D (registre/0081) : un chantier interrompu ne se voit pas depuis la
+  branche principale ; un statut « interrompu » sur sa fiche, avec sa branche, porté par la voie normale.
 
 Numéros réservés le 2026-12-26, à la clôture de registre/0071 (son « Reste » dit le contenu) :
 
