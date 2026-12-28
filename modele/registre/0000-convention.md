@@ -16,7 +16,7 @@ sous-chantier reste une section de sa fiche. Une annexe vit hors de
 
 Des sessions parallèles : la session maître réserve les numéros, et la
 consigne de chaque session nomme ceux qu'elle prend, ceux du registre des
-échecs compris.
+échecs compris (à l'essai).
 
 La fiche commence par :
 

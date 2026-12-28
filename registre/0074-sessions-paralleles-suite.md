@@ -129,10 +129,12 @@ Fichiers : `global/skills/chantier/SKILL.md` (1.20 → 1.21), `global/skills/pas
    - Skill chantier, « Garde-fous », puce nouvelle : « Chantier interrompu (à l'essai) : sur la branche du chantier, écrire
      dans la fiche le statut `interrompu` et la ligne `Branche :`, puis envoyer la branche si la règle d'envoi du projet le
      permet, hors du compte d'« Envoi unique ». Envoi non permis ou refusé par un crochet : ne pas le contourner, ajouter
-     « locale, non envoyée » à la ligne. La session maître, prévenue, ou cette session s'il n'y en a pas, porte la fiche
-     seule dans la principale par la voie normale, sur une branche de documents : `git restore --source=<branche> --
-     <fiche>`. Reprise : vérifier par `git worktree list` et la liste des sessions que personne ne tient la branche, repartir
-     d'elle, statut `en cours`. Après l'intégration de la principale, conflit ou non sur la fiche, la relire : statut et texte de la branche, sans la ligne `Branche :`, plus les lignes ajoutées dans la principale depuis l'interruption. »
+     « locale, non envoyée » à la ligne. La session maître, prévenue, porte la
+     fiche dans la principale par la voie normale, sur sa branche de documents (dépôt privé : donc en fin de vague) ; sans
+     session maître, cette session le fait aussitôt, sur une branche à part. De la branche du chantier, n'y prendre que la
+     fiche : `git restore --source=<branche> -- <fiche>`. Reprise : vérifier par la liste des sessions que personne n'y
+     travaille, puis `git worktree list` : son worktree est resté, le reprendre ; sinon `git worktree add <chemin>
+     <branche>`, sans `-b`. Statut `en cours`. Après l'intégration de la principale, conflit ou non sur la fiche, la relire : statut et texte de la branche, sans la ligne `Branche :`, plus les lignes ajoutées dans la principale depuis l'interruption. »
    - Étape 1 : une fiche `interrompu` se reprend sur la branche qu'elle nomme.
    - Skill passation : `interrompu` rejoint `ouvert` et `en cours` dans « Mesures », et `ouvert` dans la projection des blocs.
 8. **Worktree**, skill chantier, « Garde-fous », puce nouvelle, avec un renvoi à l'étape 9 : « Retrait d'un worktree (à
@@ -204,3 +206,23 @@ chantier : décision de l'auteur.
 À la prochaine vague à deux sessions à part ou plus : conflits non annoncés à la fusion (attendu : 0) ; questions posées
 deux fois (0) ; commits de documents en attente à la passation de vague (0) ; sessions au travail au plus, une session
 qui repart après sa réponse comprise ; chantiers interrompus, et ceux que la principale nomme (tous).
+
+## Revue
+
+| Tour | Verdict | Nature | Défauts |
+|---|---|---|---|
+| 1 | PASSE | complet, diff contre la spec, sur `7d28309` | 0 ; six remarques mineures |
+
+Cinq remarques reprises : délai en dépôt privé dit, « à l'essai » ajouté à deux endroits, ligne `Branche :` dans `M74-1`,
+reprise d'une branche qui existe déjà, sorties des contrôles à la clôture. La sixième va au « Reste ».
+
+## Reste
+
+- `merge=union` sur les documents communs : chantier à part, tranché le 2026-12-28, numéro à réserver par la session maître.
+  Base de mesure : 27 fusions en conflit sur 139, 7 avec le réglage. À vérifier d'abord : le contenu obtenu, et une ligne
+  modifiée des deux côtés. Le projet A a déjà un contrôle « Titres en double dans les fichiers fusionnés en union »
+  (`./verifier --fusion`) : le lire avant d'écrire.
+- Skill passation, passation de vague : la section « Main rendue » s'écrit après l'envoi de la principale. Un projet dont
+  `PASSATION.md` est suivi par git garde donc un commit de documents en attente ; la mesure ci-dessus ne le compte pas.
+- Trois places sur un poste : non mesurées.
+- Inventaire de registre/0032 : les règles nouvelles, à noter à la prochaine révision mensuelle.
