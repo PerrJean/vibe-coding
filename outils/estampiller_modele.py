@@ -5,7 +5,8 @@
 La version est le premier titre « ## X.Y » de CHANGELOG.md. À relancer à chaque
 nouvelle version : une ligne déjà posée est mise à jour, jamais dupliquée.
 Place de la ligne : sous le titre d'un .md (après une ligne vide), en commentaire
-« # » ailleurs, sous le shebang s'il y en a un. Un .json, qui n'admet aucun commentaire,
+« # » dans l'en-tête d'un .md qui commence par « --- » (une règle de .claude/rules/, que l'outil
+ne lit plus si une ligne la précède), en commentaire « # » ailleurs, sous le shebang s'il y en a un. Un .json, qui n'admet aucun commentaire,
 n'est pas estampillé. Les fichiers d'un projet qui
 portent cette ligne sont ceux que la skill verification-prealable compare au modèle.
 """
@@ -26,8 +27,22 @@ def version():
     return trouve.group(1)
 
 
+def avec_en_tete(lignes):
+    """Les lignes d'un .md à en-tête YAML, sans BOM ni tampon ; None s'il n'en a pas."""
+    tete = [ligne.lstrip("\ufeff") for ligne in lignes[:5]]
+    if any(LIGNE.match(ligne) for ligne in tete):
+        tete = [ligne for ligne in tete if not LIGNE.match(ligne)]
+        while tete and not tete[0].strip():
+            del tete[0]
+    sans = tete + lignes[5:]
+    return sans if sans and sans[0] == "---" and "---" in sans[1:] else None
+
+
 def estampiller(lignes, est_md, tampon):
     """Rend les lignes avec le tampon à sa place, posé ou mis à jour."""
+    sans = avec_en_tete(lignes) if est_md else None
+    if sans:
+        return ["---", f"# {tampon}"] + sans[1:]
     for i, ligne in enumerate(lignes[:5]):
         if LIGNE.match(ligne):
             lignes[i] = tampon if est_md else f"# {tampon}"

@@ -3,10 +3,11 @@
 Lecture seule stricte : tout se lit dans les objets git du projet (git show à une révision) ;
 aucune commande qui écrit : ni status, ni fetch, ni checkout ; GIT_OPTIONAL_LOCKS=0.
 
-Interdits du projet : CLAUDE.md et .claude/settings.json, lus à la révision donnée. Refus d'un
+Interdits du projet : CLAUDE.md, les règles .claude/rules/**/*.md et .claude/settings.json, lus à la
+révision donnée ; une règle illisible arrête la lecture. Refus d'un
 chemin absolu, d'un « .. », d'un chemin hors du dossier, d'un chemin qu'une règle « Read(...) »
 refuse dans .claude/settings.json, d'un chemin cité dans une phrase d'interdiction du CLAUDE.md
-(prudent : refuse plus que nécessaire).
+ou d'une règle (prudent : refuse plus que nécessaire).
 """
 import fnmatch
 import json
@@ -72,8 +73,20 @@ def ressemble_a_un_chemin(jeton, section_interdite):
     return section_interdite and re.fullmatch(r"[\w.-]+", jeton) is not None
 
 
+def regles(dossier, rev):
+    """Texte de chaque .md sous .claude/rules/ à la révision ; Erreur plutôt qu'un interdit perdu."""
+    textes = []
+    for entree in git(dossier, "ls-tree", "-r", "-z", rev, "--", ".claude/rules").split("\0"):
+        infos, _, chemin = entree.partition("\t")
+        if chemin.lower().endswith(".md"):
+            if not infos.startswith("100"):
+                raise Erreur(f"{chemin} : lien, pas un fichier ; interdits du projet inconnus")
+            textes.append(git(dossier, "show", "--no-textconv", f"{rev}:{chemin}"))
+    return textes
+
+
 def jetons_interdits(claude_md):
-    """Chemins cités dans une section ou une phrase d'interdiction du CLAUDE.md."""
+    """Chemins cités dans une section ou une phrase d'interdiction du CLAUDE.md ou d'une règle."""
     jetons, interdite = set(), False
     for bloc in re.split(r"\n(?=#)", claude_md):
         lignes = bloc.split("\n")
@@ -114,6 +127,8 @@ def motifs_settings(settings_json, dossier):
 
 def interdits(dossier, rev):
     jetons = jetons_interdits(montrer(dossier, rev, "CLAUDE.md") or "")
+    for texte in regles(dossier, rev):
+        jetons |= jetons_interdits(texte)
     prefixes = [absolu(j, dossier) for j in jetons]
     settings = montrer(dossier, rev, ".claude/settings.json")
     motifs = motifs_settings(settings, dossier) if settings else []
@@ -135,7 +150,7 @@ def controler(dossier, chemin, regles):
     cible = normaliser(str(dossier)) + "/" + normaliser(p).rstrip("/")
     for pre in prefixes:
         if cible == pre or cible.startswith(pre + "/"):
-            raise Refus("cité dans une interdiction du CLAUDE.md du projet")
+            raise Refus("cité dans une interdiction du CLAUDE.md ou des règles (.claude/rules/) du projet")
     for m in motifs:
         if fnmatch.fnmatchcase(cible, m) or fnmatch.fnmatchcase(cible + "/", m):
             raise Refus("refusé par une règle Read(...) de .claude/settings.json")

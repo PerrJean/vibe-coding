@@ -239,6 +239,45 @@ def essais_jusqua(racine):
     verifier(empreinte(d) == avant[0], "dépôt J intact, .git compris")
 
 
+def essais_interdits_regles(racine):
+    """R : interdits écrits dans .claude/rules/ (registre/0073, C5) ; lien symbolique refusé."""
+    d = racine / "r"
+    d.mkdir()
+    git(d, "init", "-q", "-b", "main")
+    debut = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\n"}, "début")
+    lus = ["prive/a.md", "sous.md", "accent.md", "ouvert/b.md", "retire.md"]
+    ecrire(d, {".claude/rules/a.md": "# Jamais lus\n\n`prive/`\n",
+               ".claude/rules/b.md": "Le dossier `ouvert/` se lit.\n",
+               ".claude/rules/sous/dossier.md": "- Ne lis jamais `sous.md`.\n",
+               ".claude/rules/données.md": "- Ne lis jamais `accent.md`.\n",
+               ".claude/rules/note.txt": "- Ne lis jamais `ouvert/b.md`.\n",
+               **{nom: f"contenu de {nom}\n" for nom in lus}}, "règles")
+    # Sur le disque seulement, jamais committé : ne compte pas.
+    (d / ".claude/rules/disque.md").write_text("- Ne lis jamais `retire.md`.\n", encoding="utf-8")
+    liste = racine / "regles.json"
+    liste.write_text(json.dumps({"projets": {"R": {
+        "dossier": str(d), "branche": "main", "dernier_commit": debut,
+        "fichiers": {"journal": ["JOURNAL_METHODE.md", *lus]}}}}, indent=2), encoding="utf-8")
+    print("Interdits écrits dans .claude/rules/")
+    code, sortie = lancer(liste, "--projet", "R")
+    verifier(code == 2, f"sortie 2 (reçu {code})")
+    for nom in lus[:3]:
+        ligne = next((l for l in sortie.split("\n") if l.startswith(f"- {nom} :")), "")
+        verifier(".claude/rules/" in ligne and f"contenu de {nom}" not in sortie, f"{nom} refusé")
+    for nom in lus[3:]:
+        verifier(f"contenu de {nom}" in sortie, f"{nom} lu")
+
+    # Lien symbolique posé dans l'index, sans droit particulier sous Windows.
+    cible = racine / "cible.txt"
+    cible.write_text("../../ailleurs.md", encoding="utf-8")
+    objet = git(d, "hash-object", "-w", str(cible))
+    git(d, "update-index", "--add", "--cacheinfo", f"120000,{objet},.claude/rules/lien.md")
+    git(d, "commit", "-qm", "lien")
+    code, sortie = lancer(liste, "--projet", "R")
+    verifier(code != 0 and "lien.md" in sortie and "contenu de" not in sortie,
+             "règle en lien symbolique : rien n'est lu, le lien est nommé")
+
+
 def essais_interdits_tete(racine):
     """K : notes.md lisible en C1, interdit par le CLAUDE.md de C2 ; lecture --jusqua C1."""
     d = racine / "k"
@@ -277,6 +316,7 @@ def main():
         essais_mesures(Path(tmp).resolve())
         essais_jusqua(Path(tmp).resolve())
         essais_interdits_tete(Path(tmp).resolve())
+        essais_interdits_regles(Path(tmp).resolve())
     print(f"{echecs} échec(s)")
     return 1 if echecs else 0
 

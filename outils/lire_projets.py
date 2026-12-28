@@ -8,11 +8,11 @@ lisibles par sorte (journal, registre, passation, idees), dernier commit lu.
 Lecture seule stricte :
 - tout se lit dans les objets git du projet (git log, git diff entre deux commits, git show) ;
   aucune commande qui écrit : ni status, ni fetch, ni checkout ; GIT_OPTIONAL_LOCKS=0 ;
-- seuls les fichiers de la liste, plus les deux sources d'interdits du projet : CLAUDE.md et
-  .claude/settings.json, lus à la même révision ;
+- seuls les fichiers de la liste, plus les sources d'interdits du projet : CLAUDE.md,
+  .claude/rules/**/*.md et .claude/settings.json, lus à la même révision ;
 - refus d'un chemin absolu, d'un « .. », d'un chemin hors du dossier, d'un chemin qu'une règle
   « Read(...) » refuse dans .claude/settings.json, d'un chemin cité dans une phrase d'interdiction
-  du CLAUDE.md (prudent : refuse plus que nécessaire) ; détail dans outils/lecture_projet.py.
+  du CLAUDE.md ou d'une règle (prudent : refuse plus que nécessaire) ; détail dans outils/lecture_projet.py.
 - --marquer écrit le commit lu dans la liste locale, et nulle part ailleurs.
 
 --jusqua REV lit jusqu'à ce commit au lieu de la tête de la branche ; REV doit en être un

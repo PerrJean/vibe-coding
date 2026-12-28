@@ -210,3 +210,5 @@ Limite : le gain vaut pour une session qui n'écrit pas de code ; les autres lis
 ## Tranché
 
 - 2026-12-11, l'auteur (registre/0059) : budget de 400 mots « Pour tout » le fichier.
+- 2026-12-28, l'auteur, au questionnaire de cette fiche, « Question par question » : trou du premier fichier, « Une ligne qui
+  fait lire » ; ligne chercher-l-existant, « La garder au socle » ; spec, « Validée ».
