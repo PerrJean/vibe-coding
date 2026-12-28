@@ -249,6 +249,7 @@ session : l'empreinte d'un dossier visé par un lien, pour voir changer son cont
 |---|---|---|---|---|---|
 | 1 | NE PASSE PAS | complet, CI 52350544604 verte | 3 | 3 | 0 |
 | 2 | NE PASSE PAS | complet, CI 52352852449 verte | 3 | 5 | 3 |
+| 3 | NE PASSE PAS | complet, CI 52356125400 verte | 1 | 1 | 0 |
 
 Tour 1, corrigé à la garde, chaque cassure rejouée et vue :
 
@@ -266,6 +267,10 @@ puis suivi, liens vers des liens compris ; une seule fonction, `entrees_vers`, n
 Contrôle de masse ajouté : 1000 arbres de liens tirés au hasard, 5 chemins chacun, comparés à une version naïve, 0 écart. 20 cassures de
 la partie réécrite, 4 non vues, vues après ajout de tests. Aussi : `-`, `.` et `_` ne coupent plus un nom que devant de la ponctuation
 (`@makefile-equipe` n'arrête plus) ; longueur bornée.
+
+Tour 3, arrêt au troisième refus, suite demandée à l'auteur. Un défaut : le `.claude/` d'un sous-dossier est un lien vers un dossier
+qui contient lui-même un lien ; ce que vise ce second lien change après la confirmation, et rien ne s'arrête. Le premier arrêt a bien
+lieu. Les trois défauts du tour 2 sont corrigés. Un test manque : le nom le plus long est noté quand un sous-module est traversé.
 
 ## Reste
 
