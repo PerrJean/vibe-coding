@@ -281,3 +281,29 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Fiches ouvertes : 0079 ; numéros réservés 0073 à 0076.
 - Correctifs livrés : skills chantier 1.18, architecte 1.3, construire-ecran 1.5, passation 4.13. Mesure : `M72-1`,
   au projet A.
+
+### 2026-12-28 — 0073, 0078 et 0079 : règles à la demande, revue tenue et mieux estimée (deux sessions à part)
+
+- L'auteur demande les trois en même temps : 0078 et 0079, sur la même skill, dans une seule session ; 0073 à côté.
+- Fichiers réservés à chaque session et numéros d'échec donnés dans les briefs ; 0078 et 0079 fusionnés d'abord, 0073 a
+  intégré la principale une seule fois.
+
+#### Bloc de vague
+- Lu : rien de nouveau ; projet A non lu depuis `4995dac`.
+- Constats :
+  - majeur | règles | une règle à `paths:` arrive après l'écriture d'un fichier neuf (registre/0073, « Mesuré ») |
+    fonctionnement de l'outil | une ligne du socle fait lire les règles avant | modèle, `M73-1`
+  - majeur | outillage | l'estampille aurait rendu ces règles permanentes, en silence (registre/0073) | tampon posé avant
+    l'en-tête | essayer avant de déplacer | `estampiller_modele.py`
+  - mineur | lecture des projets | des interdits hors de vue de l'outil (registre/0073, « Reste ») | sources non lues |
+    0080 | aucun
+  - mineur | revue | 0073 : trois tours pour deux estimés, 484 pour 250 (registre/0073, « Clôture ») | estimée avant 0079 |
+    revue par tour | skill chantier 1.19
+- Fiches closes : 0078 (332 pour 280, ×1,19), 0079 (545 pour 465, ×1,17), 0073 (1 273 pour 880, ×1,45).
+- Vérification et CI : verifier-depot verte sur 8723988 (52263667649) et sur f6da2f7 (52267598823).
+- Allers-retours : les questionnaires des deux sessions, une question après un tour de revue de 0073, deux accords de fusion.
+- Leçons : deux chantiers côte à côte tiennent quand les fichiers sont partagés d'avance ; les seuls conflits ont porté sur
+  `CHANGELOG.md` et `ECHECS.md`, où chacun ajoute au même endroit.
+- Fiches ouvertes : 0080 ; numéros réservés 0074 à 0076.
+- Correctifs livrés : skills chantier 1.19, ouverture-projet 2.3, verification-prealable 1.3, architecte 1.4, `--ecart` par
+  tour, règles à la demande au modèle. Mesure : `M73-1`, `M77-1`, `M58-1`, `M79-1`, au projet A.
