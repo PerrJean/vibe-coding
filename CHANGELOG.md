@@ -6,6 +6,18 @@
   - Des refus de `.claude/settings.json` lus mais sans effet en ont un : `Read(secret.md)` et `Read(prive/**)` à la racine, `Read(./prive)` pour un dossier, `Read` seul. Un fichier à la forme inattendue, `"deny": null` compris, donne un message clair au lieu d'une trace Python.
   - Skill de dépôt prendre-en-compte 1.2 : la conduite à tenir à cet arrêt. Constat : 0 source de ce genre dans les trois projets suivis.
 - La liste des projets lus se crée et se complète par une commande (registre/0057, échecs E-92 et E-122) : `python outils/inscrire_projet.py <dossier> --depuis-date AAAA-MM-JJ`. Une date de départ antérieure au premier commit du projet part de ce premier commit au lieu d'échouer. Skills ouverture-projet 2.4 et prendre-en-compte 1.2 : la commande, au lieu d'une entrée écrite à la main ; [guide/outillage.md](guide/outillage.md) : quoi dire à l'agent.
+- `CHANGELOG.md` de ce dépôt fusionne en union, `.gitattributes` (registre/0085) : deux branches qui ajoutent chacune une entrée ne s'arrêtent plus sur un conflit.
+  - Rejeu des 142 fusions depuis le 1er décembre : 28 en conflit, 17 avec ce réglage ; sur les 22 textes obtenus, aucune entrée perdue ni doublée.
+  - Le réglage n'avertit jamais : après avoir intégré `main`, `git diff origin/main -- CHANGELOG.md` doit montrer tous les changements voulus de la branche, et eux seuls.
+  - `ECHECS.md` et `guide/migration.md` n'y sont pas : leur texte sortait faux 2 fois sur 5 et 5 fois sur 7.
+- Sessions parallèles, suite, à l'essai (registre/0074, échecs E-100, E-107 et E-116 à E-120, action `M74-1`). Skills chantier 1.21 et passation 4.15.
+  - La consigne d'une session à part nomme les fichiers des autres chantiers et l'ordre de fusion ; l'essai de fusion se rejoue sur les derniers commits à chaque « prêt ».
+  - Un message entre sessions dit « lancée » ou « pas lancée », « mesuré » ou « supposé ». Une question se pose dans une seule session ; la session maître y renvoie par un lien.
+  - Documents de la session maître : publiés à chaque lot de fusions en dépôt public, une fois par vague en dépôt privé.
+  - Plafond de trois sessions, modifié : une session qui attend une réponse de l'utilisateur ne compte plus.
+  - Statut `interrompu` au registre, avec la branche où reprendre, porté dans la branche principale par la voie normale.
+  - `git worktree list` se relit juste avant tout retrait : `git worktree remove` ne refuse pas un dossier réattribué à une autre branche.
+  - `guide/outillage.md` : l'essai à faire sur un poste avant d'y permettre deux vérifications lourdes à la fois. Une seule reste la valeur par défaut.
 - Guide de migration : un projet qui suit la méthode sans avoir copié le modèle sait quoi faire de chaque action (registre/0082). Section nouvelle, avec une table des services que rend chaque fichier du modèle, ses équivalents et le cas où il est sans objet ; colonne « Sans copie du modèle » dans les tables d'actions. Une action remise à plus tard ne se note pas, et retient le tampon : notée, elle ne serait plus rappelée. Constat : au projet D, 11 actions écartées sur 20, classées à la main.
 - Le poste nomme les règles communes qui lui manquent (registre/0083, échec E-114). `~/.claude/CLAUDE.md` est copié, pas relié : un second poste n'avait pas toutes les règles de `global/CLAUDE.md`, dont l'interdit de contourner un crochet, et rien ne le disait.
   - `global/regles_poste.py` liste les règles absentes avec leur texte. Une règle présente mot pour mot est reconnue seule ; les autres se notent une fois, `--reportee` (là sous d'autres mots) ou `--ecartee` (refusée sur ce poste), dans `regles-communes.json` du poste. Une règle qui change dans le dépôt revient. Le `CLAUDE.md` du poste n'est jamais modifié.
