@@ -81,7 +81,10 @@ Questionnaire du 2026-12-28, l'auteur, « Question par question » :
 
 ## Spec
 
-Fichiers : `outils/regles_poste.py` (créé), `outils/signal_demarrage.py`, `global/installer.ps1`, `global/installer.sh`,
+Spec relue par un sous-agent neuf : 12 points (4 bloquants, 6 à corriger, 2 de trop), tous repris, plus son avis de
+structure : le script vit dans `global/`, à côté de `declarer_hooks.py`.
+
+Fichiers : `global/regles_poste.py` (créé), `outils/signal_demarrage.py`, `global/installer.ps1`, `global/installer.sh`,
 `global/hooks/maj-main.py` (docstring seule), `outils/test_regles_poste.py` (créé), `outils/test_migrations.py` et
 `outils/test_maj_main.py` (fixtures), `outils/tester_installateur.sh`, `.github/workflows/controles.yml` (le nouveau test),
 `guide/outillage.md`, `CHANGELOG.md`, `ECHECS.md`, cette fiche.
@@ -89,27 +92,31 @@ Fichiers : `outils/regles_poste.py` (créé), `outils/signal_demarrage.py`, `glo
 Python 3.8, bibliothèque standard seule. Dossier du poste : `--poste`, sinon `CLAUDE_CONFIG_DIR`, sinon `~/.claude`.
 
 1. **Lire les règles.** Une règle est une puce (`-`, `*` ou `+`) au bord gauche, avec ses lignes en retrait. Un titre `#` ou
-   `##` ouvre une section. Hors règle : bloc de code, commentaire HTML qui commence une ligne, texte sans puce. Dans
-   `global/CLAUDE.md`, les sections Environnement et Modèles ne comptent pas. BOM et CRLF admis.
+   `##` ouvre une section. Hors règle : bloc de code, commentaire HTML qui commence une ligne, texte sans puce. Une ligne
+   vide ne ferme pas la règle ; une ligne non vide au bord gauche la ferme. Dans `global/CLAUDE.md`, la section
+   Environnement ne compte pas. BOM et CRLF admis. Zéro règle lue dans `global/CLAUDE.md` est une erreur.
 2. **Reconnaître.** Présente : la même règle, espaces réunis et Unicode en NFC, à n'importe quel endroit du `CLAUDE.md` du
    poste. Sinon notée : son empreinte (SHA-256 du texte normalisé) est dans `regles-communes.json` du dossier du poste, à
    l'état `reportée` ou `écartée`. Sinon absente. Un texte changé dans le dépôt change l'empreinte : la règle revient.
-3. **`python outils/regles_poste.py`** : le compte des règles présentes, reportées, écartées et absentes ; chaque absente avec
-   son identifiant (6 premiers caractères de l'empreinte), sa section et son texte entier ; les deux commandes de tri. Code
-   0, absentes ou non.
+3. **`python global/regles_poste.py`** : le compte des règles présentes, reportées, écartées et absentes ; chaque absente avec
+   son identifiant (6 premiers caractères de l'empreinte), sa section et son texte entier ; chaque notée en une ligne
+   courte, avec identifiant et état ; s'il y a des absentes, les deux commandes de tri, avec `--poste` quand le dossier
+   n'est pas celui par défaut. Sortie en UTF-8. Code 0, absentes ou non.
 4. **`--reportee ID…`, `--ecartee ID…`** : notent, avec le texte et la date, puis impriment le même état. Tout ou rien : un
    identifiant inconnu, ambigu ou donné aux deux options sort en 2 sans rien écrire. Écriture par fichier temporaire puis
    remplacement. Noter de nouveau change l'état.
 5. **Gardes.** Le `CLAUDE.md` du poste n'est jamais ouvert en écriture. Un `regles-communes.json` illisible ou d'une autre
    forme arrête tout, code 2, sans l'écraser. `CLAUDE.md` du poste absent : le dire, avec « lancer l'installateur », code
-   0 en lecture. `CLAUDE.md` illisible ou pas en UTF-8 : le dire, code 2.
+   0 en lecture, 2 pour un tri. `CLAUDE.md` illisible ou pas en UTF-8 : le dire, code 2. Les fonctions lèvent une exception ;
+   seul le point d'entrée sort en 2.
 6. **Au démarrage.** `signal_demarrage.py`, dans ses deux modes, ajoute en dernier une ligne au plus : `vibe-coding : N
    règle(s) commune(s) absente(s) du CLAUDE.md de ce poste (<section> « <premiers mots> » ; …) : python
-   outils/regles_poste.py, dans le dépôt du modèle.` Toutes les absentes y sont nommées, 50 caractères de texte au plus
-   chacune, coupés entre deux mots. Aucune absente : rien. Une erreur se dit en une ligne et n'enlève pas les autres. Le
+   global/regles_poste.py, dans le dépôt du modèle.` Toutes les absentes y sont nommées, 50 caractères de texte au plus
+   chacune, coupés entre deux mots. Aucune absente : rien. Pas de
+   `CLAUDE.md` : une seule ligne, « aucun CLAUDE.md sur ce poste, lancer l'installateur ». Une erreur se dit en une ligne et n'enlève pas les autres. Le
    code du hook ne change pas.
 7. **À l'installation.** Quand le `CLAUDE.md` existe et n'est pas remplacé, l'installateur lance l'état du point 3 sur la
-   destination, en simulation aussi. Un échec s'affiche et n'arrête pas l'installation.
+   destination, en simulation aussi. Un échec, `python` introuvable compris, s'affiche et n'arrête pas l'installation.
 
 ### Critères
 
@@ -120,14 +127,18 @@ Python 3.8, bibliothèque standard seule. Dossier du poste : `--poste`, sinon `C
 - C4 : tout ou rien du tri ; états changés ; JSON cassé jamais écrasé.
 - C5 : octets du `CLAUDE.md` du poste identiques après chaque commande et chaque installateur.
 - C6 : ligne de démarrage dans les deux modes, par le hook ; rien si tout est présent ou noté ; erreur isolée.
-- C7 : `installer.sh` nomme la règle retirée, plus après le tri ; `installer.ps1`, essai dans un dossier jetable.
+- C7 : `installer.sh` nomme la règle retirée, plus après le tri ; `installer.ps1`, essai dans un dossier jetable ; échec du script : le reste s'installe.
 - C8 : garde `--disque` à 0, CI verifier-depot verte.
 
 Règle existante réutilisée : le signal au démarrage (registre/0052). Hors ligne, délai, erreur du script, `-B` : portés par
 le hook, inchangés, tests B5 à B10. Projet sans journal : aucun lancement, inchangé.
 
-Contrôle de masse : dû, analyse de texte. Propriété : tout `CLAUDE.md` tiré au hasard donne présentes + notées + absentes =
-règles du dépôt, et une règle insérée telle quelle est présente.
+Contrôle de masse : dû, analyse de texte. Propriété : une règle insérée telle quelle dans un `CLAUDE.md` tiré au hasard, hors
+bloc de code et hors commentaire, suivie d'une puce, d'un titre ou de la fin du fichier, est présente ; dans un bloc ou un
+commentaire, elle est absente.
 
-Structure : un module neuf d'environ 170 lignes ; `signal_demarrage.py` 165 → environ 180 ; plafond 500. La logique ne va
-pas dans le hook : une erreur y couperait les autres lignes.
+Limite acceptée au tranché : une règle notée « reportée » puis effacée du poste ne revient pas. Le guide le dit.
+
+Structure : un module neuf d'environ 180 lignes ; `signal_demarrage.py` 165 → environ 180 ; plafond 500. La logique ne va
+pas dans le hook : une erreur y couperait les autres lignes. Fixtures : `batir_modele` pose un `global/CLAUDE.md` et un
+dossier de poste à jour, visé par `CLAUDE_CONFIG_DIR` ; aucun test ne lit le vrai `~/.claude`.
