@@ -15,6 +15,7 @@ Dépôt du modèle : dossier principal de celui qui porte ce hook, même sans or
   projets suivis non encore lus ;
 - session dans un projet dont le dossier principal a JOURNAL_METHODE.md : --projet, les
   actions de migration non notées et le retard de version ; sinon rien, sans lancer Python.
+Dans les deux cas, une ligne de plus quand une règle commune manque au CLAUDE.md du poste.
 Lancé par python -B, sortie dans un fichier temporaire, s'il reste au moins 12 s sur
 MAJ_MAIN_DELAI_TOTAL (30 s par défaut) ; sinon « signal non calculé (délai) ». En erreur :
 « signal impossible », journalisé.

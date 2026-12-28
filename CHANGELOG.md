@@ -2,6 +2,10 @@
 
 ## À paraître
 
+- Le poste nomme les règles communes qui lui manquent (registre/0083, échec E-114). `~/.claude/CLAUDE.md` est copié, pas relié : un second poste n'avait pas toutes les règles de `global/CLAUDE.md`, dont l'interdit de contourner un crochet, et rien ne le disait.
+  - `global/regles_poste.py` liste les règles absentes avec leur texte. Une règle présente mot pour mot est reconnue seule ; les autres se notent une fois, `--reportee` (là sous d'autres mots) ou `--ecartee` (refusée sur ce poste), dans `regles-communes.json` du poste. Une règle qui change dans le dépôt revient. Le `CLAUDE.md` du poste n'est jamais modifié.
+  - Les installateurs affichent cette liste quand le `CLAUDE.md` existe déjà. Le signal au démarrage nomme les règles absentes en une ligne, dans le dépôt du modèle et dans un projet qui a un `JOURNAL_METHODE.md`.
+  - À faire une fois par poste : le tri, décrit dans [guide/outillage.md](guide/outillage.md#mise-à-jour).
 - Une question technique dit l'utilité, le coût et le risque de chaque option, à l'essai (registre/0084, échec E-115). Skills chantier 1.20 et passation 4.14 : l'énoncé dit en une phrase simple ce que la question décide, un chiffre n'y figure que s'il sort d'une commande. Constat : au projet D, une question sur la CI posée avec sa recommandation n'a pas été comprise ; reposée avec les trois, elle a été tranchée.
 - Règles de code et de tests chargées à la demande, à l'essai (registre/0073, échec E-111, action `M73-1`). `modele/CLAUDE.md` passe de 381 à 276 mots : « Code » et « Tests » vivent dans `modele/.claude/rules/`, mot pour mot, avec un en-tête `paths:`.
   - Essai du chargement, Claude Code 2.1.358 : une règle à `paths:` arrive après l'écriture d'un fichier neuf, et pas du tout quand la session et les fichiers sont dans deux worktrees différents. Une ligne de `CLAUDE.md` les fait donc lire avant d'écrire ou de relire du code ou un test.

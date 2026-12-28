@@ -13,6 +13,7 @@
   Le dossier .claude\hooks n'est remplacé que s'il ne contient que des hooks de global\hooks.
   Un CLAUDE.md existant n'est jamais écrasé sans -Remplacer : le modèle est posé à côté,
   sous le nom CLAUDE.vibe-coding.md, pour fusion à la main (la section Environnement est personnelle).
+  Les règles communes qui manquent au CLAUDE.md gardé sont alors listées (global\regles_poste.py).
 .EXAMPLE
   .\global\installer.ps1 -Simulation
   .\global\installer.ps1
@@ -64,6 +65,26 @@ function Lier([string]$cible, [string]$vers, [string]$nom) {
   }
 }
 
+# Lecture seule : les règles communes absentes du CLAUDE.md gardé. Un échec n'arrête rien.
+function Lister-ReglesAbsentes {
+  # Continue : sous Stop, une ligne sur la sortie d'erreur d'un programme redirigé interrompt le script.
+  $ErrorActionPreference = 'Continue'
+  $encodage = $null
+  $code = 1
+  try {
+    # python écrit en UTF-8 : le décoder comme tel, puis réafficher par Write-Host.
+    try { $avant = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; $encodage = $avant } catch {}
+    $lignes = @(& python -B (Join-Path $source 'regles_poste.py') --poste $Destination.TrimEnd('\') 2>&1 | ForEach-Object { "$_" })
+    $code = $LASTEXITCODE
+  } catch {
+    $lignes = @("$($_.Exception.Message)")
+  } finally {
+    if ($null -ne $encodage) { [Console]::OutputEncoding = $encodage }
+  }
+  $lignes | ForEach-Object { Write-Host $_ }
+  if ($code -ne 0) { Write-Host "Règles communes du poste non lues ; l'installation continue." }
+}
+
 $refus = 0
 if (-not $Simulation) { New-Item -ItemType Directory -Force -Path $Destination | Out-Null }
 
@@ -74,6 +95,7 @@ if ((Test-Path -LiteralPath $claude) -and -not $Remplacer) {
   Agir "CLAUDE.md existe déjà : modèle posé à côté, $aCote. Fusionner à la main." {
     Copy-Item -LiteralPath (Join-Path $source 'CLAUDE.md') -Destination $aCote -Force
   }
+  Lister-ReglesAbsentes
 } else {
   Sauvegarder $claude
   Agir "CLAUDE.md installé. Remplir la section Environnement." {

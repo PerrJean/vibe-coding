@@ -1,9 +1,10 @@
-"""Tests du signal au démarrage de global/hooks/maj-main.py (registre/0052, B1, B5, B7 à B10).
+"""Tests du signal au démarrage de global/hooks/maj-main.py (registre/0052, B1, B5, B7 à B10 ;
+registre/0083, C6).
 
 Lancement : python -m unittest outils/test_maj_main.py. Le hook se lance en sous-processus depuis
 un dépôt du modèle jetable qui en porte une copie, avec outils/*.py hors tests, un guide et un
-CHANGELOG de fixture ; projets jetables ; HOME et USERPROFILE sur un dossier jetable. Jamais ce
-dépôt ni ~/.claude. Un « espion » remplace au besoin signal_demarrage.py : il note ses arguments
+CHANGELOG de fixture ; projets jetables ; HOME, USERPROFILE et CLAUDE_CONFIG_DIR sur des dossiers
+jetables. Jamais ce dépôt ni ~/.claude. Un « espion » remplace au besoin signal_demarrage.py : il note ses arguments
 et le drapeau -B dans un fichier, puis imprime une ligne.
 """
 import ast
@@ -52,7 +53,9 @@ class Hook(unittest.TestCase):
     def lancer(self, cwd, **env_en_plus):
         """Le hook, cwd de session donné ; rend (code, lignes du contexte, lignes d'écran)."""
         env = {k: v for k, v in tm.ENV_GIT.items() if k not in RETIREES}
-        env.update(HOME=str(self.maison), USERPROFILE=str(self.maison), **env_en_plus)
+        env.update(HOME=str(self.maison), USERPROFILE=str(self.maison),
+                   CLAUDE_CONFIG_DIR=str(self.racine / "poste"))
+        env.update(env_en_plus)
         entree = {"cwd": str(cwd), "hook_event_name": "SessionStart", "source": "startup"}
         debut = time.monotonic()
         r = subprocess.run([sys.executable, str(self.modele / HOOK)], capture_output=True,
@@ -271,6 +274,76 @@ class Isolement(Hook):
                 self.assertEqual(self.signaux(ecran), [B1])
                 journal = self.maison / ".cache" / "maj-main" / "erreurs.log"
                 self.assertIn(f"cassé {i}", journal.read_text(encoding="utf-8"))
+
+
+class ReglesDuPoste(Hook):
+    ABSENTE = ("vibe-coding : 1 règle commune absente du CLAUDE.md de ce poste "
+               "(Git « Commit après chaque étape. ») : python global/regles_poste.py, "
+               "dans le dépôt du modèle.")
+    NON_LUES = "vibe-coding : règles communes du poste non lues ("
+
+    def poste(self, texte="# Mes règles\n"):
+        (self.racine / "poste" / "CLAUDE.md").write_bytes(texte.encode("utf-8"))
+
+    def signaux_de(self, cwd):
+        """Les signaux du contexte ; l'écran porte les mêmes."""
+        code, contexte, ecran = self.lancer(cwd)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.signaux(ecran), self.signaux(contexte))
+        return self.signaux(contexte)
+
+    def test_c6_projet_ligne_en_dernier(self):
+        self.poste()
+        self.assertEqual(self.signaux_de(self.projet_b1()), [B1, self.ABSENTE])
+
+    def test_c6_modele_ligne_en_dernier(self):
+        _, _, attendu = self.liste_b7(avec_b=False)
+        self.poste()
+        self.assertEqual(self.signaux_de(self.modele), [attendu, self.ABSENTE])
+        self.assertEqual(caches(self.modele), [])
+
+    def test_c6_rien_si_presente_ou_notee(self):
+        self.poste()
+        projet = self.projet_b1()
+        self.assertIn(self.ABSENTE, self.signaux_de(projet))
+        self.poste(tm.REGLE)
+        self.assertEqual(self.signaux_de(projet), [B1])
+        self.poste()
+        regle = self.modele / "global" / "regles_poste.py"
+        env = dict(tm.ENV_GIT, CLAUDE_CONFIG_DIR=str(self.racine / "poste"))
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import regles_poste as r; "
+                "print(r.empreinte(r.lire_regles(open(sys.argv[2], encoding='utf-8').read())[0][1]))")
+        ident = subprocess.run([sys.executable, "-B", "-c", code, str(regle.parent),
+                                str(regle.parent / "CLAUDE.md")], capture_output=True, env=env)
+        r = subprocess.run([sys.executable, "-B", str(regle), "--ecartee",
+                            ident.stdout.decode().strip()[:6]], capture_output=True, env=env)
+        self.assertEqual((ident.returncode, r.returncode), (0, 0), ident.stderr + r.stderr)
+        self.assertEqual(self.signaux_de(projet), [B1])
+
+    def test_c6_sans_claude_md(self):
+        (self.racine / "poste" / "CLAUDE.md").unlink()
+        self.assertEqual(self.signaux_de(self.projet_b1()),
+                         [B1, "vibe-coding : aucun CLAUDE.md sur ce poste, lancer l'installateur."])
+
+    def test_c6_erreur_isolee(self):
+        _, _, attendu = self.liste_b7(avec_b=False)
+        projet = self.projet_b1("q")
+        self.poste()
+        global_ = self.modele / "global"
+        cas = {"json cassé": (self.racine / "poste" / "regles-communes.json", b"{"),
+               "zéro règle": (global_ / "CLAUDE.md", b"## Git\nsans puce\n"),
+               "script cassé": (global_ / "regles_poste.py", b"def (\n")}
+        for nom, (chemin, contenu) in cas.items():
+            avant = chemin.read_bytes() if chemin.exists() else None
+            chemin.write_bytes(contenu)
+            for cwd, premiere in ((projet, B1), (self.modele, attendu)):
+                with self.subTest(cas=nom, mode=cwd.name):
+                    signaux = self.signaux_de(cwd)
+                    self.assertEqual(len(signaux), 2, signaux)
+                    self.assertEqual(signaux[0], premiere)
+                    self.assertTrue(signaux[1].startswith(self.NON_LUES), signaux)
+                    self.assertTrue(signaux[1].endswith(")."), signaux)
+            chemin.write_bytes(avant) if avant is not None else chemin.unlink()
 
 
 class Docstrings(unittest.TestCase):

@@ -5,6 +5,8 @@
 de migration et le CHANGELOG sur le disque de ce dépôt ; imprime la ligne de migration, ou rien.
 --non-lus : pour chaque projet de la liste locale, les commits après le dernier commit lu ; ne
 lit aucun fichier des projets, ne marque rien.
+Dans les deux modes, en dernier : la ligne des règles communes absentes du CLAUDE.md du poste
+(global/regles_poste.py, registre/0083), ou rien.
 Sort en 0, sauf erreur d'usage (2).
 
 Usage : python outils/signal_demarrage.py --projet DOSSIER
@@ -143,6 +145,16 @@ def signal_non_lus(liste_donnee):
     return lignes
 
 
+def signal_regles():
+    """La ligne des règles communes du poste, ou None."""
+    try:
+        sys.path.append(str(DEPOT / "global"))
+        import regles_poste  # ici : un script cassé ne coupe pas les autres lignes
+        return regles_poste.ligne_signal()
+    except Exception as e:
+        return f"vibe-coding : règles communes du poste non lues ({court(e)})."
+
+
 def principal(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     mode = p.add_mutually_exclusive_group(required=True)
@@ -155,6 +167,9 @@ def principal(argv=None):
         lignes = [ligne] if ligne else []
     else:
         lignes = signal_non_lus(args.liste)
+    regles = signal_regles()
+    if regles:
+        lignes.append(regles)
     for ligne in lignes:
         print(ligne)
     return 0
