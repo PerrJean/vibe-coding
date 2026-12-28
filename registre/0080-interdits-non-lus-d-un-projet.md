@@ -111,7 +111,7 @@ puis confirmer par la commande qu'il donne. L'outil n'ouvre pas ces fichiers ; d
 tête : une source arrivée depuis arrête encore. Affiche les sources confirmées et les interdits que l'outil reconnaît à la tête, ne lit
 rien d'autre, sort en 0. COMMIT est un ancêtre de la branche, ou sa tête. Refusé avec `--marquer`, `--jusqua`, `--depuis` ou
 `--depuis-date` : code 1. Champ `sources_vues` du projet : une liste de textes, « empreinte git, espace, chemin résolu ». Pour un lien,
-l'empreinte est suivie de celle de sa cible. Pour une cible hors de l'arbre : « - » et le chemin résolu, `../` compris, ou tel qu'écrit pour `~` et un chemin
+l'empreinte est suivie de celle de chaque lien suivi, puis de sa cible. Pour une cible hors de l'arbre : « - » et le chemin résolu, `../` compris, ou tel qu'écrit pour `~` et un chemin
 absolu. Une source dont le contenu change n'est plus confirmée.
 
 **`settings.json` à la forme inattendue** : `permissions` ou la racine qui n'est pas un objet, `deny` qui n'est pas une liste de textes
@@ -126,7 +126,7 @@ Désormais : un motif sans dossier de départ vaut aussi à la racine, un motif 
 vues, ne jamais confirmer sans lui.
 
 Limites écrites en tête du script : les imports d'une source confirmée ne sont pas suivis ; une cible hors de l'arbre est confirmée par
-son seul nom ; d'un lien vers un lien, seule la première cible compte ; les fichiers absents de git ne se voient pas.
+son seul nom ; les fichiers absents de git ne se voient pas.
 
 ### Critères
 
@@ -248,6 +248,7 @@ session : l'empreinte d'un dossier visé par un lien, pour voir changer son cont
 | Tour | Verdict | Nature | Défauts | Tests manquants | Nés d'une correction |
 |---|---|---|---|---|---|
 | 1 | NE PASSE PAS | complet, CI 52350544604 verte | 3 | 3 | 0 |
+| 2 | NE PASSE PAS | complet, CI 52352852449 verte | 3 | 5 | 3 |
 
 Tour 1, corrigé à la garde, chaque cassure rejouée et vue :
 
@@ -258,6 +259,13 @@ Tour 1, corrigé à la garde, chaque cassure rejouée et vue :
 - tests : rien ne s'imprime avant l'arrêt, la lettre est nommée, l'inscription cherche les sources à la tête ;
 - remarques reprises : un dossier interdit finit par `/`, `settings.local.json` cité, dossier lié d'une autre casse, message d'une sorte
   mal formée, guide sans renvoi à `outils/`.
+
+Tour 2, les trois défauts dans le suivi des liens : un nom à signe à travers un lien se perdait ou se notait rogné ; `@module/../r.txt`
+prenait l'empreinte du module. Au lieu de cas de plus, un seul suivi de chemin (`suivre`), celui du système : le chemin est mis au net,
+puis suivi, liens vers des liens compris ; une seule fonction, `entrees_vers`, note toute entrée. La limite « un seul lien suivi » tombe.
+Contrôle de masse ajouté : 1000 arbres de liens tirés au hasard, 5 chemins chacun, comparés à une version naïve, 0 écart. 20 cassures de
+la partie réécrite, 4 non vues, vues après ajout de tests. Aussi : `-`, `.` et `_` ne coupent plus un nom que devant de la ponctuation
+(`@makefile-equipe` n'arrête plus) ; longueur bornée.
 
 ## Reste
 

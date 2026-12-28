@@ -10,7 +10,7 @@ chemin qu'une règle « Read(...) » refuse dans .claude/settings.json, d'un che
 phrase d'interdiction du CLAUDE.md ou d'une règle (prudent : refuse plus que nécessaire).
 
 Sources hors de vue (registre/0080), cherchées dans l'arbre git, sans égard à la casse, jamais
-ouvertes (d'un lien, la seule cible est lue) :
+ouvertes (d'un lien, seul le chemin de sa cible est lu) :
 - AGENTS.md, CLAUDE.md et CLAUDE.local.md de tout dossier, sauf les deux CLAUDE.md lus ;
 - settings.local.json de tout .claude/ ; dans le .claude/ d'un sous-dossier, aussi settings.json,
   rules/**/*.md, et .claude ou rules eux-mêmes s'ils sont des liens ;
@@ -19,7 +19,7 @@ ouvertes (d'un lien, la seule cible est lue) :
 Une source ou une cible déjà lue ne compte pas. Une source non confirmée arrête la lecture.
 
 Limites : les imports d'une source confirmée ne sont pas suivis ; une cible hors de l'arbre est
-confirmée par son seul nom ; d'un lien vers un lien, seule la première cible compte ; les fichiers
+confirmée par son seul nom ; les fichiers
 absents de git ne se voient pas.
 """
 import fnmatch
@@ -36,8 +36,11 @@ MARQUES = ("jamais", "interdi", "ne lis", "n'ouvre", "ne cherche", "ne liste", "
 SOURCES = ("claude.md", ".claude", ".claude/claude.md", ".claude/settings.json")  # et .claude/rules/
 NOMS_HORS_DE_VUE = ("agents.md", "claude.md", "claude.local.md")
 # Un « @ » qui ne suit ni lettre, ni chiffre, ni accent grave, puis un chemin, espaces échappés compris.
-IMPORT = re.compile(r"(?<![^\W_])(?<!`)@(?=((?:\\ |[^\s`])+))")
+IMPORT = re.compile(r"(?<![^\W_])(?<!`)@(?=((?:\\ |[^\s`]){1,4096}))")  # borné : la longueur d'un chemin
 PONCTUATION = ".,;:!?)]}>*\"'»…”’_|<-"
+
+ABSOLU = re.compile(r"[/~]|[a-zA-Z]:")  # chemin absolu ou du dossier personnel
+LIENS_AU_PLUS = 40  # au-delà, le système abandonne aussi : liens en boucle
 
 
 class Refus(Exception):
@@ -302,52 +305,44 @@ class Arbre:
         return self.entrees[chemin][0].startswith("100")
 
 
-def resoudre(arbre, depart, chemin):
-    """(chemin depuis la racine, ou None s'il sort du projet ; premier lien ou sous-module traversé, ou
-    None). Celui-ci est rendu avec le reste du chemin après lui."""
-    if chemin.startswith(("/", "~")) or re.match(r"^[a-zA-Z]:", chemin):
-        return None, None
-    parties = chemin.split("/")
-    pile = depart.split("/") if depart else []
-    lien = None
-    for i, partie in enumerate(parties):
+def suivre(arbre, chemin):
+    """(chemin réel depuis la racine, ou None s'il sort de l'arbre ; empreintes des liens et du
+    sous-module traversés), comme le système suit un chemin, liens vers des liens compris."""
+    reste, pile, traverses = chemin.split("/"), [], []
+    while reste:
+        partie = reste.pop(0)
+        if partie == ".." and not pile:
+            return None, traverses
         if partie == "..":
-            if not pile:
-                return None, lien
             pile.pop()
         elif partie not in ("", "."):
             pile.append(partie)
-            if lien is None and i < len(parties) - 1:
-                liens = [c for c in arbre.trouver("/".join(pile)) if not arbre.est_fichier(c)]
-                if liens:
-                    lien = (liens[0], "/".join(parties[i + 1:]))
-    return "/".join(pile), lien
+            speciaux = [c for c in arbre.trouver("/".join(pile)) if not arbre.est_fichier(c)]
+            if speciaux:
+                traverses.append(arbre.entrees[speciaux[0]][1])
+                if not arbre.est_lien(speciaux[0]) or len(traverses) > LIENS_AU_PLUS:
+                    return None, traverses
+                cible = git(arbre.dossier, "cat-file", "blob", traverses[-1]).replace("\\", "/")
+                if ABSOLU.match(cible):
+                    return None, traverses
+                pile, reste = speciaux[0].split("/")[:-1], cible.split("/") + reste
+    return "/".join(pile), traverses
 
 
-def entrees_liees(arbre, lien, reste, chemin):
-    """Entrées « empreinte+empreinte-de-la-cible chemin » d'un lien, ou « empreinte chemin »
-    d'un sous-module, suivi du reste d'un chemin qui le traverse ; « - » pour une cible hors de l'arbre. Rien pour une cible que l'outil lit déjà."""
-    empreinte = arbre.entrees[lien][1]
-    if not arbre.est_lien(lien):  # un sous-module : son empreinte est son commit
-        return [f"{empreinte} {chemin}"]
-    texte = git(arbre.dossier, "cat-file", "blob", empreinte).replace("\\", "/")
-    if reste:
-        texte = texte.rstrip("/") + "/" + reste
-    cible, traverse = resoudre(arbre, posixpath.dirname(lien), texte)
-    cibles = [] if cible is None or traverse else arbre.trouver(cible)
-    if not cibles:
-        dossier = "-" if cible is None or traverse else arbre.empreinte_dossier(cible)
-        return [f"{empreinte}+{dossier} {chemin}"]
-    return [f"{empreinte}+{arbre.entrees[c][1]} {chemin}" for c in cibles if not lu_par_l_outil(c)]
-
-
-def entrees_de(arbre, chemin):
-    """Entrées d'un fichier ou d'un lien de l'arbre ; rien pour ce que l'outil lit déjà."""
-    if lu_par_l_outil(chemin):
-        return []
-    if arbre.est_lien(chemin):
-        return entrees_liees(arbre, chemin, "", chemin)
-    return [f"{arbre.entrees[chemin][1]} {chemin}"]
+def entrees_vers(arbre, chemin):
+    """(vrai si le chemin mène à un fichier de l'arbre, liens suivis ; ses entrées). Empreintes jointes
+    par « + » : liens traversés, puis fichier, dossier, ou « - » hors de l'arbre. Aucune entrée pour ce
+    que l'outil lit déjà, ni pour un chemin sans lien qui ne mène à aucun fichier."""
+    reel, traverses = suivre(arbre, chemin)
+    fichiers = arbre.trouver(reel) if reel else []
+    chemin = next(iter(arbre.trouver(chemin)), chemin)  # un lien est noté sous son nom de l'arbre
+    if fichiers:
+        return True, ["+".join([*traverses, arbre.entrees[c][1]]) + " " + (chemin if traverses else c)
+                      for c in fichiers if not lu_par_l_outil(c)]
+    if not traverses:
+        return False, []
+    dossier = "-" if reel is None else arbre.empreinte_dossier(reel)
+    return False, ["+".join([*traverses, dossier]) + " " + chemin]
 
 
 def hors_de_vue_par_son_nom(chemin, mode):
@@ -379,31 +374,46 @@ def en_chemin(ecrit):
     return ecrit.replace("\\ ", " ").replace("\\", "/")
 
 
+def ecritures_possibles(brut):
+    """Le texte d'un import, entier puis coupé à chaque signe qui peut le finir, du plus long au plus
+    court : un nom de fichier peut porter un de ces signes. « . », « - » et « _ » ne coupent que suivis
+    de ponctuation seule."""
+    fin_nue = len(brut.rstrip(PONCTUATION))
+    coupes = [i for i in range(1, len(brut))
+              if i >= fin_nue or brut[i] == "#" or brut[i] in PONCTUATION and brut[i] not in ".-_"]
+    return [brut, *(brut[:i] for i in reversed(coupes))]
+
+
 def entrees_de_l_import(arbre, porteur, brut):
     """Entrées d'un import écrit dans `porteur`, résolu depuis son dossier ; [] si ce n'en est pas un."""
-    depart = posixpath.dirname(porteur)
     net = re.split(r"[,;|]@", brut)[0].rstrip(PONCTUATION).split("#")[0].rstrip(PONCTUATION)
-    entrees = entrees_du_chemin(arbre, depart, en_chemin(net)) if net else []
-    # Un nom de fichier peut porter un de ces signes : tout début du texte qui désigne un fichier de
-    # l'arbre compte aussi.
-    for fin in range(1, len(brut) + 1):
-        if fin == len(brut) or brut[fin] in PONCTUATION + "#":
-            chemin, lien = resoudre(arbre, depart, en_chemin(brut[:fin]))
-            if chemin and not lien:
-                entrees += [e for c in arbre.trouver(chemin) for e in entrees_de(arbre, c)]
-    return entrees
+    trouvees, a_travers, un_existe = [], [], False
+    for ecrit in map(en_chemin, ecritures_possibles(brut)):
+        chemin = posixpath.normpath(posixpath.join(posixpath.dirname(porteur), ecrit))
+        if ABSOLU.match(ecrit) or chemin.split("/")[0] == "..":
+            continue
+        existe, entrees = entrees_vers(arbre, chemin)
+        un_existe = un_existe or existe
+        if existe:
+            trouvees += entrees
+        else:
+            a_travers = a_travers or entrees
+    if trouvees or not net:
+        return trouvees
+    entrees = entrees_sans_fichier(arbre, posixpath.dirname(porteur), en_chemin(net))
+    return entrees or ([] if un_existe else a_travers)
 
 
-def entrees_du_chemin(arbre, depart, ecrit):
-    chemin, lien = resoudre(arbre, depart, ecrit)
-    if chemin is None:
-        absolu_ou_personnel = ecrit.startswith(("/", "~")) or re.match(r"^[a-zA-Z]:", ecrit)
-        return [f"- {ecrit if absolu_ou_personnel else posixpath.normpath(posixpath.join(depart, ecrit))}"]
-    if lien:
-        return entrees_liees(arbre, *lien, chemin)
-    cibles = arbre.trouver(chemin)
-    if cibles:
-        return [e for c in cibles for e in entrees_de(arbre, c)]
+def entrees_sans_fichier(arbre, depart, ecrit):
+    """Entrées d'un import dont la cible n'est pas un fichier de l'arbre."""
+    if ABSOLU.match(ecrit):
+        return [f"- {ecrit}"]
+    chemin = posixpath.normpath(posixpath.join(depart, ecrit))
+    if chemin.split("/")[0] == "..":
+        return [f"- {chemin}"]
+    existe, entrees = entrees_vers(arbre, chemin)
+    if existe or entrees:
+        return entrees
     return [f"- {chemin}"] if chemin.lower().endswith(".md") else []
 
 
@@ -414,7 +424,7 @@ def sources_hors_de_vue(dossier, rev):
     trouvees = set()
     for chemin, (mode, _) in arbre.entrees.items():
         if hors_de_vue_par_son_nom(chemin, mode):
-            trouvees.update(entrees_de(arbre, chemin))
+            trouvees.update(entrees_vers(arbre, chemin)[1])
     for porteur, texte in textes.items():
         for ecrit in chemins_importes(texte):
             trouvees.update(entrees_de_l_import(arbre, porteur, ecrit))

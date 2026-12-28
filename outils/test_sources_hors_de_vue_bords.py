@@ -91,6 +91,72 @@ class Sources(Projet):
         self.assertIn("--sources-vues", sortie)
         self.assertEqual(liste.read_bytes(), avant)
 
+    def noms(self, fichiers):
+        rev = self.cas(fichiers)
+        return [s.partition(" ")[2] for s in sources_hors_de_vue(self.d, rev)]
+
+    def test_nom_a_signe_a_travers_un_lien_ou_un_sous_module(self):
+        """Le nom exact est noté, et un changement de la cible arrête de nouveau."""
+        for ecrit, reel in (("C#/r.txt", "vrai/r.txt"), ("lie/n(1)", "vrai/n(1)"),
+                            ("lie/a#b.txt#titre", "vrai/a#b.txt"), ("lie/r.txt?raw", "vrai/r.txt"),
+                            ("LIE/r.txt", "vrai/r.txt"), ("lie/r.txt.", "vrai/r.txt"),
+                            ("bout/r.txt", "vrai/r.txt")):
+            with self.subTest(ecrit=ecrit):
+                rev = self.cas({"CLAUDE.md": f"@{ecrit}\n", "C#": Lien("vrai"), "lie": Lien("vrai"),
+                                "bout": Lien("lie"), reel: "v1\n"})
+                sources = sources_hors_de_vue(self.d, rev)
+                self.assertEqual(len(sources), 1, sources)
+                self.assertTrue(ecrit.startswith(sources[0].partition(" ")[2]), sources)
+                self.assertEqual(sources[0].partition(" ")[2].split("/")[-1], reel.split("/")[-1])
+                suite = self.cas({reel: "v2\n"}, parent=rev)
+                self.assertNotEqual(sources_hors_de_vue(self.d, suite), sources)
+        self.assertEqual(self.noms({"CLAUDE.md": "@C#/r.txt\n", "C#": SousModule()}), ["C#/r.txt"])
+        self.assertEqual(self.noms({"CLAUDE.md": "@lie/CLAUDE.md.\n", "lie": Lien(".")}), [])
+
+    def test_ressortir_d_un_lien_ou_d_un_sous_module(self):
+        for ecrit in ("module/../docs/r.txt", "lie/../docs/r.txt"):
+            with self.subTest(ecrit=ecrit):
+                base = {"CLAUDE.md": f"@{ecrit}\n", "module": SousModule(), "lie": Lien("a/b"),
+                        "docs/r.txt": "v1\n"}
+                rev = self.cas(base)
+                sources = sources_hors_de_vue(self.d, rev)
+                self.assertEqual([s.partition(" ")[2] for s in sources], ["docs/r.txt"])
+                suite = self.cas({"docs/r.txt": "v2\n"}, parent=rev)
+                self.assertNotEqual(sources_hors_de_vue(self.d, suite), sources)
+        self.assertEqual(self.noms({"CLAUDE.md": "@module/../CLAUDE.md\n", "module": SousModule()}), [])
+
+    def test_lien_qui_sort_du_projet(self):
+        """Une cible absolue ou au-dessus de la racine n'est pas le fichier du même nom de l'arbre."""
+        for cible in ("/docs/r.txt", "../docs/r.txt", "C:/docs/r.txt"):
+            with self.subTest(cible=cible):
+                rev = self.cas({"AGENTS.md": Lien(cible), "docs/r.txt": "x\n", "C:/docs/r.txt": "x\n"}
+                               if cible[0] == "C" else {"AGENTS.md": Lien(cible), "docs/r.txt": "x\n"})
+                self.assertRegex(sources_hors_de_vue(self.d, rev)[0], r"^\w+\+- AGENTS\.md$")
+
+    def test_boucle_de_liens(self):
+        self.assertEqual(self.noms({"AGENTS.md": Lien("b"), "b": Lien("AGENTS.md")}), ["AGENTS.md"])
+
+    def test_empreinte_d_un_dossier_lie(self):
+        """Un renommage dedans change l'empreinte, un voisin au nom proche ne la change pas."""
+        rev = self.cas({"sous/.claude": Lien("../regles"), "regles/a.md": "v1\n"})
+        sources = sources_hors_de_vue(self.d, rev)
+        renomme = self.cas({"regles/a.md": None, "regles/b.md": "v1\n"}, parent=rev)
+        self.assertNotEqual(sources_hors_de_vue(self.d, renomme), sources)
+        voisin = self.cas({"regles2/a.md": "x\n"}, parent=rev)
+        self.assertEqual(sources_hors_de_vue(self.d, voisin), sources)
+
+    def test_signes_a_la_fin(self):
+        self.assertEqual(self.noms({"CLAUDE.md": "@docs/n_.\n", "docs/n_": "x\n"}), ["docs/n_"])
+        self.assertEqual(self.noms({"CLAUDE.md": "@docs/r.txt?x.md\n", "docs/r.txt": "x\n"}),
+                         ["docs/r.txt"])
+
+    def test_deux_imports_colles_et_signes_qui_ne_coupent_pas(self):
+        for signe in ",;|":
+            with self.subTest(signe=signe):
+                texte = f"@absent.md{signe}@autre.txt\n"
+                self.assertEqual(self.noms({"CLAUDE.md": texte}), ["absent.md"])
+        self.assertEqual(self.noms({"CLAUDE.md": "@makefile-equipe\n", "Makefile": "x\n"}), [])
+
 
 class Regles(Projet):
     def reglages(self, *deny):

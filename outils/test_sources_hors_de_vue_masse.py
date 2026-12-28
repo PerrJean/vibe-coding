@@ -19,6 +19,7 @@ import lecture_projet  # noqa: E402
 GRAINE = 80
 TEXTES = 6000
 TIRAGES_READ = 600
+ARBRES = 1000
 
 PORTEURS = ("CLAUDE.md", ".claude/CLAUDE.md", ".claude/rules/a.md", ".claude/rules/sous/b.md")
 LUS = (*PORTEURS, ".claude/settings.json")
@@ -40,7 +41,7 @@ def h(chemin):
 
 class FauxArbre(lecture_projet.Arbre):
     def __init__(self):
-        self.dossier, self.rev = Path("."), "rev"
+        self.dossier = Path(".")
         self.entrees = {c: ("100644", h(c)) for c in (*LUS, *VISIBLES)}
         self.entrees.update({c: ("120000", h(c)) for c in LIENS})
         self.sans_casse = {}
@@ -135,6 +136,39 @@ def tirer_texte(tirage):
     return porteur, texte, attendu
 
 
+class ArbreDeLiens(lecture_projet.Arbre):
+    """Un petit arbre tiré au hasard, où des liens mènent à des liens, à des dossiers ou dehors."""
+
+    def __init__(self, tirage):
+        self.dossier, self.entrees, self.sans_casse, self.cibles = Path("."), {}, {}, {}
+        for nom in "abcd":
+            if tirage.random() < 0.5:
+                self.cibles[nom] = "/".join(tirage.choice(("a", "b", "c", "d", "f", "..", "."))
+                                            for _ in range(tirage.randint(1, 3)))
+                self.entrees[nom] = ("120000", h(nom))
+            else:
+                self.entrees[f"{nom}/f"] = ("100644", h(f"{nom}/f"))
+                self.cibles[f"{nom}/e"] = tirage.choice(("f", "../a", "../b/f", "../../x", "e"))
+                self.entrees[f"{nom}/e"] = ("120000", h(f"{nom}/e"))
+        for chemin in self.entrees:
+            self.sans_casse.setdefault(chemin.lower(), []).append(chemin)
+
+    def reel(self, chemin, sauts=0):
+        """Version naïve : le chemin réel du parent d'abord, puis le dernier nom ; None dehors."""
+        parent, _, nom = chemin.rpartition("/")
+        dossier = self.reel(parent, sauts) if parent else ""
+        if dossier is None or sauts > 60:
+            return None
+        if nom in ("", "."):
+            return dossier
+        if nom == "..":
+            return posixpath.dirname(dossier) if dossier else None
+        ici = f"{dossier}/{nom}" if dossier else nom
+        if ici not in self.cibles:
+            return ici
+        return self.reel(f"{dossier}/{self.cibles[ici]}" if dossier else self.cibles[ici], sauts + 1)
+
+
 def trouvees(arbre, porteur, texte):
     return {e for ecrit in lecture_projet.chemins_importes(texte)
             for e in lecture_projet.entrees_de_l_import(arbre, porteur, ecrit)}
@@ -153,6 +187,22 @@ class Imports(unittest.TestCase):
                                    sorted(obtenu - attendu)))
         ecarts.sort(key=lambda e: len(e[1]))
         self.assertEqual(len(ecarts), 0, f"{len(ecarts)} écarts sur {TEXTES} : {ecarts[:5]}")
+
+    def test_tirage_du_suivi_des_liens(self):
+        tirage, ecarts, suivis = random.Random(GRAINE), [], 0
+        for _ in range(ARBRES):
+            arbre = ArbreDeLiens(tirage)
+            with mock.patch.object(lecture_projet, "git", lambda d, *a: arbre.cibles[a[2][2:]]):
+                for _ in range(5):
+                    chemin = "/".join(tirage.choice("abcdef") for _ in range(tirage.randint(1, 4)))
+                    reel, traverses = lecture_projet.suivre(arbre, chemin)
+                    if len(traverses) > lecture_projet.LIENS_AU_PLUS:
+                        continue  # boucle, ou trop de liens : l'outil la dit hors de l'arbre
+                    suivis += bool(traverses)
+                    if reel != arbre.reel(chemin):
+                        ecarts.append((arbre.cibles, chemin, reel, arbre.reel(chemin)))
+        self.assertGreater(suivis, ARBRES)
+        self.assertEqual(len(ecarts), 0, f"{len(ecarts)} écarts : {ecarts[:3]}")
 
     def test_la_casse_exacte_passe_avant(self):
         """Deux fichiers qui ne diffèrent que par la casse : l'import exact n'en désigne qu'un."""
