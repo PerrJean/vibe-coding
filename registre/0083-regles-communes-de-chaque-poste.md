@@ -143,3 +143,18 @@ Limite acceptée au tranché : une règle notée « reportée » puis effacée d
 Structure : un module neuf d'environ 180 lignes ; `signal_demarrage.py` 165 → environ 180 ; plafond 500. La logique ne va
 pas dans le hook : une erreur y couperait les autres lignes. Fixtures : `batir_modele` pose un `global/CLAUDE.md` et un
 dossier de poste à jour, visé par `CLAUDE_CONFIG_DIR` ; aucun test ne lit le vrai `~/.claude`.
+
+## Construction
+
+- **Tests d'abord**, agent neuf : 35 tests dans `outils/test_regles_poste.py`, 5 dans `outils/test_maj_main.py`, une section
+  du banc de l'installateur. Les 40 rouges par comportement absent. Aucune assertion ancienne changée, fixtures seules.
+- **Code**, agent neuf, vert au premier rendu : `global/regles_poste.py` 281 lignes pour 180 prévues,
+  `outils/signal_demarrage.py` 180. Choix hors plan : identifiant de 6 caractères au moins, casse ignorée, cherché parmi
+  toutes les règles du dépôt ; un bloc de code en retrait reste dans sa règle, un commentaire en retrait en sort ; dans les
+  notes, seul `etat` est exigé ; `--poste` affiché en chemin absolu.
+- **`installer.ps1`**, dossier jetable, `CLAUDE.md` intact à chaque fois : simulation, installation, notes cassées, code 0,
+  liste ou erreur affichée, jonctions posées. Sans `python` : message, skills et hooks reliés, puis code 1 à la déclaration
+  des hooks, comme avant ce chantier.
+- **Gestes du guide**, script jetable, 5 états du `CLAUDE.md` × 6 états des notes × 4 gestes, deux fois de suite : 240 cas,
+  0 faute, 174 arrêts voulus.
+- **Sur le vrai poste**, en lecture seule : 5 présentes, 9 absentes, comme la mesure de départ. Signal : 0,34 s.
