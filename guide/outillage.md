@@ -12,7 +12,8 @@ Deux dossiers, deux rôles. [modele/](../modele/) se copie dans chaque projet, �
 
 | Fichier | Rôle |
 | --- | --- |
-| `CLAUDE.md` | Les règles propres au projet, que l'agent lit à chaque session en plus du `CLAUDE.md` global : cadrage, code, tests, preuve, git |
+| `CLAUDE.md` | Les règles propres au projet, que l'agent lit à chaque session en plus du `CLAUDE.md` global : cadrage, preuve, git, et le renvoi vers les règles de code et de tests |
+| `.claude/rules/` | Les règles de code (`code.md`) et de tests (`tests.md`), que l'agent ne lit que lorsqu'il en a besoin : `CLAUDE.md` les lui fait lire avant d'écrire, et Claude Code les charge seul quand il touche un fichier que vise leur en-tête `paths:` |
 | `verifier` | La commande de vérification unique, la même pour toi, l'agent, les hooks et la CI. Un mode par niveau, chacun avec son budget de durée (voir « Les niveaux de vérification ») : `--rapide` au commit, `--plage` à l'envoi (les fichiers et les commits envoyés, lus dans git), `--fusion` en CI, complet la nuit ; `--mesures` résume le journal des mesures |
 | `.githooks/` | `pre-commit`, `pre-merge-commit` et `pre-push`, qui lancent `./verifier` ; `ci_principale.sh`, leurs réglages communs (branche principale, CI qui compte, mot des branches de réparation) : une fusion sur la principale est refusée quand sa dernière CI est rouge, sauf réparation, et testée sur le poste quand la principale a avancé depuis la CI de la branche ; `termes_interdits.py`, qui refuse un mot d'une liste privée tenue hors du dépôt ; `lancer_tests.py`, qui lance chaque fichier de test avec son délai, mesure les durées et tient le journal ; `tests_modules.py`, qui choisit les tests d'un module touché : celui à son nom, sinon les plus proches qui l'importent ; `fonctions_longues.py`, le contrôle des fonctions Python trop longues ; `version_node.py`, la version de Node que la CI installe si le projet a du JavaScript ; `verrou_poste.py`, le verrou du poste |
 | `.github/workflows/verifier.yml` | La CI : `./verifier --fusion` sur GitHub à chaque envoi, une fois par branche finie dans un dépôt privé ; un job de nuit, lançable à la main, joue `./verifier` complet, tests lents compris |
@@ -168,7 +169,7 @@ Le bloc ne porte aucune donnée réelle de personne : ce que le dépôt du modè
 
 Le contenu se reprend, pas les formats :
 
-- **Les règles** de `modele/CLAUDE.md` et `global/CLAUDE.md` vont dans le fichier de règles que lit l'agent, AGENTS.md pour plusieurs d'entre eux.
+- **Les règles** de `modele/CLAUDE.md` et `global/CLAUDE.md` vont dans le fichier de règles que lit l'agent, AGENTS.md pour plusieurs d'entre eux. Celles de `modele/.claude/rules/` aussi, sans leur en-tête, ou dans les règles à la demande de l'agent s'il en a.
 - **Les skills** sont du texte : chacune devient une règle chargée à la demande, une commande ou un prompt enregistré, selon ce que l'agent propose.
 - **Les hooks de `global/`** dépendent des événements de Claude Code (avant et après une modification de fichier, début de session). Ailleurs, on garde l'idée, alerter quand un fichier est réécrit en entier et mettre la branche principale à jour avant de travailler, avec les hooks que l'agent offre, ou une règle : `git fetch` et comparaison avant de lire le dernier commit.
 - **Le reste du modèle** ne dépend d'aucun agent : `./verifier`, les hooks git, la CI, les gabarits et le registre marchent tels quels.

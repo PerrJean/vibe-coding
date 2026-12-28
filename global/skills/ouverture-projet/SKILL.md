@@ -4,7 +4,7 @@ description: Ouvrir un projet selon le modèle vibe-coding : type de projet, cop
 ---
 # Ouverture de projet
 
-Version 2.2
+Version 2.3
 
 Les règles du projet priment sur cette skill. Un questionnaire à la fois, avec une option recommandée et sa raison ; une question ouverte (chemin, nom, besoin) n'en a pas.
 
@@ -44,6 +44,7 @@ Le jour 0 du README du dépôt du modèle, étapes 1 et 2 :
 2. Préparer, pour chaque fichier du modèle, une action :
    - absent du projet : créé ;
    - `CLAUDE.md` existant : fusionné, jamais écrasé. Ses règles restent en tête, telles quelles ; les règles du modèle qui y manquent s'ajoutent après ; une règle du modèle qui contredit une règle existante ne s'ajoute pas et se signale ;
+   - `.claude/rules/` : un fichier de règles absent est créé, sans les règles que le `CLAUDE.md` du projet porte déjà ; existant, il est gardé, les règles du modèle qui y manquent s'ajoutent après ; une contradiction se signale et ne s'ajoute pas ;
    - `SPEC.md` absent et besoin déjà décrit ailleurs : créé, chaque section renvoie au fichier et à la section existants (`Voir NOTES.md, « Le besoin »`), sans recopier ;
    - `SPEC.md`, `CONTRAT.md`, `PASSATION.md`, `registre/` existants : gardés tels quels ;
    - `JOURNAL_METHODE.md` existant : gardé ; le paragraphe du gabarit sur le bloc de vague s'ajoute sous son titre s'il manque ;

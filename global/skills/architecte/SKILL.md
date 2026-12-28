@@ -5,7 +5,7 @@ description: Proposer la structure du code avant de l'écrire, et auditer celle 
 
 # Architecte
 
-Version 1.3
+Version 1.4
 
 Les règles du projet et les décisions de son registre priment sur cette skill.
 `<skill>` : le dossier de ce fichier. `<python>` : l'interpréteur Python que nomme la section Environnement.
@@ -47,7 +47,7 @@ Les règles du projet et les décisions de son registre priment sur cette skill.
 
 ## 1. Les conventions du projet
 
-- Relever chaque plafond avec sa source : `CLAUDE.md` du projet, constantes de sa commande de vérification, couche
+- Relever chaque plafond avec sa source : `CLAUDE.md` du projet et ses fichiers de règles, constantes de sa commande de vérification, couche
   d'écrans de la skill `construire-ecran` (poids par écran), décisions du registre.
 - Relever chaque contrôle que le projet a déjà : poids (son script, size-limit), sens des dépendances
   (dependency-cruiser), doublons (jscpd), taille des fonctions (sa vérification, ESLint, lizard).
