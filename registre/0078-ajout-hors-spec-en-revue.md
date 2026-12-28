@@ -92,3 +92,23 @@ cette fiche.
 - A2 : aucune contradiction dans la skill : `git grep -nE "autres chemins|chaque valeur|entre deux tours"` sur `global`,
   `modele`, `guide` : chaque endroit relu, son verdict noté dans la fiche.
 - A3 : `controler_versions_skills.py` accepte ; garde `--disque` à 0 ; CI `verifier-depot` verte.
+
+## Tranché
+
+Questionnaires du 2026-12-28, l'auteur, « Question par question » :
+
+1. A, un cas de plus en corrigeant : « Noté pour plus tard », question seulement si la correction ne tient pas sans lui.
+2. B, un geste à plusieurs états : « Avant la 1re revue ».
+3. Specs de 0078 et 0079, une seule branche, une revue commune : « Validées ».
+
+## Construction
+
+Skill chantier 1.19 : étape 7 (A), puce « Geste conseillé » (B, phrase remplacée).
+
+- A1, registre/0058 rejouée sur le texte : la tête détachée est un état que la règle ne couvrait pas, donc « Reste » ou
+  question ; la principale (à jour, en retard, en avance, divergée) et la distante (présente, absente, injoignable) se
+  combinent, donc script avant le tour 1, deux fusions de suite.
+- A2, `git grep -nE "autres chemins|chaque valeur|[Ee]ntre deux tours" -- global modele guide` : quatre endroits, tous dans la
+  skill chantier. Ligne 29, « aucune CI entre deux tours » : autre sujet. Ligne 29, la règle neuve. Ligne 66, « chercher les
+  autres chemins » : repris par la règle neuve. Ligne 82, la puce remplacée. Aucune contradiction.
+- Geste conseillé par ces textes : aucune commande neuve.

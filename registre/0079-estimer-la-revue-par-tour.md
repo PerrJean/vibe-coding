@@ -110,3 +110,10 @@ regardé, une fiche pouvant citer un gabarit. Dernier bloc : idem. Fiche partiel
 - C5 : garde `--disque` à 0, versions des skills acceptées, CI `verifier-depot` verte.
 
 Contrôle de masse : dû, analyse de texte ; la classe `Masse` du fichier de tests étendue aux tours.
+
+## Tranché
+
+Questionnaires du 2026-12-28, l'auteur, « Question par question » :
+
+1. « A, calcul par l'outil », avec un tableau des tours ajouté à six fiches closes.
+2. Spec, une seule branche et une revue commune avec registre/0078 : « Validées ».
