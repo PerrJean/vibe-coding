@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 1080 | | `claude-opus-5-6` |
+| `chantier` | `global` | `clos 2026-12-28` | 1080 | 1003 | `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` |
 
 Méthode : skill complète
 
@@ -189,6 +189,39 @@ guide nomme le script ; une phrase du « Reste » était fausse ; deux tests ajo
 hors du dossier du poste, erreurs hors UTF-8, « ambigu » et « inconnu » échangés). Non testé, sans effet établi : les deux
 réglages de console d'`installer.ps1`. Autres endroits qui parlent de ce report, `git grep -nE "recopi|report(e|er|ent) à la
 main" -- guide README.md CHANGELOG.md global` : `guide/migration.md`, trois lignes, rien à changer.
+
+## Clôture
+
+`main` a avancé pendant le chantier (registre/0084) : intégrée une fois, deux conflits de texte sur des lignes voisines,
+`CHANGELOG.md` et `ECHECS.md`, les deux côtés gardés, aucun code touché. Tests rejoués ensuite sur le poste : 157, verts
+(`python -m unittest`, six fichiers).
+
+`python modele/outils/cout_chantier.py <session>`, relevé avant l'envoi final :
+
+```
+total : 1003 (1003416 tokens : entrée, création de cache, sortie)
+cache : 11158 (11158258 tokens lus en cache, hors total)
+rôles :
+  session : 279 (279166)
+  spec : 124 (124458)
+  tests : 311 (310940)
+  code : 138 (137910)
+  revue : 151 (150942)
+reprise : 0 %, aucune revue NE PASSE PAS
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 300 | 279 |
+| spec | 90 | 124 |
+| tests | 200 | 311 |
+| code | 80 | 138, dont 29 pour la lecture d'une documentation, classée là par l'outil |
+| revue | 370 | 151, un tour au lieu de deux |
+| corrections | 40 | 0, par la session |
+
+1003 / 1080 = ×0,93. Remontées : 0. Tours de revue : 1. Écart médian de la méthode, celui-ci compris : ×1,45.
+Décisions hors spec : les choix de « Construction ». Hors de la zone donnée par la session maître : `guide/outillage.md`, pour
+documenter la commande, et `.github/workflows/controles.yml`, pour jouer les tests.
 
 ## Reste
 
