@@ -117,3 +117,15 @@ Questionnaires du 2026-12-28, l'auteur, « Question par question » :
 
 1. « A, calcul par l'outil », avec un tableau des tours ajouté à six fiches closes.
 2. Spec, une seule branche et une revue commune avec registre/0078 : « Validées ».
+
+## Construction
+
+- **Tests d'abord**, agent neuf : classe `RevueParTour`, quatre tests, douze échecs (sous-tests compris), tous dus à la
+  ligne absente ; C3 vert par nature. Test ancien révisé, par la session : `Masse.fiche_tiree` reçoit la clé `tours`, à 0.
+- **Code**, par la session : `tours_de`, `ligne_par_tour`, `pluriel` dans `ecart_chantier.py`, 182 lignes. Vert au premier
+  essai. Choix hors plan : cellules lues par `cellules`, donc accents graves ôtés, gras non reconnu ; clôture de code
+  indentée comprise, comme `methode_de` ; un en-tête « Tour | Verdict » collé sous un autre tableau repart de zéro ; un
+  tableau finit à la première ligne qui ne commence pas par `|`.
+- **C4** : `--ecart registre` rend `revue par tour : 92, tours : 1 (5 fiches sur 5)` en texte seul et
+  `revue par tour : 177, tours : 3,5 (4 fiches sur 4)` en skill complète.
+- **Textes** : skill (« Estimation », étape 10), convention, `guide/outillage.md`, six fiches closes.

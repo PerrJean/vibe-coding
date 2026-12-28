@@ -166,6 +166,62 @@ class Ecartees(Aide):
         self.assertEqual(sortie.splitlines(),
                          [ENTETE, "  aucune fiche retenue : pas d'écart médian"] + attendu)
 
+def tours(*numeros, entete="Tour | Verdict"):
+    """Tableau des tours d'une fiche, une ligne par première cellule donnée."""
+    return "\n| %s |\n|---|---|\n" % entete + "".join("| %s | ok |\n" % n for n in numeros)
+
+class RevueParTour(Aide):
+    """registre/0079, critères C1 à C3."""
+
+    def lignes(self, *suites):
+        fiches = [("%04d" % i, i, 100, s) for i, s in enumerate(suites, 1)]
+        return self.ecart(fiches).splitlines()
+
+    def verifier_ligne(self, lignes, attendue):
+        self.assertEqual([l for l in lignes if "par tour" in l], ["  revue par tour : " + attendue])
+
+    def test_c1_mediane_de_la_revue_par_tour_et_place_de_la_ligne(self):
+        impaire = [bloc(revue=r, essai=1) + tours(*range(1, t + 1))
+                   for r, t in ((30, 3), (21, 2), (100, 5))]
+        lignes = self.lignes(*impaire, bloc(revue=900), bloc(session=8) + tours(*range(1, 10)))
+        attendue = "11, tours : 3 (3 fiches sur 5)"
+        self.verifier_ligne(lignes, attendue)
+        place = lignes.index("  revue par tour : " + attendue)
+        self.assertTrue(lignes[place - 1].startswith("  revue : "), lignes)
+        self.assertTrue(lignes[place + 1].startswith("  essai : "), lignes)
+        paire = self.lignes(bloc(revue=2) + tours(1), bloc(revue=9) + tours(1, 2, 3))
+        self.verifier_ligne(paire, "3, tours : 2 (2 fiches sur 2)")
+
+    def test_c2_nombre_de_tours_median_entier_ou_au_demi(self):
+        for nombres, attendu in (((3, 4), "3,5"), ((2, 4), "3"), ((1, 2, 4), "2")):
+            with self.subTest(tours=nombres):
+                lignes = self.lignes(*[bloc(revue=12 * t) + tours(*range(1, t + 1))
+                                       for t in nombres])
+                self.verifier_ligne(lignes, "12, tours : %s (%d fiches sur %d)" % (
+                    attendu, len(nombres), len(nombres)))
+
+    def test_c2_tableaux_et_lignes_comptes(self):
+        deux, cinq = tours(1, 2), (1, 2, 3, 4, 5)
+        for nom, suite in (
+                ("majuscules, colonne en plus", tours(1, 2, entete="TOUR | verdict | Note")),
+                ("colonnes inversées", deux + tours(*cinq, entete="Verdict | Tour")),
+                ("autre seconde colonne", deux + tours(*cinq, entete="Tour | Note")),
+                ("bloc de code", deux + "\n```" + tours(*cinq) + "```\n"),
+                ("lignes sans numéro", tours(1, "total", "", 0, "-1", "1.5", 2)),
+                ("le dernier de deux", tours(*cinq) + deux),
+                ("dernier sans tour", deux + tours() + tours("total", 0))):
+            with self.subTest(cas=nom):
+                self.verifier_ligne(self.lignes(bloc(revue=12) + suite),
+                                    "6, tours : 2 (1 fiche sur 1)")
+        with self.subTest(cas="zéro tour : fiche exclue"):
+            lignes = self.lignes(bloc(revue=50) + tours(0), bloc(revue=12) + deux)
+            self.verifier_ligne(lignes, "6, tours : 2 (1 fiche sur 2)")
+
+    def test_c3_aucune_fiche_avec_les_deux_sortie_inchangee(self):
+        sans_tableau, sans_revue = bloc(revue=12), bloc(session=8)
+        self.assertEqual(self.lignes(sans_tableau, sans_revue + tours(1, 2), tours(1)),
+                         self.lignes(sans_tableau, sans_revue, ""))
+
 class RoleEssai(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -380,7 +436,7 @@ class Masse(Aide):
     def fiche_tiree(self, h, numero):
         return {"numero": numero, "date": "2026-01-%02d" % h.randint(1, 6),
                 "estime": h.choice([1, 8, 100, 200, 1000]), "reel": h.randint(1, 1500),
-                "methode": h.choice([SKILL, TEXTE, SEULE, SANS]), "raison": None,
+                "methode": h.choice([SKILL, TEXTE, SEULE, SANS]), "raison": None, "tours": 0,
                 "roles": {r: h.randint(0, 9) for r in h.sample(self.roles, h.randint(0, 4))}}
 
     def test_medianes_sur_des_registres_en_memoire(self):

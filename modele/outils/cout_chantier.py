@@ -418,7 +418,7 @@ def lire_arguments(argv):
     parseur.add_argument("--racine", help="dossier des projets (défaut : ~/.claude/projects)")
     parseur.add_argument("--prix-comme", metavar="MODELE", help="tout au prix de ce modèle")
     parseur.add_argument("--ecart", metavar="REGISTRE",
-                         help="écart médian et coût par rôle des cinq derniers "
+                         help="écart médian, coût par rôle et revue par tour des cinq derniers "
                               "chantiers clos de chaque méthode")
     return parseur.parse_args(argv)
 
