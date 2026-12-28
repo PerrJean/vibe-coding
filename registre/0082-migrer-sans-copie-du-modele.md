@@ -128,6 +128,7 @@ périmètre ; la protection de branche, aux deux endroits ; `M71-1`, dont `M77-1
 | Tour | Verdict | Nature | Défauts |
 |---|---|---|---|
 | 1 | NE PASSE PAS | complet, diff contre la spec | 3 ; six remarques mineures, reprises |
+| 2 | NE PASSE PAS | ciblé, corrections | 1, né d'une remarque mineure reprise au tour 1 (`M45-1`) ; deux remarques mineures reprises |
 
 ## Reste
 
