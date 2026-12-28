@@ -2,9 +2,10 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `global` | `en cours` | 250 | | |
+| `chantier` | `global` | `clos 2026-12-28` | 250 | 205 | `claude-opus-5-6` |
 
 Méthode : texte seul
+Mesure : partielle (session maître)
 
 Ouvert le 2026-12-28, réservé par registre/0081 (tri, « Chantiers »). Échecs : E-115, et E-83 avant lui. Règles : CH-13
 (étape 3 de la skill chantier) et PA-17 (questionnaire de vague de la skill passation), inventaire de registre/0032.
@@ -23,7 +24,7 @@ Mené par la session maître, sur la branche `chantier/0084`, pendant que 0083 s
 ## Discipline (entrer)
 
 1. **Échec** : E-115, vécu, seconde occurrence de la famille E-83. La consigne entre « à l'essai ».
-2. **Plus léger** : aucun script ne rédige une question. Une phrase, à côté de celle qui règle déjà le détail des questions.
+2. **Plus léger** : aucun script ne rédige une question. Un court passage, à côté de la phrase qui règle déjà le détail des questions.
 3. **Pour qui** : un auteur qui n'est pas du métier et tranche des choix techniques. Lieu : les deux skills.
 4. **Un seul endroit** : la même phrase dans CH-13 et PA-17, comme registre/0044 ; `global/CLAUDE.md` est à 400 mots pour 400
    (`wc -w global/CLAUDE.md`), et une règle commune y ferait sortir une autre.
@@ -34,7 +35,7 @@ Mené par la session maître, sur la branche `chantier/0084`, pendant que 0083 s
 `python modele/outils/cout_chantier.py --ecart registre`, méthode « texte seul » : écart médian ×1,30 ; médianes : session
 231, spec 95, revue par tour 92, 1 tour.
 
-- session : 120, une phrase dans deux skills, la fiche, le CHANGELOG ;
+- session : 120, un court passage dans deux skills, la fiche, le CHANGELOG ;
 - spec : 60, relecture d'une spec courte ;
 - tests, code : 0, sans objet ;
 - revue : 70, un tour, diff court ;
@@ -81,3 +82,45 @@ défaut la fiche du chantier). Attendu : toutes les portent, aucune reposée.
 
 - 2026-12-28, l'auteur du dépôt : « Tu peux lancer les deux » (0083 et 0084) ; le passage « Valider » ; les colonnes temps,
   qualité, minutes et tokens, « Oui, pas de tableau ».
+
+## Revue
+
+| Tour | Verdict | Nature | Défauts |
+|---|---|---|---|
+| 1 | PASSE | complet, diff contre la spec | 0 ; une remarque mineure sur la fiche, reprise |
+
+C1 vérifié par le relecteur : les deux passages extraits, `sort | uniq -c` rend une seule ligne, comptée 2.
+
+## Clôture
+
+`python outils/controler_versions_skills.py`, sur `4aa4884` : « `chantier` : 1.19 → 1.20, mineure ; `passation` : 4.13 → 4.14,
+mineure ; accepté ». `python .githooks/garde_publication.py --disque` : code 0.
+
+`python -I modele/outils/cout_chantier.py <transcription> --depuis 2026-12-28T13:31:59Z --jusqua 2026-12-28T13:35:15Z`, relevé
+avant le commit de clôture (l'envoi, la CI et la fusion n'y sont pas ; le lancement de 0083 y est) :
+
+```
+total : 205 (205183 tokens : entrée, création de cache, sortie)
+cache : 3645 (3645091 tokens lus en cache, hors total)
+contexte le plus long : 282 (282390 tokens), session
+rôles :
+  session : 57 (57085)
+  spec : 94 (94305)
+  revue : 54 (53793)
+reprise : 0 %, aucune revue NE PASSE PAS
+prix (table du 2026-12-26) :
+  claude-opus-5-6 : 2,17 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 120 | 57 |
+| spec | 60 | 94 |
+| revue | 70 | 54 |
+
+205 / 250 = ×0,82. Mesure partielle : elle n'entre pas dans l'écart médian. Remontées de modèle : aucune, un seul modèle.
+
+## Reste
+
+- La mesure ci-dessus, aux deux prochains chantiers de projet qui posent une question technique.
+- Les autres skills qui questionnent, ouverture-projet d'abord : à étendre si la mesure est bonne.
