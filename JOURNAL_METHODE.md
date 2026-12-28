@@ -307,3 +307,37 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Fiches ouvertes : 0080 ; numéros réservés 0074 à 0076.
 - Correctifs livrés : skills chantier 1.19, ouverture-projet 2.3, verification-prealable 1.3, architecte 1.4, `--ecart` par
   tour, règles à la demande au modèle. Mesure : `M73-1`, `M77-1`, `M58-1`, `M79-1`, au projet A.
+
+### 2026-12-28 — 0069, 0074, 0080 à 0085 et 0057 : projet D lu, sessions parallèles, lecture des projets
+
+- Le projet D, qui n'a pas copié le modèle, est inscrit et lu (0081) ; il donne 0082, 0083 et 0084. Suivent 0074, 0085 né de
+  sa mesure, puis 0080 avec 0057 et 0069, à la demande de l'auteur.
+- 0082 et 0084, textes courts, menés par la session maître ; les cinq autres en session à part, deux à la fois au plus.
+- L'auteur fait mesurer le verrou du poste au lieu d'en débattre : une, deux, puis trois places (registre/0074).
+
+#### Bloc de vague
+- Lu : projet D, de `efcdf92` à `e2d9c8a` (registre/0081) ; projet A non lu depuis `4995dac`.
+- Constats :
+  - majeur | migration | projet sans copie du modèle : 11 actions écartées sur 20, classées à la main (registre/0081) |
+    guide écrit pour des fichiers copiés | dire le service rendu et le cas sans objet | guide de migration, 0082
+  - majeur | règles communes | un second poste sans l'interdit de contourner un crochet (registre/0083) | fichier copié, pas
+    relié | nommer ce qui manque | `global/regles_poste.py`
+  - majeur | lecture des projets | des refus `Read(...)` lus mais sans effet, trouvés en relisant la spec, aucun fichier lu à
+    tort (registre/0080) | formes non essayées | contrôle de masse | `outils/lecture_projet.py`
+  - mineur | fusions | 28 fusions sur 142 en conflit, 22 sur le CHANGELOG (registre/0085) | chacun ajoute au même endroit |
+    union sur ce seul fichier, les tables en sortant fausses | `.gitattributes`
+  - mineur | revue | 0082 : le second refus est né d'une remarque mineure reprise au tour 1 (registre/0082) | texte ajouté
+    sans relire la règle voisine | reprendre une remarque mineure seulement si elle ne crée pas de cas | aucun
+  - mineur | revue | 0080 : trois refus sur trois tours, 1 796 pour 1 200 (registre/0080) | suivi de liens écrit cas par cas |
+    un seul suivi de chemin au tour 2, limite acceptée au tour 3 | aucun
+  - mineur | session maître | croisement de 0082 et 0074 annoncé à l'auteur sur le CHANGELOG seul, puis corrigé : le guide de
+    migration aussi | annoncé avant la spec | lister les fichiers après la spec | skill chantier 1.21, consigne
+- Fiches closes : 0084 (205 pour 250, ×0,82), 0083 (1 003 pour 1 080, ×0,93), 0082 (571 pour 400, ×1,43), 0074 (583 pour 595,
+  ×0,98), 0085 (389 pour 400, ×0,97), 0080 avec 0057 (1 796 pour 1 200, ×1,50), 0069 (345 pour 400, ×0,86) ; 0081, tri.
+- Vérification et CI : verifier-depot verte à chaque fusion, la dernière sur 098567d (52358960657).
+- Allers-retours : un questionnaire par chantier, posé dans sa session ; aucune question posée deux fois.
+- Leçons : une session finie passe devant une session en revue, même prévue après elle ; un dossier de travail laissé par une
+  session archivée a servi aux deux suivantes, ne pas le retirer.
+- Fiches ouvertes : aucune de cette vague ; numéros réservés 0075 et 0076.
+- Correctifs livrés : skills chantier 1.21, passation 4.15, ouverture-projet 2.5, prendre-en-compte 1.2. Mesures : `M74-1` et
+  `M69-1`, aux projets ; 0082, à la prochaine migration sans copie.
