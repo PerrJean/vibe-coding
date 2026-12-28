@@ -212,3 +212,59 @@ Limite : le gain vaut pour une session qui n'écrit pas de code ; les autres lis
 - 2026-12-11, l'auteur (registre/0059) : budget de 400 mots « Pour tout » le fichier.
 - 2026-12-28, l'auteur, au questionnaire de cette fiche, « Question par question » : trou du premier fichier, « Une ligne qui
   fait lire » ; ligne chercher-l-existant, « La garder au socle » ; spec, « Validée ».
+
+## Tests et cassures
+
+Tests d'abord, sur le code d'avant : `test_estampiller_modele.py`, 8 rouges sur 16 (6 par comportement absent, 2 par les
+fichiers de règles pas encore écrits) ; `tester_lire_projets.py`, 5 échecs. Verts après le code.
+Écarts à la skill : la session a écrit la spec, ces tests et le code, quelques lignes par script.
+
+C6, vrais fichiers de `modele/`, dépôt jetable, même faux serveur :
+
+```
+sans lecture : 0 CLAUDE.md ; Write src/neuf.py -> code.md ; Write tests/neuf.txt -> tests.md
+règles lues d'abord : Read code.md, Read tests.md, puis Write src/n2.py et tests/test_n2.py : aucune seconde copie
+```
+
+Agent neuf (rôle tests) : 20 cassures, 7 déjà vues, 13 vues par les tests ajoutés. E : `estampiller_modele.py` ; L :
+`lecture_projet.py`. Familles : 1 bornes, 2 absent, 3 combinés, 4 hors des gardes, 5 geste réel.
+
+| Famille | Cassure | Test qui rougit |
+|---|---|---|
+| avec_en_tete 1 | E, cinq lignes ramenées à quatre | `test_tampon_a_la_cinquieme_ligne` |
+| avec_en_tete 2 | E, `sans and sans[0]` → `sans[0]` | `test_md_reduit_au_tampon` |
+| avec_en_tete 3 | E, BOM retiré des seules lignes `---` | `test_bom_et_tampon_avant_l_en_tete` |
+| avec_en_tete 4 | E, lignes vides retirées même sans tampon | `test_md_ligne_vide_avant_les_tirets` |
+| estampiller 1 | E, cinq lignes ramenées à quatre | `test_md_tampon_a_la_cinquieme_ligne` |
+| estampiller 2 | E, test de la ligne vide retiré | `test_md_commence_par_une_ligne_vide` |
+| estampiller 3 | E, branche à en-tête seulement sans tampon posé | `test_relance_sans_changement` |
+| estampiller 4 | E, commentaire `#` retiré d'un script | `test_script_mis_a_jour` |
+| estampiller 5 | E, garde `est_md` retirée | `test_script_qui_commence_par_des_tirets` |
+| regles 1 | L, première entrée sautée | « prive/a.md refusé » |
+| regles 2 | L, `ls-tree` en échec → liste vide | « listage des règles en échec » |
+| regles 3 | L, seul le mode 120000 refusé | « sous-module nommé en .md » |
+| regles 3 | L, `raise` → `continue` | « règle en lien symbolique » |
+| regles 4 | L, `.lower()` retiré | « règle en .MD lue » |
+| regles 5 | L, `git show` en échec → texte vide | « contenu d'une règle illisible » |
+| interdits 1 | L, dernière règle sautée | « sous.md refusé » |
+| interdits 2 | L, `or ""` retiré | « M : sortie 0 » |
+| interdits 3 | L, `\|=` → `=` | « prive/a.md refusé » |
+| interdits 3 | L, jetons de `CLAUDE.md` jetés | « interdit du CLAUDE.md gardé » |
+| interdits 4 | L, révision → `HEAD` | « règles lues à la révision demandée » |
+
+Deux défauts trouvés, un interdit perdu en silence chaque fois, corrigés à la garde :
+- lien symbolique sur un dossier de règles : tout ce qui n'est pas un fichier sous `.claude/rules` est refusé, `.claude` lié
+  compris ;
+- BOM avant un titre interdit : retiré dans l'analyse, donc aussi pour `CLAUDE.md`, où le défaut est antérieur.
+
+Rejeu après correction, huit cassures de `lecture_projet.py`, celles des nouvelles gardes comprises : huit rouges, code intact
+vert.
+
+Contrôle de masse, 5 000 petits `.md` à graine fixe : aucune ligne perdue, aucun écart sur un fichier à en-tête valide.
+Contre-exemples hors promesse, laissés : plusieurs tampons en entrée (comme avant) ; `.md` sans en-tête à BOM (comme avant) ; `.md` qui
+commence par une ligne vide puis deux filets `---`, dont le second passage fait un en-tête (27 cas, aucun fichier de ce genre
+dans `modele/`).
+
+Gestes conseillés par le guide, joués dans un dépôt jetable : ligne vide avant l'en-tête, règle chargée au démarrage ;
+`git ls-files .claude/rules`, liste la règle, puis rien quand `.gitignore` écarte `.claude/` ; `git grep -nF 'CLAUDE.md, «'`,
+trouve le renvoi. Dans ce dépôt : deux renvois, vers une section qui ne bouge pas.

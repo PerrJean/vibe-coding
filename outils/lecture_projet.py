@@ -76,11 +76,13 @@ def ressemble_a_un_chemin(jeton, section_interdite):
 def regles(dossier, rev):
     """Texte de chaque .md sous .claude/rules/ à la révision ; Erreur plutôt qu'un interdit perdu."""
     textes = []
-    for entree in git(dossier, "ls-tree", "-r", "-z", rev, "--", ".claude/rules").split("\0"):
+    for entree in git(dossier, "ls-tree", "-r", "-z", rev, "--", ".claude").split("\0"):
         infos, _, chemin = entree.partition("\t")
+        if not (chemin + "/").startswith(".claude/rules/") and chemin != ".claude":
+            continue
+        if not infos.startswith("100"):
+            raise Erreur(f"{chemin} : lien, pas un fichier ; interdits du projet inconnus")
         if chemin.lower().endswith(".md"):
-            if not infos.startswith("100"):
-                raise Erreur(f"{chemin} : lien, pas un fichier ; interdits du projet inconnus")
             textes.append(git(dossier, "show", "--no-textconv", f"{rev}:{chemin}"))
     return textes
 
@@ -88,7 +90,7 @@ def regles(dossier, rev):
 def jetons_interdits(claude_md):
     """Chemins cités dans une section ou une phrase d'interdiction du CLAUDE.md ou d'une règle."""
     jetons, interdite = set(), False
-    for bloc in re.split(r"\n(?=#)", claude_md):
+    for bloc in re.split(r"\n(?=#)", claude_md.lstrip("\ufeff")):
         lignes = bloc.split("\n")
         if lignes[0].startswith("#"):
             interdite = any(m in lignes[0].lower() for m in MARQUES)

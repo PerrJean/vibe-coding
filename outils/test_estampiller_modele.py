@@ -43,6 +43,13 @@ class EnTete(unittest.TestCase):
     def test_bom(self):
         self.assertEqual(poser("\ufeff" + "\n".join(["---", *CORPS])), self.ATTENDU)
 
+    def test_tampon_a_la_cinquieme_ligne(self):
+        court = ["---", "paths: x", "---", "# Code", T48]
+        self.assertEqual(poser("\n".join(court)), f"---\n# {T48}\npaths: x\n---\n# Code")
+
+    def test_bom_et_tampon_avant_l_en_tete(self):
+        self.assertEqual(poser("\ufeff" + "\n".join([T48, "", "---", *CORPS])), self.ATTENDU)
+
 
 class Ordinaire(unittest.TestCase):
     """C4 : les autres fichiers, comme avant."""
@@ -71,6 +78,24 @@ class Ordinaire(unittest.TestCase):
 
     def test_script_qui_commence_par_des_tirets(self):
         self.assertEqual(poser("---\na: 1\n---", est_md=False), f"# {T48}\n---\na: 1\n---")
+
+    def test_md_ligne_vide_avant_les_tirets(self):
+        self.assertEqual(poser("\n---\na: 1\n---"), f"{T48}\n\n\n---\na: 1\n---")
+
+    def test_md_reduit_au_tampon(self):
+        self.assertEqual(poser(T48, tampon=T49), T49)
+
+    def test_md_vide(self):
+        self.assertEqual(poser(""), f"{T48}\n\n")
+
+    def test_md_commence_par_une_ligne_vide(self):
+        self.assertEqual(poser("\nTexte."), f"{T48}\n\n\nTexte.")
+
+    def test_md_tampon_a_la_cinquieme_ligne(self):
+        self.assertEqual(poser(f"# Titre\n\na\nb\n{T48}", tampon=T49), f"# Titre\n\na\nb\n{T49}")
+
+    def test_script_mis_a_jour(self):
+        self.assertEqual(poser(f"#!/bin/sh\n# {T48}\nx", est_md=False, tampon=T49), f"#!/bin/sh\n# {T49}\nx")
 
 
 class ReglesDuModele(unittest.TestCase):
