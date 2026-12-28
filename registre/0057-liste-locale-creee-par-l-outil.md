@@ -94,3 +94,9 @@ encore d'inscrire à la main ; CHANGELOG.
 
 Contrôle de masse : sans objet, ni calcul, ni analyse de texte, ni règle de dates.
 Fichiers : `outils/inscrire_projet.py` et `outils/test_inscrire_projet.py`, neufs ; `outils/lire_projets.py`, compté dans registre/0080.
+
+Cassures, essais, choix hors plan et revue : registre/0080.
+
+## Reste
+
+- L'oubli de la proposition d'inscription, cause du projet C, n'est pas empêché : la commande la rend plus courte, rien ne la rappelle.

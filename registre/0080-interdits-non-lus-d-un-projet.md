@@ -157,3 +157,95 @@ fichiers de test neufs.
   de vue, « S'arrêter et le dire » ; livraison, « Les deux ensemble ».
 - 2026-12-28, l'auteur du dépôt : spec de registre/0080 et registre/0057, « Valider » ; les refus `Read(...)` bien lus mais sans effet,
   « Corriger maintenant ».
+
+## Cassures et contrôle de masse
+
+Un agent neuf, dans des copies jetables : 52 cassures, 23 vues par les tests en place, 29 non vues, toutes vues après ajout de tests
+(« + »). « lecture » : `lecture_projet.py` ; « lire » : `lire_projets.py` ; « inscrire » : `inscrire_projet.py`. Numéros de ligne
+d'avant les deux corrections ci-dessous.
+
+| famille | cassure (fichier:ligne, remplacement) | test qui rougit |
+|---|---|---|
+| absent/type | lecture:219 `if not isinstance(permissions, dict)` → `if permissions is not None and not …` | s6_forme_inattendue |
+| borne | lecture:222 `not all(isinstance(r, str)…)` → seul `refus[0]` contrôlé | s6_forme_inattendue |
+| borne | lecture:231 `r.strip() == "Read"` → `r == "Read"` | +read_entoure_d_espaces |
+| combinés | lecture:247 `m + "/*" for m in motifs` → `… if "/**/" not in m` | masse Reglages.test_tirage |
+| hors plan | lecture:243 `normaliser(p).rstrip("/")` → `normaliser(p)` | +read_entoure_d_espaces |
+| hors plan | lecture:263 `sorted(jetons) + [règles Read]` → `sorted(jetons)` | +regles_read_affichees |
+| borne | lecture:263 `startswith("Read")` → `startswith("Read(")` | +regles_read_affichees |
+| hors plan | lecture:154 sous-module omis du relevé (`if mode != "160000"`) | +sous_module_dans_le_claude |
+| borne | lecture:162 `startswith(".claude/rules/")` → `startswith(".claude/")` | +import_d_un_md_de_claude |
+| absent/type | lecture:173 `not mode.startswith("100")` → `mode == "120000"` | +sous_module_dans_les_regles_de_la_racine |
+| borne | lecture:281 casse exacte non prioritaire (`sans_casse.get` seul) | +casse_exacte_passe_avant |
+| combinés | lecture:286 empreinte de dossier → `return "-"` | s4_un_changement_arrete |
+| borne | lecture:304 `..` au-dessus de la racine ignoré au lieu de sortir | s2_hors_de_l_arbre |
+| hors plan | lecture:297 `startswith(("/", "~"))` → `startswith("/")` | s2_hors_de_l_arbre |
+| combinés | lecture:323 `posixpath.dirname(lien)` → `""` | s4_un_changement_arrete |
+| hors plan | lecture:328 `if not lu_par_l_outil(c)` → `if True` | s3_ce_que_l_outil_lit_deja |
+| absent/type | lecture:333 garde `lu_par_l_outil` retirée d'`entrees_de` | s3_ce_que_l_outil_lit_deja |
+| borne | lecture:346 `range(1, …)` → `range(2, …)` | s1_chaque_sorte |
+| combinés | lecture:355 `endswith(".md") or not fichier` → `endswith(".md")` | +lien_sans_md_dans_les_regles |
+| hors plan | lecture:353 `if not fichier` → `if mode == "120000"` | +sous_module_dans_le_claude |
+| combinés | lecture:363 second `rstrip(PONCTUATION)` retiré après `#` | +ancre_apres_une_ponctuation |
+| borne | lecture:37 `(?<![^\W_])` → `(?<![A-Za-z0-9])` | masse Imports.test_tirage |
+| borne | lecture:379 `chemin.lower().endswith(".md")` → sans `lower` | masse Imports.test_tirage |
+| combinés | lecture:390 seul le premier texte lu fournit des imports | +import_porte_par_le_second_texte |
+| borne | lire:257 `--first-parent` retiré | i8_date_avant_le_premier_commit |
+| borne | lire:296 `partition(" ")[2]` → `split(" ")[1]` | s2_ecritures_d_un_import |
+| geste réel | lire:306 `--liste` retiré de la commande affichée | +commande_affichee_se_recopie |
+| combinés | lire:302 `for rev in revs` → `revs[:1]` | s4_jusqua |
+| hors plan | lire:320 `revs = … [tete, jusqu]` → `[jusqu]` | s4_jusqua |
+| borne | lire:369 `isinstance(projet.get("dossier"), str)` → `"dossier" in projet` | +dossier_et_fichiers_mal_formes |
+| absent/type | lire:376 `get("sources_vues", [])` → `get("sources_vues") or []` | ListeLue.forme_inattendue |
+| combinés | lire:373 `if inconnues or not all` → `if not all` | +dossier_et_fichiers_mal_formes |
+| geste réel | lire:383 la commande d'inscription remplacée par la copie de l'exemple | liste_absente_donne_la_commande |
+| borne | lire:395 `+ "/"` retiré dans `ecrire_liste` | +liste_a_cote_du_projet |
+| absent/type | lire:419 refus de `--sources-vues ""` retiré | +sources_vues_vide_refuse |
+| combinés | lire:427 union des sources vues → `set(sources)` | s4_jusqua |
+| hors plan | lire:454 `is not None` → test de vérité | +sources_vues_vide_refuse |
+| hors plan | inscrire:34 contrôle du worktree lié → `if False` | i4_dossiers_et_arguments |
+| borne | inscrire:44 `max(prises) == "Z"` → `len(prises) == 26` | i2_lettre_suivante |
+| combinés | inscrire:46 lettre suivante → premier trou | i2_lettre_suivante |
+| combinés | inscrire:53 `== "HEAD"` → `… or branche == "master"` | +master_passe_avant |
+| hors plan | inscrire:76 `--fichier` répété : la dernière valeur écrase | +fichier_repete_barres |
+| absent/type | inscrire:71 `or not chemin` retiré | +fichier_au_chemin_vide |
+| combinés | inscrire:75 barre finale perdue | +fichier_repete_barres |
+| geste réel | inscrire:74 `\` non converti en `/` | +fichier_repete_barres |
+| borne | inscrire:93 absents jugés à `HEAD` au lieu de la tête inscrite | +absents_juges_a_la_tete |
+| hors plan | inscrire:104 `as_posix()` → `str()` | i1_liste_absente |
+| absent/type | inscrire:112 `setdefault("projets", {})` → `liste["projets"]` | +liste_sans_cle_projets |
+| hors plan | inscrire:128 sorte écartée écrite vide au lieu d'omise | +sorte_entierement_ecartee_omise |
+| geste réel | inscrire:115 « déjà inscrit » ignoré si `--fichier` ou `--branche` | +inscrire_deux_fois |
+| combinés | inscrire:122 `--depuis` écrit tel quel, hors de la branche | +depuis_hors_de_la_branche |
+| absent/type | inscrire:156 `OSError` non attrapée | +liste_sans_cle_projets |
+
+Deux défauts trouvés, corrigés à la garde :
+
+- `Read(**/.env)` ne protégeait pas `.env` à la racine, ni `Read(a/**/b)` le chemin `a/x/b` : chaque « /**/ » vaut aussi une seule
+  barre (`variantes`) ;
+- un import suivi de `”`, `’` ou `_` n'était pas vu : ponctuation finale complétée, avec `|`, `<` et `-`.
+
+Contrôle de masse, `python -m unittest outils/test_sources_hors_de_vue_masse.py`, graine 80 : 6000 textes d'import, 0 écart ; refus
+`Read` sur 4800 chemins, 0 écart, puis 4800 à étoiles en tête, 794 écarts avant la première correction, 0 après.
+
+## Essais
+
+- Geste conseillé, script jetable : inscrire deux fois, lire, confirmer deux fois par la commande copiée du message, relire, selon que la
+  source est absente ou présente, et que rien, un changement, une source nouvelle, un retrait ou un autre commit arrive entre-temps :
+  49 cas, 0 faute, 5 arrêts confirmés.
+- Projets A, C et D, lecture seule, nombres seuls, code corrigé : 0 source hors de vue ; 132, 12 et 131 fichiers lisibles, 0 refusé ;
+  0,4 s au plus par projet.
+
+## Choix hors plan
+
+Du codeur, chacun testé : trois fonctions déplacées de `lire_projets.py` à `lecture_projet.py`, pour les 500 lignes ; la commande
+affichée reprend `--liste` ; forme de `dossier` et de `fichiers` contrôlée ; un sous-module compte comme un lien ; `--fichier` répété
+pour une sorte ajoute ; un chemin donné est mis au net ; `--depuis` hors de la branche part de la base commune, comme la lecture. De la
+session : l'empreinte d'un dossier visé par un lien, pour voir changer son contenu.
+
+## Reste
+
+- Une entrée écrite à la main dans la liste sous la forme `./secret.md` ou `a//b` échappe aux interdits dans la section « Migrations » :
+  `controler` ne met pas le chemin au net. Antérieur ; l'inscription par la commande l'évite.
+- Un dossier de projet dont le chemin contient `[`, `*` ou `?` fausse les motifs `Read(...)`. Antérieur.
+- `signal_demarrage.executer` et `lecture_projet.git_octets` lancent tous deux git : remplacer dans `outils/signal_demarrage.py`.
