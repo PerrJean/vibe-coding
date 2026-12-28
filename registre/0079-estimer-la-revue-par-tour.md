@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `en cours` | 465 | | `claude-opus-5-6`, `claude-sonnet-5-6` |
+| `defaut` | `global` | `clos 2026-12-28` | 465 | 545 | `claude-opus-5-6`, `claude-sonnet-5-6` |
 
 Méthode : skill complète
 
@@ -153,3 +153,44 @@ Cassures, agent neuf, une à la fois, sur les fonctions neuves de `ecart_chantie
 `pluriel` : autres familles sans objet. Contrôle de masse, classe `Masse` de `python -m unittest
 outils/test_ecart_chantier.py`, graines fixes, contre une version naïve : 8 120 cas (5 000 lectures, 3 000 registres en
 mémoire, 120 sur disque), aucun écart. Non lus, hors spec : un tableau sans `|` initial, un bloc de code en `~~~`.
+
+## Revue
+
+Commune avec registre/0078, qui en donne le détail.
+
+| Tour | Verdict | Portée | Défauts | Tests manquants | Même famille ou né d'une correction |
+|---|---|---|---|---|---|
+| 1 | NE PASSE PAS | complet | 2, de texte | 1 | sans objet |
+| 2 | PASSE SOUS RÉSERVE | complet | 2, de fiche | 1 | 2 |
+
+## Clôture
+
+Relevé de l'outil et répartition : registre/0078, « Clôture ».
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 165 | 137 |
+| spec | 45 | 64 |
+| tests | 150 | 195 |
+| code | 0 | 0, écrit par la session |
+| revue | 105 | 149 |
+
+545 / 465 = ×1,17. Cause de l'écart : aucune des quatre valeurs de la convention ne convient ; le prix des sous-agents est
+sous-estimé, pas leur nombre. La revue avait été estimée à 107 le tour, d'après un seul chantier, au lieu de partir de la
+médiane de la méthode (177) : 149 réels, entre les deux.
+
+Mesure `M58-1`, rôle « revue », les deux fiches ensemble : 298 pour 210, ×1,42 ; référence ×1,87.
+
+Tests : 21 dans `outils/test_ecart_chantier.py`. Tours de revue : 2. Remontées : 0. Décisions hors spec : les choix de
+« Construction », et `Masse.fiche_tiree` révisée. Écart médian inchangé : les deux fiches sont de nature `defaut`, hors de
+`--ecart`.
+
+## Reste
+
+- `guide/migration.md`, tenu par le chantier 0073 : une ligne à ajouter, donnée à la session maître. Un projet qui a déjà
+  appliqué `M58-1` recopie `outils/ecart_chantier.py` et `outils/cout_chantier.py`, reprend « Mesure » de la convention, et
+  ajoute un tableau `| Tour | Verdict |` à ses cinq dernières fiches closes de chaque méthode.
+- Idée du relecteur, hors spec : `--ecart` pourrait signaler une fiche dont le tableau des tours n'a aucune ligne comptée.
+- `outils/test_ecart_chantier.py` est à 500 lignes, le plafond : le prochain test ouvre un second fichier, à ajouter à
+  `.github/workflows/controles.yml`.
+- Mesure : `M58-1`, écart du rôle « revue », sur les cinq chantiers suivants.

@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `en cours` | 280 | | `claude-opus-5-6`, `claude-sonnet-5-6` |
+| `defaut` | `global` | `clos 2026-12-28` | 280 | 332 | `claude-opus-5-6`, `claude-sonnet-5-6` |
 
 Méthode : texte seul
 
@@ -126,3 +126,56 @@ Commune avec registre/0079. Défauts comptés pour les deux fiches.
   - Mineurs, registre/0079 : aucun test ne fixait l'en-tête exact, cas « Verdict rendu » ajouté, la cassure du relecteur
     rejouée rougit ; la convention ne disait pas « un numéro seul », repris, dans la skill aussi.
   - Hors spec, au « Reste » de registre/0079 : signaler un tableau de tours dont aucune ligne n'est comptée.
+- Tour 2, complet (spec changée), agent neuf, sur `ce4b9cd`, CI verifier-depot 52262769924 verte : PASSE SOUS RÉSERVE, « code
+  juste ». Règle de cette fiche tenue : rien d'ajouté hors de la liste du tour 1. Réserve levée sans nouveau tour :
+  - test manquant, même famille qu'au tour 1 : la première cellule de l'en-tête n'était pas fixée non plus. La correction du
+    tour 1 n'avait traité que le cas signalé. Cas « Tour de revue » ajouté, la cassure rejouée rougit ;
+  - né de la correction du tour 1 : la fiche renvoyait à un « Reste » de registre/0079 qui n'existait pas. Écrit ;
+  - mineur : fichier de tests à la limite de 500 lignes, noté au même « Reste ».
+
+| Tour | Verdict | Portée | Défauts | Tests manquants | Même famille ou né d'une correction |
+|---|---|---|---|---|---|
+| 1 | NE PASSE PAS | complet | 2, de texte | 1 | sans objet |
+| 2 | PASSE SOUS RÉSERVE | complet | 2, de fiche | 1 | 2 |
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0078-0079`, relevé avant le commit de clôture (l'envoi, la CI et
+« prêt » n'y sont pas), pour les deux fiches :
+
+```
+total : 873 (873322 tokens : entrée, création de cache, sortie)
+cache : 9581 (9580910 tokens lus en cache, hors total)
+contexte le plus long : 255 (254927 tokens), session
+rôles :
+  session : 251 (251381)
+  spec : 129 (128817)
+  tests : 195 (194952)
+  revue : 298 (298172)
+reprise : 16 % après la coupure du 2026-12-28T09:06:21Z, premier rendu NE PASSE PAS d'une revue : revue : chantiers 0078 et 0079, tour 1
+prix (table du 2026-12-26) :
+  claude-opus-5-6 : 6,72 $
+  claude-sonnet-5-6 : 0,74 $
+  total : 7,46 $
+```
+
+Répartition, même commande entre bornes (`--depuis`, `--jusqua`), quelques milliers de plus au moment du relevé : commun avant
+les specs validées 308, 0078 seule 15, 0079 seule 228, commun après l'envoi 326. Le commun, 634, par moitié : 332 pour 0078,
+545 pour 0079.
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 130 | 119 |
+| spec | 45 | 64 |
+| revue | 105 | 149 |
+
+332 / 280 = ×1,19. Cause de l'écart : aucune des quatre valeurs de la convention ne convient, comme pour registre/0048 ;
+le nombre de tours était juste, le prix d'un tour sous-estimé (105 pour 149), et celui de la relecture des specs aussi.
+
+Mesure `M77-1` : 2 problèmes de la même famille ou nés d'une correction, en deux tours ; référence 5 en quatre tours, attendu 0,
+non atteint. Aucun ne vient d'un cas ajouté hors spec, ce que vise cette fiche.
+
+## Reste
+
+- Mesure : les cinq chantiers suivants, `M77-1`. La règle B n'a pas servi ici : aucun geste conseillé neuf.
+- Skill 1.19 : essayée dans ce dépôt seul, sur ce chantier ; à relever dans un projet.

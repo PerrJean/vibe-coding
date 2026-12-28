@@ -196,6 +196,7 @@ class RevueParTour(Aide):
                 ("colonnes inversées", deux + tours(*cinq, entete="Verdict | Tour")),
                 ("autre seconde colonne", deux + tours(*cinq, entete="Tour | Note")),
                 ("en-tête plus long", deux + tours(*cinq, entete="Tour | Verdict rendu")),
+                ("première colonne", deux + tours(*cinq, entete="Tour de revue | Verdict")),
                 ("bloc de code", deux + "\n```" + tours(*cinq) + "```\n"),
                 ("lignes sans numéro", tours(1, "total", "", 0, "-1", "1.5", 2)),
                 ("le dernier de deux", tours(*cinq) + deux),
