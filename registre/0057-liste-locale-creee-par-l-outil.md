@@ -27,6 +27,12 @@ Ouverte le 2026-12-10 par la session maître, non lancée. Origine : le « Reste
   inscription dans la liste.
 - Test sur un dépôt jetable, joué par la CI.
 
+### Pourquoi le projet C n'a pas été inscrit (relevé du 2026-12-28)
+
+Transcription de son ouverture, cherchée par script : l'étape était dans la skill, la proposition n'a jamais été faite. Rangée
+parmi les « offres facultatives pas encore faites » au résumé de contexte, puis oubliée. Aucun refus de l'auteur, aucune erreur
+d'outil.
+
 ## Mesure
 
 Sur les sessions suivantes : aucune écriture à la main de la liste locale (transcriptions), aucun
