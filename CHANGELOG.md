@@ -2,6 +2,10 @@
 
 ## À paraître
 
+- Quatre points à l'ouverture d'un projet, à l'essai (registre/0069, échecs E-99, E-123 et E-124, action `M69-1`). Skill ouverture-projet 2.5.
+  - Un dépôt distant remis à plus tard se redemande avant la première fusion : sujet « dépôt distant et CI » et événement « première fusion » dans `modele/SUJETS.md`. Constat : cinq fusions sans CI au projet C.
+  - L'auteur choisit le premier incrément, celui qui rend l'outil utilisable ; les suivants vont dans l'ordre où ils servent. Section « Incréments » de `modele/SPEC.md`.
+  - `modele/CLAUDE.md` : les critères que seul l'humain peut jouer se disent avant le code ; à la première lecture d'une source, seuls s'affichent les noms des champs et les valeurs des champs retenus, et les traces de l'outil de l'agent comptent parmi les copies de données.
 - La lecture d'un projet ne perd plus un interdit en silence (registre/0080, échec E-121). `outils/lire_projets.py` s'arrête, sans rien lire du projet, quand celui-ci a un endroit où écrire un interdit que l'outil ne lit pas : `AGENTS.md`, `CLAUDE.local.md`, `.claude/settings.local.json`, `CLAUDE.md` ou `.claude/` d'un sous-dossier, fichier importé par `@`. L'humain regarde, puis `--sources-vues` le note ; un fichier qui change arrête de nouveau, sauf au bout d'un lien contenu dans un dossier lui-même lié.
   - Des refus de `.claude/settings.json` lus mais sans effet en ont un : `Read(secret.md)` et `Read(prive/**)` à la racine, `Read(./prive)` pour un dossier, `Read` seul. Un fichier à la forme inattendue, `"deny": null` compris, donne un message clair au lieu d'une trace Python.
   - Skill de dépôt prendre-en-compte 1.2 : la conduite à tenir à cet arrêt. Constat : 0 source de ce genre dans les trois projets suivis.

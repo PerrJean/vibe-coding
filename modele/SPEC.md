@@ -28,7 +28,11 @@ Modèle vibe-coding 4.8
 - <Ce que l'outil ne fait pas, même si on le lui demande>
 
 ## Critères d'acceptation
-- [ ] <Comportement vérifiable par un test ou par ./verifier>
+- [ ] <Comportement vérifiable par un test, par ./verifier ou par un geste de l'humain, nommé>
+
+## Incréments
+1. <Le premier qui rend l'outil utilisable : ce que l'auteur fera vraiment avec. C'est lui qui le choisit.>
+2. <Les suivants, dans l'ordre où ils servent, pas par domaine technique.>
 
 ## Questions ouvertes
 - <Question> : arbitrage à rendre par <qui>. Voir registre/<NNNN>-<titre>.md une fois tranchée.
