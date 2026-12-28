@@ -46,9 +46,9 @@ travail au plus, heures d'arrêt après la limite, réveils partis (registre/007
 | | Consigne et fichiers | Documents par lot | Messages, questions | Plafond | Interrompu | Worktree |
 |---|---|---|---|---|---|---|
 | 1. Échec | E-116 | E-107 | E-117, E-118 | E-100 | E-119 | E-120 |
-| 2. Plus léger | `merge=union` ôte les conflits de documents, pas ceux du code : question 3 ; pour le reste, règle | aucun script ne sait qu'un lot finit | aucun | aucun réglage de l'application | lister les branches non fusionnées ne donne ni la raison ni l'état : question 4 | `git worktree remove` refuse un dossier modifié, pas une autre branche |
+| 2. Plus léger | `merge=union` ôte les conflits de documents, pas ceux du code : question à part ; pour le reste, règle | aucun script ne sait qu'un lot finit | aucun | aucun réglage de l'application | lister les branches non fusionnées ne donne ni la raison ni l'état : question à part | `git worktree remove` refuse un dossier modifié, pas une autre branche |
 | 3. Pour qui | sessions parallèles | sessions parallèles | sessions parallèles | sessions parallèles | tous | sessions parallèles |
-| 4. Un seul endroit | skill chantier, « Session à part » | même section | même section | puce « plafond », modifiée | convention du registre, renvoi dans la skill | skill chantier, étape 9 |
+| 4. Un seul endroit | skill chantier, « Session à part » | même section | même section | puce « plafond », modifiée | convention du registre pour le statut, skill chantier pour le geste | skill chantier, « Garde-fous » |
 | 5. Forme | impératif | impératif | impératif | impératif | impératif | impératif |
 
 « Vérifier un chiffre avant de le mettre dans une question » n'entre pas : c'est déjà la règle « tout chiffre cité sort
@@ -62,7 +62,7 @@ session 231, spec 95, revue par tour 92, 1 tour.
 - session : 300, sept points, trois mesures, un geste à jouer ;
 - spec : 110, sept points à relire ;
 - tests, code : 0, sans objet ;
-- revue : 185, deux tours à 92, le diff touchant sept fichiers ;
+- revue : 185, deux tours à 92, le diff touchant neuf fichiers ;
 - corrections, essai, autre : 0, comptés dans la session.
 
 Somme : 595.
@@ -76,20 +76,25 @@ verifier-depot 52313957155 verte ; verifier-macos rouge, indicatif, hors du chan
 ## Spec
 
 Écrite avec l'option recommandée de chaque question ; une autre réponse change le point qu'elle nomme. Toute règle nouvelle
-porte « (à l'essai) ».
+porte « (à l'essai) ». Spec relue par un sous-agent neuf : 12 points (3 bloquants, 8 à corriger, 1 de trop), 11 repris en
+entier, 1 en partie : à la reprise d'un chantier interrompu, la principale garde `interrompu` jusqu'à la clôture, porter
+`en cours` coûterait une fusion de plus.
 
-Fichiers : `global/skills/chantier/SKILL.md` (1.20 → 1.21), `modele/registre/0000-convention.md`, `guide/plus-loin.md`,
-`guide/outillage.md`, `guide/migration.md`, `CHANGELOG.md`, `ECHECS.md`, cette fiche.
+Fichiers : `global/skills/chantier/SKILL.md` (1.20 → 1.21), `global/skills/passation/SKILL.md` (4.14 → 4.15),
+`modele/registre/0000-convention.md`, `guide/plus-loin.md`, `guide/outillage.md`, `guide/migration.md`, `CHANGELOG.md`,
+`ECHECS.md`, cette fiche.
 
-1. **Consigne**, skill chantier, « Session à part », puce nouvelle côté session maître :
-   « Côté session maître, consigne (à l'essai) : la consigne de chaque session à part nomme les numéros qu'elle prend
-   (fiche, échecs), les fichiers prévus de son chantier et de chaque chantier ouvert à côté, code commun et documents
-   compris, et l'ordre de fusion. Une même fonction prévue par deux chantiers : les mener l'un après l'autre, ou la confier
-   à un seul. La session à part donne sa liste réelle dès sa spec validée ; refaire alors le croisement, et dire aux
-   sessions ouvertes ce qui change pour elles. À chaque « prêt », rejouer l'essai de fusion entre cette branche et chaque
-   autre branche ouverte, sur leurs derniers commits (`git merge-tree --write-tree <branche> <autre>` : code 0, sans
-   conflit ; code 1 et un hash en première ligne, conflit ; sortie vide, essai non joué). Conflit : nommer le fichier à la session qui sera fusionnée en second ; elle
-   le résout quand vient son tour d'intégrer la principale, pas avant. »
+1. **Consigne**, skill chantier, « Session à part », puce nouvelle :
+   « Côté session maître, consigne (à l'essai) : la consigne de chaque session à part nomme les fichiers prévus de son
+   chantier et de chaque chantier ouvert à côté, code commun et documents compris, et l'ordre de fusion. Une même fonction
+   prévue par deux chantiers : les mener l'un après l'autre, ou la confier à un seul. Une session à part dont la spec
+   validée touche un fichier hors de cette liste le dit aussitôt ; refaire alors le croisement, et prévenir les seules
+   sessions concernées. À chaque « prêt », rejouer l'essai de fusion entre cette branche et chaque autre branche ouverte,
+   sur leurs derniers commits (`git merge-tree --write-tree <branche> <autre>` : code 0, sans conflit ; code 1 et un hash en
+   première ligne, conflit ; sortie vide, essai non joué). Conflit : nommer le fichier à la session qui sera fusionnée en
+   second ; elle le résout quand vient son tour d'intégrer la principale, pas avant. »
+   « Envoi unique », point 1 : l'essai de fusion « contre ces mêmes références » excepte l'essai entre deux branches.
+   Convention du registre : les numéros que la consigne réserve comprennent ceux du registre des échecs.
 2. **Documents**, puce nouvelle : « Côté session maître, documents (à l'essai) : ce qu'elle tient et que git suit
    (passation, idées, journal, fiches) part à chaque lot de fusions, sur une branche fusionnée la dernière du lot, par la
    voie normale ; jamais gardé jusqu'à la fin de la vague. Un lot : les branches prêtes au même moment, fusionnées à la
@@ -98,41 +103,53 @@ Fichiers : `global/skills/chantier/SKILL.md` (1.20 → 1.21), `modele/registre/0
    avec le numéro ou la commande qui le montre, ou « pas lancée » ; une cause ou un chiffre, « mesuré », avec sa commande,
    ou « supposé ». Avant de relayer la cause donnée par une autre session, lire la sortie qu'elle cite ; non lue, la dire
    « supposée ». »
-4. **Questions**, puce nouvelle : « Question à l'utilisateur (à l'essai) : celle qui bloque une session à part se pose dans
-   cette session, et la session maître y renvoie par un lien, sans la reposer ; celle qui peut attendre part avec « prêt »,
-   et la session maître seule la pose. Jamais les deux. » `guide/plus-loin.md`, puce « À décider » : la même distinction.
+4. **Questions**, puce nouvelle : « Question à l'utilisateur (à l'essai) : le questionnaire de l'étape 3, et toute question
+   qui bloque, se posent dans la session à part ; la session maître y renvoie par un lien, sans les reposer. Une question
+   née ensuite, qui peut attendre, part avec « prêt », et la session maître seule la pose. Jamais les deux. »
+   `guide/plus-loin.md` : la puce « À décider », sa justification et la mesure finale (« toutes les questions d'une vague
+   tranchées en une séance ») disent la même distinction ; la puce des messages à la session maître gagne le fichier hors
+   liste.
 5. **Plafond**, puce existante : une session qui attend une réponse de l'utilisateur depuis 30 minutes ou plus (dernière
    activité, dans la liste des sessions) ne compte plus, session à part sans « prêt » comprise ; elle recompte dès qu'elle
-   repart. Une session à part dont le chantier est `interrompu` ne compte pas. Le nombre reste 3.
+   repart. Une session à part dont le chantier est `interrompu` ne compte pas. Un plafond dépassé parce qu'une session
+   repart n'arrête personne : ne rien lancer avant d'être repassé sous 3. Le nombre reste 3.
 6. **Vérifications lourdes** : rien dans la skill, le verrou du poste les limite déjà. `guide/outillage.md`, « Le verrou du
-   poste » : une place par défaut ; passer à deux seulement après un essai, deux `./verifier --fusion` lancés ensemble, dans
-   deux dépôts, avec un dossier de places jetable (`VIBE_PLACES`) dont le fichier `places` vaut 2 ; garder deux places si
-   les deux finissent en moins de temps que l'une après l'autre, sans délai dépassé ni rejeu.
-7. **Interrompu**, convention du registre : statut `interrompu` ajouté à la liste, et une puce : « `interrompu` (à l'essai)
-   : un travail arrêté qu'aucune session ne reprend aussitôt. Sous le tableau : `Branche : <branche>, <hash court>,
-   AAAA-MM-JJ, <raison>`. » Skill chantier, « Garde-fous », puce nouvelle : « Chantier interrompu (à l'essai) : écrire le
-   statut et la ligne `Branche :` dans la fiche, sur la branche du chantier, et envoyer cette branche selon la règle d'envoi
-   du projet. Puis porter la fiche seule dans la principale par la voie normale, avec les documents de la session maître
-   s'il y en a une : sur une branche de documents, `git restore --source=<branche> -- <fiche>`. À la reprise : repartir de
-   la branche nommée, statut `en cours` ; à l'intégration de la principale, un conflit sur la fiche garde la version de la
-   branche. » Étape 1 : une fiche `interrompu` se reprend sur sa branche.
-8. **Worktree**, skill chantier, étape 9, après `git worktree remove` : « Juste avant tout retrait (à l'essai), relire
-   `git worktree list` : le chemin porte la branche fusionnée, ou c'est le worktree de cette session ; sinon ne rien
-   retirer et le dire. »
+   poste » : une place par défaut ; passer à deux seulement après un essai, poste libre : deux `./verifier --fusion` de deux
+   dépôts l'un après l'autre, puis ensemble, avec un dossier de places jetable (`VIBE_PLACES`) dont le fichier `places` vaut
+   2 ; garder deux places si les deux ensemble finissent plus tôt que l'une après l'autre, sans délai dépassé ni rejeu.
+   `guide/migration.md`, qui porte déjà une condition voisine, y renvoie.
+7. **Interrompu.**
+   - Convention du registre : statut `interrompu` ajouté à la liste, et une puce : « `interrompu` (à l'essai) : un travail
+     commencé, arrêté avant la fin, qu'aucune session ne reprend aussitôt ; `gelé` : une décision de ne pas avancer. Sous le
+     tableau d'un point interrompu : `Branche : <branche>, <hash court du dernier commit de travail>, AAAA-MM-JJ,
+     <raison>`. »
+   - Skill chantier, « Garde-fous », puce nouvelle : « Chantier interrompu (à l'essai) : sur la branche du chantier, écrire
+     dans la fiche le statut `interrompu` et la ligne `Branche :`, puis envoyer la branche si la règle d'envoi du projet le
+     permet, hors du compte d'« Envoi unique ». Envoi non permis ou refusé par un crochet : ne pas le contourner, ajouter
+     « locale, non envoyée » à la ligne. La session maître, prévenue, ou cette session s'il n'y en a pas, porte la fiche
+     seule dans la principale par la voie normale, sur une branche de documents : `git restore --source=<branche> --
+     <fiche>`. Reprise : vérifier par `git worktree list` et la liste des sessions que personne ne tient la branche, repartir
+     d'elle, statut `en cours`. À l'intégration de la principale, conflit sur la fiche : garder la version de la branche, et
+     y reporter les lignes ajoutées dans la principale depuis l'interruption. »
+   - Étape 1 : une fiche `interrompu` se reprend sur la branche qu'elle nomme.
+   - Skill passation : `interrompu` rejoint `ouvert` et `en cours` dans « Mesures », et `ouvert` dans la projection des blocs.
+8. **Worktree**, skill chantier, « Garde-fous », puce nouvelle, avec un renvoi à l'étape 9 : « Retrait d'un worktree (à
+   l'essai) : juste avant, relire `git worktree list` ; le chemin porte la branche fusionnée, ou c'est le worktree de cette
+   session ; sinon ne rien retirer et le dire. »
 9. **Autour** : `guide/migration.md`, action `M74-1` (reprendre la convention, sa mesure) ; `CHANGELOG.md`, une entrée ;
    `ECHECS.md`, E-116 à E-120 et la réponse retenue de E-100 et E-107.
 
-Hors du changement : `merge=union` (question 3), CI raccourcie pour des documents seuls (0076), le nombre 3,
+Hors du changement : `merge=union` (question à part), CI raccourcie pour des documents seuls (0076), le nombre 3,
 `global/CLAUDE.md`, `modele/SESSIONS_PARALLELES.md` et `CLAUDE.md`, qui renvoient déjà à « Côté session maître ».
 
 ### Critères
 
-- C1 : le diff de la skill chantier ne touche que la version, les étapes 1 et 9, « Session à part » et « Garde-fous » ; hors
-  la puce du plafond, il n'enlève aucune phrase.
+- C1 : le diff de la skill chantier ne touche que la version, les étapes 1 et 9, la phrase sur l'essai de fusion d'« Envoi
+  unique », « Session à part » et « Garde-fous » ; hors cette phrase et la puce du plafond, il n'enlève rien.
 - C2 : la puce du plafond garde le nombre 3, la conduite au plafond et celle sans liste des sessions.
-- C3 : aucun nom de fichier de projet en dur nouveau, ni commande propre à un système, ni outil de l'application dans la
-  skill.
-- C4 : `guide/plus-loin.md` et la skill ne se contredisent ni sur les questions, ni sur les documents.
+- C3 : aucun nom de fichier de projet en dur nouveau, ni commande propre à un système, ni outil de l'application nommé dans
+  les deux skills.
+- C4 : `guide/plus-loin.md` et la skill ne se contredisent ni sur les questions, ni sur les messages, ni sur les documents.
 - C5 : les trois gestes (essai de fusion, fiche interrompue portée puis reprise, retrait d'un worktree) joués dans un dépôt
   jetable, résultats collés ici.
 - C6 : `python outils/controler_versions_skills.py` accepte ; `python .githooks/garde_publication.py --disque` sort en 0.
