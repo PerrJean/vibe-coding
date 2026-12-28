@@ -2,6 +2,14 @@
 
 ## À paraître
 
+- Sessions parallèles, suite, à l'essai (registre/0074, échecs E-100, E-107 et E-116 à E-120, action `M74-1`). Skills chantier 1.21 et passation 4.15.
+  - La consigne d'une session à part nomme les fichiers des autres chantiers et l'ordre de fusion ; l'essai de fusion se rejoue sur les derniers commits à chaque « prêt ».
+  - Un message entre sessions dit « lancée » ou « pas lancée », « mesuré » ou « supposé ». Une question se pose dans une seule session ; la session maître y renvoie par un lien.
+  - Documents de la session maître : publiés à chaque lot de fusions en dépôt public, une fois par vague en dépôt privé.
+  - Plafond de trois sessions, modifié : une session qui attend une réponse de l'utilisateur ne compte plus.
+  - Statut `interrompu` au registre, avec la branche où reprendre, porté dans la branche principale par la voie normale.
+  - `git worktree list` se relit juste avant tout retrait : `git worktree remove` ne refuse pas un dossier réattribué à une autre branche.
+  - `guide/outillage.md` : l'essai à faire sur un poste avant d'y permettre deux vérifications lourdes à la fois. Une seule reste la valeur par défaut.
 - Guide de migration : un projet qui suit la méthode sans avoir copié le modèle sait quoi faire de chaque action (registre/0082). Section nouvelle, avec une table des services que rend chaque fichier du modèle, ses équivalents et le cas où il est sans objet ; colonne « Sans copie du modèle » dans les tables d'actions. Une action remise à plus tard ne se note pas, et retient le tampon : notée, elle ne serait plus rappelée. Constat : au projet D, 11 actions écartées sur 20, classées à la main.
 - Le poste nomme les règles communes qui lui manquent (registre/0083, échec E-114). `~/.claude/CLAUDE.md` est copié, pas relié : un second poste n'avait pas toutes les règles de `global/CLAUDE.md`, dont l'interdit de contourner un crochet, et rien ne le disait.
   - `global/regles_poste.py` liste les règles absentes avec leur texte. Une règle présente mot pour mot est reconnue seule ; les autres se notent une fois, `--reportee` (là sous d'autres mots) ou `--ecartee` (refusée sur ce poste), dans `regles-communes.json` du poste. Une règle qui change dans le dépôt revient. Le `CLAUDE.md` du poste n'est jamais modifié.
