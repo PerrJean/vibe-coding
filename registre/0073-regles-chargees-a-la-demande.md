@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `modele` | `en cours` | 880 | | `claude-opus-5-6` |
+| `chantier` | `modele` | `clos 2026-12-28` | 880 | 1273 | `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5` |
 
 Méthode : skill complète
 
@@ -308,8 +308,85 @@ admis, décodage souple, `CLAUDE.md` puis `settings.json` hors des sources, rév
 |---|---|---|---|---|---|
 | 1 | NE PASSE PAS | complet | 7 | 3 | — |
 | 2 | NE PASSE PAS | complet | 3 | 5 | 4 |
+| 3 | PASSE | complet | 1 | 2 | 2 |
 
 Intégration de `main` (`597f309`, chantiers 0078 et 0079) après le tour 2, la seule : conflits dans `CHANGELOG.md` et `ECHECS.md`,
 lignes des deux côtés gardées. Ajout demandé par la session maître, hors spec : action `M79-1` et la ligne
 `outils/ecart_chantier.py` du guide de migration (registre/0079, « Reste »). Un identifiant neuf, car une action déjà notée au
 journal d'un projet ne lui est plus signalée.
+
+- Tour 3, agent neuf, complet, sur `bc60ae7`, CI 52266456846 verte : PASSE, trois mineurs, repris sans nouveau tour : en-tête de
+  `lire_projets.py` et CHANGELOG, qui taisaient `.claude/CLAUDE.md` ; un test d'en-tête long ; un test de `settings.json` mal formé.
+  Les deux cassures du relecteur rejouées : rouges, code intact vert.
+
+## Clôture
+
+`python -I modele/outils/cout_chantier.py --branche chantier/0073`, relevé avant le commit de clôture (l'envoi, la dernière CI et
+« prêt » n'y sont pas) :
+
+```
+total : 1273 (1273492 tokens : entrée, création de cache, sortie)
+cache : 19364 (19364054 tokens lus en cache, hors total)
+contexte le plus long : 355 (355166 tokens), session
+rôles :
+  session : 396 (396418)
+  spec : 191 (191075)
+  tests : 104 (104496)
+  revue : 484 (483544)
+  autre : 98 (97959)
+reprise : 34 % après la coupure du 2026-12-28T09:15:11Z, premier rendu NE PASSE PAS d'une revue : revue : chantier 0073, tour 1
+modèles :
+  claude-haiku-5-5 : 98 (97959), cache 466 (466495)
+  claude-opus-5-6 : 1071 (1071037), cache 17977 (17977069)
+  claude-sonnet-5-6 : 104 (104496), cache 920 (920490)
+prix (table du 2026-12-26) :
+  total : 12,52 $
+```
+
+| Rôle | Estimé | Réel |
+|---|---|---|
+| session | 380 | 396 |
+| spec | 90 | 191 |
+| tests | 90 | 104 |
+| revue | 250 | 484 |
+| autre | 70 | 98 |
+
+1273 / 880 = ×1,45.
+Cause de l'écart : `défaut évitable par le processus` : revue estimée à 125 par tour et deux tours, contre 161 et trois. C'est le
+défaut de registre/0079, clos pendant ce chantier ; pas de fiche de plus. La relecture de la spec a coûté le double de l'estimé et a
+trouvé cinq bloquants avant le code.
+
+Écart médian recalculé, `--ecart registre`, celui-ci compris : ×1,45, contre ×1,26 au lancement :
+
+```
+méthode skill complète :
+  0062, clos 2026-12-17 : cout_estime 1685, cout_reel 1328, ×0,79
+  0068, clos 2026-12-18 : cout_estime 702, cout_reel 2271, ×3,24
+  0058, clos 2026-12-26 : cout_estime 1100, cout_reel 1390, ×1,26
+  0071, clos 2026-12-26 : cout_estime 684, cout_reel 1972, ×2,88
+  0073, clos 2026-12-28 : cout_estime 880, cout_reel 1273, ×1,45
+médiane : ×1,45
+rôles, médiane des fiches qui le portent :
+  session : 456 (4 fiches sur 4)
+  spec : 187 (4 fiches sur 4)
+  tests : 262 (4 fiches sur 4)
+  code : 127 (2 fiches sur 4)
+  revue : 600 (4 fiches sur 4)
+  revue par tour : 186, tours : 3,5 (4 fiches sur 4)
+  autre : 98 (1 fiche sur 4)
+```
+
+Remontées au modèle de plan : aucune. Décisions hors spec : garde des interdits étendue à toutes les sources (tour 1), à
+`.claude/CLAUDE.md` (tour 2) ; `M79-1`, demandée par la session maître.
+
+## Reste
+
+- Mesure : `M73-1`, au projet A d'abord : les règles sont-elles lues avant le premier fichier de code ? Tout reste à l'essai.
+- Les trois skills modifiées n'ont pas encore servi dans un projet avec ces règles.
+- Skill chantier, « Mise en commun » : « règle du `CLAUDE.md` du projet » vise une règle qui vit désormais dans
+  `.claude/rules/code.md`. Un mot à changer au prochain chantier qui touche la skill.
+- `outils/lecture_projet.py`, limite écrite en tête : un interdit importé par `@`, dans `AGENTS.md` ou dans un sous-dossier n'est
+  pas lu. Fiche `defaut` à réserver par la session maître. À y joindre : `"deny": null` dans `settings.json` arrête la lecture par
+  une trace Python.
+- `CLAUDE.md` de ce dépôt : 1 227 mots (`wc -w`), hors du périmètre ; la même méthode s'y appliquerait.
+- `estampiller_modele.py` : `main()` n'a pas de test ; joué à la main au tour 3.

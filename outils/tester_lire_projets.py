@@ -345,6 +345,10 @@ def essais_interdits_limites(racine):
     objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
     verifier(en_erreur(avec_entree("100644", objet, ".claude/settings.json", "ansi")),
              ".claude/settings.json en cp1252 : Erreur")
+    cible.write_text('{"permissions": {"deny": [', encoding="utf-8")
+    objet = git(d, "hash-object", "-w", str(cible))
+    verifier(en_erreur(avec_entree("100644", objet, ".claude/settings.json", "mal formé")),
+             ".claude/settings.json mal formé : Erreur")
     cible.write_bytes(phrase.encode("utf-8"))
     objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
     for mode, chemin in (("100755", ".claude/rules/x.md"), ("100644", ".claude/Rules/casse.md"),
