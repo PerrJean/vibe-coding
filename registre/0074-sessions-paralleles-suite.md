@@ -38,7 +38,8 @@ Le 2026-12-28.
    médiane 243,5 s, maximum 997 s, 2,4 heures au total ; aucun délai dépassé, aucun rejeu, avec une seule place.
 5. **CI de ce dépôt** : 30 dernières vertes, médiane 3,1 minutes, maximum 3,9 (`gh run list --workflow verifier-depot`).
 
-**Absent** : aucune mesure de deux suites lourdes en même temps. Restent aussi non relevés, de registre/0061 : sessions au
+**Absent** au cadrage : toute mesure de deux suites lourdes en même temps, faite depuis (« Essai à deux places »). Restent
+non relevés, de registre/0061 : sessions au
 travail au plus, heures d'arrêt après la limite, réveils partis (registre/0070).
 
 ## Discipline (entrer)
@@ -75,7 +76,7 @@ verifier-depot 52313957155 verte ; verifier-macos rouge, indicatif, hors du chan
 
 ## Spec
 
-Écrite avec l'option recommandée de chaque question ; une autre réponse change le point qu'elle nomme. Toute règle nouvelle
+Validée par l'auteur le 2026-12-28, trois points changés par ses réponses (« Tranché ») : 2, 5 et 6. Toute règle nouvelle
 porte « (à l'essai) ». Spec relue par un sous-agent neuf : 12 points (3 bloquants, 8 à corriger, 1 de trop), 11 repris en
 entier, 1 en partie : à la reprise d'un chantier interrompu, la principale garde `interrompu` jusqu'à la clôture, porter
 `en cours` coûterait une fusion de plus.
@@ -96,9 +97,10 @@ Fichiers : `global/skills/chantier/SKILL.md` (1.20 → 1.21), `global/skills/pas
    « Envoi unique », point 1 : l'essai de fusion « contre ces mêmes références » excepte l'essai entre deux branches.
    Convention du registre : les numéros que la consigne réserve comprennent ceux du registre des échecs.
 2. **Documents**, puce nouvelle : « Côté session maître, documents (à l'essai) : ce qu'elle tient et que git suit
-   (passation, idées, journal, fiches) part à chaque lot de fusions, sur une branche fusionnée la dernière du lot, par la
-   voie normale ; jamais gardé jusqu'à la fin de la vague. Un lot : les branches prêtes au même moment, fusionnées à la
-   suite. Rien de changé : pas de branche. »
+   (passation, idées, journal, fiches) part sur une branche à part, par la voie normale. Dépôt public : à chaque lot de
+   fusions, cette branche fusionnée la dernière du lot ; un lot, ce sont les branches prêtes au même moment, fusionnées à
+   la suite. Dépôt privé, dont la CI consomme un quota : une fois par vague, avant de rendre la main. Rien de changé : pas
+   de branche. »
 3. **Messages**, puce nouvelle, pour toute session : « Messages entre sessions (à l'essai) : une action s'y dit « lancée »,
    avec le numéro ou la commande qui le montre, ou « pas lancée » ; une cause ou un chiffre, « mesuré », avec sa commande,
    ou « supposé ». Avant de relayer la cause donnée par une autre session, lire la sortie qu'elle cite ; non lue, la dire
@@ -109,15 +111,16 @@ Fichiers : `global/skills/chantier/SKILL.md` (1.20 → 1.21), `global/skills/pas
    `guide/plus-loin.md` : la puce « À décider », sa justification et la mesure finale (« toutes les questions d'une vague
    tranchées en une séance ») disent la même distinction ; la puce des messages à la session maître gagne le fichier hors
    liste.
-5. **Plafond**, puce existante : une session qui attend une réponse de l'utilisateur depuis 30 minutes ou plus (dernière
-   activité, dans la liste des sessions) ne compte plus, session à part sans « prêt » comprise ; elle recompte dès qu'elle
-   repart. Une session à part dont le chantier est `interrompu` ne compte pas. Un plafond dépassé parce qu'une session
+5. **Plafond**, puce existante : une session qui attend une réponse de l'utilisateur ne compte pas tant qu'elle attend,
+   session à part sans « prêt » comprise ; elle recompte dès qu'elle repart. Une session à part dont le chantier est `interrompu` ne compte pas. Un plafond dépassé parce qu'une session
    repart n'arrête personne : ne rien lancer avant d'être repassé sous 3. Le nombre reste 3.
 6. **Vérifications lourdes** : rien dans la skill, le verrou du poste les limite déjà. `guide/outillage.md`, « Le verrou du
-   poste » : une place par défaut ; passer à deux seulement après un essai, poste libre : deux `./verifier --fusion` de deux
-   dépôts l'un après l'autre, puis ensemble, avec un dossier de places jetable (`VIBE_PLACES`) dont le fichier `places` vaut
-   2 ; garder deux places si les deux ensemble finissent plus tôt que l'une après l'autre, sans délai dépassé ni rejeu.
-   `guide/migration.md`, qui porte déjà une condition voisine, y renvoie.
+   poste » : une place par défaut ; passer à deux seulement après un essai, poste libre : deux `./verifier --fusion` dans deux
+   copies d'un projet, l'un après l'autre, puis ensemble, avec un dossier de places jetable (`VIBE_PLACES`) dont le fichier `places` vaut
+   2 ; garder deux places si les deux ensemble finissent plus tôt que l'une après l'autre, sans échec, délai dépassé ni rejeu ;
+   résultat valable pour ce seul poste.
+   `guide/migration.md`, qui porte déjà une condition voisine, y renvoie. L'auteur a demandé l'essai tout de suite : son
+   résultat va dans « Essai à deux places » et dans l'outillage.
 7. **Interrompu.**
    - Convention du registre : statut `interrompu` ajouté à la liste, et une puce : « `interrompu` (à l'essai) : un travail
      commencé, arrêté avant la fin, qu'aucune session ne reprend aussitôt ; `gelé` : une décision de ne pas avancer. Sous le
@@ -129,8 +132,7 @@ Fichiers : `global/skills/chantier/SKILL.md` (1.20 → 1.21), `global/skills/pas
      « locale, non envoyée » à la ligne. La session maître, prévenue, ou cette session s'il n'y en a pas, porte la fiche
      seule dans la principale par la voie normale, sur une branche de documents : `git restore --source=<branche> --
      <fiche>`. Reprise : vérifier par `git worktree list` et la liste des sessions que personne ne tient la branche, repartir
-     d'elle, statut `en cours`. À l'intégration de la principale, conflit sur la fiche : garder la version de la branche, et
-     y reporter les lignes ajoutées dans la principale depuis l'interruption. »
+     d'elle, statut `en cours`. Après l'intégration de la principale, conflit ou non sur la fiche, la relire : statut et texte de la branche, sans la ligne `Branche :`, plus les lignes ajoutées dans la principale depuis l'interruption. »
    - Étape 1 : une fiche `interrompu` se reprend sur la branche qu'elle nomme.
    - Skill passation : `interrompu` rejoint `ouvert` et `en cours` dans « Mesures », et `ouvert` dans la projection des blocs.
 8. **Worktree**, skill chantier, « Garde-fous », puce nouvelle, avec un renvoi à l'étape 9 : « Retrait d'un worktree (à
@@ -160,12 +162,45 @@ Dépôt jetable, 2026-12-28.
 
 - Essai de fusion : deux branches qui touchent la même ligne ; joué avant le commit de la seconde, code 0 ; sur les derniers
   commits, code 1. Une branche absente rend aussi 1, sortie vide : la spec distingue les deux.
-- Fiche interrompue, absente puis présente dans la principale : `git restore --source` ne porte que la fiche ; à la reprise,
-  l'intégration s'arrête sur la fiche seule, dans les deux cas ; la version de la branche gardée est la bonne.
-- Worktree dont la branche a changé : `git worktree remove` le retire sans rien dire, code 0. La relecture est nécessaire.
+- Fiche interrompue, portée puis reprise : 12 cas (fiche absente, `ouvert` ou `en cours` dans la principale au départ ;
+  réponse ajoutée entre-temps ou non ; branche `en cours` ou `clos` à l'intégration), un dépôt neuf par cas. Première
+  version de la règle, « en cas de conflit » : fausse dans 2 cas sur 12, où git fusionne sans conflit et remet
+  `interrompu` ; la règle dit maintenant « conflit ou non ». Rejouée : 12 cas, 0 faute, 0 arrêt.
+- Worktree dont la branche a changé : `git worktree remove` le retire sans rien dire, code 0. La relecture est nécessaire ;
+  `git worktree list` montre les trois états : branche fusionnée, autre branche, tête détachée.
+
+### Essai à deux places
+
+Demandé par l'auteur au questionnaire, joué le 2026-12-28 de 16 h 42 à 17 h 05, sur deux copies jetables du projet A
+(`5f3bbf0`), `./verifier --fusion`, places jetables. Avant : processeur entre 2 et 7 %, 16,5 Go libres sur 31,1, 12 cœurs
+logiques ; pendant : la session maître travaillait à un texte et cette session écrivait, sans suite lourde.
+
+| Passage | Copie 1 | Copie 2 | Du premier départ à la dernière fin |
+|---|---|---|---|
+| L'une après l'autre | 429,6 s | 430,3 s | 860 s |
+| Ensemble | 477,1 s | 477,0 s | 477 s |
+
+Chaque suite prend 11 % de plus, les deux finissent 45 % plus tôt. Quatre passages à 0 échec ; délais et rejeux : 0 au journal
+des mesures. Selon le critère du guide, deux places tiennent **sur ce poste**, et lui seul (précision de l'auteur, même
+jour). Réserves : un seul essai, un seul projet ; trois places non mesurées. Le réglage du poste n'est pas changé par ce
+chantier : décision de l'auteur.
+
+## Tranché
+
+- 2026-12-28, l'auteur du dépôt, au questionnaire de cette fiche, « Question par question » :
+  - découpage : « D'un bloc » ;
+  - plafond : « Libérée tout de suite », contre la recommandation (après 30 minutes) ; le risque, quatre sessions au travail,
+    était dit dans l'option ;
+  - réglage `merge=union` : « Chantier à part » ;
+  - chantier interrompu : « Statut sur la fiche » ;
+  - documents de la session maître : « dépôt public chaque lot, dépôt privé chaque vague », pour économiser les minutes de
+    CI ;
+  - vérifications lourdes : « on va mesurer maintenant », après contrôle que rien d'autre ne travaille sur le poste ; puis : « c'est la règle pour
+    ce poste pas pour tous mes postes » ;
+  - reste de la spec : « Valider ».
 
 ## Mesure
 
 À la prochaine vague à deux sessions à part ou plus : conflits non annoncés à la fusion (attendu : 0) ; questions posées
-deux fois (0) ; commits de documents en attente à la passation de vague (0) ; sessions lancées grâce aux 30 minutes, et
-sessions au travail au plus ; chantiers interrompus, et ceux que la principale nomme (tous).
+deux fois (0) ; commits de documents en attente à la passation de vague (0) ; sessions au travail au plus, une session
+qui repart après sa réponse comprise ; chantiers interrompus, et ceux que la principale nomme (tous).

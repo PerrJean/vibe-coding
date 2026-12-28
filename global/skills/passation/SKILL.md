@@ -4,7 +4,7 @@ description: Fin de session dans n'importe quel projet : committer les seuls fic
 ---
 # Passation de session
 
-Version 4.14
+Version 4.15
 
 ## 0. Lire les règles du projet courant
 - Son `CLAUDE.md` : le registre des points s'il en nomme un, la section des fichiers à ne jamais committer, sa règle de commit et de push. Une règle absente se dit à l'utilisateur, elle ne s'invente pas.
@@ -43,7 +43,7 @@ Une section `## À décider` en tête, avant toute section de session : une lign
 
 ### Passation de vague (session maître)
 En fin de vague, avant d'écrire sa section, dans cet ordre :
-0. Le projet a un `blocs.json` (à l'essai) : projeter chaque bloc à plafond qu'un chantier prévu (« Reste », backlog, fiches `ouvert`) fait grossir : mesure du contrôle du projet, celle de la carte de la skill architecte à défaut, plus deux fois l'ajout estimé de ce chantier, à estimer maintenant sur un fichier comparable s'il manque. À 80 % du plafond le plus serré ou au-delà : une question à « À décider », alléger ce bloc d'abord (recommandé) ou lancer le chantier tel quel, avec la mesure, l'ajout et la commande.
+0. Le projet a un `blocs.json` (à l'essai) : projeter chaque bloc à plafond qu'un chantier prévu (« Reste », backlog, fiches `ouvert` ou `interrompu`) fait grossir : mesure du contrôle du projet, celle de la carte de la skill architecte à défaut, plus deux fois l'ajout estimé de ce chantier, à estimer maintenant sur un fichier comparable s'il manque. À 80 % du plafond le plus serré ou au-delà : une question à « À décider », alléger ce bloc d'abord (recommandé) ou lancer le chantier tel quel, avec la mesure, l'ajout et la commande.
 1. Poser toutes les questions de « À décider » à l'humain en un questionnaire (l'outil de questions à choix ; au-delà de sa limite, des appels successifs sans travail entre eux). Il s'ouvre sur l'enjeu (à l'essai), en deux lignes au plus avant le premier appel : ce qui change si l'on valide ou non, ce qui se corrigera plus tard. Chaque question porte son option recommandée en premier. Une question sans recommandation dans sa fiche reçoit celle de la session maître, dite comme telle. Plus d'une question : la première du premier appel est « Tout tel quel ? », avec « tout tel quel », qui retient l'option recommandée de chaque question, appels suivants compris, qui ne se font pas, puis « question par question » ; une réponse donnée à une autre question du même appel prime sur elle. Le détail de chaque question se réduit à ce qui distingue ses options, sans retirer de question. Question technique (à l'essai), que l'utilisateur ne peut trancher sans connaître un outil, une architecture, git, la CI, les données ou la sécurité : son énoncé dit en une phrase, sans terme de métier non expliqué, ce qu'elle décide. La description de chaque option dit, en quelques mots chacun, son utilité, son coût (temps de l'utilisateur, minutes de CI, tokens) et son risque ; ce qui est identique pour toutes se dit une seule fois, dans l'énoncé. Un chiffre sort d'une commande ; sans mesure, comparer en mots (« plus long », « rien de plus »). Inscrire chaque réponse dans sa fiche, la retirer de « À décider ». Une question laissée sans réponse y reste.
 2. Retirer la section de chaque session dont la branche est fusionnée : le dernier hash de son « Fait » est dans la branche principale locale, fusions de la vague comprises (`git merge-base --is-ancestor <hash> <principale>`, code 0). Son « Reste » non vide va d'abord dans la fiche du point, ou dans le « Reste » de la section de vague s'il n'a pas de fiche.
 3. Pousser la branche principale si la section « Envoi » du projet le permet ; sinon, demander la validation. L'envoi se lance en arrière-plan, sa sortie dans un fichier ; un délai d'outil dépassé n'est pas un refus : relire `origin/<principale>` et chercher l'envoi encore vivant avant toute relance. Puis relever le numéro de chaque CI lancée sur ce commit (avec gh : `gh run list --commit <hash>`), celle qui compte d'abord. Ne pas attendre leur résultat. Push refusé ou en attente : « Main rendue : non », avec la raison. Projet sans CI : « CI : aucune ».
@@ -52,7 +52,7 @@ En fin de vague, avant d'écrire sa section, dans cet ordre :
 La section de la session maître ajoute deux lignes après « Fait », trois avec un `blocs.json` :
 
     - Main rendue : <principale> à <hash court> (git log -1 --format=%h origin/<principale>), CI <numéro> en cours (<commande>). La session suivante lit ce résultat et répare un rouge avant toute fusion.
-    - Mesures : pour chaque mesure promise par une fiche `ouvert` ou `en cours` (section « À tester », ligne « Mesure »), `<id> <mesure> : <valeur> (<commande>)`, ou `<id> <mesure> : non relevée, <raison>`. Aucune fiche ouverte ne promet de mesure : « Mesures : aucune promise ».
+    - Mesures : pour chaque mesure promise par une fiche `ouvert`, `en cours` ou `interrompu` (section « À tester », ligne « Mesure »), `<id> <mesure> : <valeur> (<commande>)`, ou `<id> <mesure> : non relevée, <raison>`. Aucune fiche ouverte ne promet de mesure : « Mesures : aucune promise ».
 
 Le projet a un `blocs.json` (à l'essai) : la troisième ligne, après « Mesures », tirée de la carte de la skill architecte (commande de sa section « Mesurer ») relancée pendant cette passation ; sans `blocs.json`, ligne omise :
 

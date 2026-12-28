@@ -15,7 +15,8 @@ sous-chantier reste une section de sa fiche. Une annexe vit hors de
 `grep`).
 
 Des sessions parallèles : la session maître réserve les numéros, et la
-consigne de chaque session nomme ceux qu'elle prend.
+consigne de chaque session nomme ceux qu'elle prend, ceux du registre des
+échecs compris.
 
 La fiche commence par :
 
@@ -33,7 +34,7 @@ La fiche commence par :
 |---|---|
 | **nature** | `chantier` · `defaut` · `arbitrage` — trois, pas d'autre |
 | **etape** | une valeur de la liste que ce projet déclare, ci-dessous |
-| **statut** | `ouvert` · `en cours` · `gelé` · `clos AAAA-MM-JJ` · `écarté AAAA-MM-JJ` · `remplacé par NNNN`, toujours écrit, jamais déduit |
+| **statut** | `ouvert` · `en cours` · `interrompu` · `gelé` · `clos AAAA-MM-JJ` · `écarté AAAA-MM-JJ` · `remplacé par NNNN`, toujours écrit, jamais déduit |
 | **cout_estime** | un nombre seul, en milliers de tokens, posé avant de commencer |
 | **cout_reel** | un nombre seul, en milliers de tokens, relevé à la clôture par `outils/cout_chantier.py`, jamais déclaré par l'agent : entrée, création de cache et sortie, chaque réponse comptée une fois, sur la session du chantier et tous ses sous-agents ; les lectures de cache à part |
 | **modele** | l'identifiant exact (`claude-opus-5-5`) ; plusieurs séparés par une virgule |
@@ -56,6 +57,11 @@ La fiche commence par :
   `incompréhension`, `périmètre ajouté`, `poste ou outil` ; les deux
   premières ouvrent une fiche `defaut` de méthode. Durée et allers-retours
   avec l'auteur : au bloc de vague du journal de méthode.
+- `interrompu` (à l'essai) : un travail commencé, arrêté avant la fin, qu'aucune
+  session ne reprend aussitôt ; `gelé` : une décision de ne pas avancer. Sous
+  le tableau d'un point interrompu, la ligne `Branche : <branche>, <hash court
+  du dernier commit de travail>, AAAA-MM-JJ, <raison>`. Le travail reprend sur
+  cette branche.
 - `remplacé par NNNN` marque une règle ou un arbitrage obsolète : on ne
   l'applique plus, on lit le point qui le remplace. Le point remplacé garde
   son fichier.
