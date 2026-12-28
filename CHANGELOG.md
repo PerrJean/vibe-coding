@@ -2,6 +2,10 @@
 
 ## À paraître
 
+- Quatre points à l'ouverture d'un projet, à l'essai (registre/0069, échecs E-99, E-123 et E-124, action `M69-1`). Skill ouverture-projet 2.5.
+  - Un dépôt distant remis à plus tard se redemande avant la première fusion : sujet « dépôt distant et CI » et événement « première fusion » dans `modele/SUJETS.md`. Constat : cinq fusions sans CI au projet C.
+  - L'auteur choisit le premier incrément, celui qui rend l'outil utilisable ; les suivants vont dans l'ordre où ils servent. Section « Incréments » de `modele/SPEC.md`.
+  - `modele/CLAUDE.md` : les critères que seul l'humain peut jouer se disent avant le code ; à la première lecture d'une source, seuls s'affichent les noms des champs et les valeurs des champs retenus, et les traces de l'outil de l'agent comptent parmi les copies de données.
 - `CHANGELOG.md` de ce dépôt fusionne en union, `.gitattributes` (registre/0085) : deux branches qui ajoutent chacune une entrée ne s'arrêtent plus sur un conflit.
   - Rejeu des 142 fusions depuis le 1er décembre : 28 en conflit, 17 avec ce réglage ; sur les 22 textes obtenus, aucune entrée perdue ni doublée.
   - Le réglage n'avertit jamais : après avoir intégré `main`, `git diff origin/main -- CHANGELOG.md` doit montrer tous les changements voulus de la branche, et eux seuls.

@@ -91,8 +91,8 @@ Spec relue par un sous-agent neuf : 11 points, dont 3 bloquants, tous repris.
 3. **Critère à jouer par l'humain**, `modele/CLAUDE.md`, « Preuve » : « Quand tu présentes une spec ou un incrément, avant le
    code, dis quels critères seul l'humain peut jouer, et le geste attendu. » `modele/SPEC.md`, critère type : « vérifiable par
    un test, par ./verifier ou par un geste de l'humain, nommé ».
-4. **Sondes**, `modele/CLAUDE.md`, « Preuve » : « Première lecture d'une API ou d'une source : n'affiche que les champs retenus
-   au sujet « données ». Les traces de l'outil de l'agent sont une copie des données. » `modele/SUJETS.md` : le sujet devient
+4. **Sondes**, `modele/CLAUDE.md`, « Preuve » : « Première lecture d'une API ou d'une source : affiche les noms des champs, et
+   les valeurs des seuls champs retenus au sujet « données ». Les traces de l'outil de l'agent sont une copie des données. » `modele/SUJETS.md` : le sujet devient
    « données (champs écartés, copies et leurs traces compris) ».
 5. **Autour** : skill ouverture-projet, version 2.5 (2.4 est à 0080) ; CHANGELOG ; action `M69-1` et ses lignes de fichiers
    dans `guide/migration.md` ; `M69-1` à la ligne « Migrations comprises à la copie » ; E-99 complétée, E-123 et E-124 ajoutées.
@@ -110,6 +110,14 @@ Hors périmètre : étape 6 d'ouverture-projet (0080 y travaille), skill chantie
 - C3 : `modele/CLAUDE.md` à 400 mots au plus ; versions des skills et garde de publication acceptées.
 - C4 : `git diff main -- global/skills/ouverture-projet/SKILL.md` ne touche pas l'étape 6 ; `git grep -nE "seul l'humain peut
   jouer|Première lecture d'une API" -- modele global` rend une ligne par règle.
+
+## Tranché
+
+- 2026-12-28, l'auteur du dépôt, au questionnaire de cette fiche, « Question par question » : rappel du dépôt absent, « La carte
+  des sujets », sans message du crochet ; premier incrément, « Avant de valider la spec » ; les deux règles, « Lu à chaque
+  session ». La spec est donc validée telle quelle.
+- Précisé à l'écriture, par la session : une sonde affiche les noms des champs ; sinon, sujet « données » pas encore tranché, aucun
+  champ ne serait affichable.
 
 ## Mesure
 
