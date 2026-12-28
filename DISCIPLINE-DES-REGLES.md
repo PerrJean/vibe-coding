@@ -24,7 +24,8 @@ Une règle n'entre qu'avec ces cinq réponses, écrites dans sa fiche :
    que « ne fais pas Y »).
 
 Budget : 400 mots au plus pour `global/CLAUDE.md` et pour `modele/CLAUDE.md`. Une règle qui
-entre au-delà en fait sortir une autre.
+entre au-delà en fait sortir une autre. Les règles à la demande (`modele/.claude/rules/`) se comptent
+à part, sans plafond pour l'instant (registre/0073).
 
 ## Monter : hypothèse, règle de projet, règle commune
 
@@ -70,6 +71,7 @@ Une session, une fiche `registre/NNNN-revision-AAAA-MM.md`, nature `arbitrage`. 
 5. **Budget.** Recompter, et coller la sortie dans la fiche :
    `wc -w global/CLAUDE.md modele/CLAUDE.md CLAUDE.md`, plus les descriptions des skills chargées
    (`grep -L 'disable-model-invocation: true' global/skills/*/SKILL.md | xargs grep -h '^description:' | wc -w`).
+   À part, les règles à la demande : `wc -w modele/.claude/rules/*.md`.
    Au-delà de 400 mots pour `global/CLAUDE.md` ou `modele/CLAUDE.md`, une règle sort avant
    toute entrée.
 

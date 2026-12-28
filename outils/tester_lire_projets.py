@@ -17,6 +17,8 @@ import tempfile
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "lire_projets.py"
+sys.path.insert(0, str(SCRIPT.parent))
+from lecture_projet import Erreur, Refus, controler, interdits, sources_interdits  # noqa: E402
 echecs = 0
 
 
@@ -239,6 +241,147 @@ def essais_jusqua(racine):
     verifier(empreinte(d) == avant[0], "dépôt J intact, .git compris")
 
 
+def essais_interdits_regles(racine):
+    """R : interdits écrits dans .claude/rules/ (registre/0073, C5) ; lien symbolique refusé."""
+    d = racine / "r"
+    d.mkdir()
+    git(d, "init", "-q", "-b", "main")
+    debut = ecrire(d, {"JOURNAL_METHODE.md": "# Journal\n"}, "début")
+    lus = ["prive/a.md", "sous.md", "accent.md", "ouvert/b.md", "retire.md"]
+    ecrire(d, {".claude/rules/a.md": "# Jamais lus\n\n`prive/`\n",
+               ".claude/rules/b.md": "Le dossier `ouvert/` se lit.\n",
+               ".claude/rules/sous/dossier.md": "- Ne lis jamais `sous.md`.\n",
+               ".claude/rules/données.md": "- Ne lis jamais `accent.md`.\n",
+               ".claude/rules/note.txt": "- Ne lis jamais `ouvert/b.md`.\n",
+               **{nom: f"contenu de {nom}\n" for nom in lus}}, "règles")
+    # Sur le disque seulement, jamais committé : ne compte pas.
+    (d / ".claude/rules/disque.md").write_text("- Ne lis jamais `retire.md`.\n", encoding="utf-8")
+    liste = racine / "regles.json"
+    liste.write_text(json.dumps({"projets": {"R": {
+        "dossier": str(d), "branche": "main", "dernier_commit": debut,
+        "fichiers": {"journal": ["JOURNAL_METHODE.md", *lus]}}}}, indent=2), encoding="utf-8")
+    print("Interdits écrits dans .claude/rules/")
+    code, sortie = lancer(liste, "--projet", "R")
+    verifier(code == 2, f"sortie 2 (reçu {code})")
+    for nom in lus[:3]:
+        ligne = next((l for l in sortie.split("\n") if l.startswith(f"- {nom} :")), "")
+        verifier(".claude/rules/" in ligne and f"contenu de {nom}" not in sortie, f"{nom} refusé")
+    for nom in lus[3:]:
+        verifier(f"contenu de {nom}" in sortie, f"{nom} lu")
+
+    # Lien symbolique posé dans l'index, sans droit particulier sous Windows.
+    cible = racine / "cible.txt"
+    cible.write_text("../../ailleurs.md", encoding="utf-8")
+    objet = git(d, "hash-object", "-w", str(cible))
+    git(d, "update-index", "--add", "--cacheinfo", f"120000,{objet},.claude/rules/lien.md")
+    git(d, "commit", "-qm", "lien")
+    code, sortie = lancer(liste, "--projet", "R")
+    verifier(code != 0 and "lien.md" in sortie and "contenu de" not in sortie,
+             "règle en lien symbolique : rien n'est lu, le lien est nommé")
+
+
+def essais_interdits_limites(racine):
+    """R2 : révision demandée, cumul avec CLAUDE.md, .MD, BOM, échecs de git, liens et sous-modules."""
+    d = racine / "r2"
+    d.mkdir()
+    git(d, "init", "-q", "-b", "main")
+    c1 = ecrire(d, {"CLAUDE.md": "# Règles\n\n- Ne lis jamais `du-claude.md`.\n",
+                    ".claude/rules/MAJ.MD": "- Ne lis jamais `majuscule.md`.\n"}, "C1")
+    c2 = ecrire(d, {".claude/rules/tard.md": "- Ne lis jamais `tard.md`.\n"}, "C2")
+    print("Interdits des règles : cas limites")
+
+    def interdit(nom, rev):
+        try:
+            controler(d, nom, interdits(d, rev))
+        except Refus:
+            return True
+        return False
+
+    def en_erreur(rev):
+        try:
+            interdits(d, rev)
+        except Erreur:
+            return True
+        return False
+
+    verifier(interdit("du-claude.md", c2), "interdit du CLAUDE.md gardé à côté des règles")
+    verifier(interdit("majuscule.md", c2), "règle en .MD lue")
+    verifier(interdit("tard.md", c2) and not interdit("tard.md", c1),
+             "règles lues à la révision demandée, pas à la tête")
+    verifier(en_erreur("0" * 40), "révision introuvable : Erreur")
+    try:
+        sources_interdits(d, "0" * 40)
+        leve = False
+    except Erreur:
+        leve = True
+    verifier(leve, "listage des règles en échec : Erreur, pas une liste vide")
+
+    def avec_entree(mode, objet, chemin, message):
+        git(d, "reset", "-q", "--hard", c2)
+        git(d, "update-index", "--add", "--cacheinfo", f"{mode},{objet},{chemin}")
+        git(d, "commit", "-qm", message)
+        return git(d, "rev-parse", "HEAD")
+
+    rev = avec_entree("160000", c1, ".claude/rules/module.md", "sous-module")
+    verifier(en_erreur(rev), "sous-module nommé en .md : Erreur")
+    cible = racine / "cible-dossier.txt"
+    cible.write_text("../../ailleurs", encoding="utf-8")
+    lien = git(d, "hash-object", "-w", str(cible))
+    rev = avec_entree("120000", lien, ".claude/rules/partage", "dossier lié")
+    verifier(en_erreur(rev), "sous-dossier de règles en lien symbolique : Erreur")
+
+    for chemin in ("CLAUDE.md", ".claude/CLAUDE.md", ".claude/settings.json"):
+        rev = avec_entree("120000", lien, chemin, "source liée")
+        verifier(en_erreur(rev), f"{chemin} en lien symbolique : Erreur")
+    phrase, ascii_seul = "- Ne lis jamais `données/`.\n", "- Ne lis jamais `prive/`.\n"
+    for texte, codage in ((phrase, "cp1252"), (phrase, "utf-16"), (ascii_seul, "utf-16-le")):
+        cible.write_bytes(texte.encode(codage))
+        objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
+        for chemin in (".claude/rules/ansi.md", "CLAUDE.md"):
+            rev = avec_entree("100644", objet, chemin, codage)
+            verifier(en_erreur(rev), f"{chemin} en {codage} : Erreur")
+    refus = json.dumps({"permissions": {"deny": ["Read(./données/**)"]}}, ensure_ascii=False)
+    cible.write_bytes(refus.encode("cp1252"))
+    objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
+    verifier(en_erreur(avec_entree("100644", objet, ".claude/settings.json", "ansi")),
+             ".claude/settings.json en cp1252 : Erreur")
+    cible.write_text('{"permissions": {"deny": [', encoding="utf-8")
+    objet = git(d, "hash-object", "-w", str(cible))
+    verifier(en_erreur(avec_entree("100644", objet, ".claude/settings.json", "mal formé")),
+             ".claude/settings.json mal formé : Erreur")
+    cible.write_bytes(phrase.encode("utf-8"))
+    objet = git(d, "hash-object", "-w", "--no-filters", str(cible))
+    for mode, chemin in (("100755", ".claude/rules/x.md"), ("100644", ".claude/Rules/casse.md"),
+                         ("100644", ".claude/CLAUDE.md")):
+        rev = avec_entree(mode, objet, chemin, "règle")
+        verifier(interdit("données/a.md", rev), f"{chemin} ({mode}) lue")
+    cible.write_text(json.dumps({"permissions": {"deny": ["Read(./coffre/**)"]}}), encoding="utf-8")
+    rev = avec_entree("100644", git(d, "hash-object", "-w", str(cible)), ".claude/Settings.json", "casse")
+    verifier(interdit("coffre/a.md", rev), ".claude/Settings.json : ses refus sont lus")
+    for chemin in (".claude/skills", ".claude/rapports"):
+        rev = avec_entree("120000", lien, chemin, "lien hors des règles")
+        verifier(not en_erreur(rev), f"{chemin} en lien, hors des règles : lu sans erreur")
+    for chemin in (".claude/rules", ".claude"):
+        git(d, "reset", "-q", "--hard", c2)
+        git(d, "rm", "-rq", "--cached", chemin)
+        git(d, "update-index", "--add", "--cacheinfo", f"120000,{lien},{chemin}")
+        git(d, "commit", "-qm", "règles liées")
+        verifier(en_erreur(git(d, "rev-parse", "HEAD")), f"{chemin} en lien symbolique : Erreur")
+    git(d, "clean", "-qfdx")
+
+    git(d, "reset", "-q", "--hard", c2)
+    rev = ecrire(d, {".claude/rules/bom.md": "\ufeff# Jamais lus\n\n`sous-bom/`\n"}, "BOM")
+    verifier(interdit("sous-bom/a.md", rev), "règle avec BOM : sa section interdite est lue")
+    maitre = ecrire(d, {"CLAUDE.md": "\ufeff# Jamais lus\n\n`socle-bom/`\n"}, "BOM du CLAUDE.md")
+    verifier(interdit("socle-bom/a.md", maitre), "CLAUDE.md avec BOM : sa section interdite est lue")
+
+    objet = git(d, "rev-parse", f"{rev}:.claude/rules/tard.md")
+    perdu = d / ".git" / "objects" / objet[:2] / objet[2:]
+    perdu.chmod(0o666)
+    perdu.unlink()
+    verifier(en_erreur(rev), "contenu d'une règle illisible : Erreur, pas un fichier vide")
+
+
 def essais_interdits_tete(racine):
     """K : notes.md lisible en C1, interdit par le CLAUDE.md de C2 ; lecture --jusqua C1."""
     d = racine / "k"
@@ -277,6 +420,8 @@ def main():
         essais_mesures(Path(tmp).resolve())
         essais_jusqua(Path(tmp).resolve())
         essais_interdits_tete(Path(tmp).resolve())
+        essais_interdits_regles(Path(tmp).resolve())
+        essais_interdits_limites(Path(tmp).resolve())
     print(f"{echecs} échec(s)")
     return 1 if echecs else 0
 

@@ -4,7 +4,7 @@ description: Contrôler l'environnement avant une passe longue ou sans surveilla
 ---
 # Vérification préalable
 
-Version 1.2
+Version 1.3
 
 Lecture seule, sauf les tests du contrôle 6 : ni `fetch`, ni `stash`, ni `commit`, ni verrou retiré.
 Un point bloquant arrête la skill : dire à l'utilisateur quoi faire, ne pas réparer.
@@ -31,7 +31,7 @@ Un point bloquant arrête la skill : dire à l'utilisateur quoi faire, ne pas r�
     - Fichiers issus du modèle : ceux du projet (`git ls-files`) dont une des cinq premières lignes est `Modèle vibe-coding <version>`, en commentaire `#` ou non. Aucun : « aucun fichier issu du modèle », et s'arrêter là.
     - Pour chacun, le fichier de même chemin dans `git -C <dépôt> show HEAD:modele/<chemin>`, sans fichier de travail. Comparer les deux sans leur ligne de version (copies dans le scratchpad, `git diff --no-index --numstat`). État : identique, écart (+a −b lignes), ou absent du modèle.
     - Version du modèle : le premier titre `## X.Y` de `git -C <dépôt> show HEAD:CHANGELOG.md`, à côté de la version portée par chaque fichier.
-    - Les gabarits remplis par le projet (`SPEC.md`, `CONTRAT.md`, `PASSATION.md`, les étapes du registre, les seuils de `verifier`) s'écartent par nature : écart attendu, à signaler sans le juger. Un écart sur un hook ou une règle (`.githooks/`, `CLAUDE.md`, `.gitignore`) se signale comme dérive.
+    - Les gabarits remplis par le projet (`SPEC.md`, `CONTRAT.md`, `PASSATION.md`, les étapes du registre, les seuils de `verifier`) s'écartent par nature : écart attendu, à signaler sans le juger. Un écart sur un hook ou une règle (`.githooks/`, `CLAUDE.md`, `.claude/rules/`, `.gitignore`) se signale comme dérive.
     - Les fichiers de `modele/` absents du projet : leur nombre et leurs noms, sur une ligne.
 12. Carte (à l'essai), jamais bloquant : le projet suit au moins un fichier JS, TS, HTML ou Python (`git ls-files`) et n'a pas de `blocs.json` à la racine. L'inscrire, avec le renvoi à la skill architecte, section « Les conventions du projet ».
 
