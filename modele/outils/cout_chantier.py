@@ -4,7 +4,7 @@
 
 Total : entrée + création de cache + sortie, chaque réponse (message.id) comptée une fois, sur la
 session et ses sous-agents ; lectures de cache à part. Rôles, part de reprise ; --ecart : écart
-médian et coût par rôle des cinq derniers chantiers clos de chaque méthode.
+médian, coût par rôle et revue par tour des cinq derniers chantiers clos de chaque méthode.
 """
 import argparse
 import datetime

@@ -98,16 +98,12 @@ class Methodes(Aide):
         self.assertIn("moins de cinq chantiers retenus : 1", groupes[TEXTE], sortie)
 
     def test_c3_ligne_non_lue_groupe_non_notee(self):
-        self.verifier_methode((
-            ("absente", "", SANS),
-            ("valeur inconnue", methode("à deux"), SANS),
+        self.verifier_methode((("absente", "", SANS), ("valeur inconnue", methode("à deux"), SANS),
             ("au milieu d'une phrase", "\nLa ligne Méthode : texte seul se pose.\n", SANS),
-            ("dans un bloc de code", "\n```\nMéthode : texte seul\n```\n", SANS),
-        ))
+            ("dans un bloc de code", "\n```\nMéthode : texte seul\n```\n", SANS), ))
 
     def test_c3_ligne_lue(self):
-        self.verifier_methode((
-            ("la dernière de deux", methode(TEXTE) + methode(SEULE), SEULE),
+        self.verifier_methode((("la dernière de deux", methode(TEXTE) + methode(SEULE), SEULE),
             ("accents graves", methode("`skill complète`"), SKILL),
             ("point final", methode("texte seul."), TEXTE),
             ("point avant la parenthèse", methode("texte seul. (relu)"), TEXTE),
@@ -116,8 +112,7 @@ class Methodes(Aide):
             ("tout à la fois", methode("`Texte Seul` (étape 7)."), TEXTE),
             ("bloc de code après", methode(TEXTE) + "\n```\nMéthode : session seule\n```\n", TEXTE),
             ("phrase après", methode(TEXTE) + "\nVoir Méthode : session seule.\n", TEXTE),
-            ("après un bloc de code", "\n```\nx\n```\n" + methode(SEULE), SEULE),
-        ))
+            ("après un bloc de code", "\n```\nx\n```\n" + methode(SEULE), SEULE), ))
 
 class Roles(Aide):
     def test_c4_mediane_par_role_des_fiches_affichees(self):
@@ -133,20 +128,14 @@ class Roles(Aide):
              + parasites + "\nrôles :\n"),
             ("0204", 4, 100, m + "\n```\nrôles :  \n    autre : 3 (3000)\n    essai : 7 (7000)\n"
              "    spec : 10 (10000)\n    session : 500 (500000)\n" + fin + "```\n"),
-            ("0205", 5, 100, m + bloc(revue=5, spec=20, session=300)),
-            ("0206", 6, 100, m),
-        ]
+            ("0205", 5, 100, m + bloc(revue=5, spec=20, session=300)), ("0206", 6, 100, m), ]
         sortie = self.ecart(fiches + [("0090", 1, 100, methode(TEXTE))])
         groupes = dict(self.groupes(sortie))
         self.assertIn(SKILL, groupes, sortie)
         self.assertEqual(self.roles_de_groupe(groupes[SKILL]), [
-            "rôles, médiane des fiches qui le portent :",
-            "  session : 250 (4 fiches sur 4)",
-            "  spec : 20 (3 fiches sur 4)",
-            "  revue : 5 (2 fiches sur 4)",
-            "  essai : 7 (1 fiche sur 4)",
-            "  autre : 3 (1 fiche sur 4)",
-        ], sortie)
+            "rôles, médiane des fiches qui le portent :", "  session : 250 (4 fiches sur 4)",
+            "  spec : 20 (3 fiches sur 4)", "  revue : 5 (2 fiches sur 4)",
+            "  essai : 7 (1 fiche sur 4)", "  autre : 3 (1 fiche sur 4)", ], sortie)
         self.assertEqual(self.roles_de_groupe(groupes[TEXTE]), ["rôles : aucun relevé"], sortie)
 
 class Ecartees(Aide):
@@ -363,6 +352,20 @@ def demi_au_dessus(x):
 def naive_ratio(x):
     return "×%d,%02d" % divmod(demi_au_dessus(x * 100), 100)
 
+def naive_tours(lignes):  # registre/0079, « Spec », point 1
+    dedans, tableaux, courant = False, [], None
+    for l in lignes:
+        cloture, c = l.strip()[:3] == "```", [x.strip(" `") for x in l.strip().strip("|").split("|")]
+        dedans ^= cloture
+        if dedans or cloture or l.strip()[:1] != "|":
+            courant = None
+        elif [x.lower() for x in c[:2]] == ["tour", "verdict"]:
+            courant = []
+            tableaux.append(courant)
+        elif courant is not None and c[0].isdigit() and int(c[0]) > 0:
+            courant.append(c[0])
+    return ([0] + [len(t) for t in tableaux if t])[-1]
+
 def naive_ecart(retenues, ecartees, roles):
     sortie = [ENTETE]
     for m in (SKILL, TEXTE, SEULE, SANS):
@@ -387,19 +390,36 @@ def naive_ecart(retenues, ecartees, roles):
                 sortie.append("  %s : %d (%d fiche%s sur %d)" % (
                     role, demi_au_dessus(statistics.median(v)), len(v),
                     "s" if len(v) > 1 else "", len(avec)))
+            lues = [f for f in g if f["tours"] and role == "revue" and role in f["roles"]]
+            if lues:  # point 2
+                t = statistics.median(f["tours"] for f in lues)
+                sortie.append("  revue par tour : %d, tours : %s (%d fiche%s sur %d)" % (
+                    demi_au_dessus(statistics.median(fractions.Fraction(
+                        f["roles"][role], f["tours"]) for f in lues)),
+                    ("%.1f" % t).replace(".0", "").replace(".", ","), len(lues),
+                    "s" if len(lues) > 1 else "", len(avec)))
     if not retenues:
         sortie.append("  aucune fiche retenue : pas d'écart médian")
     sortie.append("chantiers clos écartés :" if ecartees else "chantiers clos écartés : aucun")
     return sortie + ["  %s, clos %s : %s" % (f["numero"], f["date"], f["raison"])
                      for f in ecartees]
 
+def tirer_tableau(h):
+    entete = h.choice(["| Tour | Verdict |"] * 6 + [
+        "| TOUR | verdict | Note |", "  |tour|Verdict|", "| `Tour` | Verdict |",
+        "| Verdict | Tour |", "| Tour | Note |", "| **Tour** | Verdict |", "| Tour |"])
+    lignes = [entete, "|---|---|"] + ["| %s | ok |" % h.choice(
+        ["1", "2", "3", "`4`", "0", "", "total", "-1", "1.5"]) for _ in range(h.randint(0, 4))]
+    lignes += tirer_tableau(h) if h.random() < .2 else []
+    return ["```"] + lignes + ["```"] if h.random() < .15 else lignes
+
 def tirer_suite(h, roles):
-    """Corps de fiche au hasard : méthodes, clôtures de code, blocs de rôles, parasites."""
+    """Corps de fiche au hasard : méthodes, code, blocs de rôles, tours, parasites."""
     valeurs = [SKILL, TEXTE, SEULE, "Texte Seul", "à deux", "", "texte seul puis"]
     suffixes = ["", "", ".", " (x)", " (a) (b).", " (voir (a))", " (ouverte", "  "]
     lignes = []
     for _ in range(h.randint(0, 7)):
-        sorte = h.randrange(6)
+        sorte = h.randrange(8)
         if sorte == 0:
             v = h.choice(valeurs) + h.choice(suffixes)
             v = "`%s`" % v if h.random() < .2 else v
@@ -410,9 +430,12 @@ def tirer_suite(h, roles):
             lignes.append(h.choice(["rôles :", "rôles :  ", "rôles par modèle :",
                                     "prix par rôle :", "rôles : aucun relevé"]))
             for _ in range(h.randint(0, 4)):
-                role = h.choice(roles[:4] + ("essai", "autre", "inconnu", "total"))
+                role = h.choice(roles[:5] + ("essai", "autre", "inconnu", "total"))
                 lignes.append(h.choice(["  ", "    ", "  ", ""]) + "%s : %d (%d)%s" % (
                     role, h.randint(0, 9), h.randint(0, 999), h.choice(["", "", "", " ", " x"])))
+        elif sorte > 5:  # une fois sur deux, un relevé « revue » avant le tableau
+            bloc_revue = ["rôles :", "  revue : %d (1)" % h.randint(0, 99)]
+            lignes += bloc_revue[:2 * (sorte == 6)] + tirer_tableau(h)
         else:
             lignes.append(h.choice(["", "texte", "reprise : aucune", "  total : 1 (1)"]))
     return lignes
@@ -432,11 +455,13 @@ class Masse(Aide):
             self.assertEqual(self.ecart_mod.methode_de(lignes), naive_methode(lignes), (i, lignes))
             self.assertEqual(self.ecart_mod.roles_de(lignes, self.roles),
                              naive_roles(lignes, self.roles), (i, lignes))
+            self.assertEqual(self.ecart_mod.tours_de(lignes), naive_tours(lignes), (i, lignes))
 
     def fiche_tiree(self, h, numero):
         return {"numero": numero, "date": "2026-01-%02d" % h.randint(1, 6),
                 "estime": h.choice([1, 8, 100, 200, 1000]), "reel": h.randint(1, 1500),
-                "methode": h.choice([SKILL, TEXTE, SEULE, SANS]), "raison": None, "tours": 0,
+                "methode": h.choice([SKILL, TEXTE, SEULE, SANS]), "raison": None,
+                "tours": h.choice((0, 0, 1, 2, 3, 4, 5)),
                 "roles": {r: h.randint(0, 9) for r in h.sample(self.roles, h.randint(0, 4))}}
 
     def test_medianes_sur_des_registres_en_memoire(self):
@@ -459,7 +484,7 @@ class Masse(Aide):
                 if mesure:
                     suite.insert(0, "Mesure : %s (x)" % mesure)
                 f.update(methode=naive_methode(suite), roles=naive_roles(suite, self.roles),
-                         raison=mesure or (None if reel else "sans cout_reel"))
+                         tours=naive_tours(suite), raison=mesure or (None if reel else "sans cout_reel"))
                 (ecartees if f["raison"] else retenues).append(f)
                 texte = TABLEAU + "| `chantier` | m | `clos %s` | %d | %s | m |\n" % (
                     f["date"], f["estime"], reel) + "\n".join(suite) + "\n"

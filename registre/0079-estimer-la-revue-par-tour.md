@@ -129,3 +129,27 @@ Questionnaires du 2026-12-28, l'auteur, « Question par question » :
 - **C4** : `--ecart registre` rend `revue par tour : 92, tours : 1 (5 fiches sur 5)` en texte seul et
   `revue par tour : 177, tours : 3,5 (4 fiches sur 4)` en skill complète.
 - **Textes** : skill (« Estimation », étape 10), convention, `guide/outillage.md`, six fiches closes.
+
+Cassures, agent neuf, une à la fois, sur les fonctions neuves de `ecart_chantier.py`. « Masse » : contrôle de masse.
+
+| Famille | Cassure | Test qui rougit |
+|---|---|---|
+| bornes | `tours_de` : entier positif → `isdigit` | `c2_tableaux`, masse |
+| absent | `tours_de` : `compte` part de 0 | masse |
+| combiné | `tours_de` : un en-tête collé ne remet pas à zéro | masse |
+| hors plan | `tours_de` : `cellules` → découpe brute | masse |
+| geste | `tours_de` : tableau indenté ignoré | masse |
+| bornes | `ligne_par_tour` : arrondi au pair | `c1`, masse |
+| absent | `ligne_par_tour` : revue à 0 exclue | masse |
+| combiné | `ligne_par_tour` : médiane de revue sur médiane de tours | `c1`, masse |
+| hors plan | `ligne_par_tour` : M pris égal à n | `c1`, `c2`, masse |
+| geste | `ligne_par_tour` : « ,5 » perdu | `c2_demi`, masse |
+| bornes | `pluriel` : `> 1` → `> 0` | `c2`, `c4`, masse |
+| bornes | `lignes_roles` : ligne après le dernier rôle | `c1`, masse |
+| absent | `lignes_roles` : appel seulement s'il y a une valeur | équivalente, `ligne_par_tour` rend déjà une liste vide |
+| combiné | `lignes_roles` : total sur toutes les fiches | masse |
+| geste | `classer_fiche` : tours à 0 | `c1`, `c2`, masse |
+
+`pluriel` : autres familles sans objet. Contrôle de masse, classe `Masse` de `python -m unittest
+outils/test_ecart_chantier.py`, graines fixes, contre une version naïve : 8 120 cas (5 000 lectures, 3 000 registres en
+mémoire, 120 sur disque), aucun écart. Non lus, hors spec : un tableau sans `|` initial, un bloc de code en `~~~`.
