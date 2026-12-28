@@ -2,9 +2,9 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `chantier` | `outils` | `ouvert` | | | |
+| `chantier` | `outils` | `en cours` | | | |
 
-Ouverte le 2026-12-10 par la session maître, non lancée. Origine : le « Reste » de registre/0056,
+Ouverte le 2026-12-10 par la session maître, menée avec registre/0080, qui porte l'estimation, la revue et le coût des deux. Origine : le « Reste » de registre/0056,
 échec E-92.
 
 ## Constat
@@ -41,3 +41,48 @@ refus de la garde de worktree pour ce fichier.
 ## Tranché
 
 - 2026-12-10, l'auteur du dépôt : ouvrir la fiche.
+- 2026-12-28, l'auteur du dépôt, au questionnaire de registre/0080 : la liste, « Une commande, même endroit » : l'outil écrit ce seul
+  fichier dans le dossier principal, comme `--marquer` le fait déjà ; livraison, « Les deux ensemble ».
+
+## Spec
+
+**`python outils/inscrire_projet.py <dossier> [--branche B] [--depuis REV] [--liste F]`**, script neuf :
+
+1. Le dossier est la racine du dossier principal d'un dépôt git avec au moins un commit ; un worktree lié, un sous-dossier ou un dossier
+   absent : code 1.
+2. Déjà inscrit (même dossier, `~` et casse du système compris) : le dire avec sa lettre, code 0, rien d'écrit.
+3. Lettre : celle qui suit la plus grande de la liste, `A` si elle est vide ; un trou n'est jamais comblé, une lettre retirée ayant pu
+   servir dans le registre. Après `Z` : code 1.
+4. Branche : `--branche`, sinon celle que trouve déjà `signal_demarrage.branche_du_projet` ; si elle rend `HEAD`, le nom de la branche
+   sortie ; tête détachée ou branche introuvable : code 1, demander `--branche`.
+5. Fichiers : ceux de `outils/projets-lus.exemple.json` présents dans l'arbre de la branche ; une sorte sans fichier n'est pas écrite ;
+   aucun fichier : code 1.
+6. `dernier_commit` : `--depuis`, écrit en entier, qui doit être un ancêtre de la branche ; sinon vide, et la sortie dit que la première
+   lecture demande `--depuis-date`.
+7. Dossier écrit sous la forme `~/…` s'il est dans le dossier personnel, sinon absolu, avec des barres obliques.
+8. Liste absente : créée, avec ce seul projet, sans l'exemple ; la sortie le dit. Illisible ou mal formée : code 1, inchangée. Liste
+   située dans le dossier d'un projet : code 1, comme `--marquer`, par la même fonction d'écriture.
+9. La sortie donne la lettre, la branche, les fichiers, le départ. Rien ne s'écrit dans le projet, `.git` compris ; les autres projets
+   de la liste gardent tous leurs champs.
+
+**`lire_projets.py`** : liste absente, le message donne cette commande au lieu de la copie de l'exemple. `--depuis-date` antérieure au
+premier commit : lecture depuis le premier commit de la branche (premiers parents), avec une ligne « Attention » qui le nomme et dit que
+son propre contenu n'est pas relu.
+
+**Textes** : skill ouverture-projet, étape 6.3, la commande avec `--depuis` au lieu de l'entrée écrite à la main, l'accord de
+l'utilisateur restant dû ; skill prendre-en-compte, étape 1, de même ; `guide/outillage.md` ; CHANGELOG.
+
+### Critères
+
+- I1 : liste absente, puis un second projet : liste créée, lettres A et B, lue ensuite par `lire_projets.py`.
+- I2 : liste A, C : la suivante est D ; les champs des autres projets sont inchangés ; `Z` prise : code 1.
+- I3 : même dossier deux fois : une seule entrée.
+- I4 : worktree lié, sous-dossier, dossier absent, dépôt sans commit, aucun fichier lisible, `--depuis` inconnu ou hors branche, liste mal
+  formée, liste dans le projet : code 1, message clair, liste inchangée ou toujours absente.
+- I5 : branche `main`, `master`, autre nom, tête détachée.
+- I6 : projet intact, `.git` compris.
+- I7 : lancé d'un worktree d'un dépôt jetable du modèle, sans `--liste` : la liste s'écrit dans son dossier principal.
+- I8 : `--depuis-date` avant le premier commit : code 0, « Attention », commits suivants lus ; date ordinaire : inchangé.
+
+Contrôle de masse : sans objet, ni calcul, ni analyse de texte, ni règle de dates.
+Fichiers : `outils/inscrire_projet.py` et `outils/test_inscrire_projet.py`, neufs ; `outils/lire_projets.py`, compté dans registre/0080.
