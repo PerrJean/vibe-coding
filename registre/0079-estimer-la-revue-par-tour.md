@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `en cours` | 405 | | `claude-opus-5-6`, `claude-sonnet-5-6` |
+| `defaut` | `global` | `en cours` | 465 | | `claude-opus-5-6`, `claude-sonnet-5-6` |
 
 Méthode : skill complète
 
@@ -38,11 +38,11 @@ de la spec et tours de revue communs avec registre/0078, comptés par moitié.
 
 | Rôle | Estimé | Pourquoi |
 |---|---|---|
-| session | 185 | moitié d'une lecture commune ; écrit aussi tests et code, petits, dans un fichier chacun |
+| session | 165 | moitié d'une lecture commune ; écrit aussi le code, petit, dans un fichier |
 | spec | 45 | moitié d'une relecture |
-| tests | 80 | un agent, les cassures et le contrôle de masse |
+| tests | 150 | deux agents, petits : les tests, puis les cassures et le contrôle de masse |
 | code | 0 | par la session (« Modèles », petite correction) |
-| revue | 95 | moitié de deux tours |
+| revue | 105 | moitié de deux tours ; 107 le tour sur un petit diff (registre/0058), pas la médiane de 177 |
 | corrections, essai, autre | 0 | sans objet |
 
 Architecte : `carte.py --racine .` : aucun fichier de blocs, cas 1, appel dû. `ecart_chantier.py` a 148 lignes, ajout
@@ -60,6 +60,8 @@ changeante. Relevé à la main pour les fiches affichées : 0048, 0056, 0061 et 
 | skill complète | 0060 : 143 ; 0068 : 220,7 ; 0058 : 107,4 ; 0071 : 210,8 ; 0062 : sans relevé par rôle | 177 |
 
 Rejoué sur registre/0072 : 2 × 92 = 184 pour 187 réels, au lieu de 100. Les trois tableaux seuls donneraient 93,5 et 159.
+Skill complète : deux tours, le plancher actuel, donneraient 354 pour 429, 662, 537 et 843 réels. Le nombre de tours compte
+donc autant que leur prix : médiane 3,5, soit 619. Texte seul : médiane 1.
 
 ## Discipline (entrer)
 
@@ -71,20 +73,23 @@ Rejoué sur registre/0072 : 2 × 92 = 184 pour 187 réels, au lieu de 100. Les t
 
 ## Spec
 
+Spec relue avec celle de registre/0078, qui donne le compte.
+
 Fichiers : `modele/outils/ecart_chantier.py`, `outils/test_ecart_chantier.py`, `global/skills/chantier/SKILL.md` (1.19),
-`modele/registre/0000-convention.md`, `guide/outillage.md`, `CHANGELOG.md`, `ECHECS.md` (E-113), sept fiches closes,
+`modele/registre/0000-convention.md`, `guide/outillage.md`, `CHANGELOG.md`, `ECHECS.md` (E-113), six fiches closes,
 cette fiche.
 
-1. **Lire les tours.** Hors bloc de code, un tableau dont l'en-tête a `Tour` puis `Verdict` pour deux premières cellules ;
-   le nombre de tours est celui de ses lignes de données dont la première cellule est un entier. Plusieurs tableaux : le
+1. **Lire les tours.** Hors bloc de code, un tableau dont l'en-tête a `Tour` puis `Verdict` pour deux premières cellules, majuscules ignorées ;
+   le nombre de tours est celui de ses lignes de données dont la première cellule est un entier positif, chaque ligne comptée. Plusieurs tableaux : le
    dernier qui a un tour. Aucun : tours inconnus.
 2. **Rendre la revue par tour.** Dans `--ecart`, par méthode, sous la ligne `revue`, une ligne
-   `  revue par tour : N (n fiches sur M)` : médiane, arrondie comme les autres, de la revue divisée par les tours, sur
-   les fiches affichées qui ont les deux ; M comme pour les rôles. Aucune : pas de ligne. Le reste de la sortie ne change
+   `  revue par tour : N, tours : T (n fiches sur M)` : N, médiane de la revue divisée par les tours, arrondie comme les
+   autres ; T, médiane du nombre de tours, au demi près (`3`, `3,5`) ; sur les fiches affichées qui ont les deux ; M comme pour les rôles. Aucune : pas de ligne. Le reste de la sortie ne change
    pas.
-3. **Fiches closes.** Un tableau `| Tour | Verdict |` ajouté à 0048, 0054, 0056, 0060, 0061, 0062 et 0068, d'après leur
-   texte, sans toucher au reste.
-4. **Skill.** « Estimation » : `revue` vaut la médiane par tour multipliée par les tours prévus, leur nombre écrit ; sans
+3. **Fiches closes.** Un tableau `| Tour | Verdict |` ajouté à 0048, 0054, 0056, 0060, 0061 et 0068, d'après leur
+   texte, sans toucher au reste. 0062 n'a pas de relevé par rôle : rien.
+4. **Skill.** « Estimation » : `revue` vaut la médiane par tour multipliée par les tours prévus, partis du nombre médian,
+   ajusté et dit, jamais sous le plancher de deux pour du code. `revue` excepté des « médianes contiennent déjà ». Sans
    cette ligne, diviser la revue des fiches closes par leurs tours, lus dans la fiche. Étape 10 : la ligne par tour va
    dans un tableau dont les deux premières colonnes sont `Tour` et `Verdict`.
 5. **Convention du registre**, « Mesure » : la même règle en une phrase, et la forme du tableau.
@@ -97,10 +102,11 @@ regardé, une fiche pouvant citer un gabarit. Dernier bloc : idem. Fiche partiel
 ### Critères
 
 - C1 : médiane paire et impaire, arrondi au demi vers le haut ; fiche sans tableau, ou sans rôle `revue`, exclue.
-- C2 : tableau dans un bloc de code, en-tête d'une autre forme, ligne sans numéro : non comptés ; deux tableaux : le
+- C2 : nombre de tours médian entier et au demi. Tableau dans un bloc de code, en-tête d'une autre forme, ligne sans numéro : non comptés ; deux tableaux : le
   dernier ; zéro tour : jamais de division.
 - C3 : aucune fiche avec les deux : sortie identique à celle d'avant.
-- C4 : `--ecart registre` sur ce dépôt rend 92 en texte seul (5 fiches sur 5) et 177 en skill complète (4 sur 4).
+- C4 : `--ecart registre` sur ce dépôt rend « 92, tours : 1 » en texte seul (5 fiches sur 5) et « 177, tours : 3,5 » en
+  skill complète (4 sur 4).
 - C5 : garde `--disque` à 0, versions des skills acceptées, CI `verifier-depot` verte.
 
 Contrôle de masse : dû, analyse de texte ; la classe `Masse` du fichier de tests étendue aux tours.

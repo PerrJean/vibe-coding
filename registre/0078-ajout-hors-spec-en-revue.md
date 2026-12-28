@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `defaut` | `global` | `en cours` | 270 | | `claude-opus-5-6`, `claude-sonnet-5-6` |
+| `defaut` | `global` | `en cours` | 280 | | `claude-opus-5-6`, `claude-sonnet-5-6` |
 
 Méthode : texte seul
 
@@ -47,7 +47,7 @@ sont communs, comptés par moitié dans chacune.
 |---|---|---|
 | session | 130 | moitié d'une lecture commune, deux phrases à écrire |
 | spec | 45 | moitié d'une relecture |
-| revue | 95 | moitié de deux tours, à 92 à 95 le tour (calcul de registre/0079) |
+| revue | 105 | moitié de deux tours ; un tour sur un petit diff avec code a coûté 107 (registre/0058) |
 | tests, code, corrections, essai, autre | 0 | texte seul |
 
 Découpe : un mécanisme. Idées : pas de backlog ; aucune ligne « remplacer » ne touche ces fichiers (`grep -n remplacer
@@ -66,25 +66,29 @@ registre/0*.md`, filtré sur `ecart_chantier|cout_chantier|chantier/SKILL`). Arc
 
 ## Spec
 
+Spec relue par un agent neuf (rôle spec), avec celle de registre/0079 : 12 points, dont 2 bloquants, 12 repris.
+
 Fichiers : `global/skills/chantier/SKILL.md` (1.19, version commune avec 0079), `CHANGELOG.md`, `ECHECS.md` (E-112),
 cette fiche.
 
 1. **Entre deux tours** (A), étape 7, texte seul compris. Une correction traite les problèmes de la liste du relecteur,
    avec leurs autres chemins (« Après NE PASSE PAS ») et leurs autres endroits (« Texte répété »), rien d'autre.
-   - Un cas que ni la liste ni la spec ne nomment va au « Reste » de la fiche.
+   - Un cas de plus, c'est-à-dire un état ou un usage que la règle ou le code ne couvrait pas, va au « Reste » de la
+     fiche. Un autre chemin vers un défaut de la liste, ou une faute née de la correction, n'en est pas un : il se corrige.
    - La correction ne tient pas sans lui : une question à l'utilisateur, avant de l'écrire. Accepté, il entre dans la
-     spec ; le tour suivant est complet, la spec ayant changé (règle existante).
+     spec, et le tour suivant est complet, texte seul compris.
 2. **Contrôle de masse d'un geste** (B), puce « Geste conseillé ». Un geste qui lit un état avant d'agir se joue avant la
-   première revue par un script qui suit la règle écrite pas à pas, dans des dépôts jetables, sur les combinaisons de
-   ses états, absence et échec de lecture compris, puis deux fois de suite. Commande, nombre de cas, de fautes et
-   d'arrêts dans la fiche. Une correction qui touche le geste : le rejouer avant le tour suivant.
+   première revue sur chaque valeur de cet état, comme aujourd'hui ; si deux états ou plus se combinent, par un script
+   de la session, qui suit la règle écrite pas à pas dans des dépôts jetables, sur leurs combinaisons. Nombre de cas, de
+   fautes et d'arrêts dans la fiche. Une correction qui touche le geste : le rejouer avant le tour suivant. La phrase
+   actuelle est remplacée, pas doublée.
 3. **Ne change pas** : une garde corrigée reçoit toujours un test par autre chemin trouvé ; un plafond dépassé suit sa
    section ; les remarques mineures d'un PASSE font partie de la liste.
 
 ### Critères
 
 - A1 : registre/0058 rejouée sur le texte : la tête détachée, ajoutée au tour 2, va au « Reste » ou en question ; les
-  36 cas se jouent avant le tour 1.
+  états de la spec, deux fusions de suite, se jouent par script avant le tour 1.
 - A2 : aucune contradiction dans la skill : `git grep -nE "autres chemins|chaque valeur|entre deux tours"` sur `global`,
-  `modele`, `guide`, sortie dans la fiche.
+  `modele`, `guide` : chaque endroit relu, son verdict noté dans la fiche.
 - A3 : `controler_versions_skills.py` accepte ; garde `--disque` à 0 ; CI `verifier-depot` verte.
