@@ -2,6 +2,10 @@
 
 ## À paraître
 
+- La lecture d'un projet ne perd plus un interdit en silence (registre/0080, échec E-121). `outils/lire_projets.py` s'arrête, sans rien lire du projet, quand celui-ci a un endroit où écrire un interdit que l'outil ne lit pas : `AGENTS.md`, `CLAUDE.local.md`, `.claude/settings.local.json`, `CLAUDE.md` ou `.claude/` d'un sous-dossier, fichier importé par `@`. L'humain regarde, puis `--sources-vues` le note ; un fichier qui change arrête de nouveau, sauf au bout d'un lien contenu dans un dossier lui-même lié.
+  - Des refus de `.claude/settings.json` lus mais sans effet en ont un : `Read(secret.md)` et `Read(prive/**)` à la racine, `Read(./prive)` pour un dossier, `Read` seul. Un fichier à la forme inattendue, `"deny": null` compris, donne un message clair au lieu d'une trace Python.
+  - Skill de dépôt prendre-en-compte 1.2 : la conduite à tenir à cet arrêt. Constat : 0 source de ce genre dans les trois projets suivis.
+- La liste des projets lus se crée et se complète par une commande (registre/0057, échecs E-92 et E-122) : `python outils/inscrire_projet.py <dossier> --depuis-date AAAA-MM-JJ`. Une date de départ antérieure au premier commit du projet part de ce premier commit au lieu d'échouer. Skills ouverture-projet 2.4 et prendre-en-compte 1.2 : la commande, au lieu d'une entrée écrite à la main ; [guide/outillage.md](guide/outillage.md) : quoi dire à l'agent.
 - `CHANGELOG.md` de ce dépôt fusionne en union, `.gitattributes` (registre/0085) : deux branches qui ajoutent chacune une entrée ne s'arrêtent plus sur un conflit.
   - Rejeu des 142 fusions depuis le 1er décembre : 28 en conflit, 17 avec ce réglage ; sur les 22 textes obtenus, aucune entrée perdue ni doublée.
   - Le réglage n'avertit jamais : après avoir intégré `main`, `git diff origin/main -- CHANGELOG.md` doit montrer tous les changements voulus de la branche, et eux seuls.

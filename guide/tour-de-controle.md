@@ -42,7 +42,7 @@ Dans une session de ce dépôt, dire : « prends en compte projet A ». La skill
 
 Au démarrage de chaque session de ce dépôt, le hook `maj-main.py` dit, par projet de la liste, combien de commits n'ont pas été lus : c'est le moment de dire « prends en compte projet A ». Rien n'est marqué.
 
-Un projet absent de la liste s'y inscrit une fois par poste : à son ouverture (la skill ouverture-projet le propose), ou à la main, depuis le modèle de liste que fournit le dépôt.
+Un projet absent de la liste s'y inscrit une fois par poste : à son ouverture (la skill ouverture-projet le propose), ou plus tard, en disant « inscris ce projet dans la liste », avec son dossier et la date depuis laquelle le lire.
 
 ## Avant tout outil, l'existant
 

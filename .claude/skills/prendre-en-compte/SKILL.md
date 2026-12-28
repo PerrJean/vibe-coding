@@ -1,16 +1,17 @@
 ---
 name: prendre-en-compte
-description: Prendre en compte les retours d'un projet suivi par ce dépôt : lire en lecture seule ce qui a changé dans son journal de méthode, son registre, sa passation et ses idées depuis le dernier commit lu, trier constats et mesures en une fiche du registre, poser un seul questionnaire, puis marquer ce qui a été lu. À charger quand l'utilisateur dit « prends en compte projet A », « lis le projet A » ou « retours du projet A ».
+description: Prendre en compte les retours d'un projet suivi par ce dépôt : lire en lecture seule ce qui a changé dans son journal de méthode, son registre, sa passation et ses idées depuis le dernier commit lu, trier constats et mesures en une fiche du registre, poser un seul questionnaire, puis marquer ce qui a été lu. À charger quand l'utilisateur dit « prends en compte projet A », « lis le projet A », « retours du projet A » ou « inscris ce projet dans la liste ».
 ---
 # Prendre en compte un projet
 
-Version 1.1
+Version 1.2
 
 Lecture seule : rien ne s'écrit dans le projet, ni dans ses fichiers ni dans son `.git`. Les commandes se lancent à la racine de ce dépôt.
 
-1. **Trouver le projet.** Sa lettre est une clé de la liste locale `outils/projets-lus.json` du dossier principal du dépôt, celle que `outils/lire_projets.py` lit par défaut. Liste ou lettre absente : le dire, proposer d'inscrire le projet au format de `outils/projets-lus.exemple.json`, son dossier demandé à l'utilisateur, et s'arrêter.
+1. **Trouver le projet.** Sa lettre est une clé de la liste locale `outils/projets-lus.json` du dossier principal du dépôt, celle que `outils/lire_projets.py` lit par défaut. Liste ou lettre absente : le dire, demander à l'utilisateur le dossier du projet et la date de départ, puis, avec son accord, l'inscrire par `python outils/inscrire_projet.py <dossier> --depuis-date AAAA-MM-JJ` ; `--fichier <sorte>=<chemin>` pour un fichier rangé ailleurs qu'au modèle ; la liste ne s'écrit jamais à la main. Montrer la sortie, et s'arrêter.
 2. **Lire**, sans marquer : `python outils/lire_projets.py --projet <lettre>`. Noter le commit lu, à droite de `..` dans l'en-tête `# Projet <lettre> : <depuis>..<lu>`.
    - Code 2, chemins refusés : montrer les refus, proposer de corriger la liste, s'arrêter.
+   - « interdits hors de vue » : le projet a peut-être écrit un interdit de lecture à un endroit que l'outil ne lit pas ; rien n'est lu. Montrer à l'utilisateur les fichiers nommés, sans les ouvrir, et s'arrêter. Quand il dit les avoir vus, et leurs interdits recopiés dans le `CLAUDE.md` du projet s'il y en a, lancer la commande `--sources-vues` que donne le message, lui montrer les interdits reconnus, puis relancer la lecture. Ne jamais confirmer sans lui.
    - « pas de dernier commit lu » : demander la date de départ, relancer avec `--depuis-date AAAA-MM-JJ`.
    - Autre code 1 (liste, dossier ou commit introuvable) : montrer l'erreur, s'arrêter.
    - Sortie tronquée (« lignes de plus ») : relancer avec `--max-lignes` plus haut.

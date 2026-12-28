@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Lit, en lecture seule, ce qui a changé dans chaque projet depuis le dernier commit lu.
 
-Liste locale (ignorée par git) : outils/projets-lus.json du dossier principal du dépôt ;
-modèle suivi : outils/projets-lus.exemple.json. Pour chaque projet : dossier, branche, fichiers
-lisibles par sorte (journal, registre, passation, idees), dernier commit lu.
+Liste locale (ignorée par git) : outils/projets-lus.json du dossier principal du dépôt, créée par
+outils/inscrire_projet.py ; modèle suivi : outils/projets-lus.exemple.json. Pour chaque projet :
+dossier, branche, fichiers lisibles par sorte (journal, registre, passation, idees), dernier commit
+lu, et les sources d'interdits hors de vue confirmées (sources_vues).
 
 Lecture seule stricte :
 - tout se lit dans les objets git du projet (git log, git diff entre deux commits, git show) ;
@@ -13,7 +14,12 @@ Lecture seule stricte :
 - refus d'un chemin absolu, d'un « .. », d'un chemin hors du dossier, d'un chemin qu'une règle
   « Read(...) » refuse dans .claude/settings.json, d'un chemin cité dans une phrase d'interdiction
   du CLAUDE.md ou d'une règle (prudent : refuse plus que nécessaire) ; détail dans outils/lecture_projet.py.
-- --marquer écrit le commit lu dans la liste locale, et nulle part ailleurs.
+- --marquer et --sources-vues écrivent dans la liste locale, et nulle part ailleurs.
+
+Sources d'interdits hors de vue (registre/0080 ; détail dans outils/lecture_projet.py) : une source
+non confirmée, à la tête ou au commit lu, arrête la commande avant toute sortie sur le projet.
+--sources-vues COMMIT, avec un seul --projet, confirme celles de ce commit (ancêtre de la branche,
+ou sa tête), affiche les interdits reconnus à la tête et ne lit rien d'autre.
 
 --jusqua REV lit jusqu'à ce commit au lieu de la tête de la branche ; REV doit en être un
 ancêtre et suivre le commit de départ, un seul --projet est lu, et les interdits de la tête
@@ -24,7 +30,9 @@ les seules entrées journal de la liste et le guide et le CHANGELOG du disque de
 
 Usage : python outils/lire_projets.py [--liste F] [--projet A] [--depuis REV | --depuis-date D]
                                       [--jusqua REV] [--max-lignes N] [--marquer]
-Sortie 0 : lu ; 1 : erreur de liste ou de dépôt ; 2 : au moins un chemin refusé.
+        python outils/lire_projets.py [--liste F] --projet A --sources-vues COMMIT
+Sortie 0 : lu, ou sources confirmées ; 1 : erreur de liste ou de dépôt, ou source hors de vue ;
+2 : au moins un chemin refusé.
 """
 import argparse
 import json
@@ -34,7 +42,9 @@ import sys
 from pathlib import Path
 
 import migrations
-from lecture_projet import Erreur, Refus, controler, git, interdits, montrer, normaliser
+from lecture_projet import (Erreur, Refus, controler, dossier_du_projet, dossier_normalise,
+                            est_ancetre, git, interdits, interdits_ecrits, lignes_ajoutees, montrer,
+                            normaliser, sources_hors_de_vue)
 
 SORTES = ("journal", "registre", "passation", "idees")
 TITRE_BLOC = r"^#+\s*bloc de vague"
@@ -42,21 +52,6 @@ DEPOT = Path(__file__).resolve().parent.parent
 
 
 # --- Ce qui a changé ------------------------------------------------------------------------
-
-
-def lignes_ajoutees(dossier, depuis, jusqu, chemin):
-    """[(numéro dans la nouvelle version, texte)] des lignes ajoutées."""
-    diff = git(dossier, "diff", "--no-ext-diff", "--no-textconv", "--no-color", "-U0",
-               depuis, jusqu, "--", chemin)
-    ajouts, n = [], 0
-    for ligne in diff.split("\n"):
-        m = re.match(r"^@@ -\S+ \+(\d+)", ligne)
-        if m:
-            n = int(m.group(1))
-        elif ligne.startswith("+") and not ligne.startswith("+++"):
-            ajouts.append((n, ligne[1:]))
-            n += 1
-    return ajouts
 
 
 def avec_titres(contenu, ajouts):
@@ -259,7 +254,9 @@ def resoudre_depuis(dossier, jusqu, tete, projet, args):
     elif args.depuis_date:
         rev = git(dossier, "rev-list", "-1", f"--before={args.depuis_date}", jusqu).strip()
         if not rev:
-            raise Erreur(f"aucun commit avant le {args.depuis_date}")
+            rev = git(dossier, "rev-list", "--first-parent", "--max-parents=0", jusqu).strip()
+            print(f"Attention : aucun commit avant le {args.depuis_date} ; lecture depuis le premier "
+                  f"commit {rev[:7]}, dont le contenu n'est pas relu")
     elif projet.get("dernier_commit"):
         rev = projet["dernier_commit"]
     else:
@@ -279,14 +276,6 @@ def resoudre_depuis(dossier, jusqu, tete, projet, args):
     return rev
 
 
-def est_ancetre(dossier, rev, de):
-    try:
-        git(dossier, "merge-base", "--is-ancestor", rev, de)
-        return True
-    except Erreur:
-        return False
-
-
 def resoudre_jusqua(dossier, branche, jusqua):
     """(tête de la branche, commit lu) : le commit lu est la tête, ou REV s'il en est un
     ancêtre (ou elle-même)."""
@@ -302,16 +291,39 @@ def resoudre_jusqua(dossier, branche, jusqua):
     return tete, rev
 
 
+def nommer(sources):
+    """Une ligne par chemin des entrées « empreinte chemin »."""
+    return [f"- {c}" for c in sorted({s.partition(" ")[2] for s in sources})]
+
+
+def arreter_si_hors_de_vue(lettre, projet, dossier, revs, args):
+    """Erreur à la première révision qui porte une source hors de vue non confirmée."""
+    vues = set(projet.get("sources_vues", []))
+    for rev in revs:
+        nouvelles = [s for s in sources_hors_de_vue(dossier, rev) if s not in vues]
+        if not nouvelles:
+            continue
+        liste = f' --liste "{args.liste}"' if args.liste else ""
+        raise Erreur("\n".join([
+            f"projet {lettre}, commit {rev[:7]} : sources d'interdits hors de vue, non confirmées :",
+            *nommer(nouvelles),
+            "Regarde-les ; recopie leurs interdits dans le CLAUDE.md du projet, sous la forme "
+            "« Ne lis jamais `chemin/depuis/la/racine` », sans joker, un dossier fini par « / » ; puis confirme :",
+            f"python outils/lire_projets.py{liste} --projet {lettre} --sources-vues {rev[:12]}"]))
+
+
 def lire_projet(lettre, projet, args):
     """Rend le texte de ce qui a changé, le commit lu et le nombre de refus."""
     dossier = dossier_du_projet(projet)
     branche = projet.get("branche", "main")
     tete, jusqu = resoudre_jusqua(dossier, branche, args.jusqua)
+    revs = [tete] if jusqu == tete else [tete, jusqu]
+    prefixes, motifs = [], []
+    for rev in revs:
+        regles = interdits(dossier, rev)
+        prefixes, motifs = prefixes + regles[0], motifs + regles[1]
+    arreter_si_hors_de_vue(lettre, projet, dossier, revs, args)
     depuis = resoudre_depuis(dossier, jusqu, tete, projet, args)
-    prefixes, motifs = interdits(dossier, tete)
-    if jusqu != tete:
-        avant = interdits(dossier, jusqu)
-        prefixes, motifs = prefixes + avant[0], motifs + avant[1]
     ctx = {"dossier": dossier, "depuis": depuis, "jusqu": jusqu, "max": args.max_lignes,
            "regles": (prefixes, motifs), "blocs": 0, "constats": {}, "mesures": 0}
     log = git(dossier, "log", "--no-decorate", "--no-color", "--format=%h %as %s",
@@ -344,36 +356,81 @@ def chemin_liste_defaut():
     return Path(commun).parent / "outils" / "projets-lus.json"
 
 
-def dossier_du_projet(projet):
-    dossier = Path(os.path.expanduser(projet["dossier"])).resolve()
-    if not dossier.is_dir():
-        raise Erreur("dossier du projet introuvable")
-    racine = Path(git(dossier, "rev-parse", "--show-toplevel").strip()).resolve()
-    if normaliser(str(racine)) != normaliser(str(dossier)):
-        raise Erreur("le dossier doit être la racine du dépôt du projet")
-    return dossier
+def est_liste_de_textes(valeur):
+    return isinstance(valeur, list) and all(isinstance(v, str) for v in valeur)
+
+
+def controler_forme(liste):
+    """Erreur pour une liste locale à la forme inattendue."""
+    projets = liste.get("projets", {}) if isinstance(liste, dict) else None
+    if not isinstance(projets, dict):
+        raise Erreur("liste mal formée : il faut un objet, et dedans un objet « projets »")
+    for lettre, projet in projets.items():
+        if not (isinstance(projet, dict) and isinstance(projet.get("dossier"), str)
+                and isinstance(projet.get("fichiers"), dict)):
+            raise Erreur(f"projet {lettre} : il faut un objet avec dossier (texte) et fichiers (objet)")
+        inconnues = set(projet["fichiers"]) - set(SORTES)
+        if inconnues or not all(map(est_liste_de_textes, projet["fichiers"].values())):
+            suite = f" (inconnues : {', '.join(sorted(inconnues))})" if inconnues else ""
+            raise Erreur(f"projet {lettre} : fichiers donne une liste de chemins par sorte, sortes "
+                         f"{', '.join(SORTES)}{suite}")
+        if not est_liste_de_textes(projet.get("sources_vues", [])):
+            raise Erreur(f"projet {lettre} : sources_vues n'est pas une liste de textes")
 
 
 def charger_liste(chemin):
     if not chemin.is_file():
-        raise Erreur(f"liste absente : copie outils/projets-lus.exemple.json en {chemin}")
-    liste = json.loads(chemin.read_text(encoding="utf-8"))
-    for lettre, projet in liste.get("projets", {}).items():
-        inconnues = set(projet.get("fichiers", {})) - set(SORTES)
-        if "dossier" not in projet or "fichiers" not in projet or inconnues:
-            raise Erreur(f"projet {lettre} : il faut dossier et fichiers, sortes "
-                         f"{', '.join(SORTES)} (inconnues : {', '.join(sorted(inconnues))})")
+        raise Erreur(f"liste absente : {chemin} ; elle se crée en inscrivant un projet : "
+                     "python outils/inscrire_projet.py DOSSIER --depuis REV")
+    try:
+        liste = json.loads(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise Erreur(f"liste illisible ({chemin}) : {e}")
+    controler_forme(liste)
     return liste
 
 
-def marquer(chemin, liste, lus):
-    for lettre, projet in liste["projets"].items():
-        dossier = normaliser(str(Path(os.path.expanduser(projet["dossier"])).resolve()))
-        if normaliser(str(chemin.resolve())).startswith(dossier + "/"):
+def ecrire_liste(chemin, liste):
+    """Seule écriture de la liste locale : jamais dans le dossier d'un projet."""
+    for lettre, projet in liste.get("projets", {}).items():
+        if normaliser(str(chemin.resolve())).startswith(dossier_normalise(projet) + "/"):
             raise Erreur(f"la liste est dans le dossier du projet {lettre} : rien n'est écrit")
+    chemin.write_text(json.dumps(liste, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def marquer(chemin, liste, lus):
     for lettre, commit in lus.items():
         liste["projets"][lettre]["dernier_commit"] = commit
-    chemin.write_text(json.dumps(liste, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    ecrire_liste(chemin, liste)
+
+
+def projet_de(liste, lettre):
+    if lettre not in liste.get("projets", {}):
+        raise Erreur(f"projet {lettre} absent de la liste")
+    return liste["projets"][lettre]
+
+
+def confirmer_sources(chemin, liste, args):
+    """--sources-vues : note les sources hors de vue du commit, et montre les interdits reconnus."""
+    if len(args.projet or []) != 1:
+        raise Erreur("--sources-vues demande un seul --projet")
+    if args.marquer or any(v is not None for v in (args.jusqua, args.depuis, args.depuis_date)):
+        raise Erreur("--sources-vues ne se combine ni avec --marquer, ni avec --jusqua, --depuis "
+                     "ou --depuis-date")
+    if not args.sources_vues:
+        raise Erreur("--sources-vues demande un commit")
+    lettre = args.projet[0]
+    projet = projet_de(liste, lettre)
+    dossier = dossier_du_projet(projet)
+    tete, rev = resoudre_jusqua(dossier, projet.get("branche", "main"), args.sources_vues)
+    sources = sources_hors_de_vue(dossier, rev)
+    ecrits = interdits_ecrits(dossier, tete)
+    projet["sources_vues"] = sorted(set(projet.get("sources_vues", [])) | set(sources))
+    ecrire_liste(chemin, liste)
+    print("\n".join([f"Projet {lettre}, sources confirmées au commit {rev[:7]} :",
+                     *(nommer(sources) or ["- aucune"]),
+                     f"Interdits reconnus à la tête {tete[:7]} :",
+                     *([f"- {i}" for i in ecrits] or ["- aucun"])]))
 
 
 def principal(argv=None):
@@ -389,18 +446,21 @@ def principal(argv=None):
     p.add_argument("--max-lignes", type=int, default=400, help="lignes au plus par fichier")
     p.add_argument("--marquer", action="store_true",
                    help="écrire le commit lu comme dernier commit lu, dans la liste locale")
+    p.add_argument("--sources-vues", metavar="COMMIT", help="noter comme vues, dans la liste locale, "
+                   "les sources d'interdits hors de vue de ce commit (un seul --projet)")
     args = p.parse_args(argv)
     try:
         chemin = args.liste or chemin_liste_defaut()
         liste = charger_liste(chemin)
+        if args.sources_vues is not None:
+            confirmer_sources(chemin, liste, args)
+            return 0
         lettres = args.projet or sorted(liste.get("projets", {}))
         if args.jusqua and len(args.projet or []) != 1:
             raise Erreur("--jusqua demande un seul --projet")
         lus, refus = {}, 0
         for lettre in lettres:
-            if lettre not in liste.get("projets", {}):
-                raise Erreur(f"projet {lettre} absent de la liste")
-            texte, lus[lettre], n = lire_projet(lettre, liste["projets"][lettre], args)
+            texte, lus[lettre], n = lire_projet(lettre, projet_de(liste, lettre), args)
             refus += n
             print(texte + "\n")
         if args.marquer and refus:
@@ -409,7 +469,7 @@ def principal(argv=None):
             marquer(chemin, liste, lus)
             print("Dernier commit lu mis à jour : " +
                   ", ".join(f"{k} {v[:7]}" for k, v in lus.items()))
-    except (Erreur, ValueError, KeyError) as e:
+    except (Erreur, OSError, ValueError, KeyError) as e:
         print(f"Erreur : {e}", file=sys.stderr)
         return 1
     return 2 if refus else 0
