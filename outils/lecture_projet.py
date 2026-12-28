@@ -19,8 +19,8 @@ ouvertes (d'un lien, seul le chemin de sa cible est lu) :
 Une source ou une cible déjà lue ne compte pas. Une source non confirmée arrête la lecture.
 
 Limites : les imports d'une source confirmée ne sont pas suivis ; une cible hors de l'arbre est
-confirmée par son seul nom ; les fichiers
-absents de git ne se voient pas.
+confirmée par son seul nom ; dans un dossier lié confirmé, ce que visent les liens qu'il contient peut
+changer sans nouvel arrêt ; les fichiers absents de git ne se voient pas.
 """
 import fnmatch
 import hashlib

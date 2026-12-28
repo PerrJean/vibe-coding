@@ -111,6 +111,7 @@ class Sources(Projet):
                 suite = self.cas({reel: "v2\n"}, parent=rev)
                 self.assertNotEqual(sources_hors_de_vue(self.d, suite), sources)
         self.assertEqual(self.noms({"CLAUDE.md": "@C#/r.txt\n", "C#": SousModule()}), ["C#/r.txt"])
+        self.assertEqual(self.noms({"CLAUDE.md": "@C#/n(1)\n", "C#": SousModule()}), ["C#/n(1)"])
         self.assertEqual(self.noms({"CLAUDE.md": "@lie/CLAUDE.md.\n", "lie": Lien(".")}), [])
 
     def test_ressortir_d_un_lien_ou_d_un_sous_module(self):

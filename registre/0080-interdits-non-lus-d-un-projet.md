@@ -112,7 +112,8 @@ tête : une source arrivée depuis arrête encore. Affiche les sources confirmé
 rien d'autre, sort en 0. COMMIT est un ancêtre de la branche, ou sa tête. Refusé avec `--marquer`, `--jusqua`, `--depuis` ou
 `--depuis-date` : code 1. Champ `sources_vues` du projet : une liste de textes, « empreinte git, espace, chemin résolu ». Pour un lien,
 l'empreinte est suivie de celle de chaque lien suivi, puis de sa cible. Pour une cible hors de l'arbre : « - » et le chemin résolu, `../` compris, ou tel qu'écrit pour `~` et un chemin
-absolu. Une source dont le contenu change n'est plus confirmée.
+absolu. Une source dont le contenu change n'est plus confirmée, sauf ce que visent les liens contenus dans un dossier lié (limite acceptée au
+tour 3).
 
 **`settings.json` à la forme inattendue** : `permissions` ou la racine qui n'est pas un objet, `deny` qui n'est pas une liste de textes
 (`null`, texte seul, objet, nombre dans la liste) : arrêt, code 1, message qui nomme le fichier et ce qui ne va pas. `permissions` ou
@@ -157,6 +158,8 @@ fichiers de test neufs.
   de vue, « S'arrêter et le dire » ; livraison, « Les deux ensemble ».
 - 2026-12-28, l'auteur du dépôt : spec de registre/0080 et registre/0057, « Valider » ; les refus `Read(...)` bien lus mais sans effet,
   « Corriger maintenant ».
+- 2026-12-28, l'auteur du dépôt, au troisième refus de la revue : le changement au bout d'un lien contenu dans un dossier lié et
+  confirmé, « L'écrire comme limite ».
 
 ## Cassures et contrôle de masse
 
@@ -268,9 +271,11 @@ Contrôle de masse ajouté : 1000 arbres de liens tirés au hasard, 5 chemins ch
 la partie réécrite, 4 non vues, vues après ajout de tests. Aussi : `-`, `.` et `_` ne coupent plus un nom que devant de la ponctuation
 (`@makefile-equipe` n'arrête plus) ; longueur bornée.
 
-Tour 3, arrêt au troisième refus, suite demandée à l'auteur. Un défaut : le `.claude/` d'un sous-dossier est un lien vers un dossier
+Tour 3, arrêt au troisième refus, suite demandée à l'auteur, qui l'accepte comme limite (« Tranché ») : écrite en tête du script, au
+guide et au CHANGELOG, sans changement de code ni nouveau tour. Un défaut : le `.claude/` d'un sous-dossier est un lien vers un dossier
 qui contient lui-même un lien ; ce que vise ce second lien change après la confirmation, et rien ne s'arrête. Le premier arrêt a bien
-lieu. Les trois défauts du tour 2 sont corrigés. Un test manque : le nom le plus long est noté quand un sous-module est traversé.
+lieu. Les trois défauts du tour 2 sont corrigés. Test manquant ajouté, la cassure du relecteur rejouée et vue : le nom
+le plus long est noté quand un sous-module est traversé.
 
 ## Reste
 
