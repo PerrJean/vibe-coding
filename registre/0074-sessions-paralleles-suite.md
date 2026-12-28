@@ -225,4 +225,6 @@ reprise d'une branche qui existe déjà, sorties des contrôles à la clôture. 
 - Skill passation, passation de vague : la section « Main rendue » s'écrit après l'envoi de la principale. Un projet dont
   `PASSATION.md` est suivi par git garde donc un commit de documents en attente ; la mesure ci-dessus ne le compte pas.
 - Trois places sur un poste : non mesurées.
+- `modele/JOURNAL_METHODE.md`, « Migrations comprises à la copie » : `M73-1` et `M79-1`, qui changent `modele/`, n'y sont pas ;
+  vu à l'intégration, hors de ce chantier.
 - Inventaire de registre/0032 : les règles nouvelles, à noter à la prochaine révision mensuelle.
