@@ -178,10 +178,22 @@ l'écriture. `installer.sh` : non cassé, le banc de la CI le joue.
 Contrôle de masse, `python -m unittest outils/test_regles_poste_masse.py`, graine 83 : 20 000 fichiers, lecture naïve et code
 d'accord ; 3 335 règles insérées hors bloc et hors commentaire, toutes présentes ; 2 431 dedans, toutes absentes.
 
+## Revue
+
+| Tour | Verdict | Portée | Défauts | Tests manquants | Même famille ou né d'une correction |
+|---|---|---|---|---|---|
+| 1 | PASSE SOUS RÉSERVE | complet | 3, de texte | 3 | sans objet |
+
+Tour 1, sur `0eaa4ca`, CI verifier-depot 52311478733 verte. Repris : le guide dit de recopier la puce entière ; le tableau du
+guide nomme le script ; une phrase du « Reste » était fausse ; deux tests ajoutés pour les trois cassures non vues (temporaire
+hors du dossier du poste, erreurs hors UTF-8, « ambigu » et « inconnu » échangés). Non testé, sans effet établi : les deux
+réglages de console d'`installer.ps1`. Autres endroits qui parlent de ce report, `git grep -nE "recopi|report(e|er|ent) à la
+main" -- guide README.md CHANGELOG.md global` : `guide/migration.md`, trois lignes, rien à changer.
+
 ## Reste
 
-- Une règle dont on dit à tort qu'elle est absente, jamais l'inverse : après un ` ``` ` en retrait de 4 hors d'une puce, ou
-  `<!-->`. Rare et visible ; le tri la règle.
+- Lecture du Markdown, cas rares : un ` ``` ` en retrait de 4 est pris pour une clôture, `<!-->` pour un commentaire ouvert.
+  Une règle peut alors être dite absente à tort, ce que le tri règle, ou présente à tort dans un bloc de code.
 - Les commandes affichées disent `python` ; sous macOS et Linux, c'est souvent `python3`.
 - Défaut antérieur : `installer.ps1 -Destination "<dossier avec espace>\"`, barre finale comprise, s'arrête à la déclaration
   des hooks, code 2.

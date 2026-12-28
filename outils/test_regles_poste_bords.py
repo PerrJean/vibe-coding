@@ -145,6 +145,28 @@ class Notes(t.Jetable):
             self.assertEqual(module.principal(["--ecartee", self.ident(t.COMMIT)]), 2)
         self.assertEqual(sorted(p.name for p in self.poste.iterdir()), avant)
 
+    def test_temporaire_dans_le_dossier_du_poste(self):
+        """Ailleurs, il pourrait être sur un autre volume, et le remplacement échouerait."""
+        module = t.charger(self.depot / t.SCRIPT.name)
+        with mock.patch.dict(os.environ, self.env(), clear=True), \
+                mock.patch("os.replace", side_effect=OSError("essai")) as remplacer, \
+                contextlib.redirect_stderr(io.StringIO()):
+            module.principal(["--ecartee", self.ident(t.COMMIT)])
+        self.assertEqual(Path(remplacer.call_args[0][0]).parent, self.poste)
+
+    def test_erreurs_en_utf8_et_raison_juste(self):
+        self.modele("## S\n" + "".join(f"- règle numéro {i}\n" for i in range(20000)))
+        vues, double = set(), None
+        for _, regle in t.rp.lire_regles((self.depot / "CLAUDE.md").read_text(encoding="utf-8")):
+            court = t.rp.empreinte(regle)[:6]
+            double = double or (court if court in vues else None)
+            vues.add(court)
+        inconnu = next(f"{i:06x}" for i in range(16 ** 6) if f"{i:06x}" not in vues)
+        for identifiant, raison in ((double, "ambigu"), (inconnu, "inconnu")):
+            r = subprocess.run([sys.executable, "-B", str(self.depot / t.SCRIPT.name),
+                                "--ecartee", identifiant], capture_output=True, env=self.env())
+            self.assertIn(f"Règles communes : identifiant {raison}", r.stderr.decode("utf-8"))
+
 
 @unittest.skipUnless(os.name == "nt", "installer.ps1 : Windows seulement")
 class Installateur(t.Jetable):
