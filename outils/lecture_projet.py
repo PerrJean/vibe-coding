@@ -23,6 +23,7 @@ confirmée par son seul nom ; d'un lien vers un lien, seule la première cible c
 absents de git ne se voient pas.
 """
 import fnmatch
+import itertools
 import json
 import os
 import posixpath
@@ -35,7 +36,7 @@ SOURCES = ("claude.md", ".claude", ".claude/claude.md", ".claude/settings.json")
 NOMS_HORS_DE_VUE = ("agents.md", "claude.md", "claude.local.md")
 # Un « @ » qui ne suit ni lettre, ni chiffre, ni accent grave, puis un chemin, espaces échappés compris.
 IMPORT = re.compile(r"(?<![^\W_])(?<!`)@((?:\\ |[^\s`])+)")
-PONCTUATION = ".,;:!?)]}>*\"'»…"
+PONCTUATION = ".,;:!?)]}>*\"'»…”’_|<-"
 
 
 class Refus(Exception):
@@ -224,6 +225,13 @@ def refus_settings(settings_json):
     return refus
 
 
+def variantes(motif):
+    """Le motif, chaque « /**/ » pris aussi comme une seule barre, ce que fnmatch ne fait pas."""
+    morceaux = re.sub(r"(/\*\*)+/", "/**/", motif).split("/**/")
+    for barres in itertools.product(("/**/", "/"), repeat=len(morceaux) - 1):
+        yield morceaux[0] + "".join(b + m for b, m in zip(barres, morceaux[1:]))
+
+
 def motifs_settings(settings_json, dossier):
     """Motifs absolus des règles Read(...) de .claude/settings.json."""
     motifs = []
@@ -241,9 +249,8 @@ def motifs_settings(settings_json, dossier):
             motifs.append(absolu(p, dossier))
         else:
             motifs.append(normaliser(str(dossier)) + "/**/" + normaliser(p).rstrip("/"))
-    # fnmatch ne fait pas correspondre « /**/ » à une seule barre : la variante sans « ** » couvre la
-    # racine. Un motif de dossier vaut aussi pour son contenu.
-    motifs += [m.replace("/**/", "/") for m in motifs if "/**/" in m]
+    motifs = [v for m in motifs for v in variantes(m)]
+    # Un motif de dossier vaut aussi pour son contenu.
     return motifs + [m + "/*" for m in motifs]
 
 

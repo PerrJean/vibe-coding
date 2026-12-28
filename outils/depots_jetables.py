@@ -20,6 +20,10 @@ class Lien:
         self.cible = cible
 
 
+class SousModule:
+    """Une entrée « sous-module » de l'arbre, vers un commit quelconque."""
+
+
 def git(dossier, *args, entree=None, date=None):
     env = dict(os.environ)
     if date:
@@ -45,12 +49,14 @@ def objet(dossier, contenu):
 
 def commit(dossier, fichiers, parents=(), branche="main", date=None):
     """Commit de l'arbre du premier parent, modifié par `fichiers` (chemin → texte, octets, Lien,
-    ou None pour retirer) ; la branche pointe dessus."""
+    SousModule, ou None pour retirer) ; la branche pointe dessus."""
     git(dossier, "read-tree", parents[0] if parents else "--empty")
     lignes = []
     for chemin, contenu in fichiers.items():
         if contenu is None:
             lignes.append(f"0 {'0' * 40}\t{chemin}")
+        elif isinstance(contenu, SousModule):
+            lignes.append(f"160000 {'1' * 40}\t{chemin}")
         elif isinstance(contenu, Lien):
             lignes.append(f"120000 {objet(dossier, contenu.cible)}\t{chemin}")
         else:

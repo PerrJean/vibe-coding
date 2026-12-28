@@ -255,6 +255,69 @@ class Fichiers(Base):
         self.assertFalse(self.projets()["A"].get("sources_vues"))
 
 
+class Gestes(Base):
+    def test_inscrire_deux_fois_avec_d_autres_options(self):
+        d, rev = self.projet()
+        self.reussi(self.inscrire(d, "--depuis", rev))
+        octets = self.liste.read_bytes()
+        for options in (("--fichier", "journal=autre.md"), ("--branche", "main")):
+            with self.subTest(options=options):
+                self.reussi(self.inscrire(d, "--depuis", rev, *options))
+                self.assertEqual(self.liste.read_bytes(), octets)
+
+    def test_fichier_repete_barres_inverses_et_dossier(self):
+        d, rev = self.projet()
+        self.reussi(self.inscrire(d, "--depuis", rev, "--fichier", "journal=docs\\j.md",
+                                  "--fichier", "journal=./" + JOURNAL,
+                                  "--fichier", "registre=.\\fiches\\"))
+        fichiers = self.projets()["A"]["fichiers"]
+        self.assertEqual(fichiers["journal"], ["docs/j.md", JOURNAL])
+        self.assertEqual(fichiers["registre"], ["fiches/"])
+
+    def test_fichier_au_chemin_vide_refuse(self):
+        d, rev = self.projet()
+        for texte in ("journal=", "journal"):
+            with self.subTest(texte=texte):
+                self.refuse(self.inscrire(d, "--depuis", rev, "--fichier", texte))
+                self.assertFalse(self.liste.exists())
+
+    def test_sorte_entierement_ecartee_omise(self):
+        d, rev = self.projet("p", {**PRESENTS, "CLAUDE.md": "Ne lis jamais `IDEES.md`.\n"})
+        self.reussi(self.inscrire(d, "--depuis", rev))
+        self.assertEqual(sorted(self.projets()["A"]["fichiers"]),
+                         ["journal", "passation", "registre"])
+
+    def test_master_passe_avant_la_branche_sortie(self):
+        d, rev = self.projet("p", branche="master")
+        git(d, "branch", "travail", rev)
+        git(d, "symbolic-ref", "HEAD", "refs/heads/travail")
+        self.reussi(self.inscrire(d, "--depuis", rev))
+        self.assertEqual(self.projets()["A"]["branche"], "master")
+
+    def test_absents_juges_a_la_tete_de_la_branche_inscrite(self):
+        d, rev = self.projet()
+        autre = commit(d, {"IDEES.md": None}, [rev], branche="tronc")
+        sortie = self.reussi(self.inscrire(d, "--depuis", autre, "--branche", "tronc"))
+        absents = [l for l in sortie.split("\n") if l.startswith("Absents")]
+        self.assertEqual(len(absents), 1, sortie)
+        self.assertTrue(absents[0].endswith(": IDEES.md"), absents[0])
+
+    def test_depuis_hors_de_la_branche(self):
+        d, rev = self.projet()
+        hors = commit(d, {"x.md": "x\n"}, [rev], branche="hors")
+        sortie = self.reussi(self.inscrire(d, "--depuis", hors))
+        self.assertIn("Attention", sortie)
+        self.assertEqual(self.projets()["A"]["dernier_commit"], rev)
+
+    def test_liste_sans_cle_projets_ou_dans_un_dossier_absent(self):
+        d, rev = self.projet()
+        absent = self.racine / "nulle-part" / "liste.json"
+        self.refuse(self.inscrire(d, "--depuis", rev, liste=absent))
+        self.liste.write_text("{}", encoding="utf-8")
+        self.reussi(self.inscrire(d, "--depuis", rev))
+        self.assertEqual(list(self.projets()), ["A"])
+
+
 class Dates(Base):
     def historique(self):
         d = nouveau(self.racine, "p")

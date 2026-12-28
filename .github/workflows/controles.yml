@@ -73,7 +73,7 @@ jobs:
         run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_lire_projets_migrations.py
 
       - name: Interdits hors de vue et inscription d'un projet, dépôts jetables
-        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_sources_hors_de_vue.py outils/test_inscrire_projet.py
+        run: PYTHONIOENCODING=utf-8 python3 -m unittest outils/test_sources_hors_de_vue.py outils/test_sources_hors_de_vue_bords.py outils/test_sources_hors_de_vue_masse.py outils/test_inscrire_projet.py
 
       # Dossier de places jetable, posé par les tests (registre/0033, V10 : l'étape sous 5 s).
       - name: Tests du verrou du poste et de lancer_tests.py
