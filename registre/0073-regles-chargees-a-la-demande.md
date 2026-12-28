@@ -54,24 +54,31 @@ qui entre dans le contexte, pas ce qu'un modèle en dit. Règles d'essai : `**/*
 | Règle créée pendant la session, par le shell ou un autre processus | chargée au fichier visé suivant |
 | Règle créée par le Write de la session | non rechargée ; son texte est déjà dans le contexte |
 | Règle modifiée après son chargement, par un autre processus | texte neuf dans le contexte au tour suivant |
-| Après un compactage | présente à la requête suivante |
+| Compactage, règle chargée seule par un Read ou un Write | de nouveau dans le contexte à la requête suivante |
+| Compactage, règle lue par un Read de son fichier | **perdue** : il reste une note disant que le fichier a été lu |
 | Règle lue par Read, puis création d'un fichier visé | présente **avant** l'écriture, une seule fois |
 | Tampon « Modèle vibe-coding » en commentaire dans l'en-tête, motif à accolades | chargée normalement |
 | Tampon posé avant l'en-tête, comme le ferait `estampiller_modele.py` aujourd'hui | en-tête ignoré : **chargée à chaque session**, sans avertissement |
 
 ### Conséquences
 
-1. Une règle peut manquer au moment utile, dans deux cas : premier fichier de code créé sans en avoir lu un, et worktree hors
-   du projet. Une ligne de `CLAUDE.md` qui fait lire les fichiers de règles couvre les deux.
+1. Une règle peut manquer au moment utile : premier fichier de code créé sans en avoir lu un ; fichiers écrits par le
+   shell ; session et fichiers dans deux worktrees différents ; branche sans les règles. Une ligne de `CLAUDE.md` qui fait
+   lire les deux fichiers vise tous ces cas. Elle dit « sauf s'ils sont déjà dans ton contexte », pour qu'une session
+   compactée les relise.
 2. Les deux constats du projet A ne se reproduisent pas ici. Le préfixe `**/` ne coûte rien : gardé.
 3. L'outil d'estampille rendrait la règle permanente, en silence : à corriger avec le déplacement.
 
 ### Supposé, non mesuré
 
 - Même comportement en session interactive et dans l'application, sous macOS et Linux.
-- Le modèle obéit à la ligne qui fait lire les règles : à relever dans un projet.
+- Le modèle suit la ligne qui fait lire les règles : à relever dans un projet.
 - Les constats du projet A viennent d'une version plus ancienne de Claude Code.
 - PowerShell se comporte comme le shell bash.
+
+Pour rejouer : un serveur HTTP local qui rend des réponses `tool_use` écrites d'avance, `ANTHROPIC_BASE_URL` vers lui, une clé
+factice, `CLAUDE_CONFIG_DIR` vide, `claude -p --input-format stream-json --output-format stream-json --verbose` lancé dans le
+dépôt jetable. Script non gardé dans le dépôt : il ne sert qu'à cet essai.
 
 Un premier essai dans le scratchpad n'a rien chargé du tout : Claude Code y ignore exprès `CLAUDE.md` et `.claude/rules/`
 (`--debug-file` : « not loading […] in a session's scratchpad »). Le dépôt jetable a donc été créé dans le dossier temporaire du
@@ -90,6 +97,10 @@ système.
 | Skill verification-prealable | compare les fichiers tamponnés ; `.claude/rules/` absent de la liste des dérives | à compléter |
 | `modele/verifier`, `modele/.githooks/` | ne lisent ni `CLAUDE.md` ni les règles | rien |
 | `outils/migrations.py`, `signal_demarrage.py` | lisent le journal et le guide | rien |
+| Skill architecte, « Les conventions du projet » | cherche les plafonds dans le `CLAUDE.md` du projet ; ceux de 500 et 80 lignes partent dans `code.md` | à compléter |
+| Skill chantier, « Mise en commun » | renvoie au `CLAUDE.md` du projet pour la règle du deuxième cas réel, déplacée | « Reste » : fichier réservé à 0078 |
+| `guide/outillage.md`, « Avec un autre agent » | ne fait reprendre que les `CLAUDE.md` | à compléter |
+| `.github/workflows/controles.yml` | nomme chaque fichier de test : un test neuf non inscrit ne tourne jamais | à compléter |
 | `DISCIPLINE-DES-REGLES.md` | compte les mots de `CLAUDE.md` seul : les règles déplacées sortiraient du compte | à compléter |
 
 ## Lancement
@@ -118,7 +129,7 @@ médiane : ×1,26
 | code | 0 | quelques lignes par script : la session |
 | revue | 250 | deux tours, diff court |
 | corrections, essai | 0 | par la session |
-| autre | 70 | recherche dans la doc, 67 relevés |
+| autre | 70 | recherche dans la doc, déjà faite : 67 milliers de tokens au harnais |
 
 Découpe : un mécanisme, le chargement des règles ; les deux scripts en découlent. Idées : pas de backlog ; aucune ligne
 « remplacer » ne touche ces fichiers. État de référence : CI `verifier-depot` 52005379875 sur `30545aa`, verte.
@@ -143,40 +154,58 @@ fichier neuf hors tests. Pas de prévision au seuil : ni option à chiffrer, ni 
 
 ## Spec
 
-1. **`modele/.claude/rules/code.md`**, `paths:` : `**/*.{…}`, les extensions de `EXT_CODE` dans `modele/verifier`. Contenu : les
-   règles de « Code », mot pour mot, sauf la ligne « Avant d'écrire un utilitaire, un script ou une skill : skill
-   chercher-l-existant. », qui reste au socle : elle sert avant qu'un fichier existe, et vaut pour une skill, qu'aucun motif
-   de code ne vise.
-2. **`modele/.claude/rules/tests.md`**, `paths:` : `**/tests/**`. Contenu : les trois règles de « Tests », mot pour mot.
-3. **`modele/CLAUDE.md`** : « Code » et « Tests » remplacées par une section « Code et tests » de deux lignes : le renvoi
-   « Avant d'écrire du code ou un test, sous-agent compris : lis .claude/rules/code.md et .claude/rules/tests.md. », et la
-   ligne chercher-l-existant.
-4. **`outils/estampiller_modele.py`** : un `.md` qui commence par un en-tête `---` reçoit le tampon en commentaire `#` à la
-   ligne 2, dans l'en-tête ; déjà posé, il est mis à jour à sa place, toujours en commentaire. Les autres fichiers :
-   inchangés.
+Relue par un agent neuf (rôle spec) : 17 points, dont 5 bloquants, 17 repris.
+
+1. **`modele/.claude/rules/code.md`** : en-tête, titre `# Code`, puis les règles de « Code », mot pour mot. La ligne « Avant
+   d'écrire un utilitaire, un script ou une skill : skill chercher-l-existant. » reste au socle : elle sert avant qu'un
+   fichier existe, et vaut pour une skill, qu'aucun motif de code ne vise. En-tête : `paths:` en liste, un motif entre
+   guillemets, `- "**/*.{py,js,…}"`, les extensions de `EXT_CODE` dans `modele/verifier`. Un script sans extension n'est
+   visé par aucun motif : le renvoi le couvre.
+2. **`modele/.claude/rules/tests.md`** : même forme, `- "**/tests/**"`, titre `# Tests`, les trois règles mot pour mot.
+3. **`modele/CLAUDE.md`** : une section « Code et tests » de deux lignes remplace les deux : « Avant d'écrire du code ou un
+   test : lis .claude/rules/code.md et .claude/rules/tests.md, sauf s'ils sont déjà dans ton contexte. », et la ligne
+   chercher-l-existant.
+4. **`outils/estampiller_modele.py`** : un `.md` a un en-tête si sa première ligne est `---`, BOM ignoré, et si une autre
+   ligne `---` le ferme. Alors le tampon va à la ligne 2, en commentaire `#` ; tout autre tampon des cinq premières lignes
+   sort. Tampon posé avant l'en-tête par l'ancien outil : retiré, et l'en-tête redevient la première ligne. En-tête jamais
+   fermé : un `.md` ordinaire. Les autres fichiers : inchangés.
 5. **`outils/lecture_projet.py`** : les interdits se lisent aussi dans chaque `.md` sous `.claude/rules/`, sous-dossiers
-   compris, à la même révision, avec la même analyse. Le message de refus nomme les deux sources.
-6. **Skill ouverture-projet**, projet déjà cadré : `.claude/rules/` existant, gardé ; une règle du modèle déjà dans le
-   `CLAUDE.md` du projet ne s'y ajoute pas une seconde fois. **Skill verification-prealable** : `.claude/rules/` entre dans la
-   liste des dérives.
+   compris, à la même révision, fichier par fichier, avec la même analyse. Liste par `git ls-tree -r -z` ; dossier absent :
+   liste vide ; listage ou lecture en échec, ou lien symbolique : `Erreur`, jamais « aucun interdit ». Message de refus :
+   « cité dans une interdiction du CLAUDE.md ou des règles (.claude/rules/) du projet ». En-têtes de `lecture_projet.py` et
+   de `lire_projets.py` mis à jour.
+6. **Skills.** ouverture-projet 2.3, projet déjà cadré : fichier de règles absent, créé sans les règles que le `CLAUDE.md` du
+   projet porte déjà ; existant, gardé, les règles manquantes ajoutées après ; une contradiction se signale et ne s'ajoute
+   pas. verification-prealable 1.3 : `.claude/rules/` dans la liste des dérives. architecte 1.4 : les plafonds se cherchent
+   aussi dans les fichiers de règles.
 7. **`guide/migration.md`**, section à paraître : une ligne de tableau et l'action `M73-1`. Budget de 400 mots pour tout le
-   fichier, règles du projet comprises ; déplacer avant de comprimer ; faire relire le résultat contre le texte d'origine par
-   un agent neuf, règle par règle ; vérifier que git suit `.claude/rules/` ; Claude Code 2.1.288 au moins.
-8. **`DISCIPLINE-DES-REGLES.md`** : la révision mensuelle compte aussi les mots des règles à la demande, à part.
-   `guide/outillage.md` : la ligne `CLAUDE.md` du tableau, et une ligne `.claude/rules/`. `CHANGELOG.md`, `ECHECS.md` (E-111).
+   fichier, règles du projet comprises. Dans l'ordre : sortir ce qu'un contrôle applique déjà, déplacer ce qui ne sert que
+   sur certains fichiers, comprimer en dernier. Puis chercher les renvois `CLAUDE.md, «` vers une section déplacée, faire
+   relire le résultat contre le texte d'origine par un agent neuf, règle par règle, vérifier que git suit `.claude/rules/`,
+   et Claude Code 2.1.288 au moins. Mesure en retour : mots avant et après, mots à la demande, règles affaiblies ou perdues
+   trouvées par la relecture ; sur cinq chantiers de code, règles lues ou non avant le premier fichier écrit.
+8. **Textes.** `DISCIPLINE-DES-REGLES.md` : la révision mensuelle compte aussi les mots des règles à la demande, à part et
+   sans plafond pour l'instant. `guide/outillage.md` : tableau, et « Avec un autre agent ». `CHANGELOG.md`, `ECHECS.md`
+   (E-111).
+9. **Tests.** `outils/test_estampiller_modele.py`, neuf, inscrit dans `.github/workflows/controles.yml` ; interdits dans
+   `outils/tester_lire_projets.py`, déjà joué par la CI.
 
 ### Critères
 
-- C1 : chaque règle de « Code » et de « Tests » d'avant se retrouve mot pour mot dans un seul fichier de `modele/`.
-- C2 : `wc -w modele/CLAUDE.md` rend moins de 381.
-- C3 : l'estampilleur, sur un `.md` à en-tête : tampon ligne 2, en commentaire ; relancé : aucun changement ; version
-  suivante : ligne mise à jour, toujours en commentaire ; en-tête et `paths:` intacts.
-- C4 : l'estampilleur, sur un `.md` à titre, un `.md` sans titre, un script avec et sans shebang : comme avant.
-- C5 : un chemin interdit dans `.claude/rules/x.md`, ou dans un sous-dossier, est refusé à la lecture ; aucun dossier de
-  règles : comme avant ; règle lue à la révision demandée, pas sur le disque.
-- C6 : les vrais fichiers de `modele/`, dans un dépôt jetable : règle « Code » chargée à la création d'un `.py`, règle
-  « Tests » à celle d'un fichier de `tests/`, aucune des deux au démarrage.
-- C7 : versions des skills acceptées, garde `--disque` à 0, bancs de la CI verts.
+- C1 : chaque règle de « Code » et de « Tests » d'avant se retrouve mot pour mot, dans un seul fichier de `modele/`.
+- C2 : `wc -w modele/CLAUDE.md` rend 280 au plus ; mots de chaque fichier de règles relevés à part.
+- C3 : estampilleur, `.md` à en-tête : tampon ligne 2 en commentaire, `paths:` intact ; relancé, aucun changement ; version
+  suivante, ligne mise à jour ; tampon avant l'en-tête, tampon dans le corps, BOM : une seule ligne, à la bonne place.
+- C4 : `.md` à titre, sans titre, à `---` jamais fermé, script avec et sans shebang : comme avant.
+- C5 : un chemin interdit dans `.claude/rules/x.md`, dans un sous-dossier ou dans un fichier au nom accentué est refusé ;
+  aucun dossier de règles : comme avant ; règle lue à la révision demandée ; une section interdite d'un fichier ne déborde
+  pas sur le suivant ; lien symbolique et échec de lecture : `Erreur`.
+- C6 : joué par la session, sortie collée ici, avec les vrais fichiers de `modele/` dans un dépôt jetable : « Code » chargée
+  à la création d'un `.py`, « Tests » à celle d'un fichier de `tests/`, aucune des deux au démarrage.
+- C7 : versions des skills acceptées, garde `--disque` à 0, CI `verifier-depot` verte.
+- C8 : un test compare les extensions de `code.md` à `EXT_CODE`.
+
+Limite : le gain vaut pour une session qui n'écrit pas de code ; les autres lisent les deux fichiers.
 
 ## Tranché
 
