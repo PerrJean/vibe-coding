@@ -30,7 +30,7 @@ pas été lue. Il avait `CLAUDE.md`, chargé à chaque session, et `SUJETS.md`.
 | 1 | ouverture-projet, 6.2 : la création se demande à l'ouverture, sinon « À savoir » de la passation. Skill chantier, « Envoi et CI » : aucune distante, « sans objet ». Crochet de fusion : avertit que la CI n'est pas lue | rien ne la repose : à compléter |
 | 2 | README, jour 0, étape 6 : le circuit complet, une vraie donnée et une vraie sortie. Prouve que ça tourne, pas que l'outil sert. `modele/SPEC.md` : aucun ordre | à compléter |
 | 3 | skill chantier, étape 4 : la spec validée porte ses critères, sans dire qui les joue | à compléter |
-| 4 | `global/CLAUDE.md`, « Secrets et données » : données de personnes absentes des sorties qui n'en ont pas besoin. Vaut déjà pour une sonde, et existait avant E-99 (`git log -S`, dd224f4) ; ne nomme ni la sonde, ni les traces de l'agent, et ce fichier est à 400 mots pour 400 | à préciser dans le sujet « données » |
+| 4 | `global/CLAUDE.md`, « Secrets et données » : données de personnes absentes des sorties qui n'en ont pas besoin. Vaut déjà pour une sonde, et existait avant E-99 (`git log -S`, dd224f4) ; ne nomme ni la sonde, ni les traces de l'agent, et ce fichier est à 400 mots pour 400 | à préciser dans `modele/CLAUDE.md` et le sujet « données » |
 
 Aucun point ne sort.
 
@@ -63,16 +63,22 @@ Architecte : sans objet, aucun code. Pas de backlog ici.
 
 ## Spec
 
+Spec relue par un sous-agent neuf : 11 points, dont 3 bloquants, tous repris.
+
 1. **Dépôt distant**, `modele/SUJETS.md` :
    - événement reconnu « première fusion », après « premier fichier de code » ;
    - sujet, après « tests » : `| dépôt distant et CI | premier fichier de code | première fusion | ouvert | |`.
 
-   Lu à ce moment par la règle « Cadrage » de `modele/CLAUDE.md`, toujours chargée : avant une tâche qui franchit le butoir
-   d'un sujet ouvert, s'arrêter et poser la question. Et avant, par la ligne « Prochain sujet dû ».
+   Lu à ce moment par la règle « Cadrage » de `modele/CLAUDE.md`, chargée à chaque session : avant une tâche qui franchit le
+   butoir d'un sujet ouvert, s'arrêter et poser la question. Son exemple se complète : « le premier fichier de code franchit
+   celui de « structure du code et contrats », la première fusion celui de « dépôt distant et CI » ». Lu aussi avant, par la
+   ligne « Prochain sujet dû ».
 
-   Skill ouverture-projet, 4.2, une puce : « dépôt distant et CI » (à l'essai) : `tranché` si le dépôt distant existe, colonne
-   « où » : le workflow de CI. Sinon `ouvert`, même si sa création est remise à plus tard à l'étape 6 ; `sans objet` seulement si
-   l'utilisateur dit que le projet n'en aura jamais.
+   Skill ouverture-projet :
+   - étape 4.2, une puce : « dépôt distant et CI » (à l'essai) : `tranché` à la première CI verte, colonne « où » : le workflow
+     de CI ; verte à l'étape 6 : passer alors le sujet à `tranché` et recalculer la ligne de l'étape 5.2. Sinon `ouvert`, même
+     création remise à plus tard. `sans objet` seulement si l'utilisateur dit que le projet n'aura pas de dépôt distant ;
+   - étape 3.2, puce `SUJETS.md` existant : les événements reconnus qui manquent s'ajoutent aussi, à leur place.
 2. **Premier incrément**, `modele/SUJETS.md` : le sujet « besoin » devient « besoin (premier incrément utilisable compris) ».
    `modele/SPEC.md`, section nouvelle entre « Critères d'acceptation » et « Questions ouvertes » :
    ```
@@ -80,23 +86,30 @@ Architecte : sans objet, aucun code. Pas de backlog ici.
    1. <Le premier qui rend l'outil utilisable : ce que l'auteur fera vraiment avec. C'est lui qui le choisit.>
    2. <Les suivants, dans l'ordre où ils servent, pas par domaine technique.>
    ```
-3. **Critère à jouer par l'humain**, `modele/CLAUDE.md`, section « Preuve » : « Quand tu présentes une spec ou un incrément,
-   avant le code, dis quels critères seul l'humain peut jouer, et le geste attendu. »
-4. **Sondes**, `modele/SUJETS.md` : le sujet « données » devient « données (champs écartés, filtrés avant affichage dès la
-   première sonde ; copies, traces de l'outil de l'agent comprises) ».
-5. **Autour** : ouverture-projet 2.5 ; CHANGELOG ; action `M69-1` et ses lignes de fichiers dans `guide/migration.md` ;
-   `M69-1` à la ligne « Migrations comprises à la copie » ; E-99 complétée, E-123 et E-124 ajoutées.
+   Skill ouverture-projet, 4.2, une puce : « besoin » (à l'essai) : `ouvert` tant que l'utilisateur n'a pas choisi le premier
+   incrément qui rend l'outil utilisable, même besoin déjà écrit ailleurs.
+3. **Critère à jouer par l'humain**, `modele/CLAUDE.md`, « Preuve » : « Quand tu présentes une spec ou un incrément, avant le
+   code, dis quels critères seul l'humain peut jouer, et le geste attendu. » `modele/SPEC.md`, critère type : « vérifiable par
+   un test, par ./verifier ou par un geste de l'humain, nommé ».
+4. **Sondes**, `modele/CLAUDE.md`, « Preuve » : « Première lecture d'une API ou d'une source : n'affiche que les champs retenus
+   au sujet « données ». Les traces de l'outil de l'agent sont une copie des données. » `modele/SUJETS.md` : le sujet devient
+   « données (champs écartés, copies et leurs traces compris) ».
+5. **Autour** : skill ouverture-projet, version 2.5 (2.4 est à 0080) ; CHANGELOG ; action `M69-1` et ses lignes de fichiers
+   dans `guide/migration.md` ; `M69-1` à la ligne « Migrations comprises à la copie » ; E-99 complétée, E-123 et E-124 ajoutées.
 
-Hors périmètre : étapes 6.2 et 6.3 d'ouverture-projet (0080 y travaille), skill chantier, `global/CLAUDE.md`, crochets.
+La mention « à l'essai » se porte dans la skill, le CHANGELOG, le guide de migration et cette fiche ; pas dans les gabarits copiés.
+
+Hors périmètre : étape 6 d'ouverture-projet (0080 y travaille), skill chantier, `global/CLAUDE.md`, crochets.
 
 ### Critères
 
-- C1 : `python modele/outils/prochain_sujet.py`, sur une copie du gabarit à l'ouverture datée, rend « besoin » ; besoin,
-  données, vocabulaire, tests et les sujets dus avant le code tranchés et « premier fichier de code » atteint, il rend « dépôt
-  distant et CI, butoir première fusion ». Aucun signal hors la date du gabarit.
+- C1 : `python modele/outils/prochain_sujet.py`, sur une copie du gabarit, « ouverture » datée, rend « besoin » ; « SPEC validée »
+  et « premier fichier de code » datés, les sujets au butoir antérieur tranchés, il rend « dépôt distant et CI, butoir première
+  fusion ». Aucun signal.
 - C2 : `python -m unittest outils/test_prochain_sujet.py outils/test_migrations.py` passe.
 - C3 : `modele/CLAUDE.md` à 400 mots au plus ; versions des skills et garde de publication acceptées.
-- C4 : chaque règle n'est écrite qu'à un endroit ; l'étape 6 d'ouverture-projet est inchangée.
+- C4 : `git diff main -- global/skills/ouverture-projet/SKILL.md` ne touche pas l'étape 6 ; `git grep -nE "seul l'humain peut
+  jouer|Première lecture d'une API" -- modele global` rend une ligne par règle.
 
 ## Mesure
 
