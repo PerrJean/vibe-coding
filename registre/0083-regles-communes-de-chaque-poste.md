@@ -158,3 +158,31 @@ dossier de poste à jour, visé par `CLAUDE_CONFIG_DIR` ; aucun test ne lit le v
 - **Gestes du guide**, script jetable, 5 états du `CLAUDE.md` × 6 états des notes × 4 gestes, deux fois de suite : 240 cas,
   0 faute, 174 arrêts voulus.
 - **Sur le vrai poste**, en lecture seule : 5 présentes, 9 absentes, comme la mesure de départ. Signal : 0,34 s.
+
+### Cassures
+
+Agent neuf, une à la fois, 51 : 18 vues par les tests déjà là, 31 par les 26 tests ajoutés (`outils/test_regles_poste_bords.py`),
+2 sans effet observable. `git diff --exit-code` à 0 après chacune.
+
+| Famille | Fonctions cassées | Exemples | Test qui rougit |
+|---|---|---|---|
+| 1. bornes | `lire`, `hors_bloc`, `lire_regles`, `lire_notes`, `debut`, `etat`, `trouver`, `ligne_signal` | `<=` → `<` à 50 caractères ; 6 → 1 caractère ; pluriel à partir de 3 | `c6_coupe_a_50`, `identifiant_de_5_caracteres` |
+| 2. absent, type | `fermer`, `lire`, `dans_le_bloc`, `hors_bloc`, `lire_regles`, `lire_texte`, `regles_du_modele`, `poste_par_defaut`, `lire_notes`, `classer`, `commandes`, `ecrire_notes`, `ligne_signal`, `signal_regles` | BOM gardé ; variable vide ; `etat` non vérifié | `bom_admis`, `variable_vide`, `etat_inconnu` |
+| 3. combinés | `fermer`, `lire`, `dans_le_bloc`, `hors_bloc`, `lire_regles`, `lire_texte`, `classer`, `debut`, `etat`, `trouver`, `noter`, `principal`, `signal_demarrage.principal` | notée avant présente ; même identifiant aux deux options ; ambigu accepté | `presente_et_notee`, `c4_tout_ou_rien`, `c4_ambigu` |
+| 4. hors plan | `dans_le_bloc`, `hors_bloc`, `empreinte`, `regles_du_modele`, `lire_notes`, `commandes`, `trouver`, `noter`, `signal_demarrage.principal` | bloc en retrait perdu ; casse non ignorée ; ligne en premier | `bloc_en_retrait_garde`, `c6_modele_ligne_en_dernier` |
+| 5. geste | `commandes`, `ecrire_notes`, `noter`, `principal`, `installer.ps1` | temporaire laissé ; second tri efface le premier ; barre finale du dossier | `ecriture_interrompue`, `c4_noter_de_nouveau`, `ps1_dossier_avec_espace` |
+
+Sans effet : `ajouter`, liste vide au lieu de `None`, jamais vide ; `noter`, un dossier au nom des notes échoue aussi à
+l'écriture. `installer.sh` : non cassé, le banc de la CI le joue.
+
+Contrôle de masse, `python -m unittest outils/test_regles_poste_masse.py`, graine 83 : 20 000 fichiers, lecture naïve et code
+d'accord ; 3 335 règles insérées hors bloc et hors commentaire, toutes présentes ; 2 431 dedans, toutes absentes.
+
+## Reste
+
+- Une règle dont on dit à tort qu'elle est absente, jamais l'inverse : après un ` ``` ` en retrait de 4 hors d'une puce, ou
+  `<!-->`. Rare et visible ; le tri la règle.
+- Les commandes affichées disent `python` ; sous macOS et Linux, c'est souvent `python3`.
+- Défaut antérieur : `installer.ps1 -Destination "<dossier avec espace>\"`, barre finale comprise, s'arrête à la déclaration
+  des hooks, code 2.
+- Mesure : sur chaque poste, le tri fait, puis zéro alerte jusqu'à la prochaine règle changée.
