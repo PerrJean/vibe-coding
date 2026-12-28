@@ -5,6 +5,6 @@ LICENSE-TEXTES -text
 # Chaque session y ajoute une entrée en tête : fusion en union, sans conflit (registre/0085).
 # Sans avertissement, une entrée retouchée peut rester en double, une ligne commune se perdre, une
 # entrée passer sous une version publiée. Après avoir intégré main, « git diff origin/main --
-# CHANGELOG.md » ne doit montrer que les changements voulus de la branche.
+# CHANGELOG.md » doit montrer tous les changements voulus de la branche, et eux seuls.
 # Pas d'union sur ECHECS.md ni guide/migration.md : leurs tables en sortent fausses.
 CHANGELOG.md merge=union

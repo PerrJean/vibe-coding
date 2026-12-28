@@ -41,13 +41,13 @@ intègrent `main` dans une branche : 26 en conflit ; les 107 autres : 2.
 
 Le texte obtenu, face au texte retenu :
 
-| Fichier | Fusions en conflit | Même texte | Ordre ou ligne vide différents | Fausses | Lignes absentes du texte retenu |
+| Fichier | Fusions en conflit | Même texte | Ordre ou ligne vide différents | Fausses | Nombre de lignes absentes du texte retenu |
 |---|---|---|---|---|---|
 | `CHANGELOG.md` | 22 | 11 | 10 | 0 | 1 |
 | `ECHECS.md` | 5 | 2 | 1 | 2 | 3 |
 | `guide/migration.md` | 7 | 1 | 1 | 5 | 21 |
 
-- `CHANGELOG.md` : la 22e fusion (`bc60ae7`) diffère par la mention `M79-1` que la session a ajoutée en résolvant le conflit, pas par une faute
+- `CHANGELOG.md` : la 22e fusion (`bc60ae7`), hors de ces catégories, diffère par la mention `M79-1` que la session a ajoutée en résolvant le conflit, pas par une faute
   de l'union. Neuf fois l'ordre des entrées change, une fois une ligne vide s'ajoute. Aucune entrée perdue, doublée ni coupée.
 - `ECHECS.md` : une ligne corrigée garde aussi son ancien texte. Deux lignes voisines corrigées chacune d'un côté : E-114
   et E-115 en double (`2267777`) ; une ligne corrigée à côté d'une ligne ajoutée de l'autre : E-75 en double (`97a0b90`).
@@ -141,7 +141,7 @@ Fichiers : `.gitattributes`, `CHANGELOG.md`, cette fiche.
    # Chaque session y ajoute une entrée en tête : fusion en union, sans conflit (registre/0085).
    # Sans avertissement, une entrée retouchée peut rester en double, une ligne commune se perdre, une
    # entrée passer sous une version publiée. Après avoir intégré main, « git diff origin/main --
-   # CHANGELOG.md » ne doit montrer que les changements voulus de la branche.
+   # CHANGELOG.md » doit montrer tous les changements voulus de la branche, et eux seuls.
    # Pas d'union sur ECHECS.md ni guide/migration.md : leurs tables en sortent fausses.
    CHANGELOG.md merge=union
    ```

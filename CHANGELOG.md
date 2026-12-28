@@ -4,7 +4,7 @@
 
 - `CHANGELOG.md` de ce dépôt fusionne en union, `.gitattributes` (registre/0085) : deux branches qui ajoutent chacune une entrée ne s'arrêtent plus sur un conflit.
   - Rejeu des 142 fusions depuis le 1er décembre : 28 en conflit, 17 avec ce réglage ; sur les 22 textes obtenus, aucune entrée perdue ni doublée.
-  - Le réglage n'avertit jamais : après avoir intégré `main`, `git diff origin/main -- CHANGELOG.md` ne doit montrer que les changements voulus de la branche.
+  - Le réglage n'avertit jamais : après avoir intégré `main`, `git diff origin/main -- CHANGELOG.md` doit montrer tous les changements voulus de la branche, et eux seuls.
   - `ECHECS.md` et `guide/migration.md` n'y sont pas : leur texte sortait faux 2 fois sur 5 et 5 fois sur 7.
 - Sessions parallèles, suite, à l'essai (registre/0074, échecs E-100, E-107 et E-116 à E-120, action `M74-1`). Skills chantier 1.21 et passation 4.15.
   - La consigne d'une session à part nomme les fichiers des autres chantiers et l'ordre de fusion ; l'essai de fusion se rejoue sur les derniers commits à chaque « prêt ».
