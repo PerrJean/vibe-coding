@@ -341,3 +341,29 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Fiches ouvertes : aucune de cette vague ; numéros réservés 0075 et 0076.
 - Correctifs livrés : skills chantier 1.21, passation 4.15, ouverture-projet 2.5, prendre-en-compte 1.2. Mesures : `M74-1` et
   `M69-1`, aux projets ; 0082, à la prochaine migration sans copie.
+
+### 2026-12-30 — Première révision mensuelle (0086) et retours du projet A (0087) (session maître)
+
+- Méthode : question de l'auteur, « les mesures de suivi et de pilotage sont-elles trop lourdes au vu du gain ? » ; relevés ici, révision en
+  session à part, tri du projet A ici pendant ce temps.
+- Retours : l'auteur explique les coûts du projet A par des specs validées sans prendre le temps de les relire ; il refuse 0088. Il refuse
+  aussi un plafond pour ce dépôt : c'est le gain espéré sur le temps long qui décide (registre/0086, Tranché).
+
+#### Bloc de vague
+- Lu : projet A de `4995dac` à `afc7e1c`, 158 commits, 2 blocs de vague, 8 constats, 1 mesure (registre/0087).
+- Constats :
+  - majeur | méthode | 14 mesures promises sur 15 non revenues du projet A ; ce dépôt prend 24 % des tokens du poste du 8 au 29 décembre
+    (registre/0086) | mesures demandées sans décision au bout | deux mesures gardées ; gain espéré chiffré avant tout chantier de méthode |
+    `DISCIPLINE-DES-REGLES.md`, guide de migration, E-130
+  - majeur | skill chantier | 8 321 mots lus à chaque chantier (registre/0086) | règles ajoutées sans sortie | un cœur et deux annexes |
+    skill chantier 2.0
+  - mineur | session maître | question posée sur « six problèmes majeurs », cinq en réalité, corrigé après la réponse | compte fait de mémoire |
+    la règle existe : tout chiffre sort d'une commande | aucun
+  - mineur | session maître | contenu de 0076 dit « non défini », alors que registre/0071 le décrit, corrigé ensuite | répondu avant d'avoir
+    cherché | la règle existe : chercher dans le registre avant de répondre | aucun
+- Fiches closes : 0086 (692 pour 530, ×1,31) ; 0087, tri.
+- Vérification et CI : verifier-depot verte sur f32f8bb (52714731492), 51dbb56 (52715123048) et 35ec7f7 (52716266088).
+- Allers-retours : un questionnaire dans 0086, une question pour 0087, une pour la fusion de 0086 pendant un chantier du projet A.
+- Leçons : le suivi seul (fiches, journal, passation) coûte peu, 7 à 14 % des tokens ; ce sont les chantiers de méthode qui pèsent.
+- Fiches ouvertes : aucune ; 0088 refusé ; numéros réservés 0075 et 0076.
+- Correctifs livrés : skill chantier 2.0, à essayer au prochain chantier du projet A. Mesures : `M71-1` et `M73-1`, seules gardées.
