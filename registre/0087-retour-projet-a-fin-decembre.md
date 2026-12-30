@@ -2,7 +2,7 @@
 
 | nature | etape | statut | cout_estime | cout_reel | modele |
 |---|---|---|---|---|---|
-| `arbitrage` | `global` | `en cours` | | | `claude-opus-5-6` |
+| `arbitrage` | `global` | `clos 2026-12-30` | | | `claude-opus-5-6` |
 
 Suite de registre/0070. Lu le 2026-12-30 par la skill de dépôt prendre-en-compte :
 `python outils/lire_projets.py --projet A`, main du projet A de `4995dac` à `0931478`, 156 commits, puis de `0931478` à
@@ -16,8 +16,8 @@ lue par `git show`.
 
 | Point | Mesure | Fiche qui le couvre | Suite |
 |---|---|---|---|
-| Majeur : revue sans fin d'un écran qui envoie et cherche ; la spec disait « hors ligne » sans lister les coupures (avant, pendant, réponse illisible) | 0132 : cinq tours, tous NE PASSE PAS ; ×2,17 ; reprise 52 % | 0054, famille « geste réel », sans les coupures | E-125 ; chantier 0088, point 1 |
-| Majeur : règle de calcul modifiée, comparée à l'ancien moteur seulement au quatrième tour ; le contrôle de masse ne tirait ni retouche, ni annulation | 0131 : trois refus sur la même pièce ; ×1,87 ; reprise 40 % | 0054, contrôle de masse : version naïve, pas l'ancien moteur | E-126 ; chantier 0088, point 2 |
+| Majeur : revue sans fin d'un écran qui envoie et cherche ; la spec disait « hors ligne » sans lister les coupures (avant, pendant, réponse illisible) | 0132 : cinq tours, tous NE PASSE PAS ; ×2,17 ; reprise 52 % | 0054, famille « geste réel », sans les coupures | E-125 ; rien (Tranché) |
+| Majeur : règle de calcul modifiée, comparée à l'ancien moteur seulement au quatrième tour ; le contrôle de masse ne tirait ni retouche, ni annulation | 0131 : trois refus sur la même pièce ; ×1,87 ; reprise 40 % | 0054, contrôle de masse : version naïve, pas l'ancien moteur | E-126 ; rien (Tranché) |
 | Fusion à trois branches en conflit sur un fichier en union, annulée | 1 cas, rien perdu | skill chantier, « Fusion dans la principale » : une branche à la fois | rien : la règle existe |
 | Passation en retard sur la fusion | 1 cas | 0074, documents de la session maître à chaque lot | rien : la règle existe, le projet l'a reprise |
 | Mesure `M54-1`, revue | plus bas | 0054 | triée plus bas |
@@ -26,8 +26,8 @@ lue par `git show`.
 
 | Point | Mesure | Fiche qui le couvre | Suite |
 |---|---|---|---|
-| Majeur : règle de calcul fausse, livrée ; l'auteur l'a vue dès l'installation | trois tours de revue et 20 000 cas tirés ne l'ont pas vue : la version naïve suivait la même règle que le moteur | 0054 : le contrôle prouve le code, pas la règle | E-127 ; chantier 0088, point 3 |
-| Majeur : la spec redemandait à l'utilisateur une donnée déjà saisie | 1 cas, corrigé après livraison | aucune | E-128 ; chantier 0088, point 4 |
+| Majeur : règle de calcul fausse, livrée ; l'auteur l'a vue dès l'installation | trois tours de revue et 20 000 cas tirés ne l'ont pas vue : la version naïve suivait la même règle que le moteur | 0054 : le contrôle prouve le code, pas la règle | E-127 ; rien (Tranché) |
+| Majeur : la spec redemandait à l'utilisateur une donnée déjà saisie | 1 cas, corrigé après livraison | aucune | E-128 ; rien (Tranché) |
 | Majeur : un parcours rouge deux fois à la fusion, pris pour instable ; c'était un vrai défaut, une saisie perdue | 1 rouge sur 200 rejoué seul | skill chantier, étape 7 : arrêt au troisième rouge, sans rien dire d'un rouge intermittent | E-129 ; rien de plus : premier cas, à revoir au deuxième |
 | Un garde-fou du projet a refusé une commande sans dire quel morceau l'a déclenché | 1 cas | aucune | rien : l'outil est au projet |
 
@@ -64,17 +64,13 @@ Section « Migrations » : 15 dues, 15 non notées, 14 mesures non revenues.
 | M54-1 | non notée (voir « Lu ailleurs ») | revenue | triée ci-dessus |
 | M71-1, M71-2, M58-1, M77-1, M72-1, M73-1, M79-1, M74-1, M69-1 | non notée | non revenue | rien ici : la révision 0086 décide quelles mesures garder |
 
-## Chantier
+## Écarté
 
-- **0088 — La spec d'abord : cas, règle, données.** Numéro réservé. Quatre points, tous avant le code, dans la skill
-  chantier, étape 4 et « Contrôle de masse », en remplaçant des phrases plutôt qu'en ajoutant :
-  1. écran qui envoie ou cherche : la spec liste ses coupures (avant, pendant, réponse illisible) ;
-  2. règle de calcul modifiée : ancien et nouveau moteur comparés avant le premier tour, sur des suites d'événements,
-     retouches et annulations comprises ;
-  3. règle de calcul nouvelle : une propriété que l'auteur comprend et valide, à côté de la version naïve ;
-  4. une donnée déjà saisie ne se redemande pas ; la spec se joue sur des données déjà classées.
-
-  Après la révision 0086, qui raccourcit la même skill. Gain visé, à chiffrer à l'estimation : la part de reprise (40 %
-  et 52 % sur 0131 et 0132) et le premier tour sans refus (1 sur 9).
+Chantier 0088, proposé puis refusé, numéro libre : faire lister par la spec les coupures réseau, comparer l'ancien et le
+nouveau moteur avant le premier tour, faire valider une propriété simple de chaque règle de calcul, ne pas redemander une
+donnée déjà saisie.
 
 ## Tranché
+
+- 2026-12-30, l'auteur, à la question sur 0088 : « ne rien faire, les problème de cout vient du fait principalement que je
+  n'ai pas passez du temps à relire et valider les specs ». Aucune règle ne change ; E-125 à E-128 gardent cette cause.
