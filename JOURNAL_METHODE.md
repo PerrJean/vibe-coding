@@ -367,3 +367,24 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Leçons : le suivi seul (fiches, journal, passation) coûte peu, 7 à 14 % des tokens ; ce sont les chantiers de méthode qui pèsent.
 - Fiches ouvertes : aucune ; 0088 refusé ; numéros réservés 0075 et 0076.
 - Correctifs livrés : skill chantier 2.0, à essayer au prochain chantier du projet A. Mesures : `M71-1` et `M73-1`, seules gardées.
+
+### 2026-12-30 — Première lecture du projet E (0088) (session unique)
+
+- Méthode : inscription du projet E à la liste locale, lecture, tri en une fiche, un questionnaire.
+- Retours : l'auteur choisit une lettre non prise, puis demande à quel projet répond une lettre du registre et où le retrouver.
+
+#### Bloc de vague
+- Lu : projet E de `593d330` à `bf436e3`, 23 commits, 3 blocs de vague, 5 constats, 0 mesure (registre/0088).
+- Constats :
+  - mineur | inscription d'un projet | `--depuis-date` du jour même part de la tête, 23 commits sautés sans `00:00` (registre/0088) |
+    git complète une date sans heure par l'heure courante | une date sans heure vaut minuit | E-133, chantier 0089
+  - mineur | inscription d'un projet | une lettre déjà prise au registre allait être redonnée, lettre imposée à l'appel (registre/0088) |
+    une clé de la liste n'est pas une lettre seule | arrêter l'inscription dans ce cas | E-133, chantier 0089
+  - mineur | liste des projets lus | deux projets de lettres A à E sur cinq sont dans la liste de ce poste, les autres retrouvés par les
+    commits et les chiffres cités au registre | la liste est locale à chaque poste | aucun remède décidé | aucun
+- Fiches closes : 0088, tri.
+- Vérification et CI : verifier-depot verte sur 8431d59 (52775750230) et ec63810 (52776255790).
+- Allers-retours : un questionnaire de deux questions, une question sur la lettre, une confirmation avant lecture.
+- Leçons : la première migration sans copie coûte 246 milliers de tokens contre 814 au projet D, à périmètre plus petit (registre/0088).
+- Fiches ouvertes : 0089, réservé ; numéros réservés 0075 et 0076.
+- Correctifs livrés : aucun. Mesure revenue : celle de 0082.
