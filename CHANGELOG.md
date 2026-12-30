@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- Une étiquette git par version publiée, à partir de `v4.8` (registre/0090, échec E-134) : un projet prend un fichier du modèle à la version voulue, sans la section à paraître. Guide de migration, étape 4 ; `outils/estampiller_modele.py` rappelle la commande.
 - Révision de décembre : la méthode s'allège (registre/0086, échec E-130).
   - Skill chantier 2.0 : un cœur et deux annexes lues dans leur cas, `references/code.md` pour un chantier qui écrit du code, `references/maitre.md` avant une fusion dans la principale et pour coordonner. Aucune règle retirée ; les mentions « à l'essai » en sortent, le statut d'une règle vit dans sa fiche. Mots lus : 8 321 avant ; 5 361 pour un texte seul, 7 235 pour du code, 6 575 pour un texte qui fusionne, 8 449 pour une session unique qui code et fusionne.
   - Guide de migration : deux mesures demandées aux projets au lieu de vingt, `M71-1` et `M73-1`, raccourcies. Les actions restent à faire.
