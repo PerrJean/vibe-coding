@@ -8,10 +8,13 @@ registre/0032.
 
 ## Entrer
 
-Une règle n'entre qu'avec ces cinq réponses, écrites dans sa fiche :
+Une règle n'entre qu'avec ces cinq réponses, écrites dans sa fiche. Tout autre chantier de méthode
+donne la première, gain espéré compris :
 
-1. **L'échec évité**, inscrit au [registre des échecs](ECHECS.md). Vécu : la fiche ou l'incident. Externe : le lien. Sans échec, elle
-   n'entre que comme hypothèse.
+1. **L'échec évité**, inscrit au [registre des échecs](ECHECS.md). Vécu : la fiche ou l'incident. Externe : le lien.
+   Avec lui, le **gain espéré sur douze mois**, en temps, tokens, minutes de CI ou défauts évités, chacun compté au
+   coût de sa correction. Sous le coût estimé du chantier : pas de chantier, sauf garde-fou de l'irréversible ou du
+   public, ou échec externe à essayer.
 2. **Pourquoi pas plus léger**, dans cet ordre : un script ou un réglage qui l'applique seul ;
    sinon une simplification qui rend l'échec impossible ; sinon seulement, une règle écrite.
 3. **Pour qui, dans quel contexte** : débutant, avancé, sessions parallèles ou sans
@@ -29,7 +32,7 @@ entre au-delà en fait sortir une autre. Les règles à la demande (`modele/.cla
 
 ## Monter : hypothèse, règle de projet, règle commune
 
-- **Hypothèse** : une pratique sans échec vécu, ou née d'un échec externe. Un échec externe
+- **Hypothèse** : une pratique née d'un échec externe, ou dont la mesure est abandonnée. Un échec externe
   n'est jamais une règle directe : il se vérifie d'abord sur un petit cas.
 - **Règle d'un projet** : après un essai mesuré dans un projet (registre/0023).
 - **Règle commune** (`modele/`, `global/`) : après avoir marché dans deux projets, mesure
@@ -76,5 +79,5 @@ Une session, une fiche `registre/NNNN-revision-AAAA-MM.md`, nature `arbitrage`. 
    toute entrée.
 
 La fiche donne les chiffres avant et après : règles, mots toujours chargés, règles sans échec,
-règles passées en script. Après trois révisions faites de la même façon, proposer d'en faire une
-skill `revision-regles`, sans l'écrire avant l'accord de l'auteur.
+règles passées en script. Elle donne aussi la part de ce dépôt dans les tokens du
+poste (`modele/outils/cout_chantier.py`) et, pour chaque chantier de méthode clos, le gain constaté face au gain espéré.
