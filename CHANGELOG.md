@@ -5,7 +5,7 @@
 - Révision de décembre : la méthode s'allège (registre/0086, échec E-130).
   - Skill chantier 2.0 : un cœur et deux annexes lues dans leur cas, `references/code.md` pour un chantier qui écrit du code, `references/maitre.md` avant une fusion dans la principale et pour coordonner. Aucune règle retirée ; les mentions « à l'essai » en sortent, le statut d'une règle vit dans sa fiche. Mots lus : 8 321 avant ; 5 360 pour un texte seul, 7 233 pour du code, 6 566 pour un texte qui fusionne, 8 439 pour une session unique qui code et fusionne.
   - Guide de migration : deux mesures demandées aux projets au lieu de vingt, `M71-1` et `M73-1`, raccourcies. Les actions restent à faire.
-  - `DISCIPLINE-DES-REGLES.md` : une règle n'entre qu'avec son gain espéré sur douze mois, au-dessus du coût de son chantier ; la révision compare ce gain au gain constaté.
+  - `DISCIPLINE-DES-REGLES.md` : un chantier de méthode (règle, script, skill, simplification) ne s'ouvre qu'avec un gain espéré sur douze mois au-dessus de son coût, sauf garde-fou de l'irréversible ou du public, ou échec externe à essayer ; la révision compare ce gain au gain constaté.
 - Quatre points à l'ouverture d'un projet, à l'essai (registre/0069, échecs E-99, E-123 et E-124, action `M69-1`). Skill ouverture-projet 2.5.
   - Un dépôt distant remis à plus tard se redemande avant la première fusion : sujet « dépôt distant et CI » et événement « première fusion » dans `modele/SUJETS.md`. Constat : cinq fusions sans CI au projet C.
   - L'auteur choisit le premier incrément, celui qui rend l'outil utilisable ; les suivants vont dans l'ordre où ils servent. Section « Incréments » de `modele/SPEC.md`.

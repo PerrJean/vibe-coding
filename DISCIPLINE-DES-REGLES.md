@@ -8,7 +8,8 @@ registre/0032.
 
 ## Entrer
 
-Une règle n'entre qu'avec ces cinq réponses, écrites dans sa fiche :
+Une règle n'entre qu'avec ces cinq réponses, écrites dans sa fiche. Tout autre chantier de méthode
+(script, skill, simplification) donne au moins la première, gain espéré compris :
 
 1. **L'échec évité**, inscrit au [registre des échecs](ECHECS.md). Vécu : la fiche ou l'incident. Externe : le lien.
    Avec lui, le **gain espéré sur douze mois**, en temps, tokens, minutes de CI ou défauts évités, chacun compté au
