@@ -70,6 +70,7 @@ def main():
             print(f"estampillé : {chemin}")
             changes += 1
     print(f"{tampon} : {changes} fichier(s) modifié(s)")
+    print(f"Après la fusion dans la principale : git tag v{version()} <commit de fusion>, puis l'envoyer")
     return 0
 
 

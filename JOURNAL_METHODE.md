@@ -388,3 +388,21 @@ ouvertes, les correctifs livrés avec leur mesure. Chaque chiffre sort d'une com
 - Leçons : la première migration sans copie coûte 246 milliers de tokens contre 814 au projet D, à périmètre plus petit (registre/0088).
 - Fiches ouvertes : 0089, réservé ; numéros réservés 0075 et 0076.
 - Correctifs livrés : aucun. Mesure revenue : celle de 0082.
+
+### 2026-12-30 — Première lecture du journal du projet B (0090) (session unique)
+
+- Méthode : le projet B a migré de 4.1 à 4.8 et créé son journal ; lu le jour même, dans la session qui avait lu le projet E.
+- Retours : l'auteur demande qu'aucun nom de personne ni d'organisation ne soit repris, et choisit la lecture du journal seul.
+
+#### Bloc de vague
+- Lu : projet B de `0f143ad` à `756a5b4`, 3 commits, 1 bloc de vague, 9 constats, 0 mesure (registre/0090).
+- Constats :
+  - mineur | versions | 21 fichiers de `modele/` diffèrent de la 4.8 publiée sous le même tampon (registre/0090) | aucune étiquette à la
+    publication | une étiquette par version | `v4.8`, guide de migration, rappel du script, E-134
+- Fiches closes : 0090, tri.
+- Vérification et CI : verifier-depot verte sur 4dc53fe (52796257071), dernière terminée.
+- Allers-retours : un questionnaire de quatre questions.
+- Leçons : deux constats sur neuf dataient du 2026-12-04 et étaient déjà corrigés dans la skill chantier (registre/0012) ; la migration
+  sans copie coûte 469 milliers de tokens au projet B, recomptage de cinq chantiers compris.
+- Fiches ouvertes : 0089, réservé ; numéros réservés 0075 et 0076.
+- Correctifs livrés : étiquette de version.
