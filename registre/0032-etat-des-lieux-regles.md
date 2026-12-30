@@ -223,6 +223,8 @@ entier (« trop long ») : les questions portaient sur des lots, pas règle par 
 
 ## Inventaire
 
+Relevé du 2026-12-08. La révision de décembre (registre/0086) ne l'a pas refait : les règles venues depuis sont dans leurs fiches.
+
 Colonnes : Id (stable) ; Où ; Énoncé ; Échec à l'origine ; Source (vécu, ou externe) ; Forme ;
 Script possible ; Public (débutant, avancé, parallèle : sessions parallèles ou sans
 surveillance) ; Toujours chargée (oui si dans un CLAUDE.md) ; Doublons, conflits. Les Id des

@@ -1,0 +1,51 @@
+# Chantier : écrire du code
+
+Annexe de la skill chantier. Les étapes citées sont celles de `SKILL.md`.
+
+## Architecte, à l'étape 1
+Si le chantier écrit du code, lancer la carte de la skill architecte (la commande de sa section « Mesurer »), puis estimer l'ajout du chantier par bloc touché, en lignes et en octets dans l'unité du budget (compressés pour un bloc `gzip`), à partir d'un fichier comparable. Relever chaque plafond qui s'applique à un bloc touché : budget de `blocs.json`, contrôle ou test du projet, décision du registre ; chacun se lit avec la mesure de son propre contrôle, celle de la carte à défaut, et le pourcentage le plus haut fait foi, avec sa marge. Un contrôle qui demande les dépendances se joue après l'étape 1 bis. L'appel de la skill architecte est dû dans quatre cas seulement : la carte n'a aucun fichier de blocs ; un fichier touché ou à créer n'est couvert par aucun motif `chemins` de `blocs.json` ; l'ajout estimé, positif, mène un bloc touché à l'alerte (80 % d'un de ses plafonds) ou au-delà, bloc déjà en alerte ou dépassé compris ; l'ajout estimé, positif, atteint la moitié de la marge (plafond moins mesure) d'un plafond d'un bloc touché, lignes ou octets, ou d'un fichier touché face au plafond par fichier de la carte, ses lignes comptées par une commande collée dans la fiche. Un bloc sans aucun plafond ne compte que par celui de ses fichiers. **Avis déjà rendu** : dans le seul cas de l'alerte, un avis d'une fiche close vaut encore si l'option qu'il a retenue est en place et si l'ajout de ce chantier, plus ceux faits depuis, tient dans l'ajout qu'il prévoyait ; ni appel, ni question à l'étape 3. Écrire dans la fiche la sortie de la carte et des contrôles du projet, le plafond, la marge et l'ajout estimé de chaque bloc touché, puis « architecte : appelée, <cas> », « architecte : avis de <id> » avec ces chiffres, ou « architecte : non requis ». Appelée : jouer sa section « Prévoir », précédée de « Les conventions du projet » sans `blocs.json` et suivie, pour une prévision au seuil dont l'ajout est positif, de « Décider » et « Le regard neuf », dans le worktree, après les étapes 1 bis et 2, avant l'étape 3 ; écrire l'avis dans une section `## Avis d'architecte` de la fiche, et la committer avant la question qui le porte.
+
+## Cassures et verdict
+Pour un chantier de code. Un texte seul suit sa section.
+- **Agent des tests** : un agent neuf par série de tests, celle de la spec, celle des cassures, puis celle de chaque tour de revue ; un ou deux tests de quelques lignes dans un seul fichier, la session les écrit. Son prompt donne, en chemin absolu, le dossier de ses sorties : le dossier temporaire de la session, sinon un dossier du worktree ignoré par git. Il n'écrit pas de version complète du code pour valider ses tests ; seule la version naïve du contrôle de masse est permise.
+- **Doublure** : une doublure d'une API du navigateur se compare une fois au vrai navigateur, avant les tests qui s'en servent, les deux sorties collées dans la fiche. Pas de vrai navigateur : l'écrire dans la fiche et le dire au relecteur.
+- **Cassures avant la revue** : un agent neuf de rôle tests casse le code réel, au plus une cassure par famille et par fonction changée, les choix hors plan en plus. Familles :
+  1. bornes et égalités : `<` contre `<=`, premier et dernier, départage de deux valeurs égales ;
+  2. absent, `null`, mauvais type, nom hérité ;
+  3. cas combinés : trois identiques et plus, groupes partagés, ordre des entrées ;
+  4. branches hors de la liste des gardes : choix hors plan, garde héritée d'un module commun ;
+  5. geste réel de l'utilisateur : essai coupé puis repris, étape absente de la doc ; un texte d'installation ou une commande se déroule pas à pas.
+
+  Une famille sans objet se dit, avec sa raison. Une cassure à la fois, rétablie par l'édition inverse : `git diff --exit-code` sur les fichiers de code sort en 0 après chacune, et avant tout commit. Cassure non vue : il ajoute le test, qui rougit sur la cassure et passe sur le code intact ; un test rouge sur le code intact montre un défaut : retour au codeur. Il rend un tableau « famille, cassure (fichier, ligne, remplacement), test qui rougit », collé dans la fiche et donné au relecteur.
+- **Contrôle de masse**, écrit et joué par l'agent des cassures avant la première revue, dans trois cas : un calcul pur, par une version naïve de la spec écrite dans les tests et comparée au code sur des milliers de petits cas à graine fixe ; une analyse de texte (garde, parseur), par des entrées tirées à graine fixe, contre la propriété promise ; une règle de dates ou de périodes, par un balayage des cas de bord joué par la vraie tâche, sur des données d'essai et sans envoi, une suite de passages traversant un changement de mois et toute bascule prévue. Le rejouer après chaque correction, en tirant aussi les entrées qu'elle touche. Coller dans la fiche la commande, le nombre de cas et le résultat.
+- **Le relecteur** casse hors du tableau, juge les « sans objet », rejoue une ligne du tableau à son choix, et donne chaque cassure non vue avec fichier, ligne et remplacement. Son verdict tient sur la première ligne de son rendu :
+  - PASSE : aucun problème, ou des remarques mineures, dites non bloquantes ;
+  - PASSE SOUS RÉSERVE : il écrit « code juste », et il ne manque que des tests, un livrable sans code que la spec demande, ou un point de la grille sans effet sur le code ;
+  - NE PASSE PAS : un défaut de code, un écart du code à la spec, un problème de sécurité, ou un doute qui nomme une entrée ou un chemin concret.
+- **Après PASSE SOUS RÉSERVE** : ajouter chaque test, rejouer la cassure du relecteur, qui doit rougir, ajouter le livrable manquant, lever les points de la grille, et rejouer jusqu'au vert la vérification qui juge le tour ; pas de nouveau tour. Un test ajouté qui oblige à changer le code : le tour compte comme un NE PASSE PAS, à écrire dans sa ligne de la fiche ; suivre « Après NE PASSE PAS ».
+- **Après NE PASSE PAS** : retour au codeur, qui corrige à la garde, jamais au seul cas signalé ; les tests restent à l'agent des tests. Pour chaque défaut, nommer la garde ou la règle en défaut, chercher les autres chemins qui y mènent, corriger la garde, écrire un test par chemin trouvé. Défaut dans un texte : voir « Texte répété et geste conseillé ». Ajouter aussi les tests manquants, cassures du relecteur rejouées, et rejouer les lignes du tableau que la correction touche. Puis un nouveau tour est toujours dû, par un agent neuf :
+  - ciblé : le diff des corrections, la garde corrigée, ses appelants, la liste des problèmes et de leurs chemins, les critères de la spec concernés ;
+  - complet, si la correction sort des fichiers de code déjà relus, change la spec ou touche la sécurité.
+
+  Au troisième NE PASSE PAS, tours ciblés compris : s'arrêter, exposer à l'utilisateur ce qui reste, ne pas clore sans sa décision.
+
+## Dépassement d'un plafond
+Remesurer chaque bloc touché par les contrôles de l'étape 1, et noter dans la fiche la mesure et l'ajout réel. Un bloc dont l'ajout est nul ou négatif n'appelle rien.
+- **Plafond franchi par le chantier**, ou bloc déjà dépassé qui grossit au-delà de l'ajout prévu : revenir à l'étape 4. Rendre l'avis de la skill architecte sur la mesure réelle (« Prévoir », « Décider », « Le regard neuf »), dans la section `## Avis d'architecte`, compléter la spec, puis reprendre à l'étape 5 avec l'option recommandée, sans attendre l'utilisateur ; désaccord entre la session et le regard neuf : celle du regard neuf. Une revue déjà passée : le tour suivant est complet. Dire à la clôture le dépassement, les options et celle qui a été prise.
+- **Attendre la réponse de l'utilisateur** dans deux cas seulement : l'option relève un plafond, ou retire une fonction. Sans utilisateur : committer, écrire la question dans la fiche, s'arrêter, sans « prêt ».
+- Ne raccourcir ni commentaire ni nom pour tenir un plafond.
+- **Alerte franchie** (80 %) sans plafond dépassé ni avis : arbitrer les refactos en attente du bloc (skill architecte, « Arbitrer »), inscrire au « Reste » de la fiche le pourcentage et chaque issue, laisser ces refactos au chantier suivant, et continuer.
+
+## Mise en commun
+Au deuxième cas réel d'une même logique (règle du `CLAUDE.md` du projet), le chantier la met en commun : il crée le module partagé, ou exporte la fonction d'un fichier existant. Les fichiers du chantier sont ceux que sa spec crée ou modifie : les leurs passent au module.
+- **Quand** : avant les tests du chantier, en un commit de refacto à part, sur la suite existante, fait par un sous-agent de rôle code ; une ligne « remplacer » intégrée à l'étape 3 y entre aussi. Trouvée en codant : voir l'étape 6.
+- **Remplacement petit** : les copies hors des fichiers du chantier se remplacent dans ce même commit seulement si les cinq conditions tiennent, chacune vérifiée par une commande collée dans la fiche :
+  1. corps identiques, comparés par un outil (l'outil de doublons du projet, ou un diff des corps extraits) ;
+  2. 3 fichiers au plus ;
+  3. 30 lignes changées au plus, module neuf compris, tests exclus, par `git diff --stat` avant le commit ;
+  4. chaque copie appelée par un test, vert avant et après ;
+  5. aucun écran dont le poids monte, par le contrôle de poids du projet, sinon la carte de la skill architecte ; ni l'un ni l'autre : la condition tombe ; aucun écran dans le diff (`git diff --name-only`) : sans objet.
+
+  Une condition tombe : ne remplacer que dans les fichiers du chantier, rendre les autres à leur état (`git restore` sur eux seuls), inscrire leurs copies. Les seuils 3 et 30 sont des valeurs de départ, calibrées par les relevés de l'étape 10.
+- **Copies restantes** : une ligne par copie au backlog du projet, « remplacer <X> par <module partagé> », colonne « touche » sur le fichier de la copie ; sans backlog, dans la section « Reste » de la fiche, la ligne nommant le chemin du fichier de la copie. L'étape 1 d'un chantier qui touchera ce fichier la relève.
+- **Commit de refacto** : aucun changement de comportement ; les tests verts à l'état de référence le restent ; dans les fichiers de test, seules des lignes d'import changent. Les retours de l'humain et le reste du chantier viennent dans les commits suivants.
